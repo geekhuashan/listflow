@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenTodo</string>
+    <string name="app_name">TodoGarden</string>
     <string name="setup_title">Mit deinem Server verbinden</string>
-    <string name="setup_intro">Gib die Adresse deines OpenTodo-Servers ein, die du im Browser öffnest.</string>
+    <string name="setup_intro">Gib die Adresse deines TodoGarden-Servers ein, die du im Browser öffnest.</string>
     <string name="setup_address_label">Serveradresse</string>
     <string name="setup_connect">Verbinden</string>
     <string name="setup_connect_anyway">Trotzdem verbinden</string>
@@ -11,9 +11,9 @@
     <string name="setup_needs_https">Diese Adresse braucht eine sichere Verbindung (https).</string>
     <string name="setup_insecure">Diese Adresse liegt in deinem lokalen Netz und ist nicht verschlüsselt: Andere im selben Netz könnten mitlesen. Tippe erneut, um trotzdem zu verbinden.</string>
     <string name="setup_home_only">Diese Adresse funktioniert nur in deinem Heimnetz.</string>
-    <string name="setup_home_only_link">OpenTodo unterwegs nutzen</string>
+    <string name="setup_home_only_link">TodoGarden unterwegs nutzen</string>
     <string name="setup_no_network">Keine Verbindung. Der erste Start braucht das Netz; dieser Bildschirm versucht es erneut, sobald es zurück ist.</string>
-    <string name="setup_not_opentodo">Diese Adresse antwortet nicht wie ein OpenTodo-Server. Prüfe die Adresse.</string>
+    <string name="setup_not_opentodo">Diese Adresse antwortet nicht wie ein TodoGarden-Server. Prüfe die Adresse.</string>
     <string name="setup_untrusted">Dieses Telefon vertraut dem Zertifikat des Servers nicht. Frag die Person, die den Server betreibt, oder installiere ihre Zertifizierungsstelle in den Android-Einstellungen.</string>
     <string name="setup_client_cert">Dieser Server verlangt ein Client-Zertifikat. Wähle das auf diesem Telefon installierte aus oder installiere es zuerst in den Android-Einstellungen unter Verschlüsselung und Anmeldedaten.</string>
     <string name="setup_client_cert_refused">Der Server hat dieses Zertifikat nicht angenommen. Wähle ein anderes.</string>
@@ -22,7 +22,7 @@
     <string name="retry">Erneut versuchen</string>
     <string name="change_server">Server wechseln</string>
     <string name="change_server_confirm">Das entfernt die Daten des aktuellen Servers von diesem Telefon: die Offline-Kopie, geplante Erinnerungen, Widget-Daten und das Entsperren per Fingerabdruck. Noch nicht synchronisierte Änderungen gehen verloren.</string>
-    <string name="error_offline">Der Server ist nicht erreichbar, und OpenTodo wurde auf diesem Telefon noch nie geöffnet.</string>
+    <string name="error_offline">Der Server ist nicht erreichbar, und TodoGarden wurde auf diesem Telefon noch nie geöffnet.</string>
     <string name="error_untrusted">Dieses Telefon vertraut dem Zertifikat des Servers nicht.</string>
     <string name="error_client_cert">Der Server verlangt ein Client-Zertifikat, und keines wurde gewählt. Versuche es erneut, um eines zu wählen.</string>
     <string name="channel_reminders">Erinnerungen</string>
@@ -38,7 +38,7 @@
     <string name="test_title">Benachrichtigungen funktionieren</string>
     <string name="test_text">So erscheinen Erinnerungen.</string>
     <string name="biometric_enable_title">Mit Fingerabdruck oder Gesicht entsperren</string>
-    <string name="biometric_unlock_title">OpenTodo entsperren</string>
+    <string name="biometric_unlock_title">TodoGarden entsperren</string>
     <string name="biometric_use_passphrase">Passphrase verwenden</string>
     <string name="widget_today">Heute</string>
     <string name="widget_today_description">Deine Aufgaben für heute</string>
@@ -46,9 +46,9 @@
     <string name="widget_quick_add_label">Aufgabe hinzufügen</string>
     <string name="shortcut_voice_note">Sprachnotiz</string>
     <string name="shortcut_voice_note_long">Neue Sprachnotiz</string>
-    <string name="widget_quick_add_description">Öffnet OpenTodo, um eine Aufgabe hinzuzufügen</string>
+    <string name="widget_quick_add_description">Öffnet TodoGarden, um eine Aufgabe hinzuzufügen</string>
     <string name="widget_updated">Aktualisiert %1$s</string>
-    <string name="widget_open_app">Öffne OpenTodo einmal, um dieses Widget zu füllen.</string>
+    <string name="widget_open_app">Öffne TodoGarden einmal, um dieses Widget zu füllen.</string>
     <string name="widget_locked">Gesperrt. Aufgaben: %1$d, überfällig: %2$d</string>
     <string name="widget_empty">Für heute ist nichts mehr offen.</string>
     <string name="widget_ring_done">%1$d von %2$d erledigt</string>
@@ -75,7 +75,7 @@
     <string name="widget_project_locked">Gesperrt. Aufgaben im Projekt: %1$d</string>
     <string name="widget_project_pick">Projekt wählen</string>
     <string name="widget_project_pick_label">Projekt wählen, jetzt %1$s</string>
-    <string name="widget_project_unlock">Entsperre OpenTodo, um ein Projekt zu wählen.</string>
+    <string name="widget_project_unlock">Entsperre TodoGarden, um ein Projekt zu wählen.</string>
     <string name="widget_tomorrow">Morgen</string>
     <string name="widget_calendar">Kalender</string>
     <string name="widget_calendar_description">Der Monat, mit den Tagen, an denen Aufgaben anstehen</string>
@@ -89,11 +89,11 @@
     <string name="widget_subtasks_label">%1$d von %2$d Unteraufgaben erledigt</string>
     <string name="widget_priority">Priorität %1$d</string>
     <string name="widget_overdue">Überfällig</string>
-    <string name="setup_old_webview">Das Android System WebView dieses Telefons ist alt (Version %1$s). Aktualisiere es im App-Store, damit OpenTodo vollständig funktioniert.</string>
+    <string name="setup_old_webview">Das Android System WebView dieses Telefons ist alt (Version %1$s). Aktualisiere es im App-Store, damit TodoGarden vollständig funktioniert.</string>
     <string name="site_bar_host">Anmeldung bei %1$s</string>
-    <string name="site_bar_close">Zurück zu OpenTodo</string>
+    <string name="site_bar_close">Zurück zu TodoGarden</string>
     <string name="setup_login_wall">Dieser Server liegt hinter einer Anmeldeseite. Melde dich hier an; die App verbindet sich, sobald du durch bist.</string>
-    <string name="setup_web_page">Diese Adresse antwortet mit einer Webseite, nicht wie ein OpenTodo-Server. Liegt dein Server hinter einer Anmeldeseite, melde dich hier an; sonst prüfe die Adresse.</string>
+    <string name="setup_web_page">Diese Adresse antwortet mit einer Webseite, nicht wie ein TodoGarden-Server. Liegt dein Server hinter einer Anmeldeseite, melde dich hier an; sonst prüfe die Adresse.</string>
     <string name="setup_sign_in">Hier anmelden</string>
     <string name="error_sign_in">Dein Server liegt hinter einer Anmeldeseite, und die Anmeldung ging in der App nicht weiter. Melde dich hier erneut an.</string>
     <string name="save_failed">Die Datei konnte nicht gespeichert werden.</string>
@@ -131,5 +131,5 @@
     <string name="widget_menu_refresh">Aktualisieren</string>
     <string name="widget_menu_refreshing">Widget wird aktualisiert…</string>
     <string name="widget_menu_configure">Widget-Einstellungen</string>
-    <string name="widget_menu_open">In OpenTodo öffnen</string>
+    <string name="widget_menu_open">In TodoGarden öffnen</string>
 </resources>

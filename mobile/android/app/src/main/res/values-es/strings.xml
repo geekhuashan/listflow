@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenTodo</string>
+    <string name="app_name">TodoGarden</string>
     <string name="setup_title">Conéctate a tu servidor</string>
-    <string name="setup_intro">Escribe la dirección de tu servidor OpenTodo, la que abres en el navegador.</string>
+    <string name="setup_intro">Escribe la dirección de tu servidor TodoGarden, la que abres en el navegador.</string>
     <string name="setup_address_label">Dirección del servidor</string>
     <string name="setup_connect">Conectar</string>
     <string name="setup_connect_anyway">Conectar de todos modos</string>
@@ -11,9 +11,9 @@
     <string name="setup_needs_https">Esta dirección necesita una conexión segura (https).</string>
     <string name="setup_insecure">Esta dirección está en tu red local y no está cifrada: otras personas en la misma red podrían leer lo que envías. Toca de nuevo para conectar de todos modos.</string>
     <string name="setup_home_only">Esta dirección solo funciona en la red de tu casa.</string>
-    <string name="setup_home_only_link">Usar OpenTodo fuera de casa</string>
+    <string name="setup_home_only_link">Usar TodoGarden fuera de casa</string>
     <string name="setup_no_network">Sin conexión. El primer inicio necesita la red; esta pantalla lo vuelve a intentar cuando vuelva.</string>
-    <string name="setup_not_opentodo">Esta dirección no responde como un servidor OpenTodo. Revisa la dirección.</string>
+    <string name="setup_not_opentodo">Esta dirección no responde como un servidor TodoGarden. Revisa la dirección.</string>
     <string name="setup_untrusted">Este teléfono no confía en el certificado del servidor. Pregunta a quien gestiona el servidor o instala su autoridad de certificación en los ajustes de Android.</string>
     <string name="setup_client_cert">Este servidor pide un certificado de cliente. Elige el que está instalado en este teléfono o instálalo antes en los ajustes de Android, en Cifrado y credenciales.</string>
     <string name="setup_client_cert_refused">El servidor no aceptó ese certificado. Elige otro.</string>
@@ -22,7 +22,7 @@
     <string name="retry">Reintentar</string>
     <string name="change_server">Cambiar de servidor</string>
     <string name="change_server_confirm">Esto elimina de este teléfono los datos del servidor actual: la copia sin conexión, los recordatorios programados, los datos de los widgets y el desbloqueo con huella. Se pierden los cambios aún no sincronizados.</string>
-    <string name="error_offline">No se puede acceder al servidor y OpenTodo nunca se ha abierto en este teléfono.</string>
+    <string name="error_offline">No se puede acceder al servidor y TodoGarden nunca se ha abierto en este teléfono.</string>
     <string name="error_untrusted">Este teléfono no confía en el certificado del servidor.</string>
     <string name="error_client_cert">El servidor pide un certificado de cliente y no se eligió ninguno. Reintenta para elegir uno.</string>
     <string name="channel_reminders">Recordatorios</string>
@@ -38,7 +38,7 @@
     <string name="test_title">Las notificaciones funcionan</string>
     <string name="test_text">Los recordatorios aparecerán así.</string>
     <string name="biometric_enable_title">Desbloquear con huella o cara</string>
-    <string name="biometric_unlock_title">Desbloquear OpenTodo</string>
+    <string name="biometric_unlock_title">Desbloquear TodoGarden</string>
     <string name="biometric_use_passphrase">Usar frase de contraseña</string>
     <string name="widget_today">Hoy</string>
     <string name="widget_today_description">Tus tareas de hoy</string>
@@ -46,9 +46,9 @@
     <string name="widget_quick_add_label">Añadir tarea</string>
     <string name="shortcut_voice_note">Nota de voz</string>
     <string name="shortcut_voice_note_long">Nueva nota de voz</string>
-    <string name="widget_quick_add_description">Abre OpenTodo para añadir una tarea</string>
+    <string name="widget_quick_add_description">Abre TodoGarden para añadir una tarea</string>
     <string name="widget_updated">Actualizado %1$s</string>
-    <string name="widget_open_app">Abre OpenTodo una vez para llenar este widget.</string>
+    <string name="widget_open_app">Abre TodoGarden una vez para llenar este widget.</string>
     <string name="widget_locked">Bloqueado. Tareas: %1$d, vencidas: %2$d</string>
     <string name="widget_empty">No queda nada para hoy.</string>
     <string name="widget_ring_done">%1$d de %2$d hechas</string>
@@ -75,7 +75,7 @@
     <string name="widget_project_locked">Bloqueado. Tareas del proyecto: %1$d</string>
     <string name="widget_project_pick">Elige un proyecto</string>
     <string name="widget_project_pick_label">Elegir proyecto, ahora %1$s</string>
-    <string name="widget_project_unlock">Desbloquea OpenTodo para elegir un proyecto.</string>
+    <string name="widget_project_unlock">Desbloquea TodoGarden para elegir un proyecto.</string>
     <string name="widget_tomorrow">Mañana</string>
     <string name="widget_calendar">Calendario</string>
     <string name="widget_calendar_description">El mes, con los días que tienen tareas</string>
@@ -89,11 +89,11 @@
     <string name="widget_subtasks_label">%1$d de %2$d subtareas completadas</string>
     <string name="widget_priority">Prioridad %1$d</string>
     <string name="widget_overdue">Vencida</string>
-    <string name="setup_old_webview">El Android System WebView de este teléfono es antiguo (versión %1$s). Actualízalo desde la tienda de apps para que OpenTodo funcione por completo.</string>
+    <string name="setup_old_webview">El Android System WebView de este teléfono es antiguo (versión %1$s). Actualízalo desde la tienda de apps para que TodoGarden funcione por completo.</string>
     <string name="site_bar_host">Iniciando sesión en %1$s</string>
-    <string name="site_bar_close">Volver a OpenTodo</string>
+    <string name="site_bar_close">Volver a TodoGarden</string>
     <string name="setup_login_wall">Este servidor está detrás de una página de inicio de sesión. Inicia sesión aquí; la app se conecta en cuanto entres.</string>
-    <string name="setup_web_page">Esta dirección responde con una página web, no como un servidor OpenTodo. Si tu servidor está detrás de una página de inicio de sesión, inicia sesión aquí; si no, revisa la dirección.</string>
+    <string name="setup_web_page">Esta dirección responde con una página web, no como un servidor TodoGarden. Si tu servidor está detrás de una página de inicio de sesión, inicia sesión aquí; si no, revisa la dirección.</string>
     <string name="setup_sign_in">Iniciar sesión aquí</string>
     <string name="error_sign_in">Tu servidor está detrás de una página de inicio de sesión y el inicio de sesión no continuó en la app. Vuelve a iniciar sesión aquí.</string>
     <string name="save_failed">No se pudo guardar el archivo.</string>
@@ -131,5 +131,5 @@
     <string name="widget_menu_refresh">Actualizar</string>
     <string name="widget_menu_refreshing">Actualizando widget…</string>
     <string name="widget_menu_configure">Ajustes del widget</string>
-    <string name="widget_menu_open">Abrir en OpenTodo</string>
+    <string name="widget_menu_open">Abrir en TodoGarden</string>
 </resources>

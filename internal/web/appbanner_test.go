@@ -6,7 +6,7 @@ import (
 )
 
 func TestInjectAppBanner(t *testing.T) {
-	page := []byte(`<!doctype html><html><head><title>OpenTodo</title></head><body></body></html>`)
+	page := []byte(`<!doctype html><html><head><title>TodoGarden</title></head><body></body></html>`)
 	got := string(InjectAppBanner(page, "https://todo.example.com/task/abc"))
 	want := `<head><meta name="apple-itunes-app" content="app-id=6832200428, app-argument=https://todo.example.com/task/abc"><title>`
 	if !strings.Contains(got, want) {

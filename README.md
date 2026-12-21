@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="brand/png/lockup-on-dark-852x192.png">
-    <img src="brand/png/lockup-on-light-852x192.png" width="320" alt="OpenTodo">
+    <img src="brand/png/lockup-on-light-852x192.png" width="320" alt="TodoGarden">
   </picture>
 </h1>
 
@@ -16,13 +16,13 @@
   <a href="https://open-todo.app"><strong>Website</strong></a>
 </p>
 
-<p align="center"><strong>5 minutes to help shape OpenTodo:</strong> <a href="https://tally.so/r/1W41xQ">take the anonymous survey</a></p>
+<p align="center"><strong>5 minutes to help shape TodoGarden:</strong> <a href="https://tally.so/r/1W41xQ">take the anonymous survey</a></p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg"></a>
-  <a href="https://github.com/OpenTodoApp/OpenTodo/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/OpenTodoApp/OpenTodo/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/OpenTodoApp/OpenTodo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/OpenTodoApp/OpenTodo?sort=semver"></a>
-  <a href="https://github.com/OpenTodoApp/OpenTodo/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/OpenTodoApp/OpenTodo?logo=github"></a>
+  <a href="../../actions/workflows/ci.yml"><img alt="CI" src="../../actions/workflows/ci.yml/badge.svg"></a>
+  <a href="../../releases/latest"><strong>Latest release</strong></a>
+  <a href="../../stargazers"><strong>GitHub stars</strong></a>
   <a href="https://discord.gg/mmSsuCRduD"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white"></a>
 </p>
 
@@ -45,11 +45,11 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/mobile-today-dark.webp"><img src="docs/images/mobile-today-light.webp" width="280" alt="Today on a phone: the next timed task, the tasks done today as a ring, the late ones, and the floating tab bar with counts beside the add button"></picture>
 </p>
 
-The [iPhone and iPad](docs/ios-app.md) and [Android](docs/android-app.md) apps connect to your OpenTodo server and add reminders on the phone, the share sheet, widgets and Face ID or fingerprint unlock. On a computer, [install the web app](docs/install-app.md) from your server.
+The [iPhone and iPad](docs/ios-app.md) and [Android](docs/android-app.md) apps connect to your TodoGarden server and add reminders on the phone, the share sheet, widgets and Face ID or fingerprint unlock. On a computer, [install the web app](docs/install-app.md) from your server.
 
-**Ways to run it:** [PikaPods](https://www.pikapods.com/apps/opentodo) (hosted, no server needed) · [InstaPods](https://app.instapods.com/signup?r=opentodo) (hosted, your own pod) · [Docker](docs/self-hosting/docker.md) · [Umbrel](docs/self-hosting/umbrel.md) (coming soon) · [Unraid](docs/self-hosting/unraid.md) · [Home Assistant](docs/self-hosting/home-assistant-addon.md) · [Cloudron](docs/self-hosting/cloudron.md) · [Kubernetes (Helm)](docs/self-hosting/kubernetes.md) · [Single binary](#single-binary) · [all 22 platforms](docs/self-hosting/README.md#1-install)
+**Ways to run TodoGarden:** [PikaPods](https://www.pikapods.com/apps/opentodo) (hosted, no server needed) · [InstaPods](https://app.instapods.com/signup?r=opentodo) (hosted, your own pod) · [Docker](docs/self-hosting/docker.md) · [Umbrel](docs/self-hosting/umbrel.md) (coming soon) · [Unraid](docs/self-hosting/unraid.md) · [Home Assistant](docs/self-hosting/home-assistant-addon.md) · [Cloudron](docs/self-hosting/cloudron.md) · [Kubernetes (Helm)](docs/self-hosting/kubernetes.md) · [Single binary](#single-binary) · [all 22 platforms](docs/self-hosting/README.md#1-install)
 
-## Why OpenTodo
+## Why TodoGarden
 
 - **Local-first.** Every phone and computer keeps a full copy of your tasks. The app reads and writes that copy, so it is fast and works with no connection; changes sync when one is back. [Install the app](docs/install-app.md)
 - **Self-hosted.** One Go binary or one container, one SQLite file, no other service to run. It needs no configuration and idles at about 20 MB of memory ([sizing](docs/self-hosting/README.md#8-sizing)).
@@ -157,7 +157,7 @@ The image is published for `linux/amd64` and `linux/arm64`. `:stable` is the lat
 
 ### Single binary
 
-Download `opentodo-<os>-<arch>` for Linux, macOS or Windows (amd64 or arm64), or FreeBSD (amd64), from the [latest release](https://github.com/OpenTodoApp/OpenTodo/releases/latest) and run it. It serves on port 8080 and keeps its data in `./data`.
+Download `opentodo-<os>-<arch>` for Linux, macOS or Windows (amd64 or arm64), or FreeBSD (amd64), from the [latest release](../../releases/latest) and run it. It serves on port 8080 and keeps its data in `./data`.
 
 ### From source
 

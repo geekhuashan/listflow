@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenTodo</string>
+    <string name="app_name">TodoGarden</string>
     <string name="setup_title">Verbind met je server</string>
-    <string name="setup_intro">Voer het adres van je OpenTodo-server in, het adres dat je in de browser opent.</string>
+    <string name="setup_intro">Voer het adres van je TodoGarden-server in, het adres dat je in de browser opent.</string>
     <string name="setup_address_label">Serveradres</string>
     <string name="setup_connect">Verbinden</string>
     <string name="setup_connect_anyway">Toch verbinden</string>
@@ -11,9 +11,9 @@
     <string name="setup_needs_https">Dit adres heeft een beveiligde verbinding (https) nodig.</string>
     <string name="setup_insecure">Dit adres ligt in je lokale netwerk en is niet versleuteld: anderen in hetzelfde netwerk zouden kunnen meelezen. Tik opnieuw om toch te verbinden.</string>
     <string name="setup_home_only">Dit adres werkt alleen op je thuisnetwerk.</string>
-    <string name="setup_home_only_link">OpenTodo buitenshuis gebruiken</string>
+    <string name="setup_home_only_link">TodoGarden buitenshuis gebruiken</string>
     <string name="setup_no_network">Geen verbinding. De eerste start heeft het netwerk nodig; dit scherm probeert het opnieuw zodra het terug is.</string>
-    <string name="setup_not_opentodo">Dit adres antwoordt niet zoals een OpenTodo-server. Controleer het adres.</string>
+    <string name="setup_not_opentodo">Dit adres antwoordt niet zoals een TodoGarden-server. Controleer het adres.</string>
     <string name="setup_untrusted">Deze telefoon vertrouwt het certificaat van de server niet. Vraag de persoon die de server beheert, of installeer hun certificeringsinstantie in de Android-instellingen.</string>
     <string name="setup_client_cert">Deze server vraagt om een clientcertificaat. Kies het certificaat dat op deze telefoon is geïnstalleerd, of installeer het eerst in de Android-instellingen, onder Versleuteling en inloggegevens.</string>
     <string name="setup_client_cert_refused">De server heeft dat certificaat niet geaccepteerd. Kies een ander.</string>
@@ -22,7 +22,7 @@
     <string name="retry">Opnieuw proberen</string>
     <string name="change_server">Server wijzigen</string>
     <string name="change_server_confirm">Dit verwijdert de gegevens van de huidige server van deze telefoon: de offline kopie, geplande meldingen, widgetgegevens en het ontgrendelen met vingerafdruk. Nog niet gesynchroniseerde wijzigingen gaan verloren.</string>
-    <string name="error_offline">De server is niet bereikbaar, en OpenTodo is op deze telefoon nog nooit geopend.</string>
+    <string name="error_offline">De server is niet bereikbaar, en TodoGarden is op deze telefoon nog nooit geopend.</string>
     <string name="error_untrusted">Deze telefoon vertrouwt het certificaat van de server niet.</string>
     <string name="error_client_cert">De server vraagt om een clientcertificaat en er is er geen gekozen. Probeer opnieuw om er een te kiezen.</string>
     <string name="channel_reminders">Meldingen</string>
@@ -38,7 +38,7 @@
     <string name="test_title">Meldingen werken</string>
     <string name="test_text">Zo verschijnen meldingen.</string>
     <string name="biometric_enable_title">Ontgrendelen met vingerafdruk of gezicht</string>
-    <string name="biometric_unlock_title">OpenTodo ontgrendelen</string>
+    <string name="biometric_unlock_title">TodoGarden ontgrendelen</string>
     <string name="biometric_use_passphrase">Wachtwoordzin gebruiken</string>
     <string name="widget_today">Vandaag</string>
     <string name="widget_today_description">Je taken voor vandaag</string>
@@ -46,9 +46,9 @@
     <string name="widget_quick_add_label">Taak toevoegen</string>
     <string name="shortcut_voice_note">Spraaknotitie</string>
     <string name="shortcut_voice_note_long">Nieuwe spraaknotitie</string>
-    <string name="widget_quick_add_description">Opent OpenTodo om een taak toe te voegen</string>
+    <string name="widget_quick_add_description">Opent TodoGarden om een taak toe te voegen</string>
     <string name="widget_updated">Bijgewerkt %1$s</string>
-    <string name="widget_open_app">Open OpenTodo één keer om deze widget te vullen.</string>
+    <string name="widget_open_app">Open TodoGarden één keer om deze widget te vullen.</string>
     <string name="widget_locked">Vergrendeld. Taken: %1$d, verouderd: %2$d</string>
     <string name="widget_empty">Voor vandaag is er niets meer open.</string>
     <string name="widget_ring_done">%1$d van %2$d gedaan</string>
@@ -75,7 +75,7 @@
     <string name="widget_project_locked">Vergrendeld. Taken in het project: %1$d</string>
     <string name="widget_project_pick">Kies een project</string>
     <string name="widget_project_pick_label">Project kiezen, nu %1$s</string>
-    <string name="widget_project_unlock">Ontgrendel OpenTodo om een project te kiezen.</string>
+    <string name="widget_project_unlock">Ontgrendel TodoGarden om een project te kiezen.</string>
     <string name="widget_tomorrow">Morgen</string>
     <string name="widget_calendar">Kalender</string>
     <string name="widget_calendar_description">De maand, met de dagen waarop taken staan</string>
@@ -89,11 +89,11 @@
     <string name="widget_subtasks_label">%1$d van %2$d subtaken voltooid</string>
     <string name="widget_priority">Prioriteit %1$d</string>
     <string name="widget_overdue">Verlopen</string>
-    <string name="setup_old_webview">De Android System WebView van deze telefoon is oud (versie %1$s). Werk deze bij in de app store, zodat OpenTodo volledig werkt.</string>
+    <string name="setup_old_webview">De Android System WebView van deze telefoon is oud (versie %1$s). Werk deze bij in de app store, zodat TodoGarden volledig werkt.</string>
     <string name="site_bar_host">Aangemeld bij %1$s</string>
-    <string name="site_bar_close">Terug naar OpenTodo</string>
+    <string name="site_bar_close">Terug naar TodoGarden</string>
     <string name="setup_login_wall">Deze server zit achter een aanmeldpagina. Meld je hier aan; de app maakt verbinding zodra je binnen bent.</string>
-    <string name="setup_web_page">Dit adres antwoordt met een webpagina, niet zoals een OpenTodo-server. Zit je server achter een aanmeldpagina, meld je hier aan; controleer anders het adres.</string>
+    <string name="setup_web_page">Dit adres antwoordt met een webpagina, niet zoals een TodoGarden-server. Zit je server achter een aanmeldpagina, meld je hier aan; controleer anders het adres.</string>
     <string name="setup_sign_in">Hier aanmelden</string>
     <string name="error_sign_in">Je server zit achter een aanmeldpagina, en de aanmelding ging in de app niet verder. Meld je hier opnieuw aan.</string>
     <string name="save_failed">Het bestand kon niet worden opgeslagen.</string>
@@ -131,5 +131,5 @@
     <string name="widget_menu_refresh">Vernieuwen</string>
     <string name="widget_menu_refreshing">Widget wordt vernieuwd…</string>
     <string name="widget_menu_configure">Widgetinstellingen</string>
-    <string name="widget_menu_open">Openen in OpenTodo</string>
+    <string name="widget_menu_open">Openen in TodoGarden</string>
 </resources>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenTodo</string>
+    <string name="app_name">TodoGarden</string>
     <string name="setup_title">Połącz ze swoim serwerem</string>
-    <string name="setup_intro">Wpisz adres swojego serwera OpenTodo, ten, który otwierasz w przeglądarce.</string>
+    <string name="setup_intro">Wpisz adres swojego serwera TodoGarden, ten, który otwierasz w przeglądarce.</string>
     <string name="setup_address_label">Adres serwera</string>
     <string name="setup_connect">Połącz</string>
     <string name="setup_connect_anyway">Połącz mimo to</string>
@@ -11,9 +11,9 @@
     <string name="setup_needs_https">Ten adres wymaga bezpiecznego połączenia (https).</string>
     <string name="setup_insecure">Ten adres jest w twojej sieci lokalnej i nie jest szyfrowany: inne osoby w tej samej sieci mogłyby odczytać to, co wysyłasz. Stuknij ponownie, aby połączyć mimo to.</string>
     <string name="setup_home_only">Ten adres działa tylko w sieci domowej.</string>
-    <string name="setup_home_only_link">Korzystaj z OpenTodo poza domem</string>
+    <string name="setup_home_only_link">Korzystaj z TodoGarden poza domem</string>
     <string name="setup_no_network">Brak połączenia. Pierwsze uruchomienie wymaga sieci; ten ekran spróbuje ponownie, gdy wróci.</string>
-    <string name="setup_not_opentodo">Ten adres nie odpowiada jak serwer OpenTodo. Sprawdź adres.</string>
+    <string name="setup_not_opentodo">Ten adres nie odpowiada jak serwer TodoGarden. Sprawdź adres.</string>
     <string name="setup_untrusted">Ten telefon nie ufa certyfikatowi serwera. Zapytaj osobę, która prowadzi serwer, albo zainstaluj jej urząd certyfikacji w ustawieniach Androida.</string>
     <string name="setup_client_cert">Ten serwer wymaga certyfikatu klienta. Wybierz certyfikat zainstalowany na tym telefonie albo najpierw zainstaluj go w ustawieniach Androida, w sekcji Szyfrowanie i dane logowania.</string>
     <string name="setup_client_cert_refused">Serwer nie przyjął tego certyfikatu. Wybierz inny.</string>
@@ -22,7 +22,7 @@
     <string name="retry">Spróbuj ponownie</string>
     <string name="change_server">Zmień serwer</string>
     <string name="change_server_confirm">To usuwa z tego telefonu dane bieżącego serwera: kopię offline, zaplanowane przypomnienia, dane widżetów i odblokowanie odciskiem palca. Niezsynchronizowane zmiany zostaną utracone.</string>
-    <string name="error_offline">Nie można połączyć się z serwerem, a OpenTodo nie było jeszcze otwierane na tym telefonie.</string>
+    <string name="error_offline">Nie można połączyć się z serwerem, a TodoGarden nie było jeszcze otwierane na tym telefonie.</string>
     <string name="error_untrusted">Ten telefon nie ufa certyfikatowi serwera.</string>
     <string name="error_client_cert">Serwer wymaga certyfikatu klienta, a żaden nie został wybrany. Spróbuj ponownie, aby go wybrać.</string>
     <string name="channel_reminders">Przypomnienia</string>
@@ -38,7 +38,7 @@
     <string name="test_title">Powiadomienia działają</string>
     <string name="test_text">Przypomnienia będą wyglądać tak.</string>
     <string name="biometric_enable_title">Odblokuj odciskiem palca albo twarzą</string>
-    <string name="biometric_unlock_title">Odblokuj OpenTodo</string>
+    <string name="biometric_unlock_title">Odblokuj TodoGarden</string>
     <string name="biometric_use_passphrase">Użyj hasła szyfrującego</string>
     <string name="widget_today">Dziś</string>
     <string name="widget_today_description">Twoje zadania na dziś</string>
@@ -46,9 +46,9 @@
     <string name="widget_quick_add_label">Dodaj zadanie</string>
     <string name="shortcut_voice_note">Notatka głosowa</string>
     <string name="shortcut_voice_note_long">Nowa notatka głosowa</string>
-    <string name="widget_quick_add_description">Otwiera OpenTodo, aby dodać zadanie</string>
+    <string name="widget_quick_add_description">Otwiera TodoGarden, aby dodać zadanie</string>
     <string name="widget_updated">Zaktualizowano %1$s</string>
-    <string name="widget_open_app">Otwórz raz OpenTodo, aby wypełnić ten widżet.</string>
+    <string name="widget_open_app">Otwórz raz TodoGarden, aby wypełnić ten widżet.</string>
     <string name="widget_locked">Zablokowane. Zadania: %1$d, po terminie: %2$d</string>
     <string name="widget_empty">Na dziś nic nie zostało.</string>
     <string name="widget_ring_done">%1$d z %2$d zrobione</string>
@@ -75,7 +75,7 @@
     <string name="widget_project_locked">Zablokowane. Zadania w projekcie: %1$d</string>
     <string name="widget_project_pick">Wybierz projekt</string>
     <string name="widget_project_pick_label">Wybierz projekt, teraz %1$s</string>
-    <string name="widget_project_unlock">Odblokuj OpenTodo, aby wybrać projekt.</string>
+    <string name="widget_project_unlock">Odblokuj TodoGarden, aby wybrać projekt.</string>
     <string name="widget_tomorrow">Jutro</string>
     <string name="widget_calendar">Kalendarz</string>
     <string name="widget_calendar_description">Miesiąc z dniami, w które są zadania</string>
@@ -89,11 +89,11 @@
     <string name="widget_subtasks_label">ukończono %1$d z %2$d podzadań</string>
     <string name="widget_priority">Priorytet %1$d</string>
     <string name="widget_overdue">Po terminie</string>
-    <string name="setup_old_webview">Android System WebView na tym telefonie jest stary (wersja %1$s). Zaktualizuj go ze sklepu z aplikacjami, aby OpenTodo działało w pełni.</string>
+    <string name="setup_old_webview">Android System WebView na tym telefonie jest stary (wersja %1$s). Zaktualizuj go ze sklepu z aplikacjami, aby TodoGarden działało w pełni.</string>
     <string name="site_bar_host">Logowanie na %1$s</string>
-    <string name="site_bar_close">Wróć do OpenTodo</string>
+    <string name="site_bar_close">Wróć do TodoGarden</string>
     <string name="setup_login_wall">Ten serwer jest za stroną logowania. Zaloguj się tutaj; aplikacja połączy się, gdy tylko przejdziesz dalej.</string>
-    <string name="setup_web_page">Ten adres odpowiada stroną internetową, a nie jak serwer OpenTodo. Jeśli twój serwer jest za stroną logowania, zaloguj się tutaj; w przeciwnym razie sprawdź adres.</string>
+    <string name="setup_web_page">Ten adres odpowiada stroną internetową, a nie jak serwer TodoGarden. Jeśli twój serwer jest za stroną logowania, zaloguj się tutaj; w przeciwnym razie sprawdź adres.</string>
     <string name="setup_sign_in">Zaloguj się tutaj</string>
     <string name="error_sign_in">Twój serwer jest za stroną logowania, a logowanie nie przeszło do aplikacji. Zaloguj się tutaj ponownie.</string>
     <string name="save_failed">Nie udało się zapisać pliku.</string>
@@ -133,5 +133,5 @@
     <string name="widget_menu_refresh">Odśwież</string>
     <string name="widget_menu_refreshing">Odświeżanie widżetu…</string>
     <string name="widget_menu_configure">Ustawienia widżetu</string>
-    <string name="widget_menu_open">Otwórz w OpenTodo</string>
+    <string name="widget_menu_open">Otwórz w TodoGarden</string>
 </resources>

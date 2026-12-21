@@ -68,7 +68,7 @@ test('the iOS app icon is the opaque colour mark at 1024 px', () => {
   const png = read(IOS_ICON)
   assert.equal(png[24], 8, 'bit depth')
   assert.equal(png[25], 2, 'colour type 2: RGB without alpha, as the App Store requires')
-  assert.deepEqual(firstPixel(png), [0x0f, 0x17, 0x2a], 'the corner is the slate square')
+  assert.deepEqual(firstPixel(png), [0x11, 0x18, 0x27], 'the corner is the slate square')
 })
 
 test('the Android icons are written from the brand source', () => {
@@ -142,10 +142,10 @@ test('a PNG row with an unknown filter is refused, not zeroed', () => {
 // The brand kit (OpenSpec change brand-kit).
 const WORDMARK = 'web/src/ui/icons/wordmark.svg'
 
-test('the wordmark source is "OpenTodo" as one outlined path', () => {
+test('the wordmark source is "TodoGarden" as one outlined path', () => {
   assert.ok(existsSync(join(ROOT, WORDMARK)), `${WORDMARK} is missing`)
   const svg = read(WORDMARK).toString()
-  assert.match(svg, /viewBox="0 0 123 24"/)
+  assert.match(svg, /viewBox="0 0 151.55 24"/)
   assert.equal((svg.match(/<path /g) ?? []).length, 1)
   assert.doesNotMatch(svg, /<text/)
   assert.match(svg, /AGPL-3\.0/)

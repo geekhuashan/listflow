@@ -1,4 +1,4 @@
-OpenTodo is an open-source task manager you host yourself. This app opens your OpenTodo server and adds what only a phone app can do:
+TodoGarden is an open-source task manager you host yourself. This app opens your TodoGarden server and adds what only a phone app can do:
 
 - Reminders on time, scheduled on the phone, with no push service in between
 - Location reminders: "when I arrive at the post office", watched on the phone
@@ -9,4 +9,4 @@ OpenTodo is an open-source task manager you host yourself. This app opens your O
 
 Permissions are asked only when you turn on the feature that needs them: notifications for reminders, location (including "Allow all the time") for location reminders, and the microphone for voice input. The app keeps no recording, and watched places stay on the phone.
 
-No trackers, no analytics, no ads. The app talks only to the server you enter. You need an OpenTodo server: see the self-hosting guide on the project's website.
+No trackers, no analytics, no ads. The app talks only to the server you enter. You need an TodoGarden server: see the self-hosting guide on the project's website.

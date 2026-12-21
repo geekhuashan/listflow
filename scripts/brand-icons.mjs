@@ -1,4 +1,4 @@
-// Renders every brand raster from the one source, web/src/ui/icons/brand.svg
+// Renders every TodoGarden brand raster from the one source, web/src/ui/icons/brand.svg
 // (OpenSpec change sidebar-v2, design D3), in the Chromium that Playwright
 // already brings for `make docs-screenshots`, so there is no image dependency.
 //
@@ -35,7 +35,7 @@ export const OUTPUTS = [
   { path: 'extension/icons/icon-48.png', size: 48 },
   { path: 'extension/icons/icon-128.png', size: 128 },
   // The deploy templates' logos and their upstream copies (deploy/README.md): the colour
-  // mark named "OpenTodo", the 512 px icon, and 256 px icons for CasaOS and Cosmos.
+  // mark named "TodoGarden", the 512 px icon, and 256 px icons for CasaOS and Cosmos.
   ...[
     'deploy/coolify/opentodo.svg', 'deploy/coolify/upstream/public/svgs/opentodo.svg', 'deploy/coolify/upstream/coolify-docs/public/images/services/opentodo-logo.svg',
     'deploy/dokploy/blueprints/opentodo/opentodo.svg', 'deploy/dokploy/upstream/blueprints/opentodo/opentodo.svg',
@@ -71,7 +71,7 @@ export const OUTPUTS = [
 export const sha256 = (buf) => createHash('sha256').update(buf).digest('hex')
 
 /** The licence note every standalone brand file carries. */
-export const NOTICE = '<!-- OpenTodo brand mark. Part of OpenTodo, AGPL-3.0 (see LICENSE). -->'
+export const NOTICE = '<!-- TodoGarden brand mark. Part of TodoGarden, AGPL-3.0 (see LICENSE). -->'
 
 /**
  * One symbol of the source (`mono` or `colour`) as a standalone SVG document; `full`
@@ -83,7 +83,7 @@ export function symbolSvg(source, id, { full = false, size, title = false } = {}
   const body = full ? symbol.body.replace(/ rx="[^"]*"/, '') : symbol.body
   const dims = size ? ` width="${size}" height="${size}"` : ''
   const named = title ? ' role="img"' : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${symbol.viewBox}"${dims}${named}>${title ? '<title>OpenTodo</title>' : ''}${NOTICE}${body}</svg>\n`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${symbol.viewBox}"${dims}${named}>${title ? '<title>TodoGarden</title>' : ''}${NOTICE}${body}</svg>\n`
 }
 
 /** The `d` and `stroke` of each path in one symbol, in source order: the tray, then the tick. */

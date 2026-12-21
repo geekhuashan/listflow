@@ -1,4 +1,4 @@
-name: OpenTodo
+name: TodoGarden
 options:
   bundleIdPrefix: app.open-todo.ios
   deploymentTarget:
@@ -28,7 +28,7 @@ targets:
     info:
       path: OpenTodo/Info.plist
       properties:
-        CFBundleDisplayName: OpenTodo
+        CFBundleDisplayName: TodoGarden
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # The launch screen (shell-first-paint): the web app's default canvas, light and dark,
@@ -41,23 +41,23 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         # native-kit D3: Inter, the web app's typeface, for the native surfaces (Kit/Fonts, OFL beside it).
         UIAppFonts: [Inter.ttf]
-        NSLocalNetworkUsageDescription: OpenTodo connects to the server you enter so it can sync your tasks on this network.
+        NSLocalNetworkUsageDescription: TodoGarden connects to the server you enter so it can sync your tasks on this network.
         # The web app records a voice note and can take a photo through a file
         # input; without these two the system kills the app on the first request.
         NSMicrophoneUsageDescription: Record a voice note and send it to the server for transcription.
         NSCameraUsageDescription: Take a photo to attach to a task or a note.
         # "Use my location" in a task's location (WebLocation): WebKit asks iOS for the position
         # only with this; pages of other origins are refused. Translated in OpenTodo/InfoPlist.xcstrings.
-        NSLocationWhenInUseUsageDescription: OpenTodo uses your location only when you choose Use my location for a task.
+        NSLocationWhenInUseUsageDescription: TodoGarden uses your location only when you choose Use my location for a task.
         # Unlocking an encrypted account with the key in the keychain (BiometricKeyStore):
         # without it iOS refuses the Face ID prompt. Translated in OpenTodo/InfoPlist.xcstrings.
-        NSFaceIDUsageDescription: OpenTodo uses Face ID to unlock your encrypted tasks on this iPhone.
+        NSFaceIDUsageDescription: TodoGarden uses Face ID to unlock your encrypted tasks on this iPhone.
         # Saving an image from Quick Look's share button (Downloads, ios-quick-look): adding to
         # Photos only, never reading them. Without it that choice ends the app. Translated in InfoPlist.xcstrings.
-        NSPhotoLibraryAddUsageDescription: OpenTodo saves the images you choose to your photo library.
+        NSPhotoLibraryAddUsageDescription: TodoGarden saves the images you choose to your photo library.
         # Urgent reminders as alarms (ios-urgent-alarms, AlarmKit on iOS 26): iOS shows it when the
         # first urgent reminder asks; without it scheduling an alarm fails. Translated in InfoPlist.xcstrings.
-        NSAlarmKitUsageDescription: OpenTodo rings your urgent reminders as alarms.
+        NSAlarmKitUsageDescription: TodoGarden rings your urgent reminders as alarms.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         # native-shells "Quick actions on the app icon": the titles are translated in
@@ -173,7 +173,7 @@ targets:
     info:
       path: OpenTodoShare/Info.plist
       properties:
-        CFBundleDisplayName: OpenTodo
+        CFBundleDisplayName: TodoGarden
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
@@ -207,7 +207,7 @@ targets:
     info:
       path: OpenTodoWatch/Info.plist
       properties:
-        CFBundleDisplayName: OpenTodo
+        CFBundleDisplayName: TodoGarden
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # The Add complication opens the app on a new task (watch-countdown-add D2).

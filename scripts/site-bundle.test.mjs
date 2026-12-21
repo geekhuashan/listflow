@@ -72,7 +72,7 @@ test('brand/ carries the source, both marks, the wordmark and the current 512 px
   assert.ok(files.get('mark-colour.svg').equals(readFileSync(join(repoRoot, 'web/public/favicon.svg'))))
   assert.ok(files.get('icon-512.png').equals(readFileSync(join(repoRoot, 'web/public/pwa-512.png'))))
   assert.match(files.get('mark-mono.svg').toString(), /stroke="currentColor"/)
-  assert.match(files.get('wordmark.svg').toString(), />OpenTodo<\/text>/)
+  assert.match(files.get('wordmark.svg').toString(), />TodoGarden<\/text>/)
   for (const [name, bytes] of files) if (name.endsWith('.svg')) assert.match(bytes.toString(), /AGPL-3\.0/, name)
   // The icon is the render of today's source (scripts/brand-icons.mjs), not a stale file.
   const stamp = JSON.parse(read('web/src/ui/icons/brand-icons.json'))

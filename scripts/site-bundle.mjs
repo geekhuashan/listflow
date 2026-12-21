@@ -200,7 +200,7 @@ import { tokensCss } from './tokens.mjs'
  */
 export function brandFiles(root = repoRoot) {
   const source = readFileSync(join(root, BRAND_SOURCE), 'utf8')
-  const wordmark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 24">${NOTICE}<text x="0" y="18" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="600" fill="currentColor">OpenTodo</text></svg>\n`
+  const wordmark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 24">${NOTICE}<text x="0" y="18" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="600" fill="currentColor">TodoGarden</text></svg>\n`
   return new Map([
     ['mark.svg', Buffer.from(source)],
     ['mark-mono.svg', Buffer.from(symbolSvg(source, 'mono'))],

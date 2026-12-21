@@ -20,8 +20,8 @@ describe('brand.svg', () => {
   })
 
   // The tray mark (OpenSpec change brand-mark-tray, design D1 and D2).
-  const TRAY = 'M6 11.5 4.5 13v4.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V13L18 11.5'
-  const TICK = 'm8 8 4 4 7.5-7.5'
+  const TRAY = 'M5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2ZM7 8.5h3M7 12h3M7 15.5h3M13 8.5h4M13 12h4M13 15.5h4'
+  const TICK = 'm7 8.5 1.3 1.3 2.4-2.7'
   const paths = (id: 'mono' | 'colour') => {
     const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${brandSymbol(source, id).body}</svg>`, 'image/svg+xml')
     return [...doc.querySelectorAll('path')]
@@ -39,11 +39,11 @@ describe('brand.svg', () => {
 
   it('draws the colour mark as a white tray and an emerald tick, centred on the slate square', () => {
     const { body } = brandSymbol(source, 'colour')
-    expect(body).toContain('fill="#0f172a"')
+    expect(body).toContain('fill="#111827"')
     expect(body).toContain('transform="translate(8 8) scale(2)"')
     const [tray, tick] = paths('colour')
     expect([tray.getAttribute('d'), tray.getAttribute('stroke')]).toEqual([TRAY, '#ffffff'])
-    expect([tick.getAttribute('d'), tick.getAttribute('stroke')]).toEqual([TICK, '#34d399'])
+    expect([tick.getAttribute('d'), tick.getAttribute('stroke')]).toEqual([TICK, '#818cf8'])
   })
 })
 
@@ -57,17 +57,17 @@ describe('BrandMark', () => {
   })
 
   it('is named by its title', async () => {
-    const { container } = await render(<BrandMark title="OpenTodo" variant="colour" size={32} />)
+    const { container } = await render(<BrandMark title="TodoGarden" variant="colour" size={32} />)
     const svg = container.querySelector('svg[role="img"]')!
-    expect(svg.getAttribute('aria-label')).toBe('OpenTodo')
+    expect(svg.getAttribute('aria-label')).toBe('TodoGarden')
     expect(svg.getAttribute('data-brand-mark')).toBe('colour')
   })
 })
 
 describe('BrandWordmark', () => {
-  it('is the text OpenTodo in the strong tone', async () => {
+  it('is the text TodoGarden in the strong tone', async () => {
     const { container } = await render(<BrandWordmark />)
-    expect(container.textContent).toBe('OpenTodo')
+    expect(container.textContent).toBe('TodoGarden')
     expect(container.firstElementChild!.className).toContain('text-strong')
   })
 })
