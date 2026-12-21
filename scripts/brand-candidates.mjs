@@ -70,8 +70,8 @@ const candidates = [
         <desc id="desc">Task rows flowing into a completion mark</desc>
         <rect width="256" height="256" rx="58" fill="#E0F2FE"/>
         <path d="M45 69h115M45 113h91M45 157h64" stroke="#0369A1" stroke-width="18" stroke-linecap="round"/>
-        <path d="M140 190c22 0 36-6 46-22 8-13 14-28 25-42" fill="none" stroke="#14B8A6" stroke-width="13" stroke-linecap="round"/>
-        <path d="m184 124 27 2-9 25" fill="none" stroke="#14B8A6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M119 157c15 0 18 16 29 24 7 5 13 9 20 9" fill="none" stroke="#14B8A6" stroke-width="11" stroke-linecap="round"/>
+        <path d="m154 181 14 9-14 9" fill="none" stroke="#14B8A6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
         <circle cx="184" cy="190" r="34" fill="#0369A1"/>
         <path d="m169 190 11 11 22-25" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`,
