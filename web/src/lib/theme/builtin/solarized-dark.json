@@ -53,6 +53,6 @@
       "hue-pink": "#d33682",
       "hue-slate": "#586e75"
     },
-    "text": "Solarized Dark by Ethan Schoonover, mapped onto TodoGarden's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (green, cyan, violet) use TodoGarden's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
+    "text": "Solarized Dark by Ethan Schoonover, mapped onto Listflow's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (green, cyan, violet) use Listflow's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
   }
 }

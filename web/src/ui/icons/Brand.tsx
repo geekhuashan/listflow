@@ -1,4 +1,4 @@
-// The TodoGarden mark and wordmark (OpenSpec change todogarden-brand).
+// The Listflow mark and wordmark (OpenSpec change listflow-brand).
 // brand.svg is the one source: this inlines its symbols, and
 // scripts/brand-icons.mjs renders every raster from the same file.
 import source from './brand.svg?raw'
@@ -17,7 +17,7 @@ const SYMBOLS = { mono: brandSymbol(source, 'mono'), colour: brandSymbol(source,
 
 export interface BrandMarkProps {
   size?: BrandSize
-  /** `mono` draws the tray in the text colour and the tick in the accent; `colour` is the app icon. */
+  /** `mono` is the compact task-flow mark; `colour` is the full app icon. */
   variant?: BrandVariant
   /** Accessible name; without it the mark is decorative and hidden from assistive technology. */
   title?: string
@@ -44,5 +44,5 @@ export function BrandMark({ size = 24, variant = 'mono', title, className }: Bra
 
 /** The product name as text in the strong tone: it renders with the page's font and is never translated. */
 export function BrandWordmark({ className }: { className?: string }) {
-  return <span className={`font-semibold text-strong${className ? ` ${className}` : ''}`} data-brand-wordmark>TodoGarden</span>
+  return <span className={`font-semibold text-strong${className ? ` ${className}` : ''}`} data-brand-wordmark>Listflow</span>
 }

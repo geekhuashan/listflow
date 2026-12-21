@@ -1,1 +1,1 @@
-- **The default workspace now follows Todoist-inspired TodoGarden styling.** A warm light canvas, coral primary accent, quieter dividers and a clearer task hierarchy prepare the existing task, project and calendar capabilities for the next integration phase.
+- **The default workspace now follows Todoist-inspired Listflow styling.** A warm light canvas, coral primary accent, quieter dividers and a clearer task hierarchy prepare the existing task, project and calendar capabilities for the next integration phase.

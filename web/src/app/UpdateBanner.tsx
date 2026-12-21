@@ -27,8 +27,8 @@ export function UpdateBanner() {
       <ToastRegion side="start">
         <div role="alert" data-update-banner className={UPDATE_NOTICE_CLASS}>
           {reason === 'database'
-            ? t('A newer version of TodoGarden is open in another tab. Reload this tab to keep working.')
-            : t('A new version of TodoGarden is ready.')}{' '}
+            ? t('A newer version of Listflow is open in another tab. Reload this tab to keep working.')
+            : t('A new version of Listflow is ready.')}{' '}
           <button type="button" className="underline" onClick={() => window.location.reload()}>{t('Reload to update')}</button>
         </div>
       </ToastRegion>

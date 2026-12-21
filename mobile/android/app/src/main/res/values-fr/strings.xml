@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TodoGarden</string>
+    <string name="app_name">Listflow</string>
     <string name="setup_title">Se connecter à votre serveur</string>
-    <string name="setup_intro">Saisissez l’adresse de votre serveur TodoGarden, celle que vous ouvrez dans le navigateur.</string>
+    <string name="setup_intro">Saisissez l’adresse de votre serveur Listflow, celle que vous ouvrez dans le navigateur.</string>
     <string name="setup_address_label">Adresse du serveur</string>
     <string name="setup_connect">Se connecter</string>
     <string name="setup_connect_anyway">Se connecter quand même</string>
@@ -11,9 +11,9 @@
     <string name="setup_needs_https">Cette adresse demande une connexion sécurisée (https).</string>
     <string name="setup_insecure">Cette adresse est sur votre réseau local et n’est pas chiffrée : d’autres personnes sur le même réseau pourraient lire ce que vous envoyez. Touchez à nouveau pour vous connecter quand même.</string>
     <string name="setup_home_only">Cette adresse ne fonctionne que sur votre réseau domestique.</string>
-    <string name="setup_home_only_link">Utiliser TodoGarden hors de chez vous</string>
+    <string name="setup_home_only_link">Utiliser Listflow hors de chez vous</string>
     <string name="setup_no_network">Pas de connexion. Le premier démarrage a besoin du réseau ; cet écran réessaie dès qu’il revient.</string>
-    <string name="setup_not_opentodo">Cette adresse ne répond pas comme un serveur TodoGarden. Vérifiez l’adresse.</string>
+    <string name="setup_not_opentodo">Cette adresse ne répond pas comme un serveur Listflow. Vérifiez l’adresse.</string>
     <string name="setup_untrusted">Ce téléphone ne fait pas confiance au certificat du serveur. Demandez à la personne qui gère le serveur, ou installez son autorité de certification dans les paramètres Android.</string>
     <string name="setup_client_cert">Ce serveur demande un certificat client. Choisis celui installé sur ce téléphone, ou installe-le d\'abord dans les paramètres Android, sous Chiffrement et identifiants.</string>
     <string name="setup_client_cert_refused">Le serveur n\'a pas accepté ce certificat. Choisis-en un autre.</string>
@@ -22,7 +22,7 @@
     <string name="retry">Réessayer</string>
     <string name="change_server">Changer de serveur</string>
     <string name="change_server_confirm">Cela supprime de ce téléphone les données du serveur actuel : la copie hors ligne, les rappels programmés, les données des widgets et le déverrouillage par empreinte. Les modifications pas encore synchronisées sont perdues.</string>
-    <string name="error_offline">Le serveur est injoignable et TodoGarden n’a jamais été ouvert sur ce téléphone.</string>
+    <string name="error_offline">Le serveur est injoignable et Listflow n’a jamais été ouvert sur ce téléphone.</string>
     <string name="error_untrusted">Ce téléphone ne fait pas confiance au certificat du serveur.</string>
     <string name="error_client_cert">Le serveur demande un certificat client, et aucun n\'a été choisi. Réessaie pour en choisir un.</string>
     <string name="channel_reminders">Rappels</string>
@@ -38,7 +38,7 @@
     <string name="test_title">Les notifications fonctionnent</string>
     <string name="test_text">Les rappels s’afficheront ainsi.</string>
     <string name="biometric_enable_title">Déverrouiller par empreinte ou visage</string>
-    <string name="biometric_unlock_title">Déverrouiller TodoGarden</string>
+    <string name="biometric_unlock_title">Déverrouiller Listflow</string>
     <string name="biometric_use_passphrase">Utiliser la phrase secrète</string>
     <string name="widget_today">Aujourd’hui</string>
     <string name="widget_today_description">Vos tâches du jour</string>
@@ -46,9 +46,9 @@
     <string name="widget_quick_add_label">Ajouter une tâche</string>
     <string name="shortcut_voice_note">Note vocale</string>
     <string name="shortcut_voice_note_long">Nouvelle note vocale</string>
-    <string name="widget_quick_add_description">Ouvre TodoGarden pour ajouter une tâche</string>
+    <string name="widget_quick_add_description">Ouvre Listflow pour ajouter une tâche</string>
     <string name="widget_updated">Mis à jour à %1$s</string>
-    <string name="widget_open_app">Ouvrez TodoGarden une fois pour remplir ce widget.</string>
+    <string name="widget_open_app">Ouvrez Listflow une fois pour remplir ce widget.</string>
     <string name="widget_locked">Verrouillé. Tâches : %1$d, en retard : %2$d</string>
     <string name="widget_empty">Plus rien pour aujourd’hui.</string>
     <string name="widget_ring_done">%1$d sur %2$d faites</string>
@@ -75,7 +75,7 @@
     <string name="widget_project_locked">Verrouillé. Tâches du projet : %1$d</string>
     <string name="widget_project_pick">Choisir un projet</string>
     <string name="widget_project_pick_label">Choisir le projet, actuellement %1$s</string>
-    <string name="widget_project_unlock">Déverrouillez TodoGarden pour choisir un projet.</string>
+    <string name="widget_project_unlock">Déverrouillez Listflow pour choisir un projet.</string>
     <string name="widget_tomorrow">Demain</string>
     <string name="widget_calendar">Calendrier</string>
     <string name="widget_calendar_description">Le mois, avec les jours qui ont des tâches</string>
@@ -89,11 +89,11 @@
     <string name="widget_subtasks_label">%1$d sous-tâches terminées sur %2$d</string>
     <string name="widget_priority">Priorité %1$d</string>
     <string name="widget_overdue">En retard</string>
-    <string name="setup_old_webview">L’Android System WebView de ce téléphone est ancien (version %1$s). Mettez-le à jour depuis votre magasin d’applications pour qu’TodoGarden fonctionne pleinement.</string>
+    <string name="setup_old_webview">L’Android System WebView de ce téléphone est ancien (version %1$s). Mettez-le à jour depuis votre magasin d’applications pour qu’Listflow fonctionne pleinement.</string>
     <string name="site_bar_host">Connexion sur %1$s</string>
-    <string name="site_bar_close">Retour à TodoGarden</string>
+    <string name="site_bar_close">Retour à Listflow</string>
     <string name="setup_login_wall">Ce serveur est derrière une page de connexion. Connectez-vous ici ; l’app se connecte dès que c’est fait.</string>
-    <string name="setup_web_page">Cette adresse répond avec une page web, pas comme un serveur TodoGarden. Si votre serveur est derrière une page de connexion, connectez-vous ici ; sinon vérifiez l’adresse.</string>
+    <string name="setup_web_page">Cette adresse répond avec une page web, pas comme un serveur Listflow. Si votre serveur est derrière une page de connexion, connectez-vous ici ; sinon vérifiez l’adresse.</string>
     <string name="setup_sign_in">Se connecter ici</string>
     <string name="error_sign_in">Votre serveur est derrière une page de connexion, et la connexion ne s’est pas poursuivie dans l’app. Reconnectez-vous ici.</string>
     <string name="save_failed">Le fichier n’a pas pu être enregistré.</string>
@@ -131,5 +131,5 @@
     <string name="widget_menu_refresh">Actualiser</string>
     <string name="widget_menu_refreshing">Actualisation du widget…</string>
     <string name="widget_menu_configure">Paramètres du widget</string>
-    <string name="widget_menu_open">Ouvrir dans TodoGarden</string>
+    <string name="widget_menu_open">Ouvrir dans Listflow</string>
 </resources>

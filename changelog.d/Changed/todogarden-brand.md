@@ -1,1 +1,0 @@
-The fork now uses **TodoGarden** as its default product name, with a task-list mark and regenerated Web, PWA, extension, deployment, iOS, Android and brand-kit assets. Internal OpenTodo-compatible identifiers remain unchanged for this first branding release.

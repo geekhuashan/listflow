@@ -1220,7 +1220,7 @@ describe('the brand header and the sidebar colour', () => {
     const line = r.container.querySelector('[data-brand-line]')!
     expect(line.querySelector('[data-brand-mark]')).not.toBeNull()
     expect(line.querySelector('[data-brand-text]')).toBeNull()
-    expect(line.getAttribute('aria-label')).toBe('TodoGarden')
+    expect(line.getAttribute('aria-label')).toBe('Listflow')
     await r.unmount()
   })
 

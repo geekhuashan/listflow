@@ -1,4 +1,4 @@
-// The confirmation of an TodoGarden app sign-in (OpenSpec change
+// The confirmation of a Listflow app sign-in (OpenSpec change
 // app-sign-in). /app/sign-in sends the signed-in browser
 // of the app's sign-in sheet to the consent host (`?oauth_consent=` with the
 // app's client id), which shows this; only Confirm asks the server for a code,
@@ -18,7 +18,7 @@ export interface AppSignInViewProps {
 
 /** Pure rendering of the confirmation. */
 export function AppSignInView({ device, busy, onConfirm, onCancel }: AppSignInViewProps) {
-  const title = device ? t('Sign in to the TodoGarden app on {device}?', { device }) : t('Sign in to the TodoGarden app on this device?')
+  const title = device ? t('Sign in to the Listflow app on {device}?', { device }) : t('Sign in to the Listflow app on this device?')
   return (
     <Dialog title={title} onClose={onCancel} dismissable={false} size="sm" testId="app-sign-in">
       <p className="text-body text-muted">{t('Only confirm if you started signing in from the app just now.')}</p>

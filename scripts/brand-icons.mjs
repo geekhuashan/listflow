@@ -1,4 +1,4 @@
-// Renders every TodoGarden brand raster from the one source, web/src/ui/icons/brand.svg
+// Renders every Listflow brand raster from the one source, web/src/ui/icons/brand.svg
 // (OpenSpec change sidebar-v2, design D3), in the Chromium that Playwright
 // already brings for `make docs-screenshots`, so there is no image dependency.
 //
@@ -35,7 +35,7 @@ export const OUTPUTS = [
   { path: 'extension/icons/icon-48.png', size: 48 },
   { path: 'extension/icons/icon-128.png', size: 128 },
   // The deploy templates' logos and their upstream copies (deploy/README.md): the colour
-  // mark named "TodoGarden", the 512 px icon, and 256 px icons for CasaOS and Cosmos.
+  // mark named "Listflow", the 512 px icon, and 256 px icons for CasaOS and Cosmos.
   ...[
     'deploy/coolify/opentodo.svg', 'deploy/coolify/upstream/public/svgs/opentodo.svg', 'deploy/coolify/upstream/coolify-docs/public/images/services/opentodo-logo.svg',
     'deploy/dokploy/blueprints/opentodo/opentodo.svg', 'deploy/dokploy/upstream/blueprints/opentodo/opentodo.svg',
@@ -71,7 +71,7 @@ export const OUTPUTS = [
 export const sha256 = (buf) => createHash('sha256').update(buf).digest('hex')
 
 /** The licence note every standalone brand file carries. */
-export const NOTICE = '<!-- TodoGarden brand mark. Part of TodoGarden, AGPL-3.0 (see LICENSE). -->'
+export const NOTICE = '<!-- Listflow brand mark. Part of Listflow, AGPL-3.0 (see LICENSE). -->'
 
 /**
  * One symbol of the source (`mono` or `colour`) as a standalone SVG document; `full`
@@ -83,10 +83,10 @@ export function symbolSvg(source, id, { full = false, size, title = false } = {}
   const body = full ? symbol.body.replace(/ rx="[^"]*"/, '') : symbol.body
   const dims = size ? ` width="${size}" height="${size}"` : ''
   const named = title ? ' role="img"' : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${symbol.viewBox}"${dims}${named}>${title ? '<title>TodoGarden</title>' : ''}${NOTICE}${body}</svg>\n`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${symbol.viewBox}"${dims}${named}>${title ? '<title>Listflow</title>' : ''}${NOTICE}${body}</svg>\n`
 }
 
-/** The `d` and `stroke` of each path in one symbol, in source order: the tray, then the tick. */
+/** The `d` and explicit stroke colour of each path in one symbol. */
 export function symbolStrokes(source, id) {
   const { body } = symbolBody(source, id)
   return [...body.matchAll(/<path d="([^"]+)"([^>]*)>/g)].map(([, d, rest]) => ({ d, stroke: /stroke="(#[0-9a-f]{6})"/i.exec(rest)?.[1] }))
@@ -129,10 +129,11 @@ export function androidXml(source, kind) {
     const slate = /<rect [^>]*fill="(#[0-9a-f]{6})"/i.exec(symbolBody(source, 'colour').body)[1]
     return vector(108, 108, `    <path android:fillColor="${argb(slate)}" android:pathData="M0,0h108v108h-108z" />\n`)
   }
-  const colour = symbolStrokes(source, 'colour')
-  if (kind === 'notification') return vector(24, 24, colour.map((p) => `    ${strokePath(p.d, '#FFFFFFFF', 2)}\n`).join(''))
-  const width = /stroke-width="([^"]+)"/.exec(symbolBody(source, 'colour').body)[1]
-  const paths = colour.map((p) => `        ${strokePath(p.d, kind === 'monochrome' ? '#FFFFFFFF' : argb(p.stroke), width)}\n`).join('')
+  const mono = symbolStrokes(source, 'mono')
+  if (kind === 'notification') return vector(24, 24, mono.map((p) => `    ${strokePath(p.d, '#FFFFFFFF', 2)}\n`).join(''))
+  const width = /stroke-width="([^"]+)"/.exec(symbolBody(source, 'mono').body)[1]
+  const fallback = ['#0369A1', '#14B8A6']
+  const paths = mono.map((p, index) => `        ${strokePath(p.d, kind === 'monochrome' ? '#FFFFFFFF' : argb(p.stroke ?? fallback[index] ?? fallback[0]), width)}\n`).join('')
   if (kind !== 'foreground' && kind !== 'monochrome') throw new Error(`unknown Android icon "${kind}"`)
   return vector(108, 108, `    <group android:translateX="21" android:translateY="21" android:scaleX="2.75" android:scaleY="2.75">\n${paths}    </group>\n`)
 }

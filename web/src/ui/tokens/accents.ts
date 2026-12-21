@@ -1,7 +1,7 @@
 // The accent themes (OpenSpec change theming, design D6): the one ordered list the
 // settings panel, the preference reader, the bar colour and the tests use. The
 // values live in index.css ([data-accent="…"] blocks); theme.test.ts keeps the two
-// in step. Coral is the TodoGarden default. Emerald remains available as an
+// in step. Coral is the Listflow default. Emerald remains available as an
 // appearance option, and no accent is named red so it is not confused with
 // priority 1 or danger.
 export const ACCENTS = [

@@ -1,8 +1,8 @@
 {
   "opentodoTheme": 1,
   "id": "opentodo-dark",
-  "name": "TodoGarden Dark",
-  "author": "TodoGarden contributors",
+  "name": "Listflow Dark",
+  "author": "Listflow contributors",
   "licence": "AGPL-3.0-only",
   "source": "web/src/index.css",
   "kind": "dark",

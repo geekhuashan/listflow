@@ -41,6 +41,6 @@
       "hue-red": "#ff5555",
       "hue-slate": "#6272a4"
     },
-    "text": "Dracula by Dracula Theme, mapped onto TodoGarden's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (lime, teal, blue, indigo) use TodoGarden's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
+    "text": "Dracula by Dracula Theme, mapped onto Listflow's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (lime, teal, blue, indigo) use Listflow's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
   }
 }

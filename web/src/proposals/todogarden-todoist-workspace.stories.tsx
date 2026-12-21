@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { BrandMark, Button, Icon, IconButton, type IconName } from '../ui'
 
 const meta: Meta = {
-  title: 'Proposals/TodoGarden Todoist workspace',
+  title: 'Proposals/Listflow Todoist workspace',
   tags: ['no-visual'],
 }
 export default meta
@@ -12,7 +12,7 @@ type Task = { id: string; title: string; date?: string; project?: string; label?
 
 const TASKS: Task[] = [
   { id: '1', title: 'Prepare the weekly family plan', date: 'Today', project: 'Personal', label: 'planning', priority: 1 },
-  { id: '2', title: 'Review the TodoGarden API checklist', date: 'Today', project: 'TodoGarden', priority: 2 },
+  { id: '2', title: 'Review the Listflow API checklist', date: 'Today', project: 'Listflow', priority: 2 },
   { id: '3', title: 'Pick up groceries for dinner', date: 'Tomorrow', project: 'Home', label: 'errands' },
 ]
 
@@ -57,7 +57,7 @@ function Workspace({ phone = false, dark = false }: { phone?: boolean; dark?: bo
   const toggle = (id: string) => setDone((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
   return <div data-theme={dark ? 'dark' : 'light'} className={`flex min-h-[680px] overflow-hidden bg-canvas text-default ${compact ? 'w-[390px] rounded-[28px]' : 'w-full rounded-surface border border-default'}`}>
     {!compact && <aside className="w-64 shrink-0 border-e border-default bg-sidebar p-4">
-      <div className="mb-5 flex items-center gap-2 px-2 text-strong"><BrandMark size={24} /><span className="font-semibold">TodoGarden</span></div>
+      <div className="mb-5 flex items-center gap-2 px-2 text-strong"><BrandMark size={24} /><span className="font-semibold">Listflow</span></div>
       <Button variant="primary" icon="plus" className="mb-4 w-full justify-center">Add task</Button>
       <nav className="space-y-0.5" aria-label="Primary navigation">
         <SidebarLink icon="inbox" count={4}>Inbox</SidebarLink>
@@ -66,7 +66,7 @@ function Workspace({ phone = false, dark = false }: { phone?: boolean; dark?: bo
         <SidebarLink icon="search">Search</SidebarLink>
       </nav>
       <div className="mt-7 px-2 text-hint font-semibold uppercase tracking-wide text-faint">Projects</div>
-      <nav className="mt-1 space-y-0.5"><SidebarLink icon="folder">TodoGarden</SidebarLink><SidebarLink icon="folder">Personal</SidebarLink><SidebarLink icon="folder">Home</SidebarLink></nav>
+      <nav className="mt-1 space-y-0.5"><SidebarLink icon="folder">Listflow</SidebarLink><SidebarLink icon="folder">Personal</SidebarLink><SidebarLink icon="folder">Home</SidebarLink></nav>
       <div className="mt-7 px-2 text-hint font-semibold uppercase tracking-wide text-faint">Labels</div>
       <nav className="mt-1 space-y-0.5"><SidebarLink icon="tag">planning</SidebarLink><SidebarLink icon="tag">errands</SidebarLink></nav>
     </aside>}

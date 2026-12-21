@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The brand source and its components (OpenSpec change sidebar-v2, design D2, D3).
+// The brand source and its components (OpenSpec change listflow-brand, design D2, D3).
 import { describe, expect, it } from 'vitest'
 import source from './brand.svg?raw'
 import { BrandMark, BrandWordmark, brandSymbol } from './Brand'
@@ -16,34 +16,31 @@ describe('brand.svg', () => {
     expect([...doc.querySelectorAll('symbol')].map((s) => s.id)).toEqual(['mono', 'colour'])
     expect(doc.querySelector('text')).toBeNull()
     expect(brandSymbol(source, 'mono').viewBox).toBe('0 0 24 24')
-    expect(brandSymbol(source, 'colour').viewBox).toBe('0 0 64 64')
+    expect(brandSymbol(source, 'colour').viewBox).toBe('0 0 256 256')
   })
 
-  // The task-list mark (OpenSpec change todogarden-todoist-1-1, design D5).
-  const LIST = 'M6 3.5h12a2.5 2.5 0 0 1 2.5 2.5v12a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5ZM6.2 5.9H9v2.8H6.2zM10.7 7.3h6.7M6.5 10.6h2.6v2.6H6.5zM10.5 11.9h6.9M6.5 15h2.6v2.6H6.5zM10.5 16.3h6.9'
-  const CHECK = 'm6.75 7.3 .8 .8 2 -2.2'
   const paths = (id: 'mono' | 'colour') => {
     const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${brandSymbol(source, id).body}</svg>`, 'image/svg+xml')
     return [...doc.querySelectorAll('path')]
   }
 
-  it('draws the mono task list in the text colour and the check in the accent', () => {
+  it('draws the compact task flow in two branded strokes', () => {
     const { body } = brandSymbol(source, 'mono')
-    expect(body).toContain('stroke-width="1.8"')
-    const [tray, tick] = paths('mono')
-    expect(tray.getAttribute('d')).toBe(LIST)
-    expect(tray.getAttribute('stroke')).toBe('currentColor')
-    expect(tick.getAttribute('d')).toBe(CHECK)
-    expect(tick.getAttribute('style')).toContain('var(--ot-accent-text')
+    expect(body).toContain('stroke-width="1.6"')
+    const [rows, completion] = paths('mono')
+    expect(rows.getAttribute('stroke')).toBe('currentColor')
+    expect(rows.getAttribute('d')).toContain('M3.8 6.1h10.5')
+    expect(completion.getAttribute('d')).toContain('M18.4 13.8a4.2 4.2')
+    expect(completion.getAttribute('style')).toContain('#14B8A6')
   })
 
-  it('draws the colour mark as a white task list and a coral check, centred on the slate square', () => {
+  it('draws the full colour mark as blue rows flowing into a teal completion mark', () => {
     const { body } = brandSymbol(source, 'colour')
-    expect(body).toContain('fill="#111827"')
-    expect(body).toContain('transform="translate(8 8) scale(2)"')
-    const [tray, tick] = paths('colour')
-    expect([tray.getAttribute('d'), tray.getAttribute('stroke')]).toEqual([LIST, '#ffffff'])
-    expect([tick.getAttribute('d'), tick.getAttribute('stroke')]).toEqual([CHECK, '#e76750'])
+    expect(body).toContain('fill="#E0F2FE"')
+    expect(body).toContain('stroke="#0369A1"')
+    expect(body).toContain('stroke="#14B8A6"')
+    expect(body).toContain('<circle cx="184" cy="190" r="34" fill="#0369A1"/>')
+    expect(paths('colour').at(-1)?.getAttribute('stroke')).toBe('#FFFFFF')
   })
 })
 
@@ -57,17 +54,17 @@ describe('BrandMark', () => {
   })
 
   it('is named by its title', async () => {
-    const { container } = await render(<BrandMark title="TodoGarden" variant="colour" size={32} />)
+    const { container } = await render(<BrandMark title="Listflow" variant="colour" size={32} />)
     const svg = container.querySelector('svg[role="img"]')!
-    expect(svg.getAttribute('aria-label')).toBe('TodoGarden')
+    expect(svg.getAttribute('aria-label')).toBe('Listflow')
     expect(svg.getAttribute('data-brand-mark')).toBe('colour')
   })
 })
 
 describe('BrandWordmark', () => {
-  it('is the text TodoGarden in the strong tone', async () => {
+  it('is the text Listflow in the strong tone', async () => {
     const { container } = await render(<BrandWordmark />)
-    expect(container.textContent).toBe('TodoGarden')
+    expect(container.textContent).toBe('Listflow')
     expect(container.firstElementChild!.className).toContain('text-strong')
   })
 })

@@ -47,6 +47,6 @@
       "hue-pink": "#b48ead",
       "hue-slate": "#4c566a"
     },
-    "text": "Nord by Sven Greb, mapped onto TodoGarden's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (green, indigo, violet) use TodoGarden's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
+    "text": "Nord by Sven Greb, mapped onto Listflow's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (green, indigo, violet) use Listflow's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
   }
 }

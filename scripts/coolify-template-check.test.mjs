@@ -57,7 +57,8 @@ test('upstream copy must be identical', () => {
 
 test('logo rules', () => {
   assert.deepEqual(checkLogo(base.logo), [])
-  has(checkLogo(base.logo.replace('viewBox="0 0 64 64"', 'viewBox="0 0 64 32"')), /square viewBox/)
+  const nonSquareLogo = base.logo.replace(/viewBox="0 0 (\d+(?:\.\d+)?) \1"/, 'viewBox="0 0 256 128"')
+  has(checkLogo(nonSquareLogo), /square viewBox/)
   has(checkLogo(base.logo.replace('<rect', '<image href="https://example.com/x.png"/><rect')), /external references/)
 })
 

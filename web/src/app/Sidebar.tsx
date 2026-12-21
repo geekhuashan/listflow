@@ -138,7 +138,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
     <div className="flex h-full flex-col" data-sidebar-collapsed={collapsed || undefined}>
       <div className={`shrink-0 pt-[max(0.75rem,var(--safe-top))] ${collapsed ? 'px-1.5' : 'px-3'}`}>
         <button type="button" onClick={() => navigateFromSidebar({ view: 'inbox' })} data-product-brand
-          aria-label={t('TodoGarden home')}
+          aria-label={t('Listflow home')}
           className={`mb-2 flex min-h-8 items-center gap-2 rounded-control text-start transition-colors duration-(--duration-ui) hover:bg-hover focus-visible:bg-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${collapsed ? 'justify-center px-1.5' : 'px-2'}`}>
           <BrandMark size={20} />
           {!collapsed && <BrandWordmark className="text-body" />}

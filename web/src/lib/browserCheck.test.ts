@@ -29,14 +29,14 @@ describe('browser-check.js', () => {
     expect(note?.getAttribute('role')).toBe('alert')
     expect(note?.textContent).toContain('111')
     expect(note?.textContent).toContain('Chrome 83.0.4103.106')
-    expect(note?.querySelector('h1')?.textContent).toBe('此浏览器版本过旧，无法运行 TodoGarden')
+    expect(note?.querySelector('h1')?.textContent).toBe('此浏览器版本过旧，无法运行 Listflow')
   })
 
   it('reads right to left in Arabic (arabic-rtl)', () => {
     const note = run(false, 'ar-EG', 'Mozilla/5.0 Chrome/90.0.4430.0')
     expect(note?.getAttribute('dir')).toBe('rtl')
     expect(note?.getAttribute('lang')).toBe('ar')
-    expect(note?.querySelector('h1')?.textContent).toBe('هذا المتصفح أقدم من أن يشغّل TodoGarden')
+    expect(note?.querySelector('h1')?.textContent).toBe('هذا المتصفح أقدم من أن يشغّل Listflow')
     expect(note?.textContent).toContain('Chrome 90.0.4430.0')
   })
 
@@ -44,6 +44,6 @@ describe('browser-check.js', () => {
     run(false, 'sv-SE', 'Mozilla/5.0 Firefox/91.0')
     new Function(script)()
     expect(document.querySelectorAll('[data-browser-too-old]')).toHaveLength(1)
-    expect(document.querySelector('h1')?.textContent).toBe('This browser is too old for TodoGarden')
+    expect(document.querySelector('h1')?.textContent).toBe('This browser is too old for Listflow')
   })
 })

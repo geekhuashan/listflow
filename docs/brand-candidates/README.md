@@ -1,6 +1,16 @@
+---
+title: Logo and name candidates
+summary: "Preview the five task-app names and logo directions used to choose the Listflow identity."
+audience: developer
+section: About
+specs: []
+screens: []
+order: 999
+---
+
 # Logo and name candidates
 
-These files are previews only. The active TodoGarden source remains `web/src/ui/icons/brand.svg`. Choose one candidate before changing the formal web, PWA, iPhone, Android, extension, deployment and brand-kit assets.
+These files are previews only. The active Listflow source remains `web/src/ui/icons/brand.svg`. Choose one candidate before changing the formal web, PWA, iPhone, Android, extension, deployment and brand-kit assets.
 
 | # | Name | Chinese cue | Direction |
 |---:|---|---|---|

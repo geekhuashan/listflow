@@ -24,6 +24,8 @@
       "description": "The address people open, for example https://todo.example.com. Needed behind a reverse proxy for passkeys, secure cookies and links in emails. Include the port if there is one. Leave empty when you open OpenTodo by the server's address." },
     { "name": "OPENTODO_SETUP_TOKEN", "default": "", "essential": true, "secret": true, "platformDefault": true,
       "description": "Optional, at least 16 characters. When set, creating the first (owner) account asks for this token, so a server reachable from the internet cannot be claimed by a stranger." },
+    { "name": "OPENTODO_SETUP_CODE", "default": "off", "platformDefault": true,
+      "description": "required asks for the setup token when creating the first owner; off leaves first-owner creation without that extra code." },
     { "name": "OPENTODO_ALLOW_SIGNUP", "default": "false", "essential": true,
       "description": "true lets anyone who can reach the server create an account. Otherwise the owner invites people." },
     { "name": "OPENTODO_TRUSTED_PROXIES", "default": "", "essential": true,

@@ -4,8 +4,8 @@
   "$schema": "https://raw.githubusercontent.com/OpenTodoApp/OpenTodo/main/docs/themes/opentodo-theme.schema.json",
   "opentodoTheme": 1, // Keep 1.
   "id": "opentodo-dark", // An id.
-  "name": "TodoGarden Dark", // A name.
-  "author": "TodoGarden contributors", // You.
+  "name": "Listflow Dark", // A name.
+  "author": "Listflow contributors", // You.
   "licence": "AGPL-3.0-only", // SPDX.
   "source": "web/src/index.css", // Text.
   "kind": "dark", // light or dark.

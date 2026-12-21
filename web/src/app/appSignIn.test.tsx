@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The TodoGarden app's sign-in (OpenSpec change app-sign-in):
+// The Listflow app's sign-in (OpenSpec change app-sign-in):
 // the confirmation names the device and only Confirm asks for a code; the
 // signed-in apps are listed with the sessions and can be signed out.
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -27,7 +27,7 @@ describe('AppSignIn', () => {
     const { unmount } = await render(<AppSignIn query={query} onDone={() => {}} />)
     const dialog = () => document.querySelector<HTMLElement>('[data-testid="app-sign-in"]')
     await waitFor(() => dialog() !== null, 'the confirmation')
-    expect(dialog()!.textContent).toContain('Sign in to the TodoGarden app on iPhone?')
+    expect(dialog()!.textContent).toContain('Sign in to the Listflow app on iPhone?')
     expect(posts).toEqual([])
     await click(button('Sign in'))
     await waitFor(() => assign.mock.calls.length === 1, 'the redirect')
@@ -91,14 +91,14 @@ describe('AppSessions', () => {
     const { unmount } = await render(<AppSessions load={load} revoke={revoke} now={now} />)
     const rows = () => document.querySelector<HTMLElement>('[data-testid="app-sessions"]')
     await waitFor(() => rows() !== null, 'the rows')
-    expect(rows()!.textContent).toContain('TodoGarden app · iPhone')
+    expect(rows()!.textContent).toContain('Listflow app · iPhone')
     expect(rows()!.textContent).toContain('Used ')
-    await click(document.querySelector<HTMLElement>('[aria-label="Actions for TodoGarden app · iPhone"]')!)
+    await click(document.querySelector<HTMLElement>('[aria-label="Actions for Listflow app · iPhone"]')!)
     await waitFor(() => !!button('Sign out'), 'the menu')
     await click(button('Sign out'))
     await waitFor(() => !rows()!.textContent!.includes('iPhone'), 'the row removed')
     expect(revoke).toHaveBeenCalledWith('g1')
-    expect(rows()!.textContent).toContain('TodoGarden app')
+    expect(rows()!.textContent).toContain('Listflow app')
     await unmount()
   })
 

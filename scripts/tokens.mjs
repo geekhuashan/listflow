@@ -49,7 +49,7 @@ ${lines(darkAttr, '  ')}
 // ---------------------------------------------------------------------------------------
 // The native kit's static tokens (native-kit D1): spacing, radii, the type scale, row
 // heights, the hit target, durations and easing curves read from index.css, and the
-// fallback colour roles (TodoGarden Light and Dark) from web/src/lib/theme/reference.json,
+// fallback colour roles (Listflow Light and Dark) from web/src/lib/theme/reference.json,
 // which themes-sync generates from the same stylesheet. `make tokens-native` writes
 // Tokens.kt and Tokens.swift; `--check` fails when they are stale.
 
@@ -198,7 +198,7 @@ ${Object.entries(t.ease).map(([k, c]) => `        val ${constant(k)} = Curve(${c
     }
 }
 
-/** The fallback theme (TodoGarden Light and Dark) by role, as ARGB: what a role reads before the web app sends a theme, and when a theme lacks it. */
+/** The fallback theme (Listflow Light and Dark) by role, as ARGB: what a role reads before the web app sends a theme, and when a theme lacks it. */
 object FallbackRoles {
     val LIGHT: Map<String, Long> = mapOf(
 ${roles(t.light)}
@@ -257,7 +257,7 @@ ${Object.entries(t.ease).map(([k, c]) => `        static let ${camel(k)} = Curve
     }
 }
 
-/// The fallback theme (TodoGarden Light and Dark) by role, as RGBA: what a role reads before the web app sends a theme, and when a theme lacks it.
+/// The fallback theme (Listflow Light and Dark) by role, as RGBA: what a role reads before the web app sends a theme, and when a theme lacks it.
 enum FallbackRoles {
     static let light: [String: UInt32] = [
 ${roles(t.light)}

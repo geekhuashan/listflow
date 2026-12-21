@@ -913,8 +913,8 @@ test("F-Droid's Fastlane listing has the six languages within F-Droid's limits",
       const t = text(f)
       assert.ok(t.length > 0 && [...t].length <= limit, `${locale}/${f}: 1 to ${limit} characters, has ${[...t].length}`)
     }
-    assert.equal(text('title.txt'), 'TodoGarden', locale)
-    assert.match(text('full_description.txt'), /TodoGarden/, `${locale}: the description says it needs a TodoGarden server`)
+    assert.equal(text('title.txt'), 'Listflow', locale)
+    assert.match(text('full_description.txt'), /Listflow/, `${locale}: the description says it needs a Listflow server`)
   }
   const images = `${FASTLANE}/en-US/images`
   assert.deepEqual(pngSize(`${images}/icon.png`), [512, 512])

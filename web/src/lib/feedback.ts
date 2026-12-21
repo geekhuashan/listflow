@@ -30,7 +30,7 @@ export interface FeedbackContext {
  * from what the person wrote, whatever their language.
  */
 export function contextBlock(c: FeedbackContext): string {
-  return ['--', `TodoGarden ${c.version ?? 'unknown'}`, `Page: ${c.page}`, `Browser: ${c.browser}`, `Language: ${c.language}`, `Offline: ${c.offline ? 'yes' : 'no'}`].join('\n')
+  return ['--', `Listflow ${c.version ?? 'unknown'}`, `Page: ${c.page}`, `Browser: ${c.browser}`, `Language: ${c.language}`, `Offline: ${c.offline ? 'yes' : 'no'}`].join('\n')
 }
 
 /** The box at open: the caret sits on an empty first line, the context block follows a blank line. */
@@ -43,7 +43,7 @@ export function browserName(userAgent: string): string {
   return userAgent.trim().slice(0, BROWSER_LIMIT)
 }
 
-const CONTEXT_LINE = /^(--$|TodoGarden (\S+)$|Page: |Browser: |Language: |Offline: )/
+const CONTEXT_LINE = /^(--$|Listflow (\S+)$|Page: |Browser: |Language: |Offline: )/
 
 /** The first line the person wrote (context lines skipped), cut to 80 characters; "Hello" when there is none. */
 export function titleFor(text: string): string {

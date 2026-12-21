@@ -261,7 +261,7 @@ const PAGE_LEADS: Readonly<Record<string, string>> = {
   'capture/quick-add': msg('How quick add reads what you type, and where new tasks go.'),
   'people/users': msg('Accounts and pending invitations.'),
   'people/access-policies': msg('Rules for signing in and inviting people that apply to every account.'),
-  'ai/assistant': msg('The assistant inside TodoGarden: its provider, your consent and what it may do.'),
+  'ai/assistant': msg('The assistant inside Listflow: its provider, your consent and what it may do.'),
   'integrations/tokens': msg('Keys that let scripts and the command-line tool act as you. Each one can be revoked at any time.'),
   'server/backups': msg('Copies of the whole server, where they go, and how to restore one.'),
   'appearance/layout': msg('The sidebar you navigate with, and how a task opens.'),
@@ -406,7 +406,7 @@ export function SettingsList({
         </a>
       ) : (
         <p className="text-meta text-faint">
-          {t('TodoGarden is free software (AGPL-3.0). No telemetry, no tracking, no subscription.')}<a className="ms-1 underline" href="https://github.com/OpenTodoApp/TodoGarden" target="_blank" rel="noreferrer">{t('Source code')}</a>
+          {t('Listflow is free software (AGPL-3.0). No telemetry, no tracking, no subscription.')}<a className="ms-1 underline" href="https://github.com/OpenTodoApp/Listflow" target="_blank" rel="noreferrer">{t('Source code')}</a>
           {' · '}<a className="underline" href={routePath({ view: 'settings', section: 'about' })} data-settings-link="about" onClick={(e) => followLink(e, { view: 'settings', section: 'about' })}>{t('About and support')}</a>{newsDot && <NewsDot />}
         </p>
       )}

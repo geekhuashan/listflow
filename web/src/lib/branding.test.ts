@@ -6,8 +6,8 @@ import { watchPageBranding } from './pageBranding'
 describe('branding store', () => {
   beforeEach(() => setBranding(undefined))
 
-  it('defaults to OpenTodo without a logo', () => {
-    expect(instanceName()).toBe('TodoGarden')
+  it('defaults to Listflow without a logo', () => {
+    expect(instanceName()).toBe('Listflow')
     expect(logoUrl(32)).toBeUndefined()
     expect(getBranding()).toEqual({ name: '', logoVersion: 0 })
   })
@@ -18,7 +18,7 @@ describe('branding store', () => {
     expect(logoUrl(192)).toBe('/branding/logo-192.png?v=3')
     // Absent on an older server: back to the default.
     setBranding(undefined)
-    expect(instanceName()).toBe('TodoGarden')
+    expect(instanceName()).toBe('Listflow')
   })
 })
 
@@ -26,8 +26,8 @@ describe('the page brands itself (signed-web-app D7)', () => {
   beforeEach(() => setBranding(undefined))
 
   function page(): Document {
-    const doc = document.implementation.createHTMLDocument('TodoGarden')
-    doc.head.innerHTML = '<meta name="description" content="TodoGarden: your tasks."><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'
+    const doc = document.implementation.createHTMLDocument('Listflow')
+    doc.head.innerHTML = '<meta name="description" content="Listflow: your tasks."><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'
     return doc
   }
 
@@ -44,7 +44,7 @@ describe('the page brands itself (signed-web-app D7)', () => {
     setBranding(undefined)
     expect(doc.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe('/favicon.svg')
     expect(doc.querySelector('link[rel="icon"]')?.getAttribute('type')).toBe('image/svg+xml')
-    expect(doc.querySelector('meta[name="description"]')?.getAttribute('content')).toBe('TodoGarden: your tasks.')
+    expect(doc.querySelector('meta[name="description"]')?.getAttribute('content')).toBe('Listflow: your tasks.')
     stop()
   })
 })

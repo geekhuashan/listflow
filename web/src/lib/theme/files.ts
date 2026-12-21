@@ -59,8 +59,8 @@ export function describeThemeError(code: ThemeError | 'size-file', path: string)
     case 'json': return t('The file is not valid JSON.')
     case 'size': return t('The theme is larger than 16 KB.')
     case 'size-file': return t('The file is larger than 64 KB.')
-    case 'version': return t('The file is not an TodoGarden theme.')
-    case 'newer': return t('The theme was made with a newer version of TodoGarden.')
+    case 'version': return t('The file is not a Listflow theme.')
+    case 'newer': return t('The theme was made with a newer version of Listflow.')
     case 'colour': case 'bar': return t('{key} is not a colour.', { key })
     case 'alpha': return t('{key} cannot be transparent.', { key })
     case 'gamut': return t('{key} is outside the colours a screen can show.', { key })
@@ -119,7 +119,7 @@ export function withoutFileKeys(doc: ThemeDocument): ThemeDocument {
 /** Why a theme link cannot be read, in words (theme-links "Theme link format"). */
 export function describeLinkError(r: Extract<ThemeLinkResult, { ok: false }>): string {
   switch (r.code) {
-    case 'version': return t('This theme link needs a newer version of TodoGarden.')
+    case 'version': return t('This theme link needs a newer version of Listflow.')
     case 'incomplete': return t('The theme link is incomplete. Copy it again.')
     case 'too-large': return t('The theme link is too large.')
     case 'kinds': return t('A theme link holds one theme, or one light and one dark theme.')

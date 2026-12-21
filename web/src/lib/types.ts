@@ -1532,13 +1532,13 @@ export interface CalendarEvent {
   free: boolean
   /** The version to send with a change: events of connected calendars only (calendar-event-edits). */
   rev?: string
-  /** Whether TodoGarden may change or delete the event, and why not; absent for subscribed calendars. */
+  /** Whether Listflow may change or delete the event, and why not; absent for subscribed calendars. */
   access?: CalendarEventAccess
   /** An assistant's change the user can still undo. */
   changedBy?: { kind: 'assistant'; name: string }
 }
 
-/** What TodoGarden may do with an event of a connected calendar (calendar-event-edits D3). */
+/** What Listflow may do with an event of a connected calendar (calendar-event-edits D3). */
 export interface CalendarEventAccess {
   update: boolean
   delete: boolean
@@ -1664,7 +1664,7 @@ export interface CalendarConnection {
   event_count: number
   created_at: number
   updated_at: number
-  /** "Edit events in TodoGarden" and "Let assistants edit events"; absent from older servers: off. */
+  /** "Edit events in Listflow" and "Let assistants edit events"; absent from older servers: off. */
   edit_events?: boolean
   assistant_edits?: boolean
 }
@@ -1702,7 +1702,7 @@ export interface CalendarConnectionPatch {
   project_calendars?: Record<string, string>
   /** Sets calendars' colours by URL, "#rrggbb" or "" for the provider's again (GitHub issue #2180). */
   calendar_colors?: Record<string, string>
-  /** "Edit events in TodoGarden" and "Let assistants edit events" (calendar-event-edits D12). */
+  /** "Edit events in Listflow" and "Let assistants edit events" (calendar-event-edits D12). */
   edit_events?: boolean
   assistant_edits?: boolean
 }

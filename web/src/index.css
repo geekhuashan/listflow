@@ -183,7 +183,7 @@
 }
 
 :root, [data-theme="light"] {
-  /* TodoGarden light workspace: warm canvas, quiet surface and ink text. */
+  /* Listflow light workspace: warm canvas, quiet surface and ink text. */
   --ot-canvas: oklch(0.977 0.008 80);
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
@@ -381,7 +381,7 @@
   }
 }
 :root[data-theme="dark"], [data-theme="dark"] {
-  /* TodoGarden dark workspace: deep warm surfaces with coral accents. */
+  /* Listflow dark workspace: deep warm surfaces with coral accents. */
   --ot-canvas: oklch(0.18 0.012 65);
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
@@ -900,7 +900,7 @@ body {
 .quick-add-surface:has(:disabled) { @apply opacity-60; }
 html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply border-default; }
 
-/* TodoGarden's task-list rhythm follows Todoist's quiet, separated rows. The title
+/* Listflow's task-list rhythm follows Todoist's quiet, separated rows. The title
    remains the strongest element and the divider only appears on ordinary list rows. */
 li[data-task-id][data-row-shape="row"] { border-bottom: 1px solid var(--ot-border-soft); }
 li[data-task-id][data-row-shape="row"]:last-child { border-bottom-color: transparent; }
@@ -1596,9 +1596,13 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
   min-height: 2.5rem;
   padding-inline: 0;
 }
-.todoist-inline-add .quick-add-surface:hover,
 .todoist-inline-add .quick-add-surface:focus-within {
   background: var(--ot-hover);
+}
+@media (hover: hover) {
+  .todoist-inline-add .quick-add-surface:hover {
+    background: var(--ot-hover);
+  }
 }
 @container list-room (width >= 100rem) {
   .page-frame[data-page-read] { max-width: 64rem; }

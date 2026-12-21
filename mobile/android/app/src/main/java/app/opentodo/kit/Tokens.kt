@@ -58,7 +58,7 @@ object Tokens {
     }
 }
 
-/** The fallback theme (TodoGarden Light and Dark) by role, as ARGB: what a role reads before the web app sends a theme, and when a theme lacks it. */
+/** The fallback theme (Listflow Light and Dark) by role, as ARGB: what a role reads before the web app sends a theme, and when a theme lacks it. */
 object FallbackRoles {
     val LIGHT: Map<String, Long> = mapOf(
         "canvas" to 0xFFFAF7F2L,

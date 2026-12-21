@@ -64,7 +64,7 @@ enum Tokens {
     }
 }
 
-/// The fallback theme (TodoGarden Light and Dark) by role, as RGBA: what a role reads before the web app sends a theme, and when a theme lacks it.
+/// The fallback theme (Listflow Light and Dark) by role, as RGBA: what a role reads before the web app sends a theme, and when a theme lacks it.
 enum FallbackRoles {
     static let light: [String: UInt32] = [
         "canvas": 0xFAF7F2FF,

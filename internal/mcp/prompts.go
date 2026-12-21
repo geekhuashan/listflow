@@ -61,7 +61,7 @@ func (s *Server) getPrompt(params json.RawMessage) (any, error) {
 		return nil, invalidParams("unknown prompt: " + p.Name)
 	}
 	var b strings.Builder
-	b.WriteString("Run the TodoGarden skill \"" + sk.Name + "\" with the TodoGarden tools of this server.\n\n")
+	b.WriteString("Run the Listflow skill \"" + sk.Name + "\" with the Listflow tools of this server.\n\n")
 	b.WriteString(sk.Instructions)
 	b.WriteString("\n")
 	if sk.ID == "plan-week" || sk.ID == "find-slot" {

@@ -16,5 +16,5 @@
 ## 3. Verification
 
 - [x] 3.1 Run `node --test scripts/brand-icons.test.mjs`.
-- [ ] 3.2 Run the Web build and the full repository checks.
-- [ ] 3.3 Review the generated mark and lockups in light and dark Web contexts.
+- [x] 3.2 Run the Web build and the full repository checks.
+- [x] 3.3 Review the generated mark and lockups in light and dark Web contexts.

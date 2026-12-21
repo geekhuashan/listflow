@@ -49,6 +49,8 @@ const PATCH_RELEASE_FILES = [
   'deploy/easypanel/README.md',
   'deploy/easypanel/meta.yaml',
   'deploy/easypanel/upstream/templates/opentodo/meta.yaml',
+  'deploy/fnos-local/.env.example',
+  'deploy/fnos-local/docker-compose.yml',
   'deploy/helm/opentodo/Chart.yaml',
   'deploy/homeassistant/upstream/opentodo/CHANGELOG.md',
   'deploy/homeassistant/upstream/opentodo/Dockerfile',

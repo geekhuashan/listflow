@@ -9,7 +9,6 @@ export const noop = () => {}
 
 /** Project colours as the stored hex values are. */
 export const GREEN = '#2f9e6b', BLUE = '#3b82c4'
-export const Dot = ({ c }: { c: string }) => <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: c }} />
 export const Hash = ({ c }: { c: string }) => <span aria-hidden className="shrink-0 font-semibold leading-none" style={{ color: c }}>#</span>
 
 export const more = <IconButton icon="ellipsis" label="More actions" onClick={noop} className="touch-target" />

@@ -1,8 +1,8 @@
 {
   "opentodoTheme": 1,
   "id": "opentodo-light",
-  "name": "TodoGarden Light",
-  "author": "TodoGarden contributors",
+  "name": "Listflow Light",
+  "author": "Listflow contributors",
   "licence": "AGPL-3.0-only",
   "source": "web/src/index.css",
   "kind": "light",

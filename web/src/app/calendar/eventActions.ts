@@ -80,7 +80,7 @@ export async function editEventWithUndo(ev: CalendarEvent, change: EventChange, 
     const label = 'delete' in change ? t('Deleted {title}', { title }) : t('Changed {title}', { title })
     showBulkToast(label, null, { ...('delete' in change ? { ttl: DELETE_DELAY_MS } : {}), action: { label: t('Undo'), run: () => void undo() } })
   } catch {
-    showActionToast(t('This event cannot be changed from TodoGarden'))
+    showActionToast(t('This event cannot be changed from Listflow'))
   }
 }
 

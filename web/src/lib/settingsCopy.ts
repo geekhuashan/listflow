@@ -442,7 +442,7 @@ export const SETTINGS_COPY = {
     },
     notices: {
       browser: msg('Location reminders fire only in the Android or iPhone app, with Location reminders on.'),
-      update: msg('Update the TodoGarden app on this phone to use location reminders here.'),
+      update: msg('Update the Listflow app on this phone to use location reminders here.'),
       play: msg('Location reminders come to the Google Play version later; the GitHub/F-Droid app has them.'),
     },
   },
@@ -507,7 +507,7 @@ export const SETTINGS_COPY = {
     description: msg('Add a task from the notification shade, in any app.'),
     learnMore: 'android-app',
     rows: { phone: { label: msg('On this phone') } },
-    notices: { denied: msg('Android refused notifications for TodoGarden. Allow them in Android\'s settings.') },
+    notices: { denied: msg('Android refused notifications for Listflow. Allow them in Android\'s settings.') },
   },
   // Default reminders (default-reminders D8): the synced user_prefs.reminder_default_*.
   'default-reminders': {
@@ -569,7 +569,7 @@ export const SETTINGS_COPY = {
     description: msg('Save pages and selected text from your browser as tasks.'),
     learnMore: 'settings/capture',
     rows: {
-      bookmarklet: { label: msg('Bookmarklet'), description: msg('Drag <strong>Add to TodoGarden</strong> to your bookmarks bar, then click it on any page.') },
+      bookmarklet: { label: msg('Bookmarklet'), description: msg('Drag <strong>Add to Listflow</strong> to your bookmarks bar, then click it on any page.') },
       extension: { label: msg('Browser extension'), description: msg('For Chromium and Firefox, in the repository under {path}.') },
       phone: { label: msg('On a phone'), description: msg("Install the app and use your phone's share menu.") },
     },
@@ -593,10 +593,10 @@ export const SETTINGS_COPY = {
 
   // Settings → About
   about: {
-    title: msg('About TodoGarden'),
+    title: msg('About Listflow'),
     icon: 'heart',
     description: {
-      version: msg('TodoGarden {version} · free and open source · no tracking, no telemetry.'),
+      version: msg('Listflow {version} · free and open source · no tracking, no telemetry.'),
       plain: msg('Free and open source · no tracking, no telemetry.'),
     },
     rows: {
@@ -604,7 +604,7 @@ export const SETTINGS_COPY = {
       docs: { label: msg('Documentation'), description: msg('The same guides on the website, with setup and self-hosting.') },
       website: { label: msg('Website'), description: msg('News, guides, comparisons and what is new in each release.') },
       feedback: { label: msg('Feedback and problems'), description: msg('Write it here. It opens as a GitHub issue or an email.'), keywords: ['feedback', 'issue', 'bug', 'problem', 'github', 'report'] },
-      community: { label: msg('Community'), description: msg('Questions, ideas and other people who use TodoGarden, on Discord.'), keywords: ['discord', 'community', 'chat', 'forum'] },
+      community: { label: msg('Community'), description: msg('Questions, ideas and other people who use Listflow, on Discord.'), keywords: ['discord', 'community', 'chat', 'forum'] },
       x: { label: msg('Follow on X'), description: msg('Releases and what is being built, on X.'), keywords: ['x', 'twitter', 'social'] },
       source: { label: msg('Source code'), description: msg('A star on GitHub helps other people find it.') },
       welcome: { label: msg('Welcome note'), description: msg('The thank-you shown the first time you opened this server.') },
@@ -622,7 +622,7 @@ export const SETTINGS_COPY = {
     },
   },
   'about-support': {
-    title: msg('Support TodoGarden'),
+    title: msg('Support Listflow'),
     icon: 'messages-square',
     description: msg('No paid plan: if it saves you a subscription, a coffee helps.'),
   },
@@ -936,7 +936,7 @@ export const SETTINGS_COPY = {
         label: msg('Attachments'),
         description: { on: msg('Files may be up to {bytes} each.'), off: msg('Adding files is turned off on this server.') },
       },
-      import: { label: msg('Import'), description: msg('An TodoGarden export, a CSV file or another app’s JSON export; open it with {kbd}.') },
+      import: { label: msg('Import'), description: msg('A Listflow export, a CSV file or another app’s JSON export; open it with {kbd}.') },
       sync: { label: msg('Sync') },
       backups: { label: msg('Backups') },
     },
@@ -1005,7 +1005,7 @@ export const SETTINGS_COPY = {
     description: msg('Your own name and logo in the tab, the app icon, the sign-in screen and the sidebar.'),
     learnMore: 'settings/branding',
     rows: {
-      name: { label: msg('Name'), description: msg('Shown in place of TodoGarden. Up to 40 characters; empty keeps TodoGarden.') },
+      name: { label: msg('Name'), description: msg('Shown in place of Listflow. Up to 40 characters; empty keeps Listflow.') },
       logo: { label: msg('Logo'), description: msg('A square PNG or JPEG of at least 192 pixels; the server renders every size.') },
       // The server's default theme and themes (theme-instance-default D4).
       defaultTheme: { label: msg('Default theme'), description: msg('People who never chose a theme see this one; their own choice always wins.') },
@@ -1070,7 +1070,7 @@ export const SETTINGS_COPY = {
   'server-archive': {
     title: msg('Download your data'),
     icon: 'upload',
-    description: msg('The whole server as one archive, to restore into your own TodoGarden server.'),
+    description: msg('The whole server as one archive, to restore into your own Listflow server.'),
     learnMore: 'settings/server',
     rows: { archive: { label: msg('Server archive'), description: msg('Keep it private: it holds every account’s sign-in data.') } },
     notices: { offline: msg('You are offline. The download needs a connection to the server.') },

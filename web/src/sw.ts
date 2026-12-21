@@ -73,7 +73,7 @@ async function trust(): Promise<TrustRecord | null> {
 const refusedPath = (t: TrustState): Response | null => (t.refuse ? new Response('', { status: 404 }) : null)
 
 async function tell(message: Record<string, unknown>): Promise<void> {
-  // An own-key build's refusal names that key instead of TodoGarden (design D11).
+  // An own-key build's refusal names that key instead of Listflow (design D11).
   const r = await trust()
   message = { ...message, ownKey: r ? await trustsOwnKey(r).catch(() => false) : false }
   for (const c of await self.clients.matchAll({ includeUncontrolled: true, type: 'window' })) c.postMessage({ type: 'opentodo-app', ...message })
@@ -145,7 +145,7 @@ self.addEventListener('message', (event) => {
 // (mcp-oauth): answered with the app shell, an authorize navigation showed the
 // app and the connection stopped without a code ever being issued. /mcp itself
 // is never a navigation, but a GET of it is the server's 405, not the app.
-// The TodoGarden app's sign-in (app-sign-in) is the same kind of address:
+// The Listflow app's sign-in (app-sign-in) is the same kind of address:
 // answered with the app shell, the sign-in sheet showed the web app instead of the
 // confirmation, in every browser that had opened the web app before.
 const SERVER_PAGES = [/^\/app\/sign-in$/]

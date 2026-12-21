@@ -45,6 +45,6 @@
       "faint": "#a0a1a7",
       "hue-slate": "#a0a1a7"
     },
-    "text": "One Light by GitHub Inc., mapped onto TodoGarden's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (lime, teal, indigo) use TodoGarden's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
+    "text": "One Light by GitHub Inc., mapped onto Listflow's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (lime, teal, indigo) use Listflow's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
   }
 }

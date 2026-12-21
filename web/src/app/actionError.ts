@@ -35,7 +35,7 @@ export function actionErrorMessage(err: unknown): string {
 
 /** Shows a failed action's message in the toast (and keeps it in the console). */
 export function reportActionError(err: unknown): void {
-  console.error('TodoGarden: an action failed', err)
+  console.error('Listflow: an action failed', err)
   showBulkToast(actionErrorMessage(err), null)
 }
 

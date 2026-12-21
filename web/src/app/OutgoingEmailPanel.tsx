@@ -167,7 +167,7 @@ export function OutgoingEmailView(p: OutgoingEmailViewProps) {
                   {t('Remove the saved password')}
                 </label>
               )}
-              <Field label={t('From address')} description={lockNote('from') ?? t('For example: TodoGarden <todo@example.com>. Your mail provider may require an address it owns.')}>
+              <Field label={t('From address')} description={lockNote('from') ?? t('For example: Listflow <todo@example.com>. Your mail provider may require an address it owns.')}>
                 <Input aria-label={t('From address')} value={d.from} readOnly={locked('from')} required onChange={(e) => p.onDraft({ ...d, from: e.target.value })} />
               </Field>
               {/* settings-foundation D8: Save and Discard are in the save bar once something changed. */}

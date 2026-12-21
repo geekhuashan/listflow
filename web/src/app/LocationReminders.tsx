@@ -1,6 +1,6 @@
 // Location reminders in the task panel (OpenSpec change location-reminders, design
 // D5): the "At a place" group of the reminder menu, the inline radius form and the
-// chip's words. A location reminder fires on a phone with the TodoGarden app and
+// chip's words. A location reminder fires on a phone with the Listflow app and
 // "Location reminders on this phone" on; everywhere else the chip says so.
 import { Icon, MenuGroup, MenuItem, Tooltip } from '../ui'
 import { t } from '../lib/i18n'

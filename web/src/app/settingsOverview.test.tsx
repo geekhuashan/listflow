@@ -88,7 +88,7 @@ describe('AI overview', () => {
     expect(row(r.container, 'apps')?.text).toBe('Off')
     expect(row(r.container, 'agents')?.text).toBe('None')
     const lines = [...r.container.querySelectorAll('[data-settings-subpage-line]')].map((l) => l.textContent)
-    expect(lines).toEqual(['Chat with AI inside TodoGarden', 'Let Claude, ChatGPT or another app use your tasks', 'Give an AI its own account to assign tasks to'])
+    expect(lines).toEqual(['Chat with AI inside Listflow', 'Let Claude, ChatGPT or another app use your tasks', 'Give an AI its own account to assign tasks to'])
   })
 
   it('AI apps read only until both change switches are on; agents count the ones not disabled', async () => {

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TodoGarden</string>
+    <string name="app_name">Listflow</string>
     <string name="setup_title">Sunucunuza bağlanın</string>
-    <string name="setup_intro">Tarayıcıda açtığınız TodoGarden sunucunuzun adresini girin.</string>
+    <string name="setup_intro">Tarayıcıda açtığınız Listflow sunucunuzun adresini girin.</string>
     <string name="setup_address_label">Sunucu adresi</string>
     <string name="setup_connect">Bağlan</string>
     <string name="setup_connect_anyway">Yine de bağlan</string>
@@ -11,9 +11,9 @@
     <string name="setup_needs_https">Bu adres güvenli bir bağlantı (https) gerektiriyor.</string>
     <string name="setup_insecure">Bu adres yerel ağınızda ve şifreli değil: aynı ağdaki diğer kişiler gönderdiklerinizi okuyabilir. Yine de bağlanmak için tekrar dokunun.</string>
     <string name="setup_home_only">Bu adres yalnızca ev ağınızda çalışır.</string>
-    <string name="setup_home_only_link">TodoGarden\'yu ev dışında kullanın</string>
+    <string name="setup_home_only_link">Listflow\'yu ev dışında kullanın</string>
     <string name="setup_no_network">Bağlantı yok. İlk başlangıç ağ gerektirir; bağlantı geri geldiğinde bu ekran yeniden dener.</string>
-    <string name="setup_not_opentodo">Bu adres bir TodoGarden sunucusu gibi yanıt vermiyor. Adresi kontrol edin.</string>
+    <string name="setup_not_opentodo">Bu adres bir Listflow sunucusu gibi yanıt vermiyor. Adresi kontrol edin.</string>
     <string name="setup_untrusted">Bu telefon sunucunun sertifikasına güvenmiyor. Sunucuyu yöneten kişiye danışın veya sertifika yetkilisini Android ayarlarından yükleyin.</string>
     <string name="setup_client_cert">Bu sunucu bir istemci sertifikası istiyor. Bu telefonda yüklü olanı seçin ya da önce Android ayarlarında Şifreleme ve kimlik bilgileri altında yükleyin.</string>
     <string name="setup_client_cert_refused">Sunucu bu sertifikayı kabul etmedi. Başka bir tane seçin.</string>
@@ -22,7 +22,7 @@
     <string name="retry">Tekrar dene</string>
     <string name="change_server">Sunucuyu değiştir</string>
     <string name="change_server_confirm">Bu işlem mevcut sunucunun verilerini bu telefondan kaldırır: çevrimdışı kopya, zamanlanmış hatırlatıcılar, widget verileri ve parmak izi kilidi. Henüz eşitlenmemiş değişiklikler kaybolur.</string>
-    <string name="error_offline">Sunucuya ulaşılamıyor ve TodoGarden bu telefonda daha önce açılmamış.</string>
+    <string name="error_offline">Sunucuya ulaşılamıyor ve Listflow bu telefonda daha önce açılmamış.</string>
     <string name="error_untrusted">Bu telefon sunucunun sertifikasına güvenmiyor.</string>
     <string name="error_client_cert">Sunucu bir istemci sertifikası istiyor ve hiçbiri seçilmedi. Birini seçmek için yeniden deneyin.</string>
     <string name="channel_reminders">Hatırlatıcılar</string>
@@ -38,7 +38,7 @@
     <string name="test_title">Bildirimler çalışıyor</string>
     <string name="test_text">Hatırlatıcılar bu şekilde görünecek.</string>
     <string name="biometric_enable_title">Parmak izi veya yüz ile kilidi aç</string>
-    <string name="biometric_unlock_title">TodoGarden kilidini aç</string>
+    <string name="biometric_unlock_title">Listflow kilidini aç</string>
     <string name="biometric_use_passphrase">Parola ifadesini kullan</string>
     <string name="widget_today">Bugün</string>
     <string name="widget_today_description">Bugünkü görevleriniz</string>
@@ -46,9 +46,9 @@
     <string name="widget_quick_add_label">Görev ekle</string>
     <string name="shortcut_voice_note">Sesli not</string>
     <string name="shortcut_voice_note_long">Yeni sesli not</string>
-    <string name="widget_quick_add_description">Görev eklemek için TodoGarden’yu açar</string>
+    <string name="widget_quick_add_description">Görev eklemek için Listflow’yu açar</string>
     <string name="widget_updated">Güncellendi: %1$s</string>
-    <string name="widget_open_app">Bu widget’ı doldurmak için TodoGarden’yu bir kez açın.</string>
+    <string name="widget_open_app">Bu widget’ı doldurmak için Listflow’yu bir kez açın.</string>
     <string name="widget_locked">Kilitli. Görevler: %1$d, geciken: %2$d</string>
     <string name="widget_empty">Bugün için başka görev kalmadı.</string>
     <string name="widget_ring_done">%1$d/%2$d bitti</string>
@@ -75,7 +75,7 @@
     <string name="widget_project_locked">Kilitli. Proje görevleri: %1$d</string>
     <string name="widget_project_pick">Bir proje seçin</string>
     <string name="widget_project_pick_label">Proje seç, şu an %1$s</string>
-    <string name="widget_project_unlock">Proje seçmek için TodoGarden’nun kilidini açın.</string>
+    <string name="widget_project_unlock">Proje seçmek için Listflow’nun kilidini açın.</string>
     <string name="widget_tomorrow">Yarın</string>
     <string name="widget_calendar">Takvim</string>
     <string name="widget_calendar_description">Görevi olan günleriyle ay</string>
@@ -89,11 +89,11 @@
     <string name="widget_subtasks_label">%2$d alt görevden %1$d tanesi tamamlandı</string>
     <string name="widget_priority">Öncelik %1$d</string>
     <string name="widget_overdue">Gecikmiş</string>
-    <string name="setup_old_webview">Bu telefonun Android System WebView sürümü eski (sürüm %1$s). TodoGarden’nun tam çalışması için uygulama mağazanızdan güncelleyin.</string>
+    <string name="setup_old_webview">Bu telefonun Android System WebView sürümü eski (sürüm %1$s). Listflow’nun tam çalışması için uygulama mağazanızdan güncelleyin.</string>
     <string name="site_bar_host">%1$s üzerinde oturum açılıyor</string>
-    <string name="site_bar_close">TodoGarden’ya dön</string>
+    <string name="site_bar_close">Listflow’ya dön</string>
     <string name="setup_login_wall">Bu sunucu bir giriş sayfasının arkasında. Buradan oturum açın; geçiş yaptığınızda uygulama hemen bağlanır.</string>
-    <string name="setup_web_page">Bu adres bir TodoGarden sunucusu gibi değil, bir web sayfasıyla yanıt veriyor. Sunucunuz bir giriş sayfasının arkasındaysa buradan oturum açın; değilse adresi kontrol edin.</string>
+    <string name="setup_web_page">Bu adres bir Listflow sunucusu gibi değil, bir web sayfasıyla yanıt veriyor. Sunucunuz bir giriş sayfasının arkasındaysa buradan oturum açın; değilse adresi kontrol edin.</string>
     <string name="setup_sign_in">Buradan oturum açın</string>
     <string name="error_sign_in">Sunucunuz bir giriş sayfasının arkasında ve oturum açma işlemi uygulamada devam etmedi. Buradan tekrar oturum açın.</string>
     <string name="save_failed">Dosya kaydedilemedi.</string>
@@ -131,5 +131,5 @@
     <string name="widget_menu_refresh">Yenile</string>
     <string name="widget_menu_refreshing">Widget yenileniyor…</string>
     <string name="widget_menu_configure">Widget ayarları</string>
-    <string name="widget_menu_open">TodoGarden’da aç</string>
+    <string name="widget_menu_open">Listflow’da aç</string>
 </resources>

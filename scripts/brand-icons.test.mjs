@@ -1,4 +1,4 @@
-// The brand rasters are current (OpenSpec change sidebar-v2, design D3): every
+// The brand rasters are current (OpenSpec change listflow-brand): every
 // output matches the stamp written by scripts/brand-icons.mjs, and the stamp was
 // written from today's brand.svg. Runs without a browser.
 import { test } from 'node:test'
@@ -35,7 +35,7 @@ test('the favicon is the colour symbol itself', () => {
 test('the maskable icon fills its square', () => {
   const svg = colourSvg(read(SOURCE).toString(), { full: true })
   assert.doesNotMatch(svg, / rx="/)
-  assert.match(colourSvg(read(SOURCE).toString()), / rx="14"/)
+  assert.match(colourSvg(read(SOURCE).toString()), / rx="58"/)
 })
 
 test('PNG outputs have the declared pixel size', () => {
@@ -68,7 +68,7 @@ test('the iOS app icon is the opaque colour mark at 1024 px', () => {
   const png = read(IOS_ICON)
   assert.equal(png[24], 8, 'bit depth')
   assert.equal(png[25], 2, 'colour type 2: RGB without alpha, as the App Store requires')
-  assert.deepEqual(firstPixel(png), [0x11, 0x18, 0x27], 'the corner is the slate square')
+  assert.deepEqual(firstPixel(png), [0xe0, 0xf2, 0xfe], 'the corner is the pale blue square')
 })
 
 test('the Android icons are written from the brand source', () => {
@@ -142,10 +142,10 @@ test('a PNG row with an unknown filter is refused, not zeroed', () => {
 // The brand kit (OpenSpec change brand-kit).
 const WORDMARK = 'web/src/ui/icons/wordmark.svg'
 
-test('the wordmark source is "TodoGarden" as one outlined path', () => {
+test('the wordmark source is "Listflow" as one outlined path', () => {
   assert.ok(existsSync(join(ROOT, WORDMARK)), `${WORDMARK} is missing`)
   const svg = read(WORDMARK).toString()
-  assert.match(svg, /viewBox="0 0 151.55 24"/)
+  assert.match(svg, /viewBox="0 0 94.71 24"/)
   assert.equal((svg.match(/<path /g) ?? []).length, 1)
   assert.doesNotMatch(svg, /<text/)
   assert.match(svg, /AGPL-3\.0/)
@@ -157,7 +157,7 @@ const KIT = [
   ...['mark-on-light', 'mark-on-dark', 'mark-black', 'mark-white', 'mark-colour', 'mark-colour-square', 'lockup-on-light', 'lockup-on-dark'].map((n) => `brand/svg/${n}.svg`),
   ...[16, 32, 48, 64, 128, 180, 192, 256, 512, 1024].map((s) => `brand/png/icon-${s}.png`),
   ...['on-light', 'on-dark', 'black', 'white'].flatMap((v) => [256, 512, 1024].map((s) => `brand/png/mark-${v}-${s}.png`)),
-  ...['on-light', 'on-dark'].flatMap((v) => [`brand/png/lockup-${v}-852x192.png`, `brand/png/lockup-${v}-1704x384.png`]),
+  ...['on-light', 'on-dark'].flatMap((v) => [`brand/png/lockup-${v}-611x192.png`, `brand/png/lockup-${v}-1222x384.png`]),
   'brand/png/avatar-512.png',
   'brand/png/github-social-preview-1280x640.png',
   'brand/png/og-default-1200x630.png',

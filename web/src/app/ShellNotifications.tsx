@@ -80,8 +80,8 @@ export function ShellNotifications() {
     setMessage(shown
       ? { kind: 'info', text: t('The app showed a test notification on this device.') }
       : { kind: 'error', text: ios
-        ? t('The app could not show a notification. Allow notifications for TodoGarden in the iPhone\'s Settings.')
-        : t('The app could not show a notification. Allow notifications for TodoGarden in Android\'s settings.') })
+        ? t('The app could not show a notification. Allow notifications for Listflow in the iPhone\'s Settings.')
+        : t('The app could not show a notification. Allow notifications for Listflow in Android\'s settings.') })
   })
   return <ShellNotificationsView state={state} busy={busy} message={message} ios={ios} push={push} onPush={(on) => void deliverByPush(on)} onAllowAlarms={has('alarm-settings') ? () => void openAlarmSettings() : undefined}
     onEnable={(on) => void enable(on)} onIncludeContent={(on) => void includeContent(on)} onTest={() => void test()} />
@@ -114,12 +114,12 @@ export function ShellNotificationsView({ state: s, busy, message, ios = false, p
             control={<Switch checked={s.enabled} disabled={busy} onChange={onEnable} label={t('Enable notifications on this device')} hideLabel />} />
           {s.permission === 'denied' && (
             <Notice tone="warning">{ios
-              ? t('Notifications are not allowed for TodoGarden. Allow them in the iPhone\'s Settings (Notifications → TodoGarden); reminders still appear inside the app.')
-              : t('Android refused notifications for TodoGarden. Allow them in Android\'s settings (Apps → TodoGarden → Notifications); reminders still appear inside the app.')}</Notice>
+              ? t('Notifications are not allowed for Listflow. Allow them in the iPhone\'s Settings (Notifications → Listflow); reminders still appear inside the app.')
+              : t('Android refused notifications for Listflow. Allow them in Android\'s settings (Apps → Listflow → Notifications); reminders still appear inside the app.')}</Notice>
           )}
           {s.permission === 'exact-denied' && (
             <Notice tone="warning">
-              {t('Exact alarms are not allowed for TodoGarden, so reminders may arrive a few minutes late. Allow "Alarms & reminders" for the app in Android\'s settings.')}
+              {t('Exact alarms are not allowed for Listflow, so reminders may arrive a few minutes late. Allow "Alarms & reminders" for the app in Android\'s settings.')}
               {onAllowAlarms && <div className="pt-2"><Button size="sm" onClick={onAllowAlarms}>{t('Allow')}</Button></div>}
             </Notice>
           )}

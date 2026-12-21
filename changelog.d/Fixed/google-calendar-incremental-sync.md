@@ -1,1 +1,1 @@
-- **Google Calendar changes now return to linked tasks reliably.** TodoGarden keeps the incremental CalDAV cursor active across Google’s separate version tokens and checks known linked event ETags when an incremental response omits a changed event.
+- **Google Calendar changes now return to linked tasks reliably.** Listflow keeps the incremental CalDAV cursor active across Google’s separate version tokens and checks known linked event ETags when an incremental response omits a changed event.

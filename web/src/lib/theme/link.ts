@@ -15,7 +15,7 @@ export const MAX_LINK_PAYLOAD = 64 * 1024
 export const MAX_LINK_JSON = 40 * 1024
 
 export type ThemeLinkError =
-  | 'version' // not a link version this app reads (a newer TodoGarden wrote it)
+  | 'version' // not a link version this app reads (a newer Listflow wrote it)
   | 'incomplete' // not base64url, cut short, or not DEFLATE
   | 'too-large'
   | 'kinds' // not one theme or one light and one dark

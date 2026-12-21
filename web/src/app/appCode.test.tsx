@@ -19,7 +19,7 @@ const signed: TrustRecord = {
 describe('the App code row', () => {
   it('names an official key with its short fingerprint, the Security page and Verify', () => {
     const html = renderToStaticMarkup(<AppCodeView record={signed} official serverVersion="1.3.0" />)
-    expect(html).toContain('Signed by TodoGarden')
+    expect(html).toContain('Signed by Listflow')
     expect(html).toContain('AECA 03A5 FC4A 754F')
     expect(html).toContain('href="https://open-todo.app/security#app-signing"')
     // Verify key opens the published fingerprints that exist today (#1778): the docs'

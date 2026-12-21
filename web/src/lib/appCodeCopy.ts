@@ -10,16 +10,16 @@ export const SIGNED_UPDATES_PAGE = 'signed-updates'
 const CAUSES: Record<CheckCause, string> = {
   'changed-file': msg("A proxy or the server changed the app's files."),
   'missing-file': msg("A proxy or the server changed the app's files."),
-  unsigned: msg("It isn't signed by TodoGarden."),
-  'unknown-key': msg("It isn't signed by TodoGarden."),
-  'bad-signature': msg("It isn't signed by TodoGarden."),
+  unsigned: msg("It isn't signed by Listflow."),
+  'unknown-key': msg("It isn't signed by Listflow."),
+  'bad-signature': msg("It isn't signed by Listflow."),
   older: msg('The server went back to an older version.'),
   'no-list': msg("The server's list of files couldn't be read."),
 }
 
 const OWN_KEY = msg("It isn't signed with this app's key.")
 
-/** The cause sentence; a device that trusts an own-key build's key names that key instead of TodoGarden. */
+/** The cause sentence; a device that trusts an own-key build's key names that key instead of Listflow. */
 export function causeMessage(cause: CheckCause | undefined, ownKey: boolean): string {
   const c = cause ?? 'changed-file'
   if (ownKey && (c === 'unsigned' || c === 'unknown-key' || c === 'bad-signature')) return OWN_KEY

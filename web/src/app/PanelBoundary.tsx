@@ -29,7 +29,7 @@ export class PanelBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('TodoGarden: a part of the app failed to render', error, info.componentStack)
+    console.error('Listflow: a part of the app failed to render', error, info.componentStack)
     if (!isChunkLoadError(error)) return
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       this.attempts = 0

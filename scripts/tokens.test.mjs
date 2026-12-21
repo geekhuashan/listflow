@@ -35,7 +35,7 @@ test('a missing token fails instead of writing a guess', () => {
   assert.throws(() => nativeTokens(css.replace('--duration-moment: 400ms;', ''), reference), /--duration-moment/)
 })
 
-test('the fallback roles are TodoGarden Light and Dark in sRGB', () => {
+test('the fallback roles are Listflow Light and Dark in sRGB', () => {
   assert.equal(oklchHex([1, 0, 0, 1]), '#ffffff')
   assert.equal(oklchHex([0, 0, 0, 0.5]), '#00000080')
   // Coral, the default accent, as the web app draws it.
@@ -66,7 +66,7 @@ test('the committed files are current', () => {
   assert.equal(readFileSync(join(ROOT, NATIVE_OUT.swift), 'utf8'), tokensSwift(t), `${NATIVE_OUT.swift}: run make tokens-native`)
 })
 
-test("the fallback roles are the web app's TodoGarden theme event (mobile/contract/fixtures/theme-default.json)", () => {
+test("the fallback roles are the web app's Listflow theme event (mobile/contract/fixtures/theme-default.json)", () => {
   const fixture = JSON.parse(readFileSync(join(ROOT, 'mobile/contract/fixtures/theme-default.json'), 'utf8'))
   const sent = JSON.parse(fixture.data)
   assert.deepEqual(t.light, sent.light)

@@ -241,7 +241,7 @@ export async function deriveCustom(hex: string): Promise<CustomAccentValues> {
 /**
  * The resolved themes of each side (theme-engine D4, D5): what public/appearance.js
  * applied from the device cache until the app resolves the synced choice. An absent
- * side is its TodoGarden theme.
+ * side is its Listflow theme.
  */
 let themesNow: ThemeCache = readThemeCache()
 let lastApplied: { a: Appearance; doc: Document; derived?: CustomAccentValues | null } | null = null
@@ -257,7 +257,7 @@ export function effectiveSide(mode: ThemeModePref, doc: Document | undefined = t
 
 /**
  * Sets the resolved themes of both sides, remembers them on the device (never an op)
- * and applies them with the last appearance. A side left out shows its TodoGarden theme.
+ * and applies them with the last appearance. A side left out shows its Listflow theme.
  */
 export function setAppearanceThemes(t: ThemeCache): void {
   themesNow = t
@@ -287,7 +287,7 @@ export function reapplyAppearance(): void {
  * Applies an appearance to a document (normally the app's own). The custom accent
  * needs its derived values; without them the default accent shows. The theme of the
  * side shown applies on top (theme-engine D4): its sheet sets every colour token, so
- * the accent preference only shows on the TodoGarden themes (D7).
+ * the accent preference only shows on the Listflow themes (D7).
  */
 export function applyAppearance(a: Appearance, doc: Document = document, derived?: CustomAccentValues | null): void {
   lastApplied = { a, doc, derived }

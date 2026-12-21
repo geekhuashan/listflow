@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>TodoGarden</title>
+<title>Listflow</title>
 <style>
 :root, [data-theme="light"] {
   --ot-surface: oklch(1 0 0);
@@ -212,7 +212,7 @@ input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--ot
     else if (m.method === 'ui/notifications/host-context-changed') context(m.params);
     else if (m.id != null && (m.method === 'ui/resource-teardown' || m.method === 'ping')) send({ jsonrpc: '2.0', id: m.id, result: {} });
   });
-  request('ui/initialize', { appInfo: { name: 'TodoGarden', version: '1' }, appCapabilities: {}, protocolVersion: '2026-01-26' })
+  request('ui/initialize', { appInfo: { name: 'Listflow', version: '1' }, appCapabilities: {}, protocolVersion: '2026-01-26' })
     .then(function (r) { context(r && r.hostContext); notify('ui/notifications/initialized'); });
 })();
 </script>

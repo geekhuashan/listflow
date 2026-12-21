@@ -477,13 +477,13 @@
   "A new project from a template, with dates from a start": [
     "web/src/lib/rules/sentence.ts"
   ],
-  "A new version of TodoGarden is ready.": [
+  "A new version of Listflow is ready.": [
     "web/src/app/UpdateBanner.tsx"
   ],
-  "A newer version of TodoGarden is open in another tab. Reload this tab to keep working.": [
+  "A newer version of Listflow is open in another tab. Reload this tab to keep working.": [
     "web/src/app/UpdateBanner.tsx"
   ],
-  "A newer version of TodoGarden is required to read your data.": [
+  "A newer version of Listflow is required to read your data.": [
     "web/src/app/App.tsx"
   ],
   "A note becomes a task": [
@@ -848,7 +848,7 @@
   "About": [
     "web/src/app/settingsSections.ts"
   ],
-  "About TodoGarden": [
+  "About Listflow": [
     "web/src/lib/settingsCopy.ts"
   ],
   "About and What's new": [
@@ -1425,7 +1425,7 @@
   "Add time": [
     "web/src/app/task-detail/TimeTab.tsx"
   ],
-  "Add to TodoGarden": [
+  "Add to Listflow": [
     "web/src/app/CaptureSettings.tsx"
   ],
   "Add to a note": [
@@ -1818,7 +1818,7 @@
   "Allow plain http (the password is sent unencrypted; only on a trusted network)": [
     "web/src/app/BackupsPanel.tsx"
   ],
-  "Allow pop-ups for this site to capture it to TodoGarden.": [
+  "Allow pop-ups for this site to capture it to Listflow.": [
     "web/src/lib/share.ts"
   ],
   "Allow private endpoints": [
@@ -1942,10 +1942,10 @@
   "An SPDX identifier where one applies, such as CC0-1.0 or MIT.": [
     "web/src/app/themes/templateText.ts"
   ],
-  "An TodoGarden export, a CSV file or another app’s JSON export; open it with {kbd}.": [
+  "A Listflow export, a CSV file or another app’s JSON export; open it with {kbd}.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "An TodoGarden theme or a filled-in template": [
+  "A Listflow theme or a filled-in template": [
     "web/src/app/themes/YourThemes.tsx"
   ],
   "An account with this email already exists.": [
@@ -1963,7 +1963,7 @@
   "An answer written by AI from your instruction": [
     "web/src/lib/rules/sentence.ts"
   ],
-  "An archive made by TodoGarden ({name}, optionally {suffix}), for example from another server.": [
+  "An archive made by Listflow ({name}, optionally {suffix}), for example from another server.": [
     "web/src/app/RestoreSection.tsx"
   ],
   "An assistant asks to read this with {tool}:": [
@@ -2002,10 +2002,10 @@
   "Android device": [
     "web/src/app/SecurityPanel.tsx"
   ],
-  "Android refused notifications for TodoGarden. Allow them in Android's settings (Apps → TodoGarden → Notifications); reminders still appear inside the app.": [
+  "Android refused notifications for Listflow. Allow them in Android's settings (Apps → Listflow → Notifications); reminders still appear inside the app.": [
     "web/src/app/ShellNotifications.tsx"
   ],
-  "Android refused notifications for TodoGarden. Allow them in Android's settings.": [
+  "Android refused notifications for Listflow. Allow them in Android's settings.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Animals|icon category": [
@@ -2956,7 +2956,7 @@
   "Bring back {title} from Someday": [
     "web/src/app/palette/registry.ts"
   ],
-  "Bring in tasks from an TodoGarden export, a CSV file or another task manager's JSON export. You see a preview first; nothing is written until you confirm, and every import can be undone. Import runs on your server, so it needs a connection. Help explains the formats and options.": [
+  "Bring in tasks from a Listflow export, a CSV file or another task manager's JSON export. You see a preview first; nothing is written until you confirm, and every import can be undone. Import runs on your server, so it needs a connection. Help explains the formats and options.": [
     "web/src/app/ImportScreen.tsx"
   ],
   "Brown": [
@@ -3460,7 +3460,7 @@
   "Chart step 5": [
     "web/src/app/themes/tokenNames.ts"
   ],
-  "Chat with AI inside TodoGarden": [
+  "Chat with AI inside Listflow": [
     "web/src/app/settingsSections.ts"
   ],
   "Check": [
@@ -5961,7 +5961,7 @@
   "Drafted by AI: check each step, then Save": [
     "web/src/app/routines/RoutineEditor.tsx"
   ],
-  "Drag <strong>Add to TodoGarden</strong> to your bookmarks bar, then click it on any page.": [
+  "Drag <strong>Add to Listflow</strong> to your bookmarks bar, then click it on any page.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Drag a task onto a time, or focus one and press {key}.": [
@@ -6119,7 +6119,7 @@
   "Each person may then choose Anthropic, OpenAI or Google Gemini with their own key and model for their turns, instead of yours. The compatible endpoint is never offered to members, so no one but you decides which other host the server connects to.": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
-  "Each phrase is recorded in this browser while the microphone is on, then sent once to your TodoGarden server.": [
+  "Each phrase is recorded in this browser while the microphone is on, then sent once to your Listflow server.": [
     "web/src/app/VoiceSettings.tsx"
   ],
   "Each request to read your text shows here before this device sends it.": [
@@ -6188,7 +6188,7 @@
   "Edit delivery channel": [
     "web/src/app/NotificationChannelEditor.tsx"
   ],
-  "Edit events in TodoGarden": [
+  "Edit events in Listflow": [
     "web/src/app/CalendarSyncDialogs.tsx"
   ],
   "Edit first": [
@@ -7007,7 +7007,7 @@
   "Everywhere": [
     "web/src/lib/shortcuts.ts"
   ],
-  "Exact alarms are not allowed for TodoGarden, so reminders may arrive a few minutes late. Allow \"Alarms & reminders\" for the app in Android's settings.": [
+  "Exact alarms are not allowed for Listflow, so reminders may arrive a few minutes late. Allow \"Alarms & reminders\" for the app in Android's settings.": [
     "web/src/app/ShellNotifications.tsx"
   ],
   "Exit": [
@@ -7693,7 +7693,7 @@
   "For example http://stt.home.lan:8000 (Speaches or whisper.cpp).": [
     "web/src/app/SpeechServerPanel.tsx"
   ],
-  "For example: TodoGarden <todo@example.com>. Your mail provider may require an address it owns.": [
+  "For example: Listflow <todo@example.com>. Your mail provider may require an address it owns.": [
     "web/src/app/OutgoingEmailPanel.tsx"
   ],
   "For example: every Friday at five, make tasks in Errands from my Groceries note.": [
@@ -8235,10 +8235,10 @@
     "web/src/app/CalendarSyncDialogs.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
-  "Google did not grant lasting access. Remove TodoGarden at myaccount.google.com/permissions and connect again.": [
+  "Google did not grant lasting access. Remove Listflow at myaccount.google.com/permissions and connect again.": [
     "web/src/app/CalendarSyncPanel.tsx"
   ],
-  "Google would send you back to another address than the one this page is open at. The server owner must set OPENTODO_BASE_URL to the address people open TodoGarden at.": [
+  "Google would send you back to another address than the one this page is open at. The server owner must set OPENTODO_BASE_URL to the address people open Listflow at.": [
     "web/src/lib/i18n/errors.ts"
   ],
   "Got it": [
@@ -9446,7 +9446,7 @@
   "It is never shown again.": [
     "web/src/app/NotificationChannelEditor.tsx"
   ],
-  "It isn't signed by TodoGarden.": [
+  "It isn't signed by Listflow.": [
     "web/src/lib/appCodeCopy.ts"
   ],
   "It isn't signed with this app's key.": [
@@ -9686,7 +9686,7 @@
     "web/src/app/assistant/ChangeSetReview.tsx",
     "web/src/app/bulk/UndoToast.tsx"
   ],
-  "Kept only in this browser: never synced, never sent to the TodoGarden server, deleted when you sign out. The app’s page on this device can read it.": [
+  "Kept only in this browser: never synced, never sent to the Listflow server, deleted when you sign out. The app’s page on this device can read it.": [
     "web/src/app/assistant/AssistantDevice.tsx"
   ],
   "Key": [
@@ -10452,7 +10452,7 @@
     "web/src/lib/facets.ts",
     "web/src/page/TaskPageScreen.tsx"
   ],
-  "Location access is off for TodoGarden. Allow it in the phone's settings to use location reminders.": [
+  "Location access is off for Listflow. Allow it in the phone's settings to use location reminders.": [
     "web/src/app/LocationRemindersSettings.tsx"
   ],
   "Location reminders": [
@@ -10464,10 +10464,10 @@
   "Location reminders fire only in the Android or iPhone app, with Location reminders on.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Location reminders need Allow all the time. Choose it for TodoGarden in Android settings; nothing is watched until then.": [
+  "Location reminders need Allow all the time. Choose it for Listflow in Android settings; nothing is watched until then.": [
     "web/src/app/LocationRemindersSettings.tsx"
   ],
-  "Location reminders need Always. Choose Always for TodoGarden in the iPhone settings; nothing is watched until then.": [
+  "Location reminders need Always. Choose Always for Listflow in the iPhone settings; nothing is watched until then.": [
     "web/src/app/LocationRemindersSettings.tsx"
   ],
   "Location reminders on this phone": [
@@ -10589,7 +10589,7 @@
     "web/src/app/routines/RoutinePage.tsx",
     "web/src/app/routines/RoutinesView.tsx"
   ],
-  "Made with a newer version of TodoGarden": [
+  "Made with a newer version of Listflow": [
     "web/src/app/ThemeRow.tsx"
   ],
   "Mail sent to your current address will no longer create tasks. Update anything that forwards to it.": [
@@ -10954,7 +10954,7 @@
   "Metric history": [
     "web/src/app/goals/GoalPage.tsx"
   ],
-  "Microphone access is blocked. Allow the microphone for TodoGarden in the phone’s settings, then try again.": [
+  "Microphone access is blocked. Allow the microphone for Listflow in the phone’s settings, then try again.": [
     "web/src/lib/voice/controller.ts"
   ],
   "Microphone access is blocked. Allow the microphone for this site in your browser’s site settings (usually the icon next to the address), then try again.": [
@@ -11910,7 +11910,7 @@
     "web/src/app/WorkspaceActivity.tsx",
     "web/src/app/assistant/blocks/ActivityBlock.tsx"
   ],
-  "No ads, no investors. If TodoGarden helps you, you can help it grow.": [
+  "No ads, no investors. If Listflow helps you, you can help it grow.": [
     "web/src/app/Setup.tsx"
   ],
   "No agent accounts yet": [
@@ -13053,7 +13053,7 @@
   "Notifications are blocked in your browser settings; reminders still appear in the app.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Notifications are not allowed for TodoGarden. Allow them in the iPhone's Settings (Notifications → TodoGarden); reminders still appear inside the app.": [
+  "Notifications are not allowed for Listflow. Allow them in the iPhone's Settings (Notifications → Listflow); reminders still appear inside the app.": [
     "web/src/app/ShellNotifications.tsx"
   ],
   "Notifications are not allowed.": [
@@ -13418,7 +13418,7 @@
   "On iPhone and iPad the badge appears only once notifications are allowed.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "On iPhone and iPad, push works only in the app installed to the Home Screen: check Settings → Notifications → TodoGarden, and Focus.": [
+  "On iPhone and iPad, push works only in the app installed to the Home Screen: check Settings → Notifications → Listflow, and Focus.": [
     "web/src/lib/push.ts"
   ],
   "On macOS, check System Settings → Notifications → your browser (allow notifications, banners or alerts), and Focus.": [
@@ -13739,7 +13739,7 @@
     "web/src/app/FirstDay.tsx",
     "web/src/app/task-list/ListChrome.tsx"
   ],
-  "Open TodoGarden": [
+  "Open Listflow": [
     "web/src/app/Setup.tsx"
   ],
   "Open Upcoming": [
@@ -14149,7 +14149,7 @@
   "Outlook was not connected: the sign-in expired or was started elsewhere. Try again.": [
     "web/src/app/CalendarSyncPanel.tsx"
   ],
-  "Outlook was not connected: your organisation’s administrator must approve TodoGarden first. Ask them to grant admin consent, then connect again.": [
+  "Outlook was not connected: your organisation’s administrator must approve Listflow first. Ask them to grant admin consent, then connect again.": [
     "web/src/app/CalendarSyncPanel.tsx"
   ],
   "Outlook was not connected: {reason}": [
@@ -14490,7 +14490,7 @@
   "Photos": [
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
-  "Photos you add go to {provider} with this message and are not kept by TodoGarden.": [
+  "Photos you add go to {provider} with this message and are not kept by Listflow.": [
     "web/src/app/assistant/ComposerCapture.tsx"
   ],
   "Pick": [
@@ -14713,7 +14713,7 @@
   "Posts a signed request to your endpoint when tasks or projects change.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Powered by TodoGarden · AGPL-3.0 · no tracking, no telemetry": [
+  "Powered by Listflow · AGPL-3.0 · no tracking, no telemetry": [
     "web/src/app/InstanceBrand.tsx"
   ],
   "Powered by {name}": [
@@ -15336,7 +15336,7 @@
   "Question": [
     "web/src/app/task-detail/ReactionBar.tsx"
   ],
-  "Questions, ideas and other people who use TodoGarden, on Discord.": [
+  "Questions, ideas and other people who use Listflow, on Discord.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Quick add": [
@@ -16240,7 +16240,7 @@
   "Response": [
     "web/src/app/WebhooksPanel.tsx"
   ],
-  "Restart TodoGarden to finish the restore.": [
+  "Restart Listflow to finish the restore.": [
     "web/src/app/RestoreSection.tsx"
   ],
   "Restore": [
@@ -17645,7 +17645,7 @@
   "Shared projects take requests from clients through a form, without an account.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Shared with TodoGarden. Notes, labels and names of the people on this project are not shown.": [
+  "Shared with Listflow. Notes, labels and names of the people on this project are not shown.": [
     "web/src/app/PublicListScreen.tsx"
   ],
   "Shared with “{project}” and {n, plural, one {# sub-project} other {# sub-projects}}.": [
@@ -17935,7 +17935,7 @@
     "web/src/app/calendar/SidebarSchedule.tsx",
     "web/src/app/calendar/TodayAgenda.tsx"
   ],
-  "Shown in place of TodoGarden. Up to 40 characters; empty keeps TodoGarden.": [
+  "Shown in place of Listflow. Up to 40 characters; empty keeps Listflow.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Shown in the theme's details.": [
@@ -17986,7 +17986,7 @@
   "Sign in to add links.": [
     "web/src/lib/attachments.ts"
   ],
-  "Sign in to add the shared page to TodoGarden. It is kept on this screen until then.": [
+  "Sign in to add the shared page to Listflow. It is kept on this screen until then.": [
     "web/src/app/App.tsx"
   ],
   "Sign in to comment.": [
@@ -18002,10 +18002,10 @@
   "Sign in to join “{projectName}”. You come back to this link afterwards.": [
     "web/src/app/ProjectInviteScreen.tsx"
   ],
-  "Sign in to the TodoGarden app on this device?": [
+  "Sign in to the Listflow app on this device?": [
     "web/src/app/AppSignIn.tsx"
   ],
-  "Sign in to the TodoGarden app on {device}?": [
+  "Sign in to the Listflow app on {device}?": [
     "web/src/app/AppSignIn.tsx"
   ],
   "Sign in with a passkey": [
@@ -18101,7 +18101,7 @@
   "Sign-up is disabled on this server.": [
     "web/src/lib/i18n/errors.ts"
   ],
-  "Signed by TodoGarden": [
+  "Signed by Listflow": [
     "web/src/app/AppCodeRow.tsx"
   ],
   "Signed in": [
@@ -18465,7 +18465,7 @@
   "Specific days": [
     "web/src/app/habits/HabitForm.tsx"
   ],
-  "Speech is recognised by your browser, not by TodoGarden.": [
+  "Speech is recognised by your browser, not by Listflow.": [
     "web/src/app/VoiceSettings.tsx"
   ],
   "Speech to text": [
@@ -18494,7 +18494,7 @@
   "Standalone notes": [
     "web/src/app/notes/NoteSearchField.tsx"
   ],
-  "Star TodoGarden on GitHub": [
+  "Star Listflow on GitHub": [
     "web/src/app/Setup.tsx",
     "web/src/app/WelcomeNote.tsx"
   ],
@@ -18607,7 +18607,7 @@
     "web/src/app/task-detail/TimeTab.tsx",
     "web/src/app/task-detail/TrackMenuItem.tsx"
   ],
-  "Start using TodoGarden": [
+  "Start using Listflow": [
     "web/src/app/WelcomeNote.tsx"
   ],
   "Start view": [
@@ -18976,7 +18976,7 @@
   "Super Productivity (backup JSON)": [
     "web/src/app/ImportScreen.tsx"
   ],
-  "Support TodoGarden": [
+  "Support Listflow": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Surface": [
@@ -19453,10 +19453,10 @@
   "Text written on this device.": [
     "web/src/app/ImportScreen.tsx"
   ],
-  "Thank you for keeping TodoGarden running.": [
+  "Thank you for keeping Listflow running.": [
     "web/src/app/AboutSection.tsx"
   ],
-  "Thanks for installing TodoGarden": [
+  "Thanks for installing Listflow": [
     "web/src/app/WelcomeNote.tsx"
   ],
   "Thanks, we got your request.": [
@@ -19586,10 +19586,10 @@
   "The app can read your tasks and projects but never change them.": [
     "web/src/app/AssistantsPanel.tsx"
   ],
-  "The app could not show a notification. Allow notifications for TodoGarden in Android's settings.": [
+  "The app could not show a notification. Allow notifications for Listflow in Android's settings.": [
     "web/src/app/ShellNotifications.tsx"
   ],
-  "The app could not show a notification. Allow notifications for TodoGarden in the iPhone's Settings.": [
+  "The app could not show a notification. Allow notifications for Listflow in the iPhone's Settings.": [
     "web/src/app/ShellNotifications.tsx"
   ],
   "The app draws the tab bar and page transitions itself, on this device.": [
@@ -19615,7 +19615,7 @@
   "The assistant forgets every item, on all your devices.": [
     "web/src/app/assistant/MemorySettings.tsx"
   ],
-  "The assistant inside TodoGarden: its provider, your consent and what it may do.": [
+  "The assistant inside Listflow: its provider, your consent and what it may do.": [
     "web/src/app/SettingsView.tsx"
   ],
   "The assistant is busy on this server. Try again in a few seconds.": [
@@ -19816,7 +19816,7 @@
   "The file is larger than this server allows ({detail}).": [
     "web/src/lib/i18n/errors.ts"
   ],
-  "The file is not an TodoGarden theme.": [
+  "The file is not a Listflow theme.": [
     "web/src/lib/theme/files.ts"
   ],
   "The file is not encrypted: anyone who has it can read your task titles and notes.": [
@@ -20504,7 +20504,7 @@
   "The theme is larger than 16 KB.": [
     "web/src/lib/theme/files.ts"
   ],
-  "The theme is removed from all your devices. A side that uses it goes back to TodoGarden's theme. You can undo this.": [
+  "The theme is removed from all your devices. A side that uses it goes back to Listflow's theme. You can undo this.": [
     "web/src/app/themes/ThemeEditor.tsx"
   ],
   "The theme link is incomplete. Copy it again.": [
@@ -20516,7 +20516,7 @@
   "The theme needs a name of at most 60 characters.": [
     "web/src/lib/theme/files.ts"
   ],
-  "The theme was made with a newer version of TodoGarden.": [
+  "The theme was made with a newer version of Listflow.": [
     "web/src/lib/theme/files.ts"
   ],
   "The time entry could not be started; this session is not being tracked. ({detail})": [
@@ -20567,7 +20567,7 @@
   "The weekly review, the Daily check, Close the day and Statistics.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "The whole server as one archive, to restore into your own TodoGarden server.": [
+  "The whole server as one archive, to restore into your own Listflow server.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "The workspace is removed for everyone.": [
@@ -20745,7 +20745,7 @@
   "This and following": [
     "web/src/app/task-detail/OccurrenceScope.tsx"
   ],
-  "This app is older than this server expects. Update TodoGarden from your app store to keep everything working.": [
+  "This app is older than this server expects. Update Listflow from your app store to keep everything working.": [
     "web/src/app/AboutSection.tsx"
   ],
   "This app registered itself with your server as “{name}”. It receives the answer at {host}.": [
@@ -20754,10 +20754,10 @@
   "This app registered itself with your server. It receives the answer at {host}.": [
     "web/src/app/OAuthConsent.tsx"
   ],
-  "This archive comes from a newer version of TodoGarden. Update this server first. ({detail})": [
+  "This archive comes from a newer version of Listflow. Update this server first. ({detail})": [
     "web/src/lib/restore.ts"
   ],
-  "This archive comes from a newer version of TodoGarden. Upgrade the server first.": [
+  "This archive comes from a newer version of Listflow. Upgrade the server first.": [
     "web/src/lib/i18n/errors.ts"
   ],
   "This archive is encrypted. Enter its passphrase.": [
@@ -20944,7 +20944,7 @@
   "This event can be changed after the next sync": [
     "web/src/lib/calendarEventEdits.ts"
   ],
-  "This event cannot be changed from TodoGarden": [
+  "This event cannot be changed from Listflow": [
     "web/src/app/calendar/eventActions.ts",
     "web/src/lib/i18n/errors.ts"
   ],
@@ -21027,10 +21027,10 @@
   "This invite link was issued for a different email address.": [
     "web/src/lib/i18n/errors.ts"
   ],
-  "This is a high-contrast theme. TodoGarden's own high-contrast setting, under Appearance, may suit you better.": [
+  "This is a high-contrast theme. Listflow's own high-contrast setting, under Appearance, may suit you better.": [
     "web/src/app/themes/ImportReport.tsx"
   ],
-  "This is a public demo of TodoGarden.": [
+  "This is a public demo of Listflow.": [
     "web/src/app/AuthScreen.tsx"
   ],
   "This is disabled on the demo instance.": [
@@ -21042,10 +21042,10 @@
   "This is managed by the operator of this hosted service.": [
     "web/src/lib/i18n/errors.ts"
   ],
-  "This is not a usable TodoGarden backup: {detail}": [
+  "This is not a usable Listflow backup: {detail}": [
     "web/src/lib/restore.ts"
   ],
-  "This is not an TodoGarden template.": [
+  "This is not a Listflow template.": [
     "web/src/app/TemplateDialogs.tsx",
     "web/src/lib/templates.ts"
   ],
@@ -21225,7 +21225,7 @@
   "This person is not a member of the workspace. Ask the workspace owner to add them first.": [
     "web/src/lib/i18n/errors.ts"
   ],
-  "This phone cannot watch places for TodoGarden.": [
+  "This phone cannot watch places for Listflow.": [
     "web/src/app/LocationRemindersSettings.tsx"
   ],
   "This photo is still larger than 3.75 MB after scaling. Try a smaller one.": [
@@ -21453,7 +21453,7 @@
   "This theme is not valid ({path}).": [
     "web/src/lib/theme/custom.ts"
   ],
-  "This theme link needs a newer version of TodoGarden.": [
+  "This theme link needs a newer version of Listflow.": [
     "web/src/lib/theme/files.ts"
   ],
   "This theme was deleted, or it has not reached this device yet.": [
@@ -21770,7 +21770,7 @@
   "To answer, the assistant sends what you type and the task data it needs to <strong>{provider}</strong>{model}. Your server owner chose it. Nothing is sent before you accept.": [
     "web/src/app/assistant/AssistantConsent.tsx"
   ],
-  "To answer, this device sends what you type and the task data it needs <strong>directly to {provider}</strong>{model}, with your own key. The TodoGarden server sees none of it. Nothing is sent before you accept.": [
+  "To answer, this device sends what you type and the task data it needs <strong>directly to {provider}</strong>{model}, with your own key. The Listflow server sees none of it. Nothing is sent before you accept.": [
     "web/src/app/assistant/AssistantDevice.tsx"
   ],
   "To do": [
@@ -21873,74 +21873,74 @@
     "web/src/app/focus/FocusSessions.tsx",
     "web/src/app/focus/FocusView.tsx"
   ],
-  "TodoGarden Dark": [
+  "Listflow Dark": [
     "web/src/app/ThemeRow.tsx"
   ],
-  "TodoGarden Inter": [
+  "Listflow Inter": [
     "web/src/app/themes/EditorSections.tsx"
   ],
-  "TodoGarden Light": [
+  "Listflow Light": [
     "web/src/app/BrandingThemes.tsx",
     "web/src/app/ThemeRow.tsx"
   ],
-  "TodoGarden app": [
+  "Listflow app": [
     "web/src/app/AppSessions.tsx"
   ],
-  "TodoGarden app · {device}": [
+  "Listflow app · {device}": [
     "web/src/app/AppSessions.tsx"
   ],
-  "TodoGarden asks the browser to recognise speech on this device when it offers that choice.": [
+  "Listflow asks the browser to recognise speech on this device when it offers that choice.": [
     "web/src/app/VoiceSettings.tsx"
   ],
-  "TodoGarden can't reach the server.": [
+  "Listflow can't reach the server.": [
     "web/src/app/App.tsx"
   ],
-  "TodoGarden checks your location only to notice when you arrive at or leave the places of your location reminders. Your location stays on this phone and is never sent to your server.": [
+  "Listflow checks your location only to notice when you arrive at or leave the places of your location reminders. Your location stays on this phone and is never sent to your server.": [
     "web/src/app/LocationRemindersSettings.tsx"
   ],
-  "TodoGarden contributors": [
+  "Listflow contributors": [
     "web/src/app/ThemeRow.tsx"
   ],
-  "TodoGarden export (JSON)": [
+  "Listflow export (JSON)": [
     "web/src/app/ImportScreen.tsx"
   ],
-  "TodoGarden for {platform}": [
+  "Listflow for {platform}": [
     "web/src/app/AboutSection.tsx"
   ],
-  "TodoGarden home": [
+  "Listflow home": [
     "web/src/app/Sidebar.tsx"
   ],
-  "TodoGarden is free and open source, made by one person in the open. It is yours now: your server, your data, no subscription.": [
+  "Listflow is free and open source, made by one person in the open. It is yours now: your server, your data, no subscription.": [
     "web/src/app/WelcomeNote.tsx"
   ],
-  "TodoGarden is free software (AGPL-3.0). No telemetry, no tracking, no subscription.": [
+  "Listflow is free software (AGPL-3.0). No telemetry, no tracking, no subscription.": [
     "web/src/app/SettingsView.tsx"
   ],
-  "TodoGarden is not affiliated with this project": [
+  "Listflow is not affiliated with this project": [
     "web/src/app/ThemeAbout.tsx"
   ],
-  "TodoGarden reads {path}.": [
+  "Listflow reads {path}.": [
     "web/src/app/SsoPanel.tsx"
   ],
-  "TodoGarden recovery codes ({host})": [
+  "Listflow recovery codes ({host})": [
     "web/src/app/TwoFactorPanel.tsx"
   ],
-  "TodoGarden recovery key": [
+  "Listflow recovery key": [
     "web/src/app/EncryptionPanel.tsx"
   ],
-  "TodoGarden theme template, made from {name}.": [
+  "Listflow theme template, made from {name}.": [
     "web/src/app/themes/templateText.ts"
   ],
-  "TodoGarden {appVersion}": [
+  "Listflow {appVersion}": [
     "web/src/app/RestoreSection.tsx"
   ],
-  "TodoGarden {version} · free and open source · no tracking, no telemetry.": [
+  "Listflow {version} · free and open source · no tracking, no telemetry.": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "TodoGarden {version} · works offline": [
+  "Listflow {version} · works offline": [
     "web/src/app/help/HelpView.tsx"
   ],
-  "TodoGarden · AGPL-3.0 · no tracking, no telemetry": [
+  "Listflow · AGPL-3.0 · no tracking, no telemetry": [
     "web/src/app/InstanceBrand.tsx"
   ],
   "Todoist backup (ZIP)": [
@@ -22914,7 +22914,7 @@
   "Update a project": [
     "web/src/lib/rules/sentence.ts"
   ],
-  "Update the TodoGarden app on this phone to use location reminders here.": [
+  "Update the Listflow app on this phone to use location reminders here.": [
     "web/src/lib/settingsCopy.ts"
   ],
   "Update the project {project}": [
@@ -23462,7 +23462,7 @@
   "Welcome note": [
     "web/src/lib/settingsCopy.ts"
   ],
-  "Welcome to TodoGarden.": [
+  "Welcome to Listflow.": [
     "web/src/app/Setup.tsx"
   ],
   "Welcome! Create the owner account for this server. Only you can do this; sign-up closes afterwards unless you open it.": [
@@ -24107,13 +24107,13 @@
   "Your API key for {provider}": [
     "web/src/app/assistant/AssistantSettings.tsx"
   ],
-  "Your TodoGarden server never receives audio or transcripts. Only the task you save with Enter is stored and synced, like a typed one.": [
+  "Your Listflow server never receives audio or transcripts. Only the task you save with Enter is stored and synced, like a typed one.": [
     "web/src/app/VoiceSettings.tsx"
   ],
   "Your UnifiedPush app needs attention. Open it, then try again.": [
     "web/src/app/ShellNotifications.tsx"
   ],
-  "Your account is end-to-end encrypted, so the server cannot read your tasks. This device can: it sends what a question needs directly to the provider you choose, with your own key. The TodoGarden server sees none of it.": [
+  "Your account is end-to-end encrypted, so the server cannot read your tasks. This device can: it sends what a question needs directly to the provider you choose, with your own key. The Listflow server sees none of it.": [
     "web/src/app/assistant/AssistantDevice.tsx"
   ],
   "Your account is end-to-end encrypted. Imported text is written in plaintext until one of your unlocked devices re-encrypts it, and duplicates cannot be found by encrypted project or label names.": [
@@ -28409,7 +28409,7 @@
   "{offset} the deadline": [
     "web/src/lib/reminderTime.ts"
   ],
-  "{page} – TodoGarden": [
+  "{page} – Listflow": [
     "web/src/app/pageFocus.tsx"
   ],
   "{pct}% of your {cap, number}-token limit, resets {date}": [

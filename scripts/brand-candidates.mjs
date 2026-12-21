@@ -156,7 +156,7 @@ function previewHtml() {
         </div>
       </article>`
   }).join('')
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenTodo logo candidates</title><style>${styles}</style></head><body><main><header><div><h1>5 个 Todo 应用品牌候选</h1><p>每个候选都保留任务、清单、日期或完成状态的视觉线索，先用于比较方向。正式 TodoGarden 品牌资源暂不改变。</p></div><div class="notice">候选预览 · 不会替换当前线上资源</div></header><section class="grid">${cards}</section><footer>候选图形由 OpenTodo 项目生成。最终选定后，再把选中的 SVG 接入正式品牌生成链。</footer></main></body></html>`
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenTodo logo candidates</title><style>${styles}</style></head><body><main><header><div><h1>5 个 Todo 应用品牌候选</h1><p>每个候选都保留任务、清单、日期或完成状态的视觉线索，先用于比较方向。正式 Listflow 品牌资源暂不改变。</p></div><div class="notice">候选预览 · 不会替换当前线上资源</div></header><section class="grid">${cards}</section><footer>候选图形由 OpenTodo 项目生成。最终选定后，再把选中的 SVG 接入正式品牌生成链。</footer></main></body></html>`
 }
 
 mkdirSync(OUTPUT_DIR, { recursive: true })
@@ -164,5 +164,5 @@ for (const candidate of candidates) {
   writeFileSync(join(OUTPUT_DIR, `${candidate.id}.svg`), `<!-- Candidate logo for ${candidate.name}. Not part of the active brand. -->\n${candidate.svg.trim()}\n`)
 }
 writeFileSync(join(OUTPUT_DIR, 'index.html'), previewHtml())
-writeFileSync(join(OUTPUT_DIR, 'README.md'), `# Logo and name candidates\n\nThese files are previews only. The active TodoGarden source remains \`web/src/ui/icons/brand.svg\`. Choose one candidate before changing the formal web, PWA, iPhone, Android, extension, deployment and brand-kit assets.\n\n| # | Name | Chinese cue | Direction |\n|---:|---|---|---|\n${candidates.map((candidate, index) => `| ${index + 1} | **${candidate.name}** | ${candidate.Chinese} | ${candidate.direction} |`).join('\n')}\n\nOpen \`index.html\` locally for the comparison page. The 16 px, 64 px and 256 px previews are included to expose small-size legibility.\n\nThe names are creative candidates only. Domain, package, repository and trademark availability should be checked after a candidate is selected.\n`)
+writeFileSync(join(OUTPUT_DIR, 'README.md'), `# Logo and name candidates\n\nThese files are previews only. The active Listflow source remains \`web/src/ui/icons/brand.svg\`. Choose one candidate before changing the formal web, PWA, iPhone, Android, extension, deployment and brand-kit assets.\n\n| # | Name | Chinese cue | Direction |\n|---:|---|---|---|\n${candidates.map((candidate, index) => `| ${index + 1} | **${candidate.name}** | ${candidate.Chinese} | ${candidate.direction} |`).join('\n')}\n\nOpen \`index.html\` locally for the comparison page. The 16 px, 64 px and 256 px previews are included to expose small-size legibility.\n\nThe names are creative candidates only. Domain, package, repository and trademark availability should be checked after a candidate is selected.\n`)
 console.log(`wrote ${candidates.length} candidate SVGs and docs/brand-candidates/index.html`)

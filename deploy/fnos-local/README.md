@@ -1,6 +1,6 @@
 # fnOS 本地验证部署
 
-这个目录用于在 fnOS 上运行 TodoGarden 的本地基线实例。
+这个目录用于在 fnOS 上运行 Listflow 的本地基线实例。
 
 ## 目录
 
@@ -13,7 +13,7 @@
 └── data/
 ```
 
-`data/` 是 TodoGarden 的持久化数据目录，包含数据库、附件和本地备份。`.env` 包含本机地址和首次初始化 Token，只保留在 fnOS，不提交到 Git。
+`data/` 是 Listflow 的持久化数据目录，包含数据库、附件和本地备份。`.env` 包含本机地址和首次初始化 Token，只保留在 fnOS，不提交到 Git。
 
 ## 启动
 
@@ -27,7 +27,7 @@ docker compose logs --tail=100 opentodo
 
 ## 更新
 
-更新前先完成 TodoGarden 备份或复制 `data/`，再修改 `OPENTODO_IMAGE`，执行下面的命令。
+更新前先完成 Listflow 备份或复制 `data/`，再修改 `OPENTODO_IMAGE`，执行下面的命令。
 
 ```sh
 docker compose pull

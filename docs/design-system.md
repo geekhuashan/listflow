@@ -9,7 +9,7 @@ order: 30
 ---
 # Design system
 
-TodoGarden's interface follows a Todoist-inspired workspace direction: calm, compact and warm in light mode, with a coral primary action and restrained colour elsewhere. A warm canvas holds one inset content surface, rows lead with the task title, hairlines separate groups and project or label colour carries meaning. Dark surfaces keep the same hierarchy with deeper warm-neutral steps. Every colour, size, radius, shadow and duration comes from a design token, and every shared building block is developed and checked in a workbench. The contract lives in the `design-system` OpenSpec capability; this page is the how-to. How a screen is put together (the page template, the panel, settings, rows and the interface budget) is in the [Interface guide](interface-guide.md).
+Listflow's interface follows a Todoist-inspired workspace direction: calm, compact and warm in light mode, with a coral primary action and restrained colour elsewhere. A warm canvas holds one inset content surface, rows lead with the task title, hairlines separate groups and project or label colour carries meaning. Dark surfaces keep the same hierarchy with deeper warm-neutral steps. Every colour, size, radius, shadow and duration comes from a design token, and every shared building block is developed and checked in a workbench. The contract lives in the `design-system` OpenSpec capability; this page is the how-to. How a screen is put together (the page template, the panel, settings, rows and the interface budget) is in the [Interface guide](interface-guide.md).
 
 ## Principles
 
@@ -21,7 +21,7 @@ TodoGarden's interface follows a Todoist-inspired workspace direction: calm, com
 
 | | Keep (identity) | Evolve (craft) |
 |---|---|---|
-| Colour | TodoGarden logo and task-focused colour | coral primary action, warm neutrals, colour for projects, labels and state |
+| Colour | Listflow logo and task-focused colour | coral primary action, warm neutrals, colour for projects, labels and state |
 | Mood | calm, honest, a little technical | quiet, focused, fast |
 | Space | | 4 px grid, 36 px rows (44 px on touch), 32 px lines in the task panel (44 px on touch), 16/24 px section gaps |
 | Surfaces | | one inset content surface, hairlines, flat cards; shadows only on overlays |

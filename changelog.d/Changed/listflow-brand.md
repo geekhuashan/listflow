@@ -1,0 +1,1 @@
+- **The fork now uses Listflow as its default product name.** The refined task-flow mark and outlined wordmark are regenerated for Web, PWA, browser extension, deployment templates, iPhone, Android and the brand kit. Internal OpenTodo-compatible identifiers remain unchanged.

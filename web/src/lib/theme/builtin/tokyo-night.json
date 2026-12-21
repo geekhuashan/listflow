@@ -42,6 +42,6 @@
       "faint": "#565f89",
       "hue-slate": "#565f89"
     },
-    "text": "Tokyo Night by Enkia, mapped onto TodoGarden's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (green, pink) use TodoGarden's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
+    "text": "Tokyo Night by Enkia, mapped onto Listflow's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (green, pink) use Listflow's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
   }
 }

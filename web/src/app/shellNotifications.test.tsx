@@ -50,7 +50,7 @@ describe('notifications through the Android app', () => {
     const html = renderToStaticMarkup(
       <ShellNotificationsView state={{ enabled: false, includeContent: false, permission: 'denied' }} busy={false} message={null} onEnable={() => {}} onIncludeContent={() => {}} onTest={() => {}} />,
     )
-    expect(html).toContain('Android refused notifications for TodoGarden')
+    expect(html).toContain('Android refused notifications for Listflow')
     expect(html).toContain('reminders still appear inside the app')
   })
 

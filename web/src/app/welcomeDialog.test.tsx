@@ -38,7 +38,7 @@ describe('welcome note', () => {
   it('has the issue, Discord, star and coffee links, all opening a new tab', async () => {
     const r = await render(<WelcomeNote onClose={() => {}} />)
     await waitFor(() => dialog() !== null)
-    expect(dialog()!.textContent).toContain('Thanks for installing TodoGarden')
+    expect(dialog()!.textContent).toContain('Thanks for installing Listflow')
     const hrefs = [...dialog()!.querySelectorAll('a')].map((a) => a.getAttribute('href'))
     expect(hrefs).toEqual([ISSUES_URL, DISCORD_URL, REPO_URL, COFFEE_URL, SPONSORS_URL])
     for (const a of dialog()!.querySelectorAll('a')) {
@@ -64,7 +64,7 @@ describe('Settings → About', () => {
     expect(document.querySelector('[data-welcome-sponsors]')!.getAttribute('href')).toBe(SPONSORS_URL)
     expect(document.querySelector('[data-about-help]')).not.toBeNull()
     expect(document.querySelector('[data-about-welcome]')).toBeNull()
-    await waitFor(() => document.body.textContent!.includes('TodoGarden v0.7.2'))
+    await waitFor(() => document.body.textContent!.includes('Listflow v0.7.2'))
     await r.unmount()
   })
 

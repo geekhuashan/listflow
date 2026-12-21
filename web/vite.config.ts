@@ -58,8 +58,8 @@ export default defineConfig({
       injectRegister: 'script-defer',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pwa-maskable-512.png'],
       manifest: {
-        name: 'TodoGarden',
-        short_name: 'TodoGarden',
+        name: 'Listflow',
+        short_name: 'Listflow',
         description: 'Your tasks, your server. Open-source, local-first task manager.',
         theme_color: '#b8492e',
         // The dark canvas (DARK_BAR in src/ui/tokens/accents.ts): a manifest has one splash

@@ -1,4 +1,4 @@
-// The signed-in TodoGarden apps, listed with the sessions in Settings → Account
+// The signed-in Listflow apps, listed with the sessions in Settings → Account
 // (OpenSpec change app-sign-in, account-access "App sessions
 // alongside other sessions"). Signing one out refuses the app's next request.
 import { Icon, ListRow, Menu, MenuItem } from '../ui'
@@ -7,9 +7,9 @@ import { relativeTime } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { useLoaded } from '../lib/useLoaded'
 
-/** "TodoGarden app · iPhone", or "TodoGarden app" when the app sent no device name. */
+/** "Listflow app · iPhone", or "Listflow app" when the app sent no device name. */
 export function appSessionLabel(device: string): string {
-  return device ? t('TodoGarden app · {device}', { device }) : t('TodoGarden app')
+  return device ? t('Listflow app · {device}', { device }) : t('Listflow app')
 }
 
 /** The rows of the signed-in apps; nothing while there are none. */

@@ -1,2 +1,2 @@
 - **Today and project markers now follow the Todoist-style pass.** Today uses a focused desktop reading column and a tail add row, while projects use a coloured `#` prefix consistently in the web app and native surfaces.
-- TodoGarden now uses a compact three-row task-list mark with one coral completed item across web, PWA, iPhone and Android assets.
+- Listflow now uses a compact three-row task-list mark with one coral completed item across web, PWA, iPhone and Android assets.

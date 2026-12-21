@@ -3,8 +3,8 @@
 // stage of design D2, one step at a time: Welcome, How do you work?, What is it for?
 // (a start that preselects features), Turn on what you need (the default workspace's
 // switches, preselected by the start) and It's all set (what was chosen, the support
-// links, Open TodoGarden). A person who cannot change the workspace's switches skips the
-// two feature steps. Every way of leaving (Skip setup, Escape, Open TodoGarden) finishes
+// links, Open Listflow). A person who cannot change the workspace's switches skips the
+// two feature steps. Every way of leaving (Skip setup, Escape, Open Listflow) finishes
 // it; the host writes `first_run` (and `welcome`) when it opened on its own.
 // Writes: the "How you work" preference on leaving its step, the feature switches in one
 // PATCH on leaving theirs (online only), nothing else.
@@ -82,7 +82,7 @@ export function Setup({ fresh, sampleOffer = false, onClose, initialStep = 'welc
   const body: Record<SetupStep, ReactNode> = {
     welcome: (
       <div className="flex flex-col gap-6 sm:gap-7" data-setup-welcome>
-        <h2 id={headingId} className="setup-display text-[clamp(3rem,9vw,6.5rem)]">{t('Welcome to TodoGarden.')}</h2>
+        <h2 id={headingId} className="setup-display text-[clamp(3rem,9vw,6.5rem)]">{t('Welcome to Listflow.')}</h2>
         <div className="flex max-w-[40rem] flex-col gap-2 text-[clamp(1.125rem,2vw,1.375rem)] leading-normal text-muted">
           <p>{t('A quiet place for everything you have to do.')}</p>
           <p>{t('It runs on your own server. No ads, no tracking.')}</p>
@@ -146,12 +146,12 @@ export function Setup({ fresh, sampleOffer = false, onClose, initialStep = 'welc
         </div>
         <div className="setup-card flex flex-col gap-4 p-6" data-setup-support>
           <p className="text-h2">{t('Free, open and yours.')}</p>
-          <p className="text-body text-muted">{t('No ads, no investors. If TodoGarden helps you, you can help it grow.')}</p>
+          <p className="text-body text-muted">{t('No ads, no investors. If Listflow helps you, you can help it grow.')}</p>
           <CoffeeButton className="min-h-11" />
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-setup-star
             className="flex min-h-11 items-center justify-center gap-2 rounded-control border border-default px-4 py-2.5 text-body font-semibold hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
             <Icon name="star" />
-            {t('Star TodoGarden on GitHub')}
+            {t('Star Listflow on GitHub')}
           </a>
           <SponsorLink />
         </div>
@@ -183,7 +183,7 @@ export function Setup({ fresh, sampleOffer = false, onClose, initialStep = 'welc
             <Button variant="ghost" icon="rocket" data-setup-sample onClick={() => act(createSampleTasks().then(onClose))}>{t('Start with three sample tasks')}</Button>
           )}
           <Button variant="primary" size="lg" className="setup-next" iconEnd="arrow-right" data-setup-next data-autofocus onClick={next}>
-            {step === 'welcome' ? t('Let’s set it up') : step === 'done' ? t('Open TodoGarden') : t('Continue')}
+            {step === 'welcome' ? t('Let’s set it up') : step === 'done' ? t('Open Listflow') : t('Continue')}
           </Button>
         </span>
       </footer>

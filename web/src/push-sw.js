@@ -495,7 +495,7 @@
         // A test push (push-test-delivery D4) always becomes a system notification,
         // even with the app in front, with its own tag so a second test does not
         // replace the first. It writes nothing locally; it only reports receipt.
-        await self.registration.showNotification('TodoGarden', {
+        await self.registration.showNotification('Listflow', {
           body: (await storedText()).test,
           tag: `opentodo-test:${data.testId}`,
           icon: '/pwa-192.png',
@@ -554,7 +554,7 @@
       }
       if (data.type !== 'reminder' || !data.reminderId) {
         await updateBadge()
-        await self.registration.showNotification('TodoGarden', { body: (await storedText()).generic, icon: '/pwa-192.png' })
+        await self.registration.showNotification('Listflow', { body: (await storedText()).generic, icon: '/pwa-192.png' })
         return
       }
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
