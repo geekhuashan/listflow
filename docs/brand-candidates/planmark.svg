@@ -1,0 +1,12 @@
+<!-- Candidate logo for Planmark. Not part of the active brand. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+        <title id="title">Planmark</title>
+        <desc id="desc">A calendar page with a completed task</desc>
+        <rect width="256" height="256" rx="58" fill="#6D28D9"/>
+        <rect x="46" y="58" width="164" height="152" rx="23" fill="#FFFFFF"/>
+        <path d="M46 95h164" stroke="#DDD6FE" stroke-width="12"/>
+        <path d="M80 43v32M176 43v32" stroke="#FFFFFF" stroke-width="15" stroke-linecap="round"/>
+        <path d="M75 133h50M75 169h50" stroke="#C4B5FD" stroke-width="11" stroke-linecap="round"/>
+        <circle cx="168" cy="151" r="29" fill="#EC4899"/>
+        <path d="m155 151 9 9 19-22" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>

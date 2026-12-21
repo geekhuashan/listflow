@@ -1,0 +1,10 @@
+<!-- Candidate logo for Ticknest. Not part of the active brand. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+        <title id="title">Ticknest</title>
+        <desc id="desc">A checklist inside a rounded nest shape</desc>
+        <rect width="256" height="256" rx="58" fill="#FFF7ED"/>
+        <path d="M40 118c0-44 36-78 80-78h16c44 0 80 34 80 78v28c0 44-36 78-80 78h-16c-44 0-80-34-80-78z" fill="#0F766E"/>
+        <path d="M81 101h86M81 130h52M81 159h86" stroke="#99F6E4" stroke-width="11" stroke-linecap="round"/>
+        <circle cx="178" cy="130" r="28" fill="#F59E0B"/>
+        <path d="m165 130 9 9 18-20" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>

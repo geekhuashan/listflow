@@ -1,0 +1,9 @@
+<!-- Candidate logo for Taskline. Not part of the active brand. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+        <title id="title">Taskline</title>
+        <desc id="desc">A task list with a coral completion check</desc>
+        <rect width="256" height="256" rx="58" fill="#4F46E5"/>
+        <rect x="48" y="42" width="160" height="172" rx="28" fill="#FFFFFF"/>
+        <path d="M78 89h52M78 128h52M78 167h52" stroke="#A5B4FC" stroke-width="12" stroke-linecap="round"/>
+        <path d="m153 88 14 14 28-31M153 127l14 14 28-31M153 166l14 14 28-31" fill="none" stroke="#F97316" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>

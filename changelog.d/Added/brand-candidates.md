@@ -1,0 +1,1 @@
+- **Added five standalone logo and product-name candidates** under `brand/candidates/` for review. The preview is isolated from the active TodoGarden brand source and generated platform assets.
