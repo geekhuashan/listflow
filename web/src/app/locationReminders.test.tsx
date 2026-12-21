@@ -165,12 +165,12 @@ describe('Settings → Notifications → Location reminders', () => {
     window.opentodoShell = { bridge: 1, platform: 'android', app: '0.21.0', capabilities: ['reminders', 'widgets'], store: 'play' }
     expect(renderToStaticMarkup(<LocationRemindersSection />)).toContain('data-location-reminders-play')
     window.opentodoShell = { bridge: 1, platform: 'android', app: '0.20.0', capabilities: ['reminders', 'widgets'] }
-    expect(renderToStaticMarkup(<LocationRemindersSection />)).toContain('Update the OpenTodo app')
+    expect(renderToStaticMarkup(<LocationRemindersSection />)).toContain('Update the TodoGarden app')
   })
 
   it('an older app without the capability shows no switch', () => {
     const html = view({ mode: 'update' })
-    expect(html).toContain('Update the OpenTodo app')
+    expect(html).toContain('Update the TodoGarden app')
     expect(html).not.toContain('role="switch"')
   })
 })

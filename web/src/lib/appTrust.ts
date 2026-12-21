@@ -118,7 +118,7 @@ export function officialFingerprints(keys: readonly string[] = typeof __OFFICIAL
   return officialPrints
 }
 
-/** Whether the record trusts a key that isn't one of OpenTodo's (an own-key build, design D11). */
+/** Whether the record trusts a key that isn't one of TodoGarden's (an own-key build, design D11). */
 export async function trustsOwnKey(r: TrustRecord): Promise<boolean> {
   return r.mode === 'signed' && !!r.signer && !(await officialFingerprints()).includes(r.signer)
 }

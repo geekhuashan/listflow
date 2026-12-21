@@ -5,36 +5,36 @@
 <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>OpenTodo</title>
+<title>TodoGarden</title>
 <style>
 :root, [data-theme="light"] {
   --ot-surface: oklch(1 0 0);
-  --ot-text: oklch(0.1767 0.0114 260.64);
-  --ot-muted: oklch(0.491 0.0142 259.82);
-  --ot-faint: oklch(0.5145 0.0133 260.64);
-  --ot-border: oklch(0.905 0.0046 258.33);
+  --ot-text: oklch(0.19 0.018 65);
+  --ot-muted: oklch(0.5 0.018 65);
+  --ot-faint: oklch(0.47 0.015 65);
+  --ot-border: oklch(0.89 0.012 75);
   --ot-accent: oklch(0.5081 0.1049 165.61);
   --ot-warning: oklch(0.4921 0.1095 66.01);
   --ot-danger: oklch(0.5283 0.1796 27.4);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ot-surface: oklch(0.1959 0.036 269.55);
-    --ot-text: oklch(0.9576 0.0087 264.52);
-    --ot-muted: oklch(0.7413 0.0302 268.27);
-    --ot-faint: oklch(0.6696 0.0328 267.07);
-    --ot-border: oklch(0.2928 0.0437 268.95);
+    --ot-surface: oklch(0.215 0.014 65);
+    --ot-text: oklch(0.95 0.006 80);
+    --ot-muted: oklch(0.75 0.018 70);
+    --ot-faint: oklch(0.68 0.016 70);
+    --ot-border: oklch(0.31 0.018 65);
     --ot-accent: oklch(0.7834 0.1521 161.93);
     --ot-warning: oklch(0.7665 0.1303 73.04);
     --ot-danger: oklch(0.6986 0.1576 23.81);
   }
 }
 [data-theme="dark"] {
-  --ot-surface: oklch(0.1959 0.036 269.55);
-  --ot-text: oklch(0.9576 0.0087 264.52);
-  --ot-muted: oklch(0.7413 0.0302 268.27);
-  --ot-faint: oklch(0.6696 0.0328 267.07);
-  --ot-border: oklch(0.2928 0.0437 268.95);
+  --ot-surface: oklch(0.215 0.014 65);
+  --ot-text: oklch(0.95 0.006 80);
+  --ot-muted: oklch(0.75 0.018 70);
+  --ot-faint: oklch(0.68 0.016 70);
+  --ot-border: oklch(0.31 0.018 65);
   --ot-accent: oklch(0.7834 0.1521 161.93);
   --ot-warning: oklch(0.7665 0.1303 73.04);
   --ot-danger: oklch(0.6986 0.1576 23.81);
@@ -212,7 +212,7 @@ input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--ot
     else if (m.method === 'ui/notifications/host-context-changed') context(m.params);
     else if (m.id != null && (m.method === 'ui/resource-teardown' || m.method === 'ping')) send({ jsonrpc: '2.0', id: m.id, result: {} });
   });
-  request('ui/initialize', { appInfo: { name: 'OpenTodo', version: '1' }, appCapabilities: {}, protocolVersion: '2026-01-26' })
+  request('ui/initialize', { appInfo: { name: 'TodoGarden', version: '1' }, appCapabilities: {}, protocolVersion: '2026-01-26' })
     .then(function (r) { context(r && r.hostContext); notify('ui/notifications/initialized'); });
 })();
 </script>

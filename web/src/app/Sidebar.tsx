@@ -1,5 +1,5 @@
 import { Fragment, Suspense, useMemo, useRef, useState } from 'react'
-import { hueFor, Icon, ReadAs, SidebarGroup, SidebarGroupAction, SidebarHeader, SidebarItem, useMediaQuery, useScrollEdges } from '../ui'
+import { BrandMark, BrandWordmark, hueFor, Icon, ReadAs, SidebarGroup, SidebarGroupAction, SidebarHeader, SidebarItem, useMediaQuery, useScrollEdges } from '../ui'
 // ProjectHeader imports through this re-export to preserve the entry chunk split (see the bundle budget).
 export { ProjectMark } from './ProjectMark'
 import { keysOf } from '../lib/shortcuts'
@@ -137,10 +137,16 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
     // leave the projects without room (sidebar-small-screens, GitHub issue 2193).
     <div className="flex h-full flex-col" data-sidebar-collapsed={collapsed || undefined}>
       <div className={`shrink-0 pt-[max(0.75rem,var(--safe-top))] ${collapsed ? 'px-1.5' : 'px-3'}`}>
+        <button type="button" onClick={() => navigateFromSidebar({ view: 'inbox' })} data-product-brand
+          aria-label={t('TodoGarden home')}
+          className={`mb-2 flex min-h-8 items-center gap-2 rounded-control text-start transition-colors duration-(--duration-ui) hover:bg-hover focus-visible:bg-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${collapsed ? 'justify-center px-1.5' : 'px-2'}`}>
+          <BrandMark size={20} />
+          {!collapsed && <BrandWordmark className="text-body" />}
+        </button>
         {/* The header row is the workspace control (sidebar-v2 D1, workspaces D6), then Add task in the Tasks space and search (sidebar-room D1);
             the rail stacks the same three at its top (D3). The phone drawer leaves adding to the add button. */}
         <SidebarHeader left={<WorkspaceControl route={route} />} rail={<WorkspaceMark workspace={workspace.workspace} all={workspace.all} size={24} />} railLabel={workspace.name}
-          collapsed={collapsed} onAdd={space === 'tasks' && !drawer ? onAddTask : undefined} addLabel={t('Add task')} addShortcut={keysOf('list.quick-add')} addSlot={!drawer}
+          collapsed={collapsed} onAdd={space === 'tasks' && !drawer ? onAddTask : undefined} addLabel={t('Add task')} addShortcut={keysOf('list.quick-add')} addVariant="primary" addSlot={!drawer}
           onSearch={onSearch} searchLabel={t('Search and commands')} searchShortcut={keysOf('global.palette')}
           nav={installed && !drawer ? <Suspense fallback={HISTORY_SLOT}><HistoryButtons /></Suspense> : undefined} />
       </div>

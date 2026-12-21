@@ -77,7 +77,7 @@ export function HelpView({ page: slug, q, load = loadHelp }: { page?: string; q?
     )
   }
 
-  const version = <>{t('OpenTodo {version} · works offline', { version: data.bundle.version })}</>
+  const version = <>{t('TodoGarden {version} · works offline', { version: data.bundle.version })}</>
 
   return (
     <PageBody width={page ? 'full' : 'list'} className={page ? 'max-w-5xl' : ''} data-help-scroll data-help-view>

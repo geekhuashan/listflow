@@ -14,11 +14,11 @@
     "success": "#385f0d",
     "warning": "oklch(0.4781 0.103 71.02)",
     "danger": "#8c4351",
-    "info": "oklch(0.4625 0.0855 222.06)"
+    "info": "oklch(0.4675 0.0864 222.06)"
   },
   "tokens": {
-    "muted": "oklch(0.4502 0.0217 279.21)",
-    "faint": "oklch(0.4718 0.0163 273.76)",
+    "muted": "oklch(0.4577 0.0217 279.21)",
+    "faint": "oklch(0.4693 0.0163 273.76)",
     "hover": "#e1e2e8",
     "border": "#c1c2c7",
     "hue-red": "#8c4351",
@@ -42,6 +42,6 @@
       "muted": "#707280",
       "faint": "#9da0ab"
     },
-    "text": "Tokyo Night Light by Enkia, mapped onto OpenTodo's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (green, pink) use OpenTodo's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
+    "text": "Tokyo Night Light by Enkia, mapped onto TodoGarden's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (green, pink) use TodoGarden's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
   }
 }

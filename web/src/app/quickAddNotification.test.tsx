@@ -156,7 +156,7 @@ describe('Settings card', () => {
     expect(renderToStaticMarkup(<QuickAddNotificationSection />)).toBe('')
     const off = renderToStaticMarkup(<QuickAddNotificationView state="denied" busy={false} onToggle={() => {}} />)
     expect(off).toContain('Quick add notification')
-    expect(off).toContain('Android refused notifications for OpenTodo')
+    expect(off).toContain('Android refused notifications for TodoGarden')
     expect(off).toContain('aria-checked="false"')
     const on = renderToStaticMarkup(<QuickAddNotificationView state="on" busy={false} onToggle={() => {}} />)
     expect(on).toContain('aria-checked="true"')

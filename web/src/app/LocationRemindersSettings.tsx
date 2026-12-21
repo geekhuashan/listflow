@@ -74,7 +74,7 @@ export function LocationRemindersView({ mode, platform, state: s, disclosing, bu
           {disclosing && (
             <div className="space-y-2 rounded-control border border-default bg-sunken p-3" role="region" aria-label={t('About location access')} data-location-disclosure>
               <p className="text-body text-default">
-                {t('OpenTodo checks your location only to notice when you arrive at or leave the places of your location reminders. Your location stays on this phone and is never sent to your server.')}
+                {t('TodoGarden checks your location only to notice when you arrive at or leave the places of your location reminders. Your location stays on this phone and is never sent to your server.')}
               </p>
               <p className="text-meta text-muted">
                 {ios
@@ -91,17 +91,17 @@ export function LocationRemindersView({ mode, platform, state: s, disclosing, bu
           {!s.enabled && s.permission === 'foreground-only' && (
             <Notice tone="warning" action={<Button size="sm" onClick={onContinue}>{t('Open settings')}</Button>}>
               {ios
-                ? t('Location reminders need Always. Choose Always for OpenTodo in the iPhone settings; nothing is watched until then.')
-                : t('Location reminders need Allow all the time. Choose it for OpenTodo in Android settings; nothing is watched until then.')}
+                ? t('Location reminders need Always. Choose Always for TodoGarden in the iPhone settings; nothing is watched until then.')
+                : t('Location reminders need Allow all the time. Choose it for TodoGarden in Android settings; nothing is watched until then.')}
             </Notice>
           )}
           {!s.enabled && s.permission === 'denied' && (
             <Notice tone="warning" action={<Button size="sm" onClick={onContinue}>{t('Open settings')}</Button>}>
-              {t('Location access is off for OpenTodo. Allow it in the phone\'s settings to use location reminders.')}
+              {t('Location access is off for TodoGarden. Allow it in the phone\'s settings to use location reminders.')}
             </Notice>
           )}
           {!s.enabled && s.permission === 'unavailable' && (
-            <Notice tone="warning">{t('This phone cannot watch places for OpenTodo.')}</Notice>
+            <Notice tone="warning">{t('This phone cannot watch places for TodoGarden.')}</Notice>
           )}
         </>
       ))}

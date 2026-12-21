@@ -13,13 +13,13 @@
     "accent": "#8ec07c",
     "success": "#b8bb26",
     "warning": "#fabd2f",
-    "danger": "oklch(0.7347 0.1637 30.39)",
+    "danger": "oklch(0.7297 0.1677 30.39)",
     "info": "oklch(0.7077 0.042 169.77)"
   },
   "tokens": {
     "text-strong": "#fbf1c7",
     "muted": "oklch(0.7889 0.041 82.28)",
-    "faint": "oklch(0.7142 0.0286 67.26)",
+    "faint": "oklch(0.7117 0.0286 67.26)",
     "raised": "#3c3836",
     "selected": "#504945",
     "accent-text": "#8ec07c",
@@ -44,6 +44,6 @@
       "muted": "#bdae93",
       "faint": "#928374"
     },
-    "text": "Gruvbox Dark by Pavel Pertsev, mapped onto OpenTodo's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (green, blue, indigo, violet) use OpenTodo's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
+    "text": "Gruvbox Dark by Pavel Pertsev, mapped onto TodoGarden's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (green, blue, indigo, violet) use TodoGarden's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
   }
 }

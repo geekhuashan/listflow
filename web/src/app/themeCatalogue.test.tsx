@@ -121,7 +121,7 @@ describe('the built-in catalogue in Settings', () => {
     await click(document.querySelector<HTMLButtonElement>('[data-theme-about="catppuccin-mocha"]')!)
     await waitFor(() => !!document.querySelector('[data-theme-about-dialog="catppuccin-mocha"]'), 'the dialog')
     const d = document.querySelector<HTMLElement>('[data-theme-about-dialog]')!
-    for (const s of ['Catppuccin', 'MIT', 'Copyright (c) 2021 Catppuccin', 'https://github.com/catppuccin/catppuccin', 'OpenTodo is not affiliated with this project']) expect(d.textContent).toContain(s)
+    for (const s of ['Catppuccin', 'MIT', 'Copyright (c) 2021 Catppuccin', 'https://github.com/catppuccin/catppuccin', 'TodoGarden is not affiliated with this project']) expect(d.textContent).toContain(s)
     // The project's address is text, never a link or an image.
     expect([...d.querySelectorAll('a, img, iframe')].map((e) => e.getAttribute('href') ?? e.getAttribute('src'))).toEqual([d.querySelector('[data-theme-licence]')!.getAttribute('href')])
     const licence = new URL(d.querySelector('[data-theme-licence]')!.getAttribute('href')!, location.href)

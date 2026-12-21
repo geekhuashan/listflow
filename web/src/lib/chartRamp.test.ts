@@ -29,7 +29,7 @@ function steps(tokens: Record<string, string>) {
 
 describe('chart ramp per accent', () => {
   it('reads every built-in accent', () => {
-    expect(Object.keys(accents)).toEqual(['emerald', 'blue', 'indigo', 'violet', 'rose', 'orange', 'teal', 'graphite'])
+    expect(Object.keys(accents)).toEqual(['coral', 'emerald', 'blue', 'indigo', 'violet', 'rose', 'orange', 'teal', 'graphite'])
   })
 
   for (const [name, a] of [...Object.entries(accents), ...Object.entries(custom)]) {

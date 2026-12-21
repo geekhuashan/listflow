@@ -110,7 +110,7 @@ describe('the sidebar in All workspaces (D8)', () => {
     expect(destinations).toContain('today')
     expect(destinations).toContain('upcoming')
     expect(destinations.every((v) => ['today', 'upcoming', 'day', 'week', 'month', 'quarter', 'plan'].includes(v!))).toBe(true)
-    expect(r.container.textContent).not.toContain('Garden')
+    expect(r.container.querySelector('[data-project-id]')).toBeNull()
     expect(r.container.textContent).not.toContain('House')
     expect(r.container.querySelector('[data-sidebar-more]')).toBeNull()
     await r.unmount()

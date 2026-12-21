@@ -10,8 +10,9 @@
 //
 //   node scripts/themes-sync.mjs
 import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 
-const web = new URL('../web/', import.meta.url).pathname
+const web = fileURLToPath(new URL('../web/', import.meta.url))
 const run = (env, files) => {
   const r = spawnSync('npx', ['vitest', 'run', ...files], { cwd: web, stdio: 'inherit', env: { ...process.env, ...env } })
   if (r.status !== 0) process.exit(r.status ?? 1)

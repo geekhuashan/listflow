@@ -56,7 +56,7 @@ export function OAuthConsentView({ info, busy, onAllow, onDeny, workspaces = [],
 }
 
 /**
- * The consent for the request `query` describes: the OpenTodo app's built-in
+ * The consent for the request `query` describes: the TodoGarden app's built-in
  * client gets its sign-in confirmation (app-sign-in), every other
  * client the MCP consent.
  */

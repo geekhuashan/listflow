@@ -27,7 +27,7 @@ export function useInstanceName(): string {
 }
 
 /**
- * The sign-in footer: the licence line, with "Powered by OpenTodo" on a branded instance.
+ * The sign-in footer: the licence line, with "Powered by TodoGarden" on a branded instance.
  * No version: the server tells it only once signed in (hide-version-before-sign-in).
  */
 export function PoweredBy() {
@@ -36,8 +36,8 @@ export function PoweredBy() {
   return (
     <p className="mt-6 text-center text-meta text-faint" data-powered-by={branded || undefined}>
       {branded
-        ? t('Powered by OpenTodo · AGPL-3.0 · no tracking, no telemetry')
-        : t('OpenTodo · AGPL-3.0 · no tracking, no telemetry')}
+        ? t('Powered by TodoGarden · AGPL-3.0 · no tracking, no telemetry')
+        : t('TodoGarden · AGPL-3.0 · no tracking, no telemetry')}
     </p>
   )
 }

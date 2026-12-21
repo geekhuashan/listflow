@@ -48,7 +48,7 @@ export function googleResultText(result: string): string | null {
     case 'connected': return null
     case 'denied': return t('Google Calendar was not connected: the permission was not granted.')
     case 'invalid_state': return t('Google Calendar was not connected: the sign-in expired or was started elsewhere. Try again.')
-    case 'no_refresh_token': return t('Google did not grant lasting access. Remove OpenTodo at myaccount.google.com/permissions and connect again.')
+    case 'no_refresh_token': return t('Google did not grant lasting access. Remove TodoGarden at myaccount.google.com/permissions and connect again.')
     case 'limit_reached': return t('You already have the most calendar accounts allowed.')
     case 'authorization_failed': return t('Google Calendar was not connected: Google did not complete the sign-in. Try again.')
     case 'redirect_uri_mismatch': return t('Google Calendar was not connected: Google refused the redirect address. The server owner must register it in the Google client.')
@@ -81,7 +81,7 @@ export function microsoftResultText(result: string): string | null {
   switch (result) {
     case 'connected': return null
     case 'denied': return t('Outlook was not connected: the permission was not granted.')
-    case 'admin_consent_required': return t('Outlook was not connected: your organisation’s administrator must approve OpenTodo first. Ask them to grant admin consent, then connect again.')
+    case 'admin_consent_required': return t('Outlook was not connected: your organisation’s administrator must approve TodoGarden first. Ask them to grant admin consent, then connect again.')
     case 'authorization_failed': return t('Outlook was not connected: Microsoft did not complete the sign-in. Try again.')
     case 'invalid_state': return t('Outlook was not connected: the sign-in expired or was started elsewhere. Try again.')
     case 'no_refresh_token': return t('Microsoft did not grant lasting access. Connect again.')

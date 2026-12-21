@@ -12,7 +12,7 @@ describe('theme blocks', () => {
   const { light, darkMedia, darkAttr, lightTokens, darkTokens } = parseThemes(css)
 
   it('data-theme="dark" resolves the dark surface', () => {
-    expect(darkAttr.surface).toBe('oklch(0.1959 0.036 269.55)')
+    expect(darkAttr.surface).toBe('oklch(0.215 0.014 65)')
     expect(toHex(resolveToken(lightTokens, 'surface'))).toBe('#ffffff')
   })
 
@@ -41,10 +41,10 @@ describe('theme blocks', () => {
    */
   const ACCENT_OVERRIDES = ['graphite ad-accent']
 
-  it('the CSS defines exactly the accents of accents.ts, in order, emerald first and no red', () => {
+  it('the CSS defines exactly the accents of accents.ts, in order, coral first and no red', () => {
     expect(Object.keys(accents)).toEqual(ACCENTS.map((a) => a.id))
-    expect(ACCENTS).toHaveLength(8)
-    expect(ACCENTS[0].id).toBe('emerald')
+    expect(ACCENTS).toHaveLength(9)
+    expect(ACCENTS[0].id).toBe('coral')
     expect(ACCENTS.map((a) => a.id as string)).not.toContain('red')
   })
 
@@ -71,10 +71,10 @@ describe('theme blocks', () => {
     expect(DARK_BAR).toBe(toHex(resolveToken(darkTokens, 'canvas')))
   })
 
-  it('emerald is the base theme unchanged', () => {
+  it('coral is the base theme unchanged', () => {
     for (const t of ['accent', 'accent-hover', 'on-accent', 'accent-text', 'accent-soft', 'accent-soft-text', 'focus']) {
-      expect(toHex(resolveToken(accents.emerald.light, t)), `light ${t}`).toBe(toHex(resolveToken(lightTokens, t)))
-      expect(toHex(resolveToken(accents.emerald.dark, t)), `dark ${t}`).toBe(toHex(resolveToken(darkTokens, t)))
+      expect(toHex(resolveToken(accents.coral.light, t)), `light ${t}`).toBe(toHex(resolveToken(lightTokens, t)))
+      expect(toHex(resolveToken(accents.coral.dark, t)), `dark ${t}`).toBe(toHex(resolveToken(darkTokens, t)))
     }
   })
 

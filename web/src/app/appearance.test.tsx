@@ -51,15 +51,15 @@ describe('Appearance panel', () => {
     let renders = 0
     function Probe() { renders++; return null }
     const r = await render(<AppearanceProvider><AppearanceSection /><Probe /></AppearanceProvider>)
-    await waitFor(() => tile('emerald')?.getAttribute('aria-checked') === 'true', 'the default theme')
+    await waitFor(() => tile('coral')?.getAttribute('aria-checked') === 'true', 'the default theme')
     const mounts = renders
-    tile('emerald').focus()
-    await key(tile('emerald'), 'ArrowRight')
-    await waitFor(() => tile('blue').getAttribute('aria-checked') === 'true', 'blue selected')
-    expect(document.activeElement).toBe(tile('blue'))
-    expect(root().getAttribute('data-accent')).toBe('blue')
+    tile('coral').focus()
+    await key(tile('coral'), 'ArrowRight')
+    await waitFor(() => tile('emerald').getAttribute('aria-checked') === 'true', 'emerald selected')
+    expect(document.activeElement).toBe(tile('emerald'))
+    expect(root().getAttribute('data-accent')).toBe('emerald')
     // End reaches the Custom tile last; with no colour stored it only takes focus (accent-colour D5).
-    await key(tile('blue'), 'End')
+    await key(tile('emerald'), 'End')
     expect(document.activeElement).toBe(tile('custom'))
     await key(tile('custom'), 'ArrowLeft')
     await waitFor(() => root().getAttribute('data-accent') === 'graphite', 'graphite applied')
@@ -67,7 +67,7 @@ describe('Appearance panel', () => {
     await click([...document.querySelectorAll('[data-appearance-mode] [role="radio"]')].find((b) => b.textContent === 'Dark')!)
     await waitFor(() => root().getAttribute('data-theme') === 'dark', 'dark mode applied')
     await waitFor(async () => (await db.outbox.count()) === 3, 'three ops queued')
-    expect((await db.outbox.toArray()).map((o) => `${o.field}=${o.value}`)).toEqual(['theme_accent=blue', 'theme_accent=graphite', 'theme_mode=dark'])
+    expect((await db.outbox.toArray()).map((o) => `${o.field}=${o.value}`)).toEqual(['theme_accent=emerald', 'theme_accent=graphite', 'theme_mode=dark'])
     // The app is not remounted: the probe re-renders but is the same instance.
     expect(renders).toBeGreaterThanOrEqual(mounts)
     await r.unmount()

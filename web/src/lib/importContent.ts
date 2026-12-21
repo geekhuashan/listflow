@@ -1,4 +1,4 @@
-// Importing an OpenTodo export into an encrypted account (OpenSpec change
+// Importing an TodoGarden export into an encrypted account (OpenSpec change
 // encrypted-reimport): structure on the server, content on this device.
 //
 // splitOwnExport (design D1) takes every content value out of the file before
@@ -84,12 +84,12 @@ function stored(entity: Entity, field: string, v: unknown): unknown {
   return entity === 'field' && field === 'options' && Array.isArray(v) ? v.filter((o) => typeof o === 'string').join('\n') : v
 }
 
-/** Whether a parsed JSON document is an OpenTodo export. */
+/** Whether a parsed JSON document is an TodoGarden export. */
 export function isOwnExport(doc: unknown): doc is Record<string, unknown> {
   return !!doc && typeof doc === 'object' && !Array.isArray(doc) && (doc as Row).format === 'opentodo-export'
 }
 
-/** The parsed export in a file, or null when the file is not an OpenTodo JSON export. */
+/** The parsed export in a file, or null when the file is not an TodoGarden JSON export. */
 export async function readOwnExport(file: Blob): Promise<Record<string, unknown> | null> {
   if (file.size === 0) return null
   const head = new Uint8Array(await file.slice(0, 1).arrayBuffer())[0]

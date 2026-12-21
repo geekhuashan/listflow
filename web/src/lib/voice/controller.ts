@@ -28,7 +28,7 @@ export type Recognizer = (opts: { lang?: string; onActivity?: () => void } & Rec
 /** How to allow a refused microphone: the phone's settings in an app, the browser's site settings otherwise. */
 export function microphoneBlocked(inApp: boolean): string {
   return inApp
-    ? t('Microphone access is blocked. Allow the microphone for OpenTodo in the phone’s settings, then try again.')
+    ? t('Microphone access is blocked. Allow the microphone for TodoGarden in the phone’s settings, then try again.')
     : t('Microphone access is blocked. Allow the microphone for this site in your browser’s site settings (usually the icon next to the address), then try again.')
 }
 

@@ -267,7 +267,7 @@ export function EncryptionView(p: EncryptionViewProps) {
 }
 
 function download(text: string) {
-  const blob = new Blob([`${t('OpenTodo recovery key')}\n\n${text}\n\n${t('Keep it secret. With it, anyone who can sign in to your account can read your encrypted tasks.')}\n`], { type: 'text/plain' })
+  const blob = new Blob([`${t('TodoGarden recovery key')}\n\n${text}\n\n${t('Keep it secret. With it, anyone who can sign in to your account can read your encrypted tasks.')}\n`], { type: 'text/plain' })
   void import('../lib/saveFile').then((m) => m.saveFile(blob, 'opentodo-recovery-key.txt'))
 }
 

@@ -38,7 +38,7 @@ export const CATALOGUE: readonly CatalogueTheme[] = [
       "canvas": "#eee8d5",
       "surface": "#fdf6e3",
       "text": "#536870",
-      "accent": "#006aa7",
+      "accent": "#006baa",
       "hues": [
         "#009942",
         "#268bd2",
@@ -61,7 +61,7 @@ export const CATALOGUE: readonly CatalogueTheme[] = [
     "swatches": {
       "canvas": "#002b36",
       "surface": "#002b36",
-      "text": "#95a6a8",
+      "text": "#92a3a5",
       "accent": "#097cc1",
       "hues": [
         "#0ea253",
@@ -86,7 +86,7 @@ export const CATALOGUE: readonly CatalogueTheme[] = [
       "canvas": "#f2e5bc",
       "surface": "#fbf1c7",
       "text": "#3c3836",
-      "accent": "#356e4c",
+      "accent": "#366f4d",
       "hues": [
         "#007d35",
         "#2c5fcc",

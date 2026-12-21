@@ -198,7 +198,7 @@ func (s *Server) callDisplay(ctx context.Context, c agenttools.Caller, cl Client
 			out["not_found"] = asked - len(rows)
 		}
 	}
-	summary["message"] = "Shown to the user as OpenTodo's " + b.Kind + " block; do not repeat its items in words."
+	summary["message"] = "Shown to the user as TodoGarden's " + b.Kind + " block; do not repeat its items in words."
 	out["count"] = summary["count"]
 	text, _ := json.Marshal(summary)
 	return toolResult{Content: []content{{Type: "text", Text: string(text)}}, StructuredContent: out}, nil
@@ -227,7 +227,7 @@ func blockResources() []map[string]any {
 	for _, name := range assistant.MCPDisplayTools {
 		kind := blockKinds[name]
 		out = append(out, map[string]any{"uri": blockURI + kind, "name": "opentodo-block-" + kind,
-			"title": "OpenTodo " + kind + " block", "mimeType": AppsMIME})
+			"title": "TodoGarden " + kind + " block", "mimeType": AppsMIME})
 	}
 	return out
 }

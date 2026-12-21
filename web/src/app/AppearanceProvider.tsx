@@ -5,7 +5,7 @@
 // applied at once from the values cached on this device, then from the lazily
 // loaded derivation, which wins if the two differ (a newer app version).
 // The theme of each side (theme-engine D4 to D6): a side whose choice is a theme
-// other than OpenTodo's applies the device's cached result at once, then the lazily
+// other than TodoGarden's applies the device's cached result at once, then the lazily
 // loaded, freshly resolved one; under "system" the app follows the operating
 // system's switch between the two sides.
 import { useEffect, type ReactNode } from 'react'

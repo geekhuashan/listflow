@@ -37,7 +37,7 @@ export function CaptureView({ code, linkRef, copied, onCopy }: {
         <>
           <Tooltip label={t('Drag to your bookmarks bar')}>
             <LinkButton data-drag-id="bookmarklet" ref={linkRef} draggable variant="primary" icon="plus" className="cursor-grab" onClick={(e) => e.preventDefault()}>
-              {t('Add to OpenTodo')}
+              {t('Add to TodoGarden')}
             </LinkButton>
           </Tooltip>
           <Button icon="copy" onClick={onCopy}>{t('Copy bookmarklet')}</Button>

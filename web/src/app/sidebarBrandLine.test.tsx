@@ -34,7 +34,7 @@ beforeEach(async () => {
 afterEach(() => { vi.unstubAllGlobals(); setBranding(undefined); resetPanel() })
 
 describe('the brand line', () => {
-  it('Unbranded: the mark and "OpenTodo 0.22.0" in the faint tone under the account row; it opens Settings › About', async () => {
+  it('Unbranded: the mark and "TodoGarden 0.22.0" in the faint tone under the account row; it opens Settings › About', async () => {
     newsSeen.set('0.22.0')
     rememberServerVersion('0.22.0')
     const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed={false} />)
@@ -44,7 +44,7 @@ describe('the brand line', () => {
     const children = [...footer.children].filter((c) => !c.classList.contains('sr-only'))
     expect(children.indexOf(line(r.container))).toBeGreaterThan(children.indexOf(footer.querySelector('[data-footer-icons]')!))
     expect(line(r.container).querySelector('[data-brand-mark]')).not.toBeNull()
-    expect(visibleText(line(r.container))).toBe('OpenTodo 0.22.0')
+    expect(visibleText(line(r.container))).toBe('TodoGarden 0.22.0')
     expect(line(r.container).className).toContain('text-faint')
     expect(line(r.container).className).toContain('hover:text-muted')
     expect(line(r.container).querySelector('[data-news-dot]')).toBeNull()
@@ -58,7 +58,7 @@ describe('the brand line', () => {
     lastServerVersion.set('0.21.3')
     const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed={false} />)
     await waitFor(() => !!line(r.container))
-    expect(visibleText(line(r.container))).toBe('OpenTodo 0.21.3')
+    expect(visibleText(line(r.container))).toBe('TodoGarden 0.21.3')
     // No request of its own.
     expect(vi.mocked(fetch)).not.toHaveBeenCalled()
     await r.unmount()
@@ -83,7 +83,7 @@ describe('the brand line', () => {
     rememberServerVersion('0.22.0')
     const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed={false} />)
     await waitFor(() => !!line(r.container)?.querySelector('[data-news-dot]'), 'the dot')
-    expect(line(r.container).getAttribute('aria-label')).toBe('OpenTodo 0.22.0, new notes')
+    expect(line(r.container).getAttribute('aria-label')).toBe('TodoGarden 0.22.0, new notes')
     newsSeen.set('0.22.0')
     await waitFor(() => !line(r.container).querySelector('[data-news-dot]'), 'the dot leaves')
     await r.unmount()
@@ -95,7 +95,7 @@ describe('the brand line', () => {
     const r = await render(<SidebarFooter route={{ view: 'inbox' }} user={user} collapsed />)
     await waitFor(() => !!line(r.container))
     expect(line(r.container).querySelector('[data-brand-text]')).toBeNull()
-    expect(line(r.container).getAttribute('aria-label')).toBe('OpenTodo 0.22.0')
+    expect(line(r.container).getAttribute('aria-label')).toBe('TodoGarden 0.22.0')
     await r.unmount()
   })
 })

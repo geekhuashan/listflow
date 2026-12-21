@@ -58,9 +58,9 @@ describe('Something isn\'t working', () => {
     const r = await render(<FeedbackHost />)
     openFeedback()
     await waitFor(() => !!box(), 'the dialog')
-    expect(box()!.value.startsWith('\n\n--\nOpenTodo ')).toBe(true)
+    expect(box()!.value.startsWith('\n\n--\nTodoGarden ')).toBe(true)
     typeInto(box()!, 'hi' + box()!.value)
-    expect(box()!.value.startsWith('hi\n\n--\nOpenTodo ')).toBe(true)
+    expect(box()!.value.startsWith('hi\n\n--\nTodoGarden ')).toBe(true)
     await r.unmount()
   })
 

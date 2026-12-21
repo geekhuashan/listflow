@@ -61,7 +61,7 @@ describe('appearance.js', () => {
     boot()
     expect(root().hasAttribute('data-accent')).toBe(false)
     expect(prop('--ot-al-accent')).toBe('')
-    expect(metas()).toEqual([['#047857', '']])
+    expect(metas()).toEqual([['#b8492e', '']])
   })
 
   it('survives bad JSON', () => {
@@ -153,13 +153,13 @@ describe('appearance.js with a cached theme', () => {
 
   it('under system, picks the side of the system scheme and gives each side its bar', () => {
     const light = palette('light')
-    localStorage.setItem('ot.appearance', JSON.stringify({ mode: 'system', accent: 'emerald', bar: '#047857' }))
+    localStorage.setItem('ot.appearance', JSON.stringify({ mode: 'system', accent: 'coral', bar: '#b8492e' }))
     localStorage.setItem('ot.theme', JSON.stringify({ light }))
     boot()
     // happy-dom reports a light scheme.
     expect(style()).toBe(themeCss(light))
     expect(root().getAttribute('data-theme')).toBe('light')
-    expect(metas()).toEqual([['#268bd2', '(prefers-color-scheme: light)'], ['#080d1d', '(prefers-color-scheme: dark)']])
+    expect(metas()).toEqual([['#268bd2', '(prefers-color-scheme: light)'], ['#15110c', '(prefers-color-scheme: dark)']])
   })
 
   it('shows the default for a malformed cache, never a partial theme', () => {
@@ -169,7 +169,7 @@ describe('appearance.js with a cached theme', () => {
     boot()
     expect(style()).toBeNull()
     expect(root().hasAttribute('data-ot-theme')).toBe(false)
-    expect(metas()).toEqual([['#080d1d', '']])
+    expect(metas()).toEqual([['#15110c', '']])
   })
 
   it('ignores a theme cached for the other side', () => {

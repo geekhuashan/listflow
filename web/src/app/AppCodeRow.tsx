@@ -25,7 +25,7 @@ function useTrust(): { record: TrustRecord | null | undefined; official: boolean
 }
 
 function status(r: TrustRecord, official: boolean): string {
-  if (r.mode === 'signed') return official ? t('Signed by OpenTodo') : t("Signed with this server's key")
+  if (r.mode === 'signed') return official ? t('Signed by TodoGarden') : t("Signed with this server's key")
   return r.mode === 'preview' ? t('Preview build') : t('Self-built')
 }
 

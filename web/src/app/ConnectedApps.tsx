@@ -1,6 +1,6 @@
 // The AI apps connected to the account over OAuth (Gemini, ChatGPT, Claude),
 // listed with the sessions in Settings → Account next to the signed-in
-// OpenTodo apps (OpenSpec change connected-apps-list). Disconnect ends the
+// TodoGarden apps (OpenSpec change connected-apps-list). Disconnect ends the
 // app's access: its refresh token and access token stop working.
 import { useState } from 'react'
 import { ConfirmDialog, Icon, ListRow, Menu, MenuItem } from '../ui'

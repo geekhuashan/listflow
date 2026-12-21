@@ -46,10 +46,10 @@ export function ShellAppRow({ app }: { app: { platform: OpenTodoShell['platform'
   if (!app) return null
   return (
     <>
-      <SettingRow id="about-shell" label={t('OpenTodo for {platform}', { platform: PLATFORM_NAME[app.platform] ?? app.platform })}
+      <SettingRow id="about-shell" label={t('TodoGarden for {platform}', { platform: PLATFORM_NAME[app.platform] ?? app.platform })}
         description={app.server && <span className="break-all" data-about-shell-server>{app.server}</span>}
         status={<Badge hue="slate">{app.version}</Badge>} />
-      {app.outdated && <Notice tone="warning">{t('This app is older than this server expects. Update OpenTodo from your app store to keep everything working.')}</Notice>}
+      {app.outdated && <Notice tone="warning">{t('This app is older than this server expects. Update TodoGarden from your app store to keep everything working.')}</Notice>}
     </>
   )
 }
@@ -91,7 +91,7 @@ export function AboutSection({ user }: { user: User }) {
             {t('Sponsor on GitHub')}
           </a>
         </div>
-        <p className="pt-3 text-meta text-muted" data-about-thanks>{t('Thank you for keeping OpenTodo running.')}</p>
+        <p className="pt-3 text-meta text-muted" data-about-thanks>{t('Thank you for keeping TodoGarden running.')}</p>
       </SettingsSection>
       {note && <WelcomeNote onClose={() => setNote(false)} />}
     </>

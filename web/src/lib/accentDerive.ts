@@ -39,19 +39,19 @@ export interface DerivedAccent {
  */
 export const BASE_TOKENS: Record<'light' | 'dark', Record<string, [number, number, number]>> = {
   light: {
-    canvas: [0.9789, 0.0029, 264.54], surface: [1, 0, 0], raised: [0.9757, 0, 0], pop: [1, 0, 0], 'selected-row': [0.9632, 0.0034, 247.86],
-    'text-strong': [0.1767, 0.0114, 260.64], text: [0.1767, 0.0114, 260.64], muted: [0.491, 0.0142, 259.82], faint: [0.5145, 0.0133, 260.64],
+    canvas: [0.977, 0.008, 80], surface: [1, 0, 0], raised: [0.985, 0.006, 80], pop: [0.997, 0.003, 80], 'selected-row': [0.968, 0.012, 65],
+    'text-strong': [0.19, 0.018, 65], text: [0.19, 0.018, 65], muted: [0.50, 0.018, 65], faint: [0.47, 0.015, 65],
     danger: [0.5283, 0.1796, 27.4], warning: [0.4921, 0.1095, 66.01], info: [0.5071, 0.162, 260.46], success: [0.5081, 0.1049, 165.61], p1: [0.5771, 0.2152, 27.33],
   },
   dark: {
-    canvas: [0.1635, 0.034, 269.55], surface: [0.1959, 0.036, 269.55], raised: [0.2184, 0.038, 269.55], pop: [0.2271, 0.038, 269.55], 'selected-row': [0.2389, 0.04, 269.55],
-    'text-strong': [0.9576, 0.0087, 264.52], text: [0.9576, 0.0087, 264.52], muted: [0.7413, 0.0302, 268.27], faint: [0.6696, 0.0328, 267.07],
+    canvas: [0.18, 0.012, 65], surface: [0.215, 0.014, 65], raised: [0.245, 0.016, 65], pop: [0.255, 0.016, 65], 'selected-row': [0.245, 0.018, 65],
+    'text-strong': [0.95, 0.006, 80], text: [0.95, 0.006, 80], muted: [0.75, 0.018, 70], faint: [0.68, 0.016, 70],
     danger: [0.6986, 0.1576, 23.81], warning: [0.7665, 0.1303, 73.04], info: [0.6988, 0.133, 259.53], success: [0.7729, 0.1535, 163.22], p1: [0.7106, 0.1661, 22.22],
   },
 }
 
 /** The `--ot-mix-*` ratios of index.css the accent steps use (checked by accentDerive.test.ts). */
-export const MIX = { hover: 0.86, softLight: 0.1, softTextLight: 0.8, focusLight: 0.85, softDark: 0.14, softTextDark: 0.8 }
+export const MIX = { hover: 0.86, softLight: 0.1, softTextLight: 0.8, focusLight: 0.85, softDark: 0.08, softTextDark: 0.8 }
 
 /**
  * The red guard (design D2 step 2): the smallest OKLab ΔE of the built-in Rose
@@ -208,7 +208,7 @@ export function normalizeHex(raw: string): string | null {
 
 /**
  * Derives the custom accent of a `#rrggbb` colour (design D2) on the given base
- * tokens, OpenTodo's own by default (theme-engine D3 generalises the search so the
+ * tokens, TodoGarden's own by default (theme-engine D3 generalises the search so the
  * base is a parameter). Throws on anything else.
  */
 export function deriveAccent(hex: string, tokens: BaseTokens = BASE_TOKENS): DerivedAccent {

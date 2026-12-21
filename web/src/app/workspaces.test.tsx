@@ -96,7 +96,7 @@ describe('the workspace control', () => {
     await waitFor(() => !!document.querySelector('[data-workspace-item="w-work"]'))
     await click(document.querySelector('[data-workspace-item="w-work"]')!)
     await waitFor(() => r.container.textContent!.includes('Website'))
-    expect(r.container.textContent).not.toContain('Garden')
+    expect([...r.container.querySelectorAll('[data-project-id]')].some((node) => node.textContent?.includes('Garden'))).toBe(false)
     expect(await getMeta(CURRENT_WORKSPACE_KEY, '')).toBe('w-work')
     await r.unmount()
   })

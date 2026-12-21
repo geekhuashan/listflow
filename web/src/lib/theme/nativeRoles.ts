@@ -1,7 +1,7 @@
 // The account's theme for the native surfaces (native-kit D2, task 1.3): the colour roles
 // of both sides as `#rrggbb` or `#rrggbbaa`, and the shape and type the theme sets, for
 // the channel's `theme` event. A side with a theme of its own reads the resolved tokens the
-// app writes into its sheet; a side showing an OpenTodo theme reads the stylesheet itself
+// app writes into its sheet; a side showing an TodoGarden theme reads the stylesheet itself
 // through a hidden probe, so the accent, a custom accent included, comes out as drawn.
 // Lazy: only the channel host imports it.
 import type { ShellRadius, ShellRoles, ShellTheme, ShellTypeface } from '../../generated/bridge'
@@ -42,7 +42,7 @@ export function rolesFromTokens(tokens: Record<string, string>): ShellRoles {
 }
 
 /**
- * The roles of a side's OpenTodo theme as the stylesheet draws them: a hidden element with
+ * The roles of a side's TodoGarden theme as the stylesheet draws them: a hidden element with
  * that side's `data-theme` inherits the root's accent, and a 1 px canvas turns each computed
  * colour into bytes. Empty where the document cannot draw (the shell then uses its table).
  */
@@ -82,13 +82,13 @@ function typeface(font: string | undefined): ShellTypeface {
 }
 
 export interface NativeThemeInput {
-  /** The resolved themes of each side; an absent side shows its OpenTodo theme. */
+  /** The resolved themes of each side; an absent side shows its TodoGarden theme. */
   themes: ThemeCache
   mode: 'system' | 'light' | 'dark'
   density: 'comfortable' | 'compact'
   /** The side shown now: its theme sets the shape and type. */
   shown: Side
-  /** The roles of a side's OpenTodo theme ({@link probeRoles} in the app). */
+  /** The roles of a side's TodoGarden theme ({@link probeRoles} in the app). */
   probe: (side: Side) => ShellRoles
 }
 

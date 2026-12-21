@@ -1,9 +1,11 @@
 // The accent themes (OpenSpec change theming, design D6): the one ordered list the
 // settings panel, the preference reader, the bar colour and the tests use. The
 // values live in index.css ([data-accent="…"] blocks); theme.test.ts keeps the two
-// in step. Emerald is the default. There is deliberately no red accent, so the
-// accent is never confused with priority 1 or danger.
+// in step. Coral is the TodoGarden default. Emerald remains available as an
+// appearance option, and no accent is named red so it is not confused with
+// priority 1 or danger.
 export const ACCENTS = [
+  { id: 'coral', label: 'Coral', bar: '#b8492e' },
   { id: 'emerald', label: 'Emerald', bar: '#047857' },
   { id: 'blue', label: 'Blue', bar: '#1d4ed8' },
   { id: 'indigo', label: 'Indigo', bar: '#4338ca' },
@@ -16,16 +18,16 @@ export const ACCENTS = [
 
 export type AccentId = (typeof ACCENTS)[number]['id']
 
-export const DEFAULT_ACCENT: AccentId = 'emerald'
+export const DEFAULT_ACCENT: AccentId = 'coral'
 
 /** The bar colour in dark mode: the dark canvas, whatever the accent. */
-export const DARK_BAR = '#080d1d'
+export const DARK_BAR = '#15110c'
 
 /**
  * The colour a native shell's bars take in light mode: the light canvas (oklch
  * 0.9789 0.0029 264.54), which the page draws under the status bar (GitHub issue 2259).
  */
-export const LIGHT_BAR = '#f7f8fa'
+export const LIGHT_BAR = '#faf8f5'
 
 /**
  * The custom accent (OpenSpec change accent-colour, design D1): the user's own

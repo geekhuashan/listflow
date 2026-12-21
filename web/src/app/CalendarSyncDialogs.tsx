@@ -79,7 +79,7 @@ export function CalendarsDialog({ connection, onSave, ...p }: FormProps & { conn
   const [target, setTarget] = useState(connection.target || writable[0]?.url || '')
   const [read, setRead] = useState<string[]>(connection.read)
   const [dateOnly, setDateOnly] = useState(connection.include_date_only)
-  // Editing events from OpenTodo, and by assistants (calendar-event-edits D12): off by default.
+  // Editing events from TodoGarden, and by assistants (calendar-event-edits D12): off by default.
   const [editEvents, setEditEvents] = useState(!!connection.edit_events)
   const [assistantEdits, setAssistantEdits] = useState(!!connection.assistant_edits)
   const [scope, setScope] = useState(connection.scope ?? allScope())
@@ -165,7 +165,7 @@ export function CalendarsDialog({ connection, onSave, ...p }: FormProps & { conn
           <Switch checked={dateOnly} onChange={setDateOnly} label={t('Include tasks without a time')} hideLabel />
         </div>
         <div data-edit-events>
-          <Switch checked={editEvents} onChange={setEditEvents} label={t('Edit events in OpenTodo')} />
+          <Switch checked={editEvents} onChange={setEditEvents} label={t('Edit events in TodoGarden')} />
         </div>
         {editEvents && (
           <div data-assistant-edits>

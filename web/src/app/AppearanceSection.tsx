@@ -10,7 +10,7 @@
 // colour picker in a popover (a bottom sheet below 640 px).
 // The Theme row (theme-engine D14) comes right after Mode: one list of theme cards
 // for a fixed mode, a Light and a Dark list under System, one op per choice. While
-// the side shown has a theme other than OpenTodo's, the accent comes from that theme
+// the side shown has a theme other than TodoGarden's, the accent comes from that theme
 // and the tiles are not offered (D7).
 import { type DragEvent, type KeyboardEvent, Suspense, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'

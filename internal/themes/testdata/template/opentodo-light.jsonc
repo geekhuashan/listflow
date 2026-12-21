@@ -4,17 +4,17 @@
   "$schema": "https://raw.githubusercontent.com/OpenTodoApp/OpenTodo/main/docs/themes/opentodo-theme.schema.json",
   "opentodoTheme": 1, // Keep 1.
   "id": "opentodo-light", // An id.
-  "name": "OpenTodo Light", // A name.
-  "author": "OpenTodo contributors", // You.
+  "name": "TodoGarden Light", // A name.
+  "author": "TodoGarden contributors", // You.
   "licence": "AGPL-3.0-only", // SPDX.
   "source": "web/src/index.css", // Text.
   "kind": "light", // light or dark.
   "seeds": {
     // Base colours.
-    "canvas": "oklch(0.9789 0.0029 264.54)", // The canvas seed.
+    "canvas": "oklch(0.977 0.008 80)", // The canvas seed.
     "surface": "oklch(1 0 0)", // The surface seed.
-    "text": "oklch(0.1767 0.0114 260.64)", // The text seed.
-    "accent": "oklch(0.5081 0.1049 165.61)", // The accent seed.
+    "text": "oklch(0.19 0.018 65)", // The text seed.
+    "accent": "oklch(0.55 0.15 35)", // The accent seed.
     // Status colours.
     // "success": "#047857", // The success seed.
     // "warning": "#8a5200", // The warning seed.
@@ -24,29 +24,29 @@
   "tokens": {
     // Every other colour.
     // — surfaces —
-    // "raised": "#f7f7f7", // raised
-    // "sunken": "#f4f5f7", // sunken
-    // "pop": "#ffffff", // pop
-    // "hover": "#f8f8f8", // hover
-    // "selected": "#e7e9ec", // selected
-    // "selected-row": "#f1f3f5", // selected-row
-    // "sidebar": "#f7f8fa", // sidebar
+    // "raised": "#fcfaf6", // raised
+    // "sunken": "#f4f1eb", // sunken
+    // "pop": "#fffefc", // pop
+    // "hover": "#f9f6f0", // hover
+    // "selected": "#f8e9e4", // selected
+    // "selected-row": "#faf3ec", // selected-row
+    // "sidebar": "#faf7f2", // sidebar
     // — text —
-    // "text-strong": "#0e1116", // text-strong
-    // "muted": "#5c6169", // muted
-    // "faint": "#63686f", // faint
+    // "text-strong": "#19120b", // text-strong
+    // "muted": "#6b6159", // muted
+    // "faint": "#615952", // faint
     // — lines —
-    // "border": "#dee0e3", // border
-    // "border-soft": "#e1e3e6", // border-soft
-    // "border-input": "#7c8799", // border-input
-    // "line-strong": "#d4d7db", // line-strong
+    // "border": "#dfdad2", // border
+    // "border-soft": "#e9e4dd", // border-soft
+    // "border-input": "#8b796c", // border-input
+    // "line-strong": "#dbd5cd", // line-strong
     // — accent —
-    // "accent-hover": "#036146", // accent-hover
+    // "accent-hover": "#963a24", // accent-hover
     // "on-accent": "#ffffff", // on-accent
-    // "accent-text": "#047857", // accent-text
-    // "accent-soft": "#e9f1ed", // accent-soft
-    // "accent-soft-text": "#02573e", // accent-soft-text
-    // "focus": "#3f8c6e", // focus
+    // "accent-text": "#b8492e", // accent-text
+    // "accent-soft": "#faede9", // accent-soft
+    // "accent-soft-text": "#88341f", // accent-soft-text
+    // "focus": "#c6664e", // focus
     // — status —
     // "success-soft": "#ecfdf5", // success-soft
     // "success-soft-text": "#065f46", // success-soft-text
@@ -82,14 +82,14 @@
     // "scrim": "oklch(0.1288 0.0406 264.7 / 0.35)", // scrim
     // "highlight": "#fde68a", // highlight
     // "highlight-text": "#0f172a", // highlight-text
-    // "chart-base": "#047857", // chart-base
-    // "chart-seq-1": "#e4e5e7", // chart-seq-1
-    // "chart-seq-2": "#93bca9", // chart-seq-2
-    // "chart-seq-3": "#6da58d", // chart-seq-3
-    // "chart-seq-4": "#479073", // chart-seq-4
-    // "chart-seq-5": "#047857", // chart-seq-5
+    // "chart-base": "#b8492e", // chart-base
+    // "chart-seq-1": "#e4e3e1", // chart-seq-1
+    // "chart-seq-2": "#e2a798", // chart-seq-2
+    // "chart-seq-3": "#d58975", // chart-seq-3
+    // "chart-seq-4": "#c86c55", // chart-seq-4
+    // "chart-seq-5": "#b8492e", // chart-seq-5
   },
-  "bar": "#047857", // Bar.
+  "bar": "#b8492e", // Bar.
   // "shape": {"radius":{"chip":6,"control":7,"card":8,"surface":10,"popover":12}}, // Corners.
   // "type": {"family":"inter","list":13}, // Type.
   // "titleWeight": 400, // Weight.

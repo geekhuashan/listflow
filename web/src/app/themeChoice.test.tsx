@@ -73,8 +73,8 @@ describe('Settings › Appearance › Theme', () => {
     const group = (side: string) => list(side)!.querySelector('[role="radiogroup"]')!
     expect(document.getElementById(group('light').getAttribute('aria-labelledby')!)!.textContent).toBe('Light')
     expect(card('light', 'opentodo-light').getAttribute('aria-checked')).toBe('true')
-    expect(card('light', 'opentodo-light').textContent).toContain('OpenTodo Light')
-    expect(card('light', 'opentodo-light').textContent).toContain('by OpenTodo contributors')
+    expect(card('light', 'opentodo-light').textContent).toContain('TodoGarden Light')
+    expect(card('light', 'opentodo-light').textContent).toContain('by TodoGarden contributors')
     // The other side is one tab away, and its selected theme is marked there.
     expect(list('dark')).toBeNull()
     await showSide('dark')
@@ -111,7 +111,7 @@ describe('Settings › Appearance › Theme', () => {
     expect(JSON.parse(localStorage.getItem('ot.theme')!).dark.id).toBe('test-night')
     await waitFor(() => !!document.querySelector('[data-accent-from-theme]'), 'the accent from the theme')
     expect(document.querySelector('[data-theme-tile="teal"]')).toBeNull()
-    // Back to OpenTodo Dark: the default is stored as empty, the sheet goes, Teal is back.
+    // Back to TodoGarden Dark: the default is stored as empty, the sheet goes, Teal is back.
     await click(card('dark', 'opentodo-dark'))
     await waitFor(() => !root().hasAttribute('data-ot-theme'), 'the theme removed')
     expect((await fields()).slice(before)).toEqual(['theme_dark=builtin:test-night', 'theme_dark='])
@@ -122,16 +122,16 @@ describe('Settings › Appearance › Theme', () => {
     await r.unmount()
   })
 
-  it('under System follows the operating system between OpenTodo Light and a dark theme', async () => {
+  it('under System follows the operating system between TodoGarden Light and a dark theme', async () => {
     const r = await render(<AppearanceProvider><AppearanceSection /></AppearanceProvider>)
     await showSide('dark')
     await click(card('dark', 'test-night'))
     await waitFor(async () => (await fields()).includes('theme_dark=builtin:test-night'), 'the op')
-    // A light system: OpenTodo Light, exactly as without a theme, with the dark side's bar for later.
+    // A light system: TodoGarden Light, exactly as without a theme, with the dark side's bar for later.
     await waitFor(() => bars().some(([c]) => c === '#2e3440'), 'the dark bar')
     expect(root().hasAttribute('data-ot-theme')).toBe(false)
     expect(root().hasAttribute('data-theme')).toBe(false)
-    expect(bars()).toEqual([['#047857', '(prefers-color-scheme: light)'], ['#2e3440', '(prefers-color-scheme: dark)']])
+    expect(bars()).toEqual([['#b8492e', '(prefers-color-scheme: light)'], ['#2e3440', '(prefers-color-scheme: dark)']])
     setSystemDark(true)
     await waitFor(() => root().getAttribute('data-ot-theme') === 'test-night', 'dark at sunset')
     expect(root().getAttribute('data-theme')).toBe('dark')
@@ -146,7 +146,7 @@ describe('Settings › Appearance › Theme', () => {
     await applyOps([{ id: 'n1', entity: 'user_prefs', entityId: 'me', field: 'theme_dark', value: 'builtin:from-the-future', ts: '0000001:0000:dev', device: 'phone' }] as never)
     const r = await render(<AppearanceProvider><AppearanceSection /></AppearanceProvider>)
     await showSide('dark')
-    await waitFor(() => !!list('dark')?.textContent?.includes('Made with a newer version of OpenTodo'), 'the note')
+    await waitFor(() => !!list('dark')?.textContent?.includes('Made with a newer version of TodoGarden'), 'the note')
     expect(card('dark', 'opentodo-dark').getAttribute('aria-checked')).toBe('true')
     expect(root().hasAttribute('data-ot-theme')).toBe(false)
     expect(await db.outbox.count()).toBe(0)

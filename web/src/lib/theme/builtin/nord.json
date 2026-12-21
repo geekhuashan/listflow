@@ -13,12 +13,12 @@
     "accent": "#88c0d0",
     "success": "#a3be8c",
     "warning": "#ebcb8b",
-    "danger": "oklch(0.7911 0.1206 15.34)",
-    "info": "oklch(0.7765 0.0591 248.69)"
+    "danger": "oklch(0.7761 0.1206 15.34)",
+    "info": "oklch(0.7615 0.0591 248.69)"
   },
   "tokens": {
     "text-strong": "#eceff4",
-    "faint": "oklch(0.7748 0.0352 264.13)",
+    "faint": "oklch(0.7623 0.0352 264.13)",
     "raised": "#3b4252",
     "selected": "#434c5e",
     "accent-text": "#88c0d0",
@@ -47,6 +47,6 @@
       "hue-pink": "#b48ead",
       "hue-slate": "#4c566a"
     },
-    "text": "Nord by Sven Greb, mapped onto OpenTodo's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (green, indigo, violet) use OpenTodo's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
+    "text": "Nord by Sven Greb, mapped onto TodoGarden's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (green, indigo, violet) use TodoGarden's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
   }
 }

@@ -58,14 +58,14 @@ export default defineConfig({
       injectRegister: 'script-defer',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pwa-maskable-512.png'],
       manifest: {
-        name: 'OpenTodo',
-        short_name: 'OpenTodo',
+        name: 'TodoGarden',
+        short_name: 'TodoGarden',
         description: 'Your tasks, your server. Open-source, local-first task manager.',
-        theme_color: '#047857',
+        theme_color: '#b8492e',
         // The dark canvas (DARK_BAR in src/ui/tokens/accents.ts): a manifest has one splash
         // colour, and a bright flash on a phone in dark mode is worse than a dark splash
         // before a light app. appearance.test.ts pins it to DARK_BAR.
-        background_color: '#080d1d',
+        background_color: '#15110c',
         display: 'standalone',
         start_url: '/',
         scope: '/',

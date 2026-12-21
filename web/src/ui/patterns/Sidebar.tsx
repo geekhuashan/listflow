@@ -11,7 +11,7 @@ import { Tooltip } from '../Tooltip'
 // The row tones (sidebar-v2 D4, precision-shell D5): quiet at rest, default on hover and
 // focus over the hover tint, strong on the neutral selected surface when active. The icon
 // follows the text; colour is kept for state, so the active icon is not accent.
-const ACTIVE = 'bg-selected font-medium text-strong'
+const ACTIVE = 'bg-accent-soft font-medium text-strong'
 const IDLE = 'text-faint hover:bg-hover hover:text-default focus-visible:text-default'
 
 /** A group heading's type (sidebar-v2 D7): More's menu row uses it too, so the two read as one kind. */
@@ -156,6 +156,8 @@ export interface SidebarHeaderProps {
   onAdd?: () => void
   addLabel?: string
   addShortcut?: string
+  /** A filled Todoist-style capture action in the expanded sidebar. */
+  addVariant?: 'icon' | 'primary'
   /** Keep Add task's place empty where it is absent (the Notes space), so search does not move between spaces. */
   addSlot?: boolean
   /** Opens search and commands: after the left slot, and in the rail under the workspace's picture (sidebar-room D3). */
@@ -171,7 +173,7 @@ export interface SidebarHeaderProps {
  * search and commands and, at the row's end, Add task; in the icon rail the workspace's
  * picture, search and Add task stacked in the same order, so each keeps its place.
  */
-export function SidebarHeader({ left, rail, railLabel, collapsed = false, onAdd, addLabel, addShortcut, addSlot = false, onSearch, searchLabel, searchShortcut, nav }: SidebarHeaderProps) {
+export function SidebarHeader({ left, rail, railLabel, collapsed = false, onAdd, addLabel, addShortcut, addVariant = 'icon', addSlot = false, onSearch, searchLabel, searchShortcut, nav }: SidebarHeaderProps) {
   const add = onAdd && addLabel ? onAdd : undefined
   const search = onSearch && searchLabel ? onSearch : undefined
   if (collapsed) {
@@ -194,8 +196,16 @@ export function SidebarHeader({ left, rail, railLabel, collapsed = false, onAdd,
           aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-palette-button />
       )}
       {add && (
-        <IconButton icon="plus" label={addLabel!} shortcut={addShortcut} size="sm" onClick={add}
-          aria-keyshortcuts={addShortcut} data-add-task-button />
+        addVariant === 'primary' ? (
+          <button type="button" onClick={add} aria-label={addLabel!} aria-keyshortcuts={addShortcut} data-add-task-button
+            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-control bg-accent px-3 text-body font-semibold text-on-accent shadow-1 transition-[background-color,transform] duration-(--duration-ui) hover:bg-accent-hover active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-fine:min-h-8">
+            <Icon name="plus" size="sm" />
+            <span>{addLabel}</span>
+          </button>
+        ) : (
+          <IconButton icon="plus" label={addLabel!} shortcut={addShortcut} size="sm" onClick={add}
+            aria-keyshortcuts={addShortcut} data-add-task-button />
+        )
       )}
       {!add && addSlot && <span aria-hidden="true" className="ui-btn ui-btn--icon ui-btn--ghost ui-btn--sm invisible" data-add-slot />}
     </div>

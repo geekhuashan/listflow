@@ -309,10 +309,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const drawerByBack = useRootBack(drawer, setSidebarOpen)
   useSidebarRequests(setSidebarOpen)
   useIdleLoad(preloadScreens)
-  // A right swipe from the left edge opens the closed phone menu, unless a dialog is open (edge-swipe-menu).
   const drawerClosed = useRef(drawer.closed)
   drawerClosed.current = drawer.closed
-  // A page with Back goes back, at any width (swipe-back-follows: a tablet too), a top-level page below 768 px opens the menu (edge-swipe-back); the installed web app on iOS keeps the system's swipe. Loaded after the first paint.
   useEffect(() => {
     let stop: (() => void) | undefined, gone = false
     void import('./edgeWatch').then(({ watchEdge, headerBack }) => {
@@ -321,19 +319,13 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     })
     return () => { gone = true; stop?.() }
   }, [])
-  // Changes the server refused after a role change (project-sharing): a toast, which never moves the page (app-shell "Notices are toasts").
   const { rejected } = useSyncStatus()
   useEffect(() => {
     if (!rejected) return
     showActionToast(t('{rejected}. The server\'s values are shown again.', { rejected: describeRejected(rejected) }))
   }, [rejected])
-  // A travelling device: re-read the time zone whenever the app becomes visible
-  // (absolute-datetimes), so zoned dues re-render in the new zone.
   useEffect(() => watchViewerZone(), [])
-  // Offline doubles converge: one running time entry (time-tracking D2), one item per title in a reusable list (reusable-lists D4).
   useRunningRepair(); useDuplicateCollapse(); const launching = useRef(false) // the root shown while the start view resolves
-  // Start view (per device, OpenSpec `custom-views`): applied once per launch, and only
-  // when the app opens at its root, so deep links and reloads keep their page.
   useEffect(() => {
     // `?task=<id>` (a notification click, an older shared link, a link in a note):
     // the task opens as its page over the page in the address, so Esc returns there
@@ -449,8 +441,9 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
         </div>
         {!tabletUi && <>{!sidebar.collapsed && <SidebarResizer width={sidebar.width} />}<SidebarEdgeToggle collapsed={sidebar.collapsed} onToggle={toggleSidebar} controls="sidebar" /></>}
       </aside>}
-      {/* From 768 px the page is one inset content surface on the canvas: 8 px from the window, the surface radius, one hairline (precision-shell D1). */}
-      <main ref={frame} className={`flex min-w-0 flex-1 flex-col md:!pb-0 md:mt-[max(0.5rem,var(--safe-top))] md:mb-2 md:me-2 md:overflow-hidden md:rounded-surface md:border md:border-default md:bg-surface ${tabletUi && !framed.sidebar ? 'ms-[calc(5.25rem+var(--safe-start))]' : ''}`} data-app-frame data-phone-chrome={phoneChrome || undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
+      {/* From 768 px the workspace is one continuous Todoist-style canvas. The sidebar keeps a
+          quiet divider, while task lists and pages share the same background without a nested card. */}
+      <main ref={frame} className={`flex min-w-0 flex-1 flex-col md:!pb-0 md:overflow-hidden md:border-s md:border-soft md:bg-canvas ${tabletUi && !framed.sidebar ? 'ms-[calc(5.25rem+var(--safe-start))]' : ''}`} data-app-frame data-phone-chrome={phoneChrome || undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
 >
         {/* Below 768 px: the bar with the menu button, the page's title and its actions (app-shell "No desktop top bar"). */}
         <PhoneBar onMenu={() => setSidebarOpen(true)} /><PullHost scroller={content} />

@@ -183,34 +183,34 @@
 }
 
 :root, [data-theme="light"] {
-  /* Calma "Luce" (calm-mobile D7): a near-white canvas and ink text. */
-  --ot-canvas: oklch(0.9789 0.0029 264.54);
+  /* TodoGarden light workspace: warm canvas, quiet surface and ink text. */
+  --ot-canvas: oklch(0.977 0.008 80);
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
   --ot-surface: oklch(1 0 0);
-  --ot-raised: oklch(0.9757 0 0);
-  --ot-sunken: oklch(0.97 0.0029 264.54);
+  --ot-raised: oklch(0.985 0.006 80);
+  --ot-sunken: oklch(0.958 0.009 80);
   /* The tone scale (tokens-v2 D6): to make text quieter, step down one tone. */
-  --ot-text-strong: oklch(0.1767 0.0114 260.64);
+  --ot-text-strong: oklch(0.19 0.018 65);
   /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-  --ot-pop: oklch(1 0 0);
-  --ot-hover: oklch(0.9787 0 0);
-  --ot-selected: oklch(0.9333 0.0046 258.33);
-  --ot-selected-row: oklch(0.9632 0.0034 247.86);
-  --ot-line-strong: oklch(0.878 0.0064 255.48);
+  --ot-pop: oklch(0.997 0.003 80);
+  --ot-hover: oklch(0.973 0.008 80);
+  --ot-selected: oklch(0.944 0.018 35);
+  --ot-selected-row: oklch(0.968 0.012 65);
+  --ot-line-strong: oklch(0.875 0.012 75);
   /* The shadow ink of the elevations (floating-surfaces D2). */
-  --ot-shadow-near: oklch(0.2126 0.03 265 / 0.06);
-  --ot-shadow-far: oklch(0.2126 0.03 265 / 0.14);
+  --ot-shadow-near: oklch(0.25 0.02 65 / 0.06);
+  --ot-shadow-far: oklch(0.25 0.02 65 / 0.14);
   color-scheme: light;
-  --ot-text: oklch(0.1767 0.0114 260.64);
-  --ot-muted: oklch(0.491 0.0142 259.82);
-  --ot-faint: oklch(0.5145 0.0133 260.64);
+  --ot-text: oklch(0.19 0.018 65);
+  --ot-muted: oklch(0.5 0.018 65);
+  --ot-faint: oklch(0.47 0.015 65);
   /* Edges: a container, a softer divider, a control. */
-  --ot-border: oklch(0.905 0.0046 258.33);
-  --ot-border-soft: oklch(0.915 0.0046 258.33);
-  --ot-border-input: oklch(0.62 0.03 262);
-  /* Accent (tokens-v2 D4): derived from the theme's three values, emerald by default. */
-  --ot-accent: var(--ot-al-accent, oklch(0.5081 0.1049 165.61));
+  --ot-border: oklch(0.89 0.012 75);
+  --ot-border-soft: oklch(0.92 0.01 75);
+  --ot-border-input: oklch(0.59 0.03 60);
+  /* Accent (tokens-v2 D4): derived from the theme's three values, coral by default. */
+  --ot-accent: var(--ot-al-accent, oklch(0.55 0.15 35));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
   --ot-accent-text: var(--ot-accent);
@@ -298,7 +298,7 @@
   --ot-mix-accent-soft-light: 10%;
   --ot-mix-accent-soft-text-light: 80%;
   --ot-mix-accent-focus-light: 85%;
-  --ot-mix-accent-soft-dark: 14%;
+  --ot-mix-accent-soft-dark: 8%;
   --ot-mix-accent-soft-text-dark: 80%;
   --ot-mix-hue-soft-light: 14%;
   --ot-mix-hue-text-light: 68%;
@@ -310,33 +310,33 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ot-canvas: oklch(0.1635 0.034 269.55);
+    --ot-canvas: oklch(0.18 0.012 65);
     --ot-coffee: oklch(0.9 0.19 100);
     --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-    --ot-surface: oklch(0.1959 0.036 269.55);
-    --ot-raised: oklch(0.2184 0.038 269.55);
-    --ot-sunken: oklch(0.1824 0.035 269.55);
-    --ot-text-strong: oklch(0.9576 0.0087 264.52);
+    --ot-surface: oklch(0.215 0.014 65);
+    --ot-raised: oklch(0.245 0.016 65);
+    --ot-sunken: oklch(0.195 0.012 65);
+    --ot-text-strong: oklch(0.95 0.006 80);
     /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-    --ot-pop: oklch(0.2271 0.038 269.55);
-    --ot-hover: oklch(0.2141 0.037 269.55);
-    --ot-selected: oklch(0.2728 0.042 269.55);
-    --ot-selected-row: oklch(0.2389 0.04 269.55);
-    --ot-line-strong: oklch(0.3335 0.0495 269.5);
+    --ot-pop: oklch(0.255 0.016 65);
+    --ot-hover: oklch(0.235 0.014 65);
+    --ot-selected: oklch(0.30 0.025 65);
+    --ot-selected-row: oklch(0.245 0.018 65);
+    --ot-line-strong: oklch(0.36 0.02 65);
     --ot-shadow-near: oklch(0 0 0 / 0.32);
     --ot-shadow-far: oklch(0 0 0 / 0.48);
     color-scheme: dark;
-    --ot-text: oklch(0.9576 0.0087 264.52);
-    --ot-muted: oklch(0.7413 0.0302 268.27);
-    --ot-faint: oklch(0.6696 0.0328 267.07);
-    --ot-border: oklch(0.2928 0.0437 268.95);
-    --ot-border-soft: oklch(0.2703 0.0374 269.55);
-    --ot-border-input: oklch(0.6 0.02 269.55);
+    --ot-text: oklch(0.95 0.006 80);
+    --ot-muted: oklch(0.75 0.018 70);
+    --ot-faint: oklch(0.68 0.016 70);
+    --ot-border: oklch(0.31 0.018 65);
+    --ot-border-soft: oklch(0.28 0.016 65);
+    --ot-border-input: oklch(0.62 0.02 65);
     /* Accent (tokens-v2 D4): buttons keep the light accent (or the theme's dark override); text, focus and soft steps use the bright accent. */
-    --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
+    --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.55 0.15 35)));
     --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
     --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
+    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.76 0.15 35));
     --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
     --ot-sidebar: var(--ot-canvas);
     --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -381,34 +381,34 @@
   }
 }
 :root[data-theme="dark"], [data-theme="dark"] {
-  /* Calma "Notte" (calm-mobile D7): night blue surfaces, cool grey text, a brighter emerald. */
-  --ot-canvas: oklch(0.1635 0.034 269.55);
+  /* TodoGarden dark workspace: deep warm surfaces with coral accents. */
+  --ot-canvas: oklch(0.18 0.012 65);
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-  --ot-surface: oklch(0.1959 0.036 269.55);
-  --ot-raised: oklch(0.2184 0.038 269.55);
-  --ot-sunken: oklch(0.1824 0.035 269.55);
-  --ot-text-strong: oklch(0.9576 0.0087 264.52);
+  --ot-surface: oklch(0.215 0.014 65);
+  --ot-raised: oklch(0.245 0.016 65);
+  --ot-sunken: oklch(0.195 0.012 65);
+  --ot-text-strong: oklch(0.95 0.006 80);
   /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-  --ot-pop: oklch(0.2271 0.038 269.55);
-  --ot-hover: oklch(0.2141 0.037 269.55);
-  --ot-selected: oklch(0.2728 0.042 269.55);
-  --ot-selected-row: oklch(0.2389 0.04 269.55);
-  --ot-line-strong: oklch(0.3335 0.0495 269.5);
+  --ot-pop: oklch(0.255 0.016 65);
+  --ot-hover: oklch(0.235 0.014 65);
+  --ot-selected: oklch(0.30 0.025 65);
+  --ot-selected-row: oklch(0.245 0.018 65);
+  --ot-line-strong: oklch(0.36 0.02 65);
   --ot-shadow-near: oklch(0 0 0 / 0.32);
   --ot-shadow-far: oklch(0 0 0 / 0.48);
   color-scheme: dark;
-  --ot-text: oklch(0.9576 0.0087 264.52);
-  --ot-muted: oklch(0.7413 0.0302 268.27);
-  --ot-faint: oklch(0.6696 0.0328 267.07);
-  --ot-border: oklch(0.2928 0.0437 268.95);
-  --ot-border-soft: oklch(0.2703 0.0374 269.55);
-  --ot-border-input: oklch(0.6 0.02 269.55);
+  --ot-text: oklch(0.95 0.006 80);
+  --ot-muted: oklch(0.75 0.018 70);
+  --ot-faint: oklch(0.68 0.016 70);
+  --ot-border: oklch(0.31 0.018 65);
+  --ot-border-soft: oklch(0.28 0.016 65);
+  --ot-border-input: oklch(0.62 0.02 65);
   /* Accent (tokens-v2 D4): buttons keep the light accent (or the theme's dark override); text, focus and soft steps use the bright accent. */
-  --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
+  --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.55 0.15 35)));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
+  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.76 0.15 35));
   --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
   --ot-sidebar: var(--ot-canvas);
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -467,6 +467,7 @@
    so a nested tile gets its own steps. A derived step that misses its contrast
    minimum may be overridden here next to a comment naming the pair; theme.test.ts
    counts the overrides. */
+[data-accent="coral"] { --ot-al-accent: oklch(0.55 0.15 35); --ot-ad-accent-text: oklch(0.76 0.15 35); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="emerald"] { --ot-al-accent: oklch(0.5081 0.1049 165.61); --ot-ad-accent-text: oklch(0.7834 0.1521 161.93); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="blue"] { --ot-al-accent: oklch(0.4882 0.2172 264.38); --ot-ad-accent-text: oklch(0.7137 0.1434 254.62); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="indigo"] { --ot-al-accent: oklch(0.4568 0.2146 277.02); --ot-ad-accent-text: oklch(0.6801 0.1583 276.93); --ot-a-on-accent: oklch(1 0 0); }
@@ -481,7 +482,7 @@
    own override drop it. */
 [data-accent]:where(:not([data-accent="graphite"], [data-accent="custom"])) { --ot-ad-accent: initial; }
 :root[data-accent], [data-accent] {
-  --ot-accent: var(--ot-al-accent, oklch(0.5081 0.1049 165.61));
+  --ot-accent: var(--ot-al-accent, oklch(0.55 0.15 35));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
   --ot-accent-text: var(--ot-accent);
@@ -493,10 +494,10 @@
 }
 @media (prefers-color-scheme: dark) {
   :root[data-accent]:where(:not([data-theme="light"])), [data-accent]:where(:not([data-theme="light"], [data-theme="light"] *)) {
-    --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
+    --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.55 0.15 35)));
     --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
     --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
+    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.76 0.15 35));
     --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
     --ot-sidebar: var(--ot-canvas);
     --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -506,10 +507,10 @@
 }
 :root[data-accent][data-theme="dark"],
 [data-accent]:where([data-theme="dark"], [data-theme="dark"] *):where(:not([data-theme="dark"] [data-theme="light"], [data-theme="dark"] [data-theme="light"] *)) {
-  --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
+  --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.55 0.15 35)));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
+  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.76 0.15 35));
   --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
   --ot-sidebar: var(--ot-canvas);
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -895,9 +896,15 @@ body {
 /* The quick add's line field (quick-add-field-surface): a filled input surface with a resting
    hairline, because the dark fill alone is about 1.03:1 on the surface. The sunken and surface
    tokens are one colour in the high-contrast presentation, so it gets a stronger border there. */
-.quick-add-surface { @apply rounded-control border border-soft bg-sunken px-3 py-1.5 focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/30; }
+.quick-add-surface { @apply rounded-card border border-soft bg-surface px-3 py-1.5 shadow-1 focus-within:border-accent focus-within:ring-2 focus-within:ring-focus/30; }
 .quick-add-surface:has(:disabled) { @apply opacity-60; }
 html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply border-default; }
+
+/* TodoGarden's task-list rhythm follows Todoist's quiet, separated rows. The title
+   remains the strongest element and the divider only appears on ordinary list rows. */
+li[data-task-id][data-row-shape="row"] { border-bottom: 1px solid var(--ot-border-soft); }
+li[data-task-id][data-row-shape="row"]:last-child { border-bottom-color: transparent; }
+[data-product-brand] [data-brand-mark] { color: var(--text-color-accent); }
 .surface-card { @apply rounded-card border border-default bg-surface; }
 .surface-overlay { @apply rounded-popover border border-strong bg-pop shadow-3; }
 /* The rows of a floating list (floating-surfaces D3): a menu item, a suggestion, a picker

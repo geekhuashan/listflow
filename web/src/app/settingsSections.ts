@@ -156,7 +156,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = translatedList<Sett
     pages: pages([
       // The built-in assistant: who answers, whether you accept it, and this device's switches.
       page({ id: 'assistant', label: msg('Assistant'), icon: 'sparkles', help: 'settings/assistant', anchors: ['ai'], demo: [msg('the assistant')],
-        line: () => t('Chat with AI inside OpenTodo') }),
+        line: () => t('Chat with AI inside TodoGarden') }),
       // External AI apps that connect to your tasks.
       page({ id: 'apps', label: msg('AI apps'), icon: 'bot', help: 'settings/assistants', demo: [msg('AI apps')],
         line: () => t('Let Claude, ChatGPT or another app use your tasks') }),

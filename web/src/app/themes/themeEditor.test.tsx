@@ -77,7 +77,7 @@ describe('the editor page', () => {
     await ready()
     const before = preview().style.getPropertyValue('--ot-accent')
     const picker = await openPicker(q('[data-theme-seed="accent"] [data-colour-swatch]')!)
-    await setRange(q<HTMLInputElement>('[data-colour-axis="H"]', picker)!, 30)
+    await setRange(q<HTMLInputElement>('[data-colour-axis="H"]', picker)!, 60)
     await waitFor(() => preview().style.getPropertyValue('--ot-accent') !== before, 'the accent to follow', 20_000)
     expect(preview().style.getPropertyValue('--ot-accent-hover')).not.toBe('')
     expect(readDraft('th-e')!.doc.tokens!['accent-text']).toBe('#0b5e3a')

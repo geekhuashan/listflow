@@ -9,19 +9,19 @@
   "seeds": {
     "canvas": "#002b36",
     "surface": "#002b36",
-    "text": "oklch(0.7137 0.0197 205.26)",
+    "text": "oklch(0.7037 0.0197 205.26)",
     "accent": "#268bd2",
-    "success": "oklch(0.6944 0.1508 118.6)",
-    "warning": "oklch(0.7195 0.134 85.72)",
-    "danger": "oklch(0.7363 0.1618 27.12)",
-    "info": "oklch(0.7037 0.1019 187.38)"
+    "success": "oklch(0.6744 0.1508 118.6)",
+    "warning": "oklch(0.7095 0.134 85.72)",
+    "danger": "oklch(0.7263 0.1698 27.12)",
+    "info": "oklch(0.6937 0.1019 187.38)"
   },
   "tokens": {
     "text-strong": "oklch(0.7229 0.0159 196.79)",
-    "faint": "oklch(0.713 0.0283 219.14)",
+    "faint": "oklch(0.7005 0.0283 219.14)",
     "raised": "#073642",
     "selected": "#073642",
-    "accent-text": "oklch(0.7124 0.1394 244.93)",
+    "accent-text": "oklch(0.6999 0.1394 244.93)",
     "hue-red": "oklch(0.6738 0.2064 27.12)",
     "hue-orange": "oklch(0.6608 0.1732 39.5)",
     "hue-yellow": "#b58900",
@@ -53,6 +53,6 @@
       "hue-pink": "#d33682",
       "hue-slate": "#586e75"
     },
-    "text": "Solarized Dark by Ethan Schoonover, mapped onto OpenTodo's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (green, cyan, violet) use OpenTodo's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
+    "text": "Solarized Dark by Ethan Schoonover, mapped onto TodoGarden's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (green, cyan, violet) use TodoGarden's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
   }
 }

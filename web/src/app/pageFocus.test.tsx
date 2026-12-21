@@ -48,28 +48,28 @@ const settle = () => act(() => new Promise<void>((r) => requestAnimationFrame(()
 
 describe('page focus and title', () => {
   it('formats the tab title', () => {
-    expect(pageTitle('Today')).toBe('Today – OpenTodo')
-    expect(pageTitle('  ')).toBe('OpenTodo')
-    expect(pageTitle(null)).toBe('OpenTodo')
+    expect(pageTitle('Today')).toBe('Today – TodoGarden')
+    expect(pageTitle('  ')).toBe('TodoGarden')
+    expect(pageTitle(null)).toBe('TodoGarden')
   })
 
   it('names the page in the tab title, also when the heading text arrives later', async () => {
     const r = await render(<Harness page="inbox" heading="Inbox" />)
-    await waitFor(() => document.title === 'Inbox – OpenTodo', 'title from the heading')
+    await waitFor(() => document.title === 'Inbox – TodoGarden', 'title from the heading')
     await r.rerender(<Harness page="inbox" heading="Groceries" />)
-    await waitFor(() => document.title === 'Groceries – OpenTodo', 'title follows the heading')
+    await waitFor(() => document.title === 'Groceries – TodoGarden', 'title follows the heading')
     await r.unmount()
   })
 
   it('a sub-project path heading names the project, not the names run together (#2455)', async () => {
     const r = await render(<Harness page="project" path={['myproject', 'sub project 1']} />)
-    await waitFor(() => document.title === 'sub project 1 – OpenTodo', 'title from the current step')
+    await waitFor(() => document.title === 'sub project 1 – TodoGarden', 'title from the current step')
     await r.unmount()
   })
 
   it('a view under Views names the view, not "Views" run into it (#3247)', async () => {
     const r = await render(<Harness page="view" heading={<ViewsCrumb name="upcoming" />} />)
-    await waitFor(() => document.title === 'upcoming – OpenTodo', 'title from the view name')
+    await waitFor(() => document.title === 'upcoming – TodoGarden', 'title from the view name')
     await r.unmount()
   })
 

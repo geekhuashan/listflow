@@ -9,7 +9,7 @@ order: 30
 ---
 # Design system
 
-OpenTodo's interface follows the "Precision" direction: dense, near-monochrome and dark first, with the emerald accent as the only colour that isn't state. A flat cool slate canvas holds one inset content surface; rows are one line, hairlines separate instead of boxes, and colour appears only where it means something (late, a deadline, now, done, the primary action). Dark surfaces separate by lightness, a step at a time. Every colour, size, radius, shadow and duration comes from a design token, and every shared building block is developed and checked in a workbench. The contract lives in the `design-system` OpenSpec capability; this page is the how-to. How a screen is put together (the page template, the panel, settings, rows and the interface budget) is in the [Interface guide](interface-guide.md).
+TodoGarden's interface follows a Todoist-inspired workspace direction: calm, compact and warm in light mode, with a coral primary action and restrained colour elsewhere. A warm canvas holds one inset content surface, rows lead with the task title, hairlines separate groups and project or label colour carries meaning. Dark surfaces keep the same hierarchy with deeper warm-neutral steps. Every colour, size, radius, shadow and duration comes from a design token, and every shared building block is developed and checked in a workbench. The contract lives in the `design-system` OpenSpec capability; this page is the how-to. How a screen is put together (the page template, the panel, settings, rows and the interface budget) is in the [Interface guide](interface-guide.md).
 
 ## Principles
 
@@ -21,8 +21,8 @@ OpenTodo's interface follows the "Precision" direction: dense, near-monochrome a
 
 | | Keep (identity) | Evolve (craft) |
 |---|---|---|
-| Colour | emerald accent, slate neutrals | a flatter, darker slate; colour only for state; the sidebar on the canvas |
-| Mood | calm, honest, a little technical | precise, quiet, fast |
+| Colour | TodoGarden logo and task-focused colour | coral primary action, warm neutrals, colour for projects, labels and state |
+| Mood | calm, honest, a little technical | quiet, focused, fast |
 | Space | | 4 px grid, 36 px rows (44 px on touch), 32 px lines in the task panel (44 px on touch), 16/24 px section gaps |
 | Surfaces | | one inset content surface, hairlines, flat cards; shadows only on overlays |
 | Type | | bundled Inter, 13 px list text (one token), 15 px prose, clear heading scale |
@@ -41,7 +41,7 @@ Tokens are defined once in `web/src/index.css`:
 | Surfaces | `bg-canvas`, `bg-surface`, `bg-raised`, `bg-sunken`, `bg-pop`, `bg-hover`, `bg-selected`, `bg-selected-row` | window and sidebar, the inset content surface, group bars and inputs, wells and board columns, popovers and menus, hover, the selected nav item or active tool, a selected row |
 | Text | `text-strong`, `text-default`, `text-muted`, `text-faint`, `text-accent`, `text-on-accent` | the four tones; each meets 4.5:1 on every surface it is allowed on |
 | Borders | `border-default`, `border-soft`, `border-input`, `border-strong` | a container edge, a softer divider, a control edge (3:1), a popover or selected-card edge; the first two stay at 1.1:1 or more on every surface |
-| Accent | `bg-accent`, `bg-accent-hover`, `bg-accent-soft`, `text-on-accent-soft`, `ring-focus`, `outline-focus` | emerald-700; focus ring 2 px with offset |
+| Accent | `bg-accent`, `bg-accent-hover`, `bg-accent-soft`, `text-on-accent-soft`, `ring-focus`, `outline-focus` | coral primary action; focus ring 2 px with offset |
 | Priority | `border-p1` … `border-p4`, `bg-p1-soft` … `bg-p4-soft` | red, orange, blue, slate |
 | Status | `text-success`, `bg-warning-soft`, `text-on-danger-soft`, … | success, warning, danger, info, each with a soft step |
 | Palette | `bg-hue-solid`, `bg-hue-soft`, `text-hue` under `data-hue="<name>"` | 12 hues for projects and labels |
@@ -86,7 +86,7 @@ A token switches between light and dark by itself, so a screen needs no `dark:` 
 
 Every colour token is written in OKLCH: an `oklch(L C H)` literal inside the sRGB gamut, or a `color-mix()` over other tokens. A hex, `rgb()`, `hsl()` or named colour inside a token block fails the lint with the stylesheet line. The browser resolves everything; the tests resolve the same values with `src/ui/tokens/resolve.ts` (OKLCH, mixes and alpha composited over the real surface) and measure what is drawn.
 
-- **Neutrals** are a flat cool slate with low chroma, the same in every theme (precision-tokens D1). Light: canvas `oklch(0.9542 0.0034 248)`, surface and popover white, raised `oklch(0.9757 0 0)`. Dark: canvas `oklch(0.1635 0.0045 264)`, surface `oklch(0.1959 0.0062 271)`, raised `oklch(0.2184 0.0079 275)`, popover `oklch(0.2271 0.0079 275)`, selected `oklch(0.2728 0.0097 268)`. Borders are opaque hairlines a step from the surface. The sidebar sits on the canvas: the old accent tint is retired.
+- **Neutrals** use a warm low-chroma canvas and light surface in the default theme. Light: canvas and surface stay close to warm white, raised and selected surfaces provide the grouping steps. Dark: canvas, surface, raised and popover keep the same task hierarchy at deeper values. Borders are opaque hairlines a step from the surface. The sidebar sits on the canvas.
 - **An accent theme declares three values** in its `[data-accent]` block: `--ot-al-accent` (the light accent, also the browser bar colour), `--ot-ad-accent-text` (the bright accent for dark text, focus and the chart) and `--ot-a-on-accent` (text on the accent). Hover, soft, soft text and focus derive from them. A derived step that misses its minimum may be overridden in the accent block next to a comment naming the pair; `theme.test.ts` counts the overrides (today one: graphite's dark buttons).
 - **A custom accent** (OpenSpec `accent-colour`) has no block: `src/lib/accentDerive.ts` derives the same three values (and a dark button when the light accent is too dark on the dark canvas) from the colour a person picked, and `applyAppearance` sets them as inline properties on `<html>` with `data-accent="custom"`, so the mixes below do the rest and the high-contrast override still wins. The derivation keeps the picked OKLCH hue, clamps chroma to sRGB and moves only the lightness, to the nearest value at which every pair of `pairs.ts` with an accent-derived token passes in that mode, each value rounded to the `#rrggbb` that is applied; it also turns the hue away from the danger and priority-1 colours until it is at least as far from them as Rose is (`RED_GUARD`). Its copy of the mode tokens and ratios is checked against `index.css`; `contrast.test.ts` sweeps 432 picked colours plus greys through the real resolver, and `accent.vectors.json` pins exact outputs. A change to a ratio or a pair is measured on custom accents too.
 - **A palette hue declares one solid per mode**; its soft and text steps derive.

@@ -91,7 +91,7 @@ describe('full-page setup', () => {
     expect(setup()!.getAttribute('role')).toBe('dialog')
     expect(setup()!.getAttribute('data-theme')).toBe('dark')
     expect(r.container.querySelector('[data-list-page] [data-setup]')).toBeNull()
-    expect(setup()!.textContent).toContain('Welcome to OpenTodo.')
+    expect(setup()!.textContent).toContain('Welcome to TodoGarden.')
     await next('work')
     // Simple lists is preselected; pick Companion, decline the starter labels it offers.
     expect(q('[data-method-mode="lists"]')!.getAttribute('aria-checked')).toBe('true')

@@ -1,4 +1,4 @@
-// A frozen copy of the rule grammar of OpenTodo 1.0.0 (web/src/lib/recurrence.ts
+// A frozen copy of the rule grammar of TodoGarden 1.0.0 (web/src/lib/recurrence.ts
 // at v1.0.0, the parser only; the strings are not translated). Tests check against
 // it that every writer stores a rule a 1.0 client reads whenever one means the same
 // thing (OpenSpec change recurrence-1-0-compatible). Never change it; it is not

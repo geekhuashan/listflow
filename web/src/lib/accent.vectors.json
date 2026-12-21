@@ -5,7 +5,7 @@
       "input": "#047857",
       "note": "Emerald light accent",
       "light": "#047857",
-      "dark": "#3c9b78",
+      "dark": "#3a9976",
       "on": "#ffffff",
       "button": null,
       "adjusted": {
@@ -19,7 +19,7 @@
       "light": "#1d4ed8",
       "dark": "#4e83ff",
       "on": "#ffffff",
-      "button": "#2051db",
+      "button": "#2255df",
       "adjusted": {
         "lightness": false,
         "hue": false
@@ -31,7 +31,7 @@
       "light": "#4338ca",
       "dark": "#747cff",
       "on": "#ffffff",
-      "button": "#4f49db",
+      "button": "#504bdd",
       "adjusted": {
         "lightness": false,
         "hue": false
@@ -43,7 +43,7 @@
       "light": "#6d28d9",
       "dark": "#976fff",
       "on": "#ffffff",
-      "button": "#7433e2",
+      "button": "#7535e4",
       "adjusted": {
         "lightness": false,
         "hue": false
@@ -53,9 +53,9 @@
       "input": "#be123c",
       "note": "Rose light accent",
       "light": "#be123c",
-      "dark": "#f25065",
+      "dark": "#f04e64",
       "on": "#ffffff",
-      "button": null,
+      "button": "#c0153d",
       "adjusted": {
         "lightness": false,
         "hue": false
@@ -65,7 +65,7 @@
       "input": "#c2410c",
       "note": "Orange light accent",
       "light": "#c2410c",
-      "dark": "#e56236",
+      "dark": "#e36034",
       "on": "#ffffff",
       "button": null,
       "adjusted": {
@@ -91,7 +91,7 @@
       "light": "#334155",
       "dark": "#7b8ba2",
       "on": "#ffffff",
-      "button": "#526176",
+      "button": "#536277",
       "adjusted": {
         "lightness": false,
         "hue": false
@@ -113,7 +113,7 @@
       "input": "#ffff00",
       "note": "yellow",
       "light": "#707000",
-      "dark": "#f8f800",
+      "dark": "#ffff00",
       "on": "#ffffff",
       "button": null,
       "adjusted": {
@@ -151,7 +151,7 @@
       "light": "#011f94",
       "dark": "#5085fd",
       "on": "#ffffff",
-      "button": "#2857cb",
+      "button": "#2958cd",
       "adjusted": {
         "lightness": true,
         "hue": false
@@ -161,9 +161,9 @@
       "input": "#000000",
       "note": "black",
       "light": "#353535",
-      "dark": "#8a8a8a",
+      "dark": "#898989",
       "on": "#ffffff",
-      "button": "#5f5f5f",
+      "button": "#626262",
       "adjusted": {
         "lightness": true,
         "hue": false
@@ -173,7 +173,7 @@
       "input": "#ffffff",
       "note": "white",
       "light": "#6d6d6d",
-      "dark": "#f2f2f2",
+      "dark": "#ffffff",
       "on": "#ffffff",
       "button": null,
       "adjusted": {
@@ -185,7 +185,7 @@
       "input": "#808080",
       "note": "mid grey",
       "light": "#6d6d6d",
-      "dark": "#8a8a8a",
+      "dark": "#898989",
       "on": "#ffffff",
       "button": null,
       "adjusted": {

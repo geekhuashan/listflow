@@ -77,7 +77,7 @@ export function BrandingView({ value, online, busy, error, savingName, nameError
       {!online && <div className="pb-3"><Notice>{noticeCopy('branding', 'offline')}</Notice></div>}
       <SettingRow label={nameRow.label} htmlFor="branding-name"
         description={tooLong ? nameProblem : nameRow.description}
-        control={<Input id="branding-name" className="w-56 max-w-full" value={name.draft.name} placeholder="OpenTodo" maxLength={NAME_MAX + 10} disabled={!online || !value}
+        control={<Input id="branding-name" className="w-56 max-w-full" value={name.draft.name} placeholder="TodoGarden" maxLength={NAME_MAX + 10} disabled={!online || !value}
           aria-invalid={tooLong || undefined} onChange={(e) => name.set({ name: e.target.value })} autoComplete="off" />} />
       <SettingRow label={logoRow.label}
         description={logoProblem ? <ErrorText inline size="inherit" data-branding-error>{logoProblem}</ErrorText> : logoRow.description}

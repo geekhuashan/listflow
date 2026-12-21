@@ -24,7 +24,7 @@ export function applyBrandingToPage(b: Branding = getBranding(), doc: Document =
   const desc = doc.querySelector('meta[name="description"]')
   if (desc && !desc.hasAttribute('data-default')) desc.setAttribute('data-default', desc.getAttribute('content') ?? '')
   setAttr(desc, 'content', b.name || desc?.getAttribute('data-default') || '')
-  if (b.name && (!doc.title || doc.title === 'OpenTodo')) doc.title = b.name
+  if (b.name && (!doc.title || doc.title === 'TodoGarden')) doc.title = b.name
 }
 
 /** Brands the page now and whenever the branding changes. */

@@ -34,7 +34,7 @@ afterEach(() => {
 describe('Sign-in footer', () => {
   it('names no version, even one the status carries (hide-version-before-sign-in)', async () => {
     const r = await render(<AuthScreen status={{ ...anon, version: '9.8.7' }} onAuthenticated={() => {}} />)
-    expect(r.container.textContent).toContain('OpenTodo · AGPL-3.0')
+    expect(r.container.textContent).toContain('TodoGarden · AGPL-3.0')
     expect(r.container.textContent).not.toContain('9.8.7')
     await r.unmount()
   })

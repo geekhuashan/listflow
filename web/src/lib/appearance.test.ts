@@ -24,10 +24,10 @@ beforeEach(async () => {
 })
 
 describe('readAppearance', () => {
-  it('defaults to system and emerald, and reads an unknown value as the default without writing', async () => {
-    expect(readAppearance(null)).toEqual({ mode: 'system', accent: 'emerald', density: 'comfortable', sidebar: [] })
+  it('defaults to system and coral, and reads an unknown value as the default without writing', async () => {
+    expect(readAppearance(null)).toEqual({ mode: 'system', accent: 'coral', density: 'comfortable', sidebar: [] })
     expect(readAppearance({ theme_mode: 'dark', theme_accent: 'orange' } as never)).toEqual({ mode: 'dark', accent: 'orange', density: 'comfortable', sidebar: [] })
-    expect(readAppearance({ theme_mode: 'sepia', theme_accent: 'ultraviolet', sidebar_destinations: 'trash,someday,bogus', density: 'cosy' } as never)).toEqual({ mode: 'system', accent: 'emerald', density: 'comfortable', sidebar: ['trash'] })
+    expect(readAppearance({ theme_mode: 'sepia', theme_accent: 'ultraviolet', sidebar_destinations: 'trash,someday,bogus', density: 'cosy' } as never)).toEqual({ mode: 'system', accent: 'coral', density: 'comfortable', sidebar: ['trash'] })
     expect(await db.outbox.count()).toBe(0)
   })
 
@@ -119,18 +119,18 @@ describe('applyAppearance', () => {
     expect(root.getAttribute('data-theme')).toBe('dark')
     expect(root.getAttribute('data-accent')).toBe('orange')
     expect(document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!.content).toBe('dark')
-    expect(metas()).toEqual([['#080d1d', '']])
+    expect(metas()).toEqual([['#15110c', '']])
     expect(JSON.parse(localStorage.getItem(CACHE_KEY)!)).toEqual({ mode: 'dark', accent: 'orange', bar: '#c2410c' })
   })
 
-  it('light mode uses the accent as the bar; system emits both with media queries; emerald removes the attribute', () => {
+  it('light mode uses the accent as the bar; system emits both with media queries; coral removes the attribute', () => {
     applyAppearance({ mode: 'light', accent: 'blue' })
     expect(metas()).toEqual([['#1d4ed8', '']])
-    applyAppearance({ mode: 'system', accent: 'emerald' })
+    applyAppearance({ mode: 'system', accent: 'coral' })
     const root = document.documentElement
     expect(root.hasAttribute('data-theme')).toBe(false)
     expect(root.hasAttribute('data-accent')).toBe(false)
-    expect(metas()).toEqual([['#047857', '(prefers-color-scheme: light)'], ['#080d1d', '(prefers-color-scheme: dark)']])
+    expect(metas()).toEqual([['#b8492e', '(prefers-color-scheme: light)'], ['#15110c', '(prefers-color-scheme: dark)']])
   })
 })
 
@@ -140,16 +140,16 @@ describe('custom accent', () => {
   const root = () => document.documentElement
   const prop = (n: string) => root().style.getPropertyValue(n)
 
-  it('reads custom with a valid colour; a missing or malformed colour reads as emerald without writing', async () => {
+  it('reads custom with a valid colour; a missing or malformed colour reads as coral without writing', async () => {
     expect(readAppearance({ theme_accent: 'custom', theme_accent_custom: '#1f6feb' } as never)).toMatchObject({ accent: 'custom', custom: '#1f6feb' })
     for (const bad of [undefined, '', '#1F6FEB', '1f6feb', '#abc', 'blue', '#12345g']) {
       const a = readAppearance({ theme_accent: 'custom', theme_accent_custom: bad } as never)
-      expect(a.accent, String(bad)).toBe('emerald')
+      expect(a.accent, String(bad)).toBe('coral')
       expect(a.custom, String(bad)).toBeUndefined()
     }
     // A built-in theme keeps the stored colour for the Custom tile.
     expect(readAppearance({ theme_accent: 'teal', theme_accent_custom: '#1f6feb' } as never)).toMatchObject({ accent: 'teal', custom: '#1f6feb' })
-    expect(readAppearance({ theme_accent: 'ultraviolet' } as never).accent).toBe('emerald')
+    expect(readAppearance({ theme_accent: 'ultraviolet' } as never).accent).toBe('coral')
     expect(await db.outbox.count()).toBe(0)
   })
 
@@ -181,9 +181,9 @@ describe('custom accent', () => {
     expect(cachedCustom('#1f6feb')).toBeNull()
     // System mode: the derived light accent in light, the dark canvas in dark.
     applyAppearance({ mode: 'system', accent: 'custom', custom: '#000080' }, document, v)
-    expect(metas()).toEqual([[v.light, '(prefers-color-scheme: light)'], ['#080d1d', '(prefers-color-scheme: dark)']])
+    expect(metas()).toEqual([[v.light, '(prefers-color-scheme: light)'], ['#15110c', '(prefers-color-scheme: dark)']])
     applyAppearance({ mode: 'dark', accent: 'custom', custom: '#000080' }, document, v)
-    expect(metas()).toEqual([['#080d1d', '']])
+    expect(metas()).toEqual([['#15110c', '']])
     // Back to a built-in theme: the inline values are cleared.
     applyAppearance({ mode: 'light', accent: 'blue', custom: '#000080' })
     expect(root().getAttribute('data-accent')).toBe('blue')
@@ -194,7 +194,7 @@ describe('custom accent', () => {
   it('a custom accent without derived values shows the default accent', () => {
     applyAppearance({ mode: 'light', accent: 'custom', custom: '#1f6feb' })
     expect(root().hasAttribute('data-accent')).toBe(false)
-    expect(metas()).toEqual([['#047857', '']])
+    expect(metas()).toEqual([['#b8492e', '']])
   })
 
   it('a malformed cache is not used', () => {

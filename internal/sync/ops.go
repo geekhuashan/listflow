@@ -760,12 +760,12 @@ var Schema = map[string]map[string]Field{
 		// value as "00:00" (midnight) and keep the stored value unchanged.
 		"day_start": {Kind: kString, Default: `""`},
 		// Appearance (OpenSpec change theming, design D1): theme_mode is
-		// system|light|dark and theme_accent one of emerald, blue, indigo,
+		// system|light|dark and theme_accent one of coral, emerald, blue, indigo,
 		// violet, rose, orange, teal, graphite or custom (OpenSpec change
 		// accent-colour). Like the date fields the values are not restricted
 		// here; clients read unknown values as the default.
 		"theme_mode":   {Kind: kString, Default: `"system"`},
-		"theme_accent": {Kind: kString, Default: `"emerald"`},
+		"theme_accent": {Kind: kString, Default: `"coral"`},
 		// Custom accent (OpenSpec change accent-colour, design D1): the colour
 		// the user picked, as lowercase "#rrggbb", used when theme_accent is
 		// "custom". Clients derive the accent from it on the device and read the

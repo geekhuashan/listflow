@@ -13,14 +13,14 @@
     "accent": "#61afef",
     "success": "#98c379",
     "warning": "#e5c07b",
-    "danger": "oklch(0.7559 0.1448 17)",
-    "info": "oklch(0.7281 0.0916 206.31)"
+    "danger": "oklch(0.7459 0.1448 17)",
+    "info": "#56b6c2"
   },
   "tokens": {
     "muted": "oklch(0.759 0.0226 264.4)",
-    "faint": "oklch(0.7383 0.0225 262.91)",
+    "faint": "oklch(0.7258 0.0225 262.91)",
     "selected": "#3e4451",
-    "accent-text": "oklch(0.7354 0.1213 245.3)",
+    "accent-text": "#61afef",
     "hue-red": "oklch(0.6934 0.1448 17)",
     "hue-orange": "#d19a66",
     "hue-yellow": "#e5c07b",
@@ -38,15 +38,13 @@
   "notes": {
     "adapted": {
       "danger": "#e06c75",
-      "info": "#56b6c2",
       "muted": "#828997",
       "faint": "#5c6370",
-      "accent-text": "#61afef",
       "hue-red": "#e06c75",
       "hue-violet": "#c678dd",
       "hue-pink": "#be5046",
       "hue-slate": "#5c6370"
     },
-    "text": "One Dark by GitHub Inc., mapped onto OpenTodo's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (lime, teal, indigo) use OpenTodo's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
+    "text": "One Dark by GitHub Inc., mapped onto TodoGarden's tokens by web/src/lib/theme/builtin/MAPPING.md. Label colours not in the palette (lime, teal, indigo) use TodoGarden's hue at the palette's lightness and chroma. Some colours were adapted for contrast: their published values are under adapted."
   }
 }

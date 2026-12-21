@@ -6,16 +6,16 @@ const ctx = { version: '0.22.0', page: '/today', browser: 'Firefox 132', languag
 
 describe('the context block', () => {
   it('names the version, page, browser, language and offline state, and nothing else', () => {
-    expect(contextBlock(ctx)).toBe('--\nOpenTodo 0.22.0\nPage: /today\nBrowser: Firefox 132\nLanguage: en\nOffline: no')
+    expect(contextBlock(ctx)).toBe('--\nTodoGarden 0.22.0\nPage: /today\nBrowser: Firefox 132\nLanguage: en\nOffline: no')
   })
 
   it('reads unknown when the server version was never received, and yes when offline', () => {
-    expect(contextBlock({ ...ctx, version: null, offline: true })).toContain('OpenTodo unknown\n')
+    expect(contextBlock({ ...ctx, version: null, offline: true })).toContain('TodoGarden unknown\n')
     expect(contextBlock({ ...ctx, version: null, offline: true })).toContain('Offline: yes')
   })
 
   it('starts the box on an empty first line, the block after a blank line', () => {
-    expect(startingText(ctx).startsWith('\n\n--\nOpenTodo 0.22.0')).toBe(true)
+    expect(startingText(ctx).startsWith('\n\n--\nTodoGarden 0.22.0')).toBe(true)
   })
 
   it('shortens the browser description', () => {
