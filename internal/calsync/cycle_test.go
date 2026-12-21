@@ -159,6 +159,52 @@ func TestEventMovedInCalendarMovesTask(t *testing.T) {
 	})
 }
 
+func TestEventMovedWithSeparateVersionAndSyncTokens(t *testing.T) {
+	h := newHarness(t)
+	h.srv.VersionToken = "http://fake.example/calendar-version/stable"
+	h.task("alice", "t1", map[string]any{"title": "Write report", "due": map[string]string{"date": "2026-11-03", "time": "09:00"}})
+	c := h.connect(false)
+	h.cycle(c)
+	h.clock = h.clock.Add(time.Minute)
+	h.srv.Put("work", "t1.ics", event("t1", "Write the report", "DTSTART:20261104T140000", "DTEND:20261104T153000", h.clock))
+	h.clock = h.clock.Add(time.Minute)
+	n := h.cycle(h.conn(c.ID))
+	if n.Moved != 1 || n.Renamed != 1 || n.Written != 0 {
+		t.Fatalf("counts = %+v", n)
+	}
+	if d := due(h.get("alice", "t1")); d["date"] != "2026-11-04" || d["time"] != "14:00" {
+		t.Fatalf("due = %v", d)
+	}
+	if string(h.get("alice", "t1")["estimate_minutes"]) != "90" || str(h.get("alice", "t1")["title"]) != "Write the report" {
+		t.Fatalf("task = %s %s", h.get("alice", "t1")["estimate_minutes"], h.get("alice", "t1")["title"])
+	}
+}
+
+func TestEventMovedWhenIncrementalReportOmitsKnownEvent(t *testing.T) {
+	h := newHarness(t)
+	h.srv.VersionToken = "http://fake.example/calendar-version/stable"
+	h.srv.OmitSyncChanges = true
+	h.task("alice", "t1", map[string]any{"title": "Write report", "due": map[string]string{"date": "2026-11-03", "time": "09:00"}})
+	c := h.connect(false)
+	h.cycle(c)
+	h.clock = h.clock.Add(time.Minute)
+	h.srv.Put("work", "t1.ics", event("t1", "Write the report", "DTSTART:20261104T140000", "DTEND:20261104T153000", h.clock))
+	h.clock = h.clock.Add(time.Minute)
+	n := h.cycle(h.conn(c.ID))
+	if n.Moved != 1 || n.Renamed != 1 || n.Written != 0 {
+		t.Fatalf("counts = %+v", n)
+	}
+	if d := due(h.get("alice", "t1")); d["date"] != "2026-11-04" || d["time"] != "14:00" {
+		t.Fatalf("due = %v", d)
+	}
+	if string(h.get("alice", "t1")["estimate_minutes"]) != "90" || str(h.get("alice", "t1")["title"]) != "Write the report" {
+		t.Fatalf("task = %s %s", h.get("alice", "t1")["estimate_minutes"], h.get("alice", "t1")["title"])
+	}
+	if strings.HasPrefix(h.conn(c.ID).SyncToken, "http://fake.example/calendar-version/") {
+		t.Fatal("the PROPFIND version token replaced the sync-collection cursor")
+	}
+}
+
 func TestEventDeletedInCalendarUnschedulesTask(t *testing.T) {
 	forBothServers(t, func(t *testing.T, h *harness) {
 		h.task("alice", "t1", map[string]any{"title": "Call Ana", "due": map[string]string{"date": "2026-11-03", "time": "09:00"}})

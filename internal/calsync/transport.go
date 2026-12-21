@@ -135,7 +135,41 @@ func (t davTransport) changes(ctx context.Context, cal string, ver version, toke
 	if reasonOf(err) == ReasonTooLarge {
 		return t.d.knownListing(ctx, cal, ver, known)
 	}
-	return l, err
+	if err != nil || l == nil || l.full || len(known) == 0 || listingHasKnown(l, known) {
+		return l, err
+	}
+	// A few CalDAV servers, including Google Calendar, can advance the
+	// incremental cursor without returning a linked object changed through a
+	// different calendar API. Check the events OpenTodo owns by ETag before
+	// accepting an otherwise empty incremental result. Keep the cursor from
+	// sync-collection because the PROPFIND version token is a separate
+	// namespace on those servers.
+	cursor := l.syncToken
+	knownListing, err := t.d.knownListing(ctx, cal, ver, known)
+	if err != nil {
+		return nil, err
+	}
+	for k, etag := range knownListing.changed {
+		l.changed[k], l.hrefs[k] = etag, knownListing.hrefs[k]
+	}
+	for k := range knownListing.removed {
+		l.removed[k] = true
+	}
+	l.syncToken = cursor
+	return l, nil
+}
+
+func listingHasKnown(l *listing, known []string) bool {
+	for _, href := range known {
+		key := hrefKey(href)
+		if _, ok := l.changed[key]; ok {
+			return true
+		}
+		if l.removed[key] {
+			return true
+		}
+	}
+	return false
 }
 
 func (t davTransport) list(ctx context.Context, cal string, ver version, token string) (*listing, error) {

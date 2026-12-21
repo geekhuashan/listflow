@@ -95,7 +95,15 @@ func (r *cycle) run(ctx context.Context) error {
 		return err
 	}
 	r.syncToken = r.c.SyncToken
-	if key := r.ver.key(); key == "" || key != r.c.CTag {
+	pull := r.ver.key() == "" || r.ver.key() != r.c.CTag
+	// Some CalDAV servers, including Google Calendar, use a different token
+	// namespace for PROPFIND's calendar version and sync-collection's cursor.
+	// The stored incremental cursor remains the authoritative change feed in
+	// that case, even when the calendar version key itself is unchanged.
+	if !pull && r.ver.syncToken != "" && r.c.SyncToken != "" && r.ver.syncToken != r.c.SyncToken {
+		pull = true
+	}
+	if pull {
 		if err := r.pull(ctx); err != nil {
 			return err
 		}

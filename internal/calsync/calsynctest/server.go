@@ -63,6 +63,14 @@ type Server struct {
 	User, Password, Bearer string
 	// NoSyncToken turns sync-collection and sync tokens off.
 	NoSyncToken bool
+	// VersionToken, when set, is returned by calendar PROPFIND independently
+	// of the sync-collection cursor. It models servers such as Google Calendar
+	// whose two token namespaces do not match.
+	VersionToken string
+	// OmitSyncChanges returns only the new cursor for an incremental
+	// sync-collection report. It models a server whose cursor advances before
+	// a change made through another API is visible in the report.
+	OmitSyncChanges bool
 	// NoETagOnPut answers PUT without an ETag header.
 	NoETagOnPut bool
 	// Prefix is where the account lives ("/dav" by default).
@@ -338,7 +346,11 @@ END:VTIMEZONE&#13;
 END:VCALENDAR</c:calendar-timezone>`
 	}
 	if !s.NoSyncToken {
-		p += `<d:sync-token>` + s.token(c) + `</d:sync-token>`
+		token := s.token(c)
+		if s.VersionToken != "" {
+			token = s.VersionToken
+		}
+		p += `<d:sync-token>` + token + `</d:sync-token>`
 	}
 	return p
 }
@@ -526,6 +538,10 @@ func (s *Server) syncReport(w http.ResponseWriter, base string, c *Calendar, tok
 			return
 		}
 		since = n
+	}
+	if token != "" && s.OmitSyncChanges {
+		s.multistatus(w, `<d:sync-token>`+s.token(c)+`</d:sync-token>`)
+		return
 	}
 	var inner strings.Builder
 	if since < 0 {
