@@ -162,7 +162,7 @@ export const LabelsAndProject: StoryObj = {
   ),
 }
 
-/** A project icon and the colour dot fallback in each row layout. */
+/** A coloured # project prefix in each row layout. */
 export const ProjectIcons: StoryObj = {
   render: () => (
     <List wide>

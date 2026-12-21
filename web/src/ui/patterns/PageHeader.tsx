@@ -72,7 +72,7 @@ export interface PageHeaderProps {
   meta?: ReactNode
   /** Below 768 px, the line under the title in the shell's bar (the board's current column); defaults to the lead line. */
   subtitle?: ReactNode
-  /** Before the title: a colour dot or an icon. */
+  /** Before the title: a project prefix, colour marker or icon. */
   leading?: ReactNode
   /** Up to two visible actions; everything else goes in `overflow`. */
   actions?: ReactNode

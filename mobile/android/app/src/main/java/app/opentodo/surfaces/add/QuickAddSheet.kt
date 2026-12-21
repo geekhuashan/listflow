@@ -390,7 +390,11 @@ private fun ToolSheet(t: ShellQuickAddTool, onDismiss: () -> Unit, onPick: (Shel
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    o.color?.let { hex -> Box(Modifier.size(10.dp).background(Color(android.graphics.Color.parseColor(hex)), CircleShape)) }
+                    if (t.id == ShellQuickAddToolId.PROJECT) {
+                        BasicText("#", style = kit.text(Tokens.Type.PROSE, "muted").copy(color = o.color?.let { Color(android.graphics.Color.parseColor(it)) } ?: kit.color("muted"), fontWeight = FontWeight.Bold))
+                    } else {
+                        o.color?.let { hex -> Box(Modifier.size(10.dp).background(Color(android.graphics.Color.parseColor(hex)), CircleShape)) }
+                    }
                     BasicText(o.label, style = kit.text(Tokens.Type.PROSE, "text").copy(fontWeight = FontWeight.Normal), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }

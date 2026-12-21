@@ -31,7 +31,7 @@ export interface ListInput extends SectionInput {
   routines?: { title: string; summary?: string; route: string }
   /** The header's button before the menu: the Inbox's Process (native-lists-polish D1). */
   primary?: ShellListButton
-  /** A project's colour, for the dot before its title (D3). */
+  /** A project's colour, for the # prefix before its title (D3). */
   mark?: string | null
   /** The menu offers the web list's display options (D5). */
   displayOptions?: boolean

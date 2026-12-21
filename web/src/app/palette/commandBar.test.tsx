@@ -235,11 +235,11 @@ describe('`q` where there is no quick add (5.5)', () => {
     }
     navigate({ view: 'today' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!q('[data-list-page] textarea[aria-label="Add a task"]'))
+    await waitFor(() => !!q('[data-todoist-inline-add] textarea[aria-label="Add task"]'))
     await key(document.body, 'q')
-    await waitFor(() => document.activeElement === q('[data-list-page] textarea[aria-label="Add a task"]'), 'focus in Add a task')
+    await waitFor(() => document.activeElement === q('[data-todoist-inline-add] textarea[aria-label="Add task"]'), 'focus in Add a task')
     expect(q('[data-palette]')).toBeNull()
-    expect(document.activeElement).toBe(q('[data-list-page] textarea[aria-label="Add a task"]'))
+    expect(document.activeElement).toBe(q('[data-todoist-inline-add] textarea[aria-label="Add task"]'))
     await r.unmount()
   })
 })
@@ -248,7 +248,7 @@ describe('Shift+Q opens the bar in Add mode from any screen (#2133)', () => {
   it('Today, which has its own add line, opens the bar too', async () => {
     navigate({ view: 'today' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!q('[data-list-page] textarea[aria-label="Add a task"]'))
+    await waitFor(() => !!q('[data-todoist-inline-add] textarea[aria-label="Add task"]'))
     await key(document.body, 'Q', { shiftKey: true })
     await waitFor(() => mode() === 'add')
     expect(document.activeElement).toBe(q('[data-bar-add] textarea'))

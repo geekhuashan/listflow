@@ -134,7 +134,7 @@ describe('rows of the phone list', () => {
     expect(row(s.late).querySelector('[data-fact="project"]')).toBeNull()
     navigate({ view: 'today' })
     await waitFor(() => list()?.getAttribute('data-phone-list') === 'today' && !!row(s.late), 'Today')
-    expect(row(s.late).querySelector('[data-fact="project"]')!.textContent).toBe('Work')
+    expect(row(s.late).querySelector('[data-fact="project"]')!.textContent).toBe('#Work')
     await r.unmount()
   })
 

@@ -184,10 +184,16 @@ struct SidebarScreen: View {
         let folds = e.folded != nil
         let folded = surface.folded(e.id, view: e.folded)
         return HStack(spacing: 8) {
-            if let hue = ListLook.hue(e.hue) { Circle().fill(hue).frame(width: 8, height: 8) }
+            let project = e.icon == "hash"
+            if project {
+                Text("#").kitFont(Tokens.TypeScale.body, weight: 600)
+                    .foregroundColor(ListLook.hue(e.hue) ?? kit.color("muted"))
+                    .frame(width: rail ? 24 : 20, alignment: rail ? .center : .leading)
+            } else if let hue = ListLook.hue(e.hue) {
+                Circle().fill(hue).frame(width: 8, height: 8)
+            }
             if rail {
-                Text(String(e.title.prefix(1))).kitFont(Tokens.TypeScale.body).foregroundColor(kit.color(selected ? "textStrong" : "text"))
-                    .frame(width: 24, alignment: .leading)
+                if !project { Text(String(e.title.prefix(1))).kitFont(Tokens.TypeScale.body).foregroundColor(kit.color(selected ? "textStrong" : "text")).frame(width: 24, alignment: .leading) }
             } else {
                 Text(e.title).kitFont(Tokens.TypeScale.body, weight: selected ? 500 : 400)
                     .foregroundColor(kit.color(selected ? "textStrong" : "text")).lineLimit(1)

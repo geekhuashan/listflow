@@ -18,12 +18,13 @@ import { useNoteRows } from '../../lib/noteRows'
 import { mutate } from '../../lib/ops'
 import { useMe } from '../../lib/sharing'
 import type { Project } from '../../lib/types'
-import { hueFor, Icon, type IconName } from '../../ui'
+import { Icon, type IconName } from '../../ui'
 import { act } from '../actionError'
 import { openTaskPanel } from '../panel'
 import { navigate } from '../router'
 import { previewOf } from './NoteRow'
 import { openNote } from './openNote'
+import { ProjectMark } from '../ProjectMark'
 
 /** How many open tasks From your notes lists. */
 export const HOME_TASKS = 5
@@ -145,7 +146,7 @@ function PinnedCard({ entry, project, updated }: { entry: NoteEntry; project: Pr
   return (
     <button type="button" className="notes-card" onClick={() => openNote({ source: entry.source, id: entry.id })} data-note-card={entry.key}>
       <span className="flex items-center gap-2 text-meta text-muted">
-        {project && <><span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-hue-solid" data-hue={hueFor(project.color)} /><span className="user-text truncate">{project.name}</span></>}
+        {project && <><ProjectMark project={project} size="sm" /><span className="user-text truncate">{project.name}</span></>}
         <span className="ms-auto shrink-0 text-faint">{updated}</span>
       </span>
       <span className="user-text line-clamp-2 text-h3 font-semibold text-strong">{entry.title.trim() || t('Untitled note')}</span>

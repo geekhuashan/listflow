@@ -116,7 +116,7 @@ describe('the phone Today', () => {
     await createSubtask(s.plain, 'Find the card')
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => rowIds().length === 4 && !!row(s.plain).querySelector('[data-fact="subtasks"]'), 'the rows')
-    expect(row(s.late).querySelector('[data-fact="project"]')!.textContent).toBe('Work')
+    expect(row(s.late).querySelector('[data-fact="project"]')!.textContent).toBe('#Work')
     expect(row(s.late).querySelector('[data-fact="due"]')!.className).toContain('text-danger')
     expect(row(s.plain).querySelector('[data-fact="subtasks"]')!.textContent).toBe('0/1')
     expect(row(s.daily).querySelector('[data-fact="repeat"]')!.textContent).toBe('every day')

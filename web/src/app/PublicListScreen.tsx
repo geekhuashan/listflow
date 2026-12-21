@@ -117,9 +117,9 @@ export function PublicListScreen({ token }: { token: string }) {
         {state.kind === 'unreachable' && <Notice tone="warning">{t('The server could not be reached. The list appears when the connection returns.')}</Notice>}
         {list && (
           <>
-            {/* The name takes two lines on a phone before it is cut (phone-stats-period); the dot stays on its first line. */}
+            {/* The name takes two lines on a phone before it is cut (phone-stats-period); the project prefix stays on its first line. */}
             <header className="mb-4 flex items-center gap-2 max-md:items-baseline">
-              <span className="h-3 w-3 shrink-0 rounded-full bg-hue-solid" data-hue={hueFor(list.projectColor)} aria-hidden />
+              <span className="inline-flex shrink-0 items-center justify-center text-body font-semibold leading-none text-hue-solid" data-hue={hueFor(list.projectColor)} aria-hidden>#</span>
               <TruncatedText as="h1" wrap="phone" text={list.projectName} className="user-text min-w-0 text-h2 font-semibold text-strong" />
             </header>
             <Notice tone={list.rights === 'tick' ? 'warning' : 'info'}>

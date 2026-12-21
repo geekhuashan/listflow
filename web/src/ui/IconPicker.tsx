@@ -42,7 +42,7 @@ export interface IconPickerProps {
   onClose?: () => void
   /** The colour the icons are drawn in (the project's or section's). */
   color?: string
-  /** What "No icon" looks like (a project's dot). */
+  /** What "No icon" looks like (the project's visible prefix). */
   noneMark?: ReactNode
   label?: string
   /** Starting search text (workbench stories). */

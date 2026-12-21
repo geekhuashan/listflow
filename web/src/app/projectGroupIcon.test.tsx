@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Group by: Project shows each project's configured icon in its header (project-group-tint);
+// Group by: Project shows each project's coloured # prefix in its header (project-group-tint);
 // every header is the same neutral bar, coloured project or not (rows-one-system D3).
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -18,7 +18,7 @@ beforeEach(async () => {
 })
 
 describe('project group tint', () => {
-  it.each(['list', 'board'] as const)('shows only configured icons on neutral headers in a saved %s', async (layout) => {
+  it.each(['list', 'board'] as const)('shows coloured # prefixes on neutral headers in a saved %s', async (layout) => {
     const garden = await createProject({ name: 'Garden', color: '#22c55e', icon: 'briefcase' })
     const studio = await createProject({ name: 'Studio', color: '#3b82f6' })
     const travel = await createProject({ name: 'Travel', color: '#3b82f6', icon: 'unknown-project-icon' })
@@ -35,13 +35,12 @@ describe('project group tint', () => {
       expect(h.hasAttribute('data-hue')).toBe(false)
       expect(h.className).not.toContain('ui-group-tint')
     }
-    const projectIcon = '[data-icon="briefcase"]'
-    await waitFor(() => !!byTitle('Garden').querySelector(projectIcon), 'configured project icon')
-    expect(byTitle('Garden').querySelector(projectIcon)?.getAttribute('aria-hidden')).toBe('true')
+    await waitFor(() => byTitle('Garden').querySelector('[data-hue="green"]')?.textContent === '#', 'project prefix')
+    expect(byTitle('Garden').querySelector('[data-icon="briefcase"]')).toBeNull()
     for (const title of ['Studio', 'Travel', 'Inbox']) {
       const label = byTitle(title).querySelector('[data-group-label]')!
       expect(label.previousElementSibling?.getAttribute('data-icon') ?? null).toBe(layout === 'list' ? 'chevron-right' : null)
-      // No colour dot: the only round shape is the count's pill (list-alignment D2).
+      // No project dot: the only round shape is the count's pill (list-alignment D2).
       expect(byTitle(title).querySelector('.rounded-full:not([data-group-count])')).toBeNull()
     }
     await flush()

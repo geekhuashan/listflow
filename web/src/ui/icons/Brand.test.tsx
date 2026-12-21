@@ -19,31 +19,31 @@ describe('brand.svg', () => {
     expect(brandSymbol(source, 'colour').viewBox).toBe('0 0 64 64')
   })
 
-  // The tray mark (OpenSpec change brand-mark-tray, design D1 and D2).
-  const TRAY = 'M5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2ZM7 8.5h3M7 12h3M7 15.5h3M13 8.5h4M13 12h4M13 15.5h4'
-  const TICK = 'm7 8.5 1.3 1.3 2.4-2.7'
+  // The task-list mark (OpenSpec change todogarden-todoist-1-1, design D5).
+  const LIST = 'M6 3.5h12a2.5 2.5 0 0 1 2.5 2.5v12a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5ZM6.2 5.9H9v2.8H6.2zM10.7 7.3h6.7M6.5 10.6h2.6v2.6H6.5zM10.5 11.9h6.9M6.5 15h2.6v2.6H6.5zM10.5 16.3h6.9'
+  const CHECK = 'm6.75 7.3 .8 .8 2 -2.2'
   const paths = (id: 'mono' | 'colour') => {
     const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${brandSymbol(source, id).body}</svg>`, 'image/svg+xml')
     return [...doc.querySelectorAll('path')]
   }
 
-  it('draws the mono tray in the text colour and the tick in the accent', () => {
+  it('draws the mono task list in the text colour and the check in the accent', () => {
     const { body } = brandSymbol(source, 'mono')
-    expect(body).toContain('stroke-width="2"')
+    expect(body).toContain('stroke-width="1.8"')
     const [tray, tick] = paths('mono')
-    expect(tray.getAttribute('d')).toBe(TRAY)
+    expect(tray.getAttribute('d')).toBe(LIST)
     expect(tray.getAttribute('stroke')).toBe('currentColor')
-    expect(tick.getAttribute('d')).toBe(TICK)
+    expect(tick.getAttribute('d')).toBe(CHECK)
     expect(tick.getAttribute('style')).toContain('var(--ot-accent-text')
   })
 
-  it('draws the colour mark as a white tray and an emerald tick, centred on the slate square', () => {
+  it('draws the colour mark as a white task list and a coral check, centred on the slate square', () => {
     const { body } = brandSymbol(source, 'colour')
     expect(body).toContain('fill="#111827"')
     expect(body).toContain('transform="translate(8 8) scale(2)"')
     const [tray, tick] = paths('colour')
-    expect([tray.getAttribute('d'), tray.getAttribute('stroke')]).toEqual([TRAY, '#ffffff'])
-    expect([tick.getAttribute('d'), tick.getAttribute('stroke')]).toEqual([TICK, '#818cf8'])
+    expect([tray.getAttribute('d'), tray.getAttribute('stroke')]).toEqual([LIST, '#ffffff'])
+    expect([tick.getAttribute('d'), tick.getAttribute('stroke')]).toEqual([CHECK, '#e76750'])
   })
 })
 

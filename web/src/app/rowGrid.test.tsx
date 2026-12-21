@@ -207,7 +207,7 @@ describe('the part of the day in the time column (D4)', () => {
 })
 
 describe('Project at the row\'s end', () => {
-  it('the project slot holds the name with its dot', async () => {
+  it('the project slot holds the name with its # prefix', async () => {
     const r = await row({}, { showProject: true, project: { id: 'p', name: 'Home renovation', color: '#f00' } as unknown as Project })
     expect(r.container.querySelector('[data-row-cell="project"] [data-project]')!.textContent).toBe('Home renovation')
     await r.unmount()

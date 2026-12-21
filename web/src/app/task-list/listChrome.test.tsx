@@ -64,8 +64,8 @@ describe('empty views', () => {
     const empty = q('[data-empty-state="today"]')!
     expectContract(empty, 'Nothing due today.', null)
     expect(empty.querySelector('[data-empty-secondary]')!.textContent).toBe('Open Upcoming')
-    // The view's own quick add, above the empty view, stays the way to add.
-    expect(r.container.querySelector('textarea[aria-label="Add a task"]')).not.toBeNull()
+    // Todoist-style Today keeps its own quick add at the end of the list.
+    expect(r.container.querySelector('[data-todoist-inline-add] textarea[aria-label="Add task"]')).not.toBeNull()
     await click(empty.querySelector('[data-empty-secondary]')!)
     expect(location.pathname).toBe('/upcoming')
     await r.unmount()

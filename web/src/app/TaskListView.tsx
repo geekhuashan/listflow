@@ -97,7 +97,8 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
   const headerProject = route.view === 'project' ? currentProject : undefined
   const projectCalendar = headerProject && viewMode === 'calendar'
   // Sidebar navigation can replace the header while keeping the quick add row mounted (#2212).
-  const quickAddTop = useStickyQuickAdd(quickAddRow, ready && route.view !== 'completed' && !projectCalendar,
+  const todoistToday = route.view === 'today'
+  const quickAddTop = useStickyQuickAdd(quickAddRow, ready && route.view !== 'completed' && !projectCalendar && !todoistToday,
     headerProject ? `project:${headerProject.id}` : route.view)
   if (route.view === 'project' && m.projects.length > 0 && !currentProject) return <MissingTarget kind="project" />
   if (route.view === 'label' && m.labels.length > 0 && (!currentLabel || currentLabel.deleted_at)) return <MissingTarget kind="label" />
@@ -106,7 +107,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
   if (headerProject && projectCalendar) return <ProjectCalendarLayout project={headerProject} userId={userId} onCycle={toggleViewMode} onChoose={chooseViewMode} />
 
   return (
-    <ListReorderContext.Provider value={s.listReorder}><UrgencyContext.Provider value={m.urgency}><div ref={room} className="min-w-0 px-page-gutter pb-6" data-list-room>
+    <ListReorderContext.Provider value={s.listReorder}><UrgencyContext.Provider value={m.urgency}><div ref={room} className="min-w-0 px-page-gutter pb-6" data-list-room data-list-route={route.view}>
         <div className={PAGE_FRAME} data-page-body={frame.width} data-page-frame={frame.kind} data-page-gutter="outside" data-list-page
           data-page-read={frame.read ? '' : undefined}
           data-page-project={route.view === 'project' ? '' : undefined}>
@@ -118,7 +119,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
             <ListHeader route={route} title={title} label={currentLabel} meta={meta} subtitle={methodSubtitle} briefing={briefing} actions={pageActions} phone={phone ? phoneActions : null} agenda={agenda.toggle} upcomingEvents={upcomingCal.toggle} />
           )}
 
-          {route.view !== 'completed' && (
+          {route.view !== 'completed' && !todoistToday && (
             // Sticks under the page header from 768 px, so adding never needs a scroll back up (add-position D4).
             <div ref={quickAddRow} style={{ top: quickAddTop.top, '--below-head-gap': `${quickAddTop.gap}px` } as CSSProperties} className={`mb-3 pb-2 ${STICKY_QUICK_ADD}`} data-quick-add-row>
               {m.projectReadOnly ? <ReadOnlyQuickAdd /> : (
@@ -162,6 +163,12 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
               earlierActions={route.view === 'today' || m.upcomingToday ? earlierActions : undefined}
               eventsFor={upcomingCal.eventsFor} summarised={summarised}
               onReveal={(key) => setRevealed((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n })} />
+          )}
+          {todoistToday && !m.projectReadOnly && (
+            <div className="todoist-inline-add mb-4" data-todoist-inline-add>
+              <QuickAdd ref={quickAddRef} draftKey={QUICK_ADD_DRAFT_KEYS.list} onAdd={onAdd} onAddAndOpen={onAddAndOpen} onAddMany={onAddMany}
+                projects={m.projects} labels={m.labels} hideHint placeholder={t('Add task')} label={t('Add task')} voiceShortcut />
+            </div>
           )}
           {upcomingCal.hasEvents && <UpcomingEventsNote status={upcomingCal.status} fetchedAt={upcomingCal.fetchedAt} />}
           {own.length > 0 && hiddenDone > 0 && showCompleted && !board && !timeline && <HiddenNote count={hiddenDone} onShow={showCompleted} />}

@@ -8,6 +8,7 @@ const meta: Meta = { title: 'UI/Patterns/Sidebar' }
 export default meta
 
 const Dot = ({ hue }: { hue: string }) => <span className="inline-block h-2.5 w-2.5 rounded-full bg-hue-solid" data-hue={hue} />
+const Hash = ({ hue }: { hue: string }) => <span className="inline-flex font-semibold leading-none text-hue-solid" data-hue={hue}>#</span>
 const Unread = ({ n }: { n: number }) => <span className="rounded-full bg-accent px-1.5 text-hint font-semibold leading-4 text-on-accent">{n}</span>
 
 function Frame({ children }: { children: React.ReactNode }) {
@@ -39,7 +40,7 @@ export const Structure: StoryObj = {
           <SidebarGroup title="Projects" collapsible count={12} actions={<><SidebarGroupAction aria-label="Find in the sidebar"><Icon name="search" size="xs" /></SidebarGroupAction><SidebarGroupAction aria-label="New project"><Icon name="plus" size="xs" /></SidebarGroupAction></>}>
             {['Work', 'Website launch', 'Design system', 'Hiring Q4', 'Home', 'Kitchen renovation', 'Health', 'Learning', 'Side project', 'Travel 2027', 'Finance', 'Reading list'].map((p, i) => (
               <div key={p} style={{ paddingLeft: `${[0, 1, 2, 1, 0, 1, 0, 0, 0, 0, 0, 0][i] * 0.75}rem` }}>
-                <SidebarItem leading={<Dot hue={['blue', 'violet', 'pink', 'teal', 'green', 'orange', 'red', 'indigo', 'green', 'cyan', 'slate', 'orange'][i]} />} label={p}
+                <SidebarItem leading={<Hash hue={['blue', 'violet', 'pink', 'teal', 'green', 'orange', 'red', 'indigo', 'green', 'cyan', 'slate', 'orange'][i]} />} label={p}
                   count={[0, 12, 3, 3, 2, 6, 3, 3, 4, 2, 3, 4][i]} countMode="hover" countLabel={`${[0, 12, 3, 3, 2, 6, 3, 3, 4, 2, 3, 4][i]} open tasks`} badge={i === 1 ? <Unread n={3} /> : undefined} />
               </div>
             ))}
@@ -62,8 +63,8 @@ export const Items: StoryObj = {
     <div className="w-64 space-y-0.5 bg-canvas p-3">
       <SidebarItem icon="inbox" label="Inbox" count={6} />
       <SidebarItem icon="calendar-check" label="Today" count={10} active />
-      <SidebarItem leading={<Dot hue="violet" />} label="Website launch" count={12} badge={<Unread n={3} />} />
-      <SidebarItem leading={<Dot hue="teal" />} label="A project with a very long name that truncates in the sidebar" count={3} badge={<Icon name="users" size={14} className="text-faint" />} />
+      <SidebarItem leading={<Hash hue="violet" />} label="Website launch" count={12} badge={<Unread n={3} />} />
+      <SidebarItem leading={<Hash hue="teal" />} label="A project with a very long name that truncates in the sidebar" count={3} badge={<Icon name="users" size={14} className="text-faint" />} />
       <SidebarItem icon="archive" label="Someday" />
     </div>
   ),
@@ -74,8 +75,8 @@ export const CountModes: StoryObj = {
   render: () => (
     <div className="w-64 space-y-0.5 bg-canvas p-3">
       <SidebarItem icon="inbox" label="Inbox" count={6} countLabel="6 open tasks" />
-      <SidebarItem leading={<Dot hue="violet" />} label="Website launch (hover)" count={5} countMode="hover" countLabel="5 open tasks" />
-      <SidebarItem leading={<Dot hue="violet" />} label="Website launch (focused)" count={5} countMode="hover" countLabel="5 open tasks" autoFocus />
+      <SidebarItem leading={<Hash hue="violet" />} label="Website launch (hover)" count={5} countMode="hover" countLabel="5 open tasks" />
+      <SidebarItem leading={<Hash hue="violet" />} label="Website launch (focused)" count={5} countMode="hover" countLabel="5 open tasks" autoFocus />
       <SidebarItem icon="filter" label="Waiting (hidden)" count={2} countMode="hidden" countLabel="2 open tasks" />
       <SidebarItem icon="clipboard-check" label="Review" badge={<StatusDot label="Review due · last weekly review 9 days ago" />} />
     </div>

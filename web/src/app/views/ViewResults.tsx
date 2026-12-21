@@ -13,6 +13,7 @@ import { groupKey, setGroupCollapsed, useCollapsedGroups } from '../collapsedGro
 import { useShortcutScope } from '../shortcuts'
 import { mapTaskGroups } from '../task-list/taskGroupSeparators'
 import { panBoard } from '../boardPan'
+import { ProjectMark } from '../ProjectMark'
 
 // A folded column's button (board-polish D2), loaded with the first fold.
 const FoldedStrip = lazy(() => import('../FoldedStrip'))
@@ -42,7 +43,7 @@ export function useFoldedGroups<G extends ResultGroup>(scope: string, groups: G[
 export interface ViewResultsProps {
   groups: ResultGroup[]
   layout: ViewLayout
-  /** The project supplying the header's tint and icon, in a view grouped by project. */
+  /** The project supplying the header's prefix, in a view grouped by project. */
   projectOf?: (key: string) => Project | undefined
   /** A row of the list, or a card of the board; the key is unique across groups. */
   renderTask: (task: Task, key: string, shape: 'row' | 'card', separator?: boolean) => ReactNode
@@ -65,8 +66,11 @@ export function ViewResults({ groups, layout, renderTask, isNested, foldScope, s
       fold(g.key, !g.folded)
     },
   }, { enabled: layout === 'board' && !!foldScope })
-  // A project's group shows its icon; the bar stays neutral (rows-one-system D3).
-  const appearance = (key: string) => ({ icon: projectOf?.(key)?.icon })
+  // A project's group shows the same coloured # prefix as the sidebar and project page.
+  const titleOf = (key: string, title: string) => {
+    const project = projectOf?.(key)
+    return project ? <span className="flex min-w-0 items-center gap-1.5"><ProjectMark project={project} size="xs" /><span className="min-w-0 truncate">{title}</span></span> : title
+  }
   if (layout === 'board') {
     return (
       <div ref={panBoard} className="-mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-6 md:mx-0 md:snap-none md:px-0" data-board data-view-board data-scroll-x data-edge-scroll="x">
@@ -81,7 +85,7 @@ export function ViewResults({ groups, layout, renderTask, isNested, foldScope, s
           return (
             <section key={g.key} data-group={g.key} data-column={g.key} aria-label={t('{name}, {n, plural, one {# task} other {# tasks}}', { name, n: g.tasks.length })}
               className="ui-column flex max-h-[calc(100dvh-14rem)] w-[88vw] shrink-0 snap-start flex-col sm:w-72 sm:max-w-72">
-              <ListGroupHeader title={name} count={g.tasks.length} bar={false} actions={menu} {...appearance(g.key)} />
+              <ListGroupHeader title={titleOf(g.key, name)} count={g.tasks.length} bar={false} actions={menu} />
               <ul className="ui-cards--lift min-h-8 space-y-1.5 overflow-y-auto px-0.5 pb-1" data-edge-scroll="y">
                 {g.tasks.map((tk) => renderTask(tk, `${g.key}:${tk.id}`, 'card'))}
               </ul>
@@ -95,7 +99,7 @@ export function ViewResults({ groups, layout, renderTask, isNested, foldScope, s
     <>
       {groups.map((g) => (
         <section key={g.key} data-group={g.key} className="mb-3">
-          {g.heading && <ListGroupHeader title={g.heading} count={g.tasks.length} {...appearance(g.key)}
+          {g.heading && <ListGroupHeader title={titleOf(g.key, g.heading)} count={g.tasks.length}
             collapsed={foldScope ? !!g.folded : undefined} onToggle={foldScope ? () => fold(g.key, !g.folded) : undefined} />}
           {!g.folded && <ul>{mapTaskGroups(g.tasks, (tk) => !isNested?.(`${g.key}:${tk.id}`),
             (tk, separator) => renderTask(tk, `${g.key}:${tk.id}`, 'row', separator))}</ul>}

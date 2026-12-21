@@ -49,7 +49,8 @@ describe('Project walk with review intervals', () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!card())
     expect(card()!.getAttribute('data-walk-card')).toBe(garden)
-    expect(card()!.querySelector('[data-icon="briefcase"][aria-hidden="true"]')).not.toBeNull()
+    expect(card()!.querySelector('[data-hue]')?.textContent).toBe('#')
+    expect(card()!.querySelector('svg')).toBeNull()
     expect(document.querySelector('[data-walk-progress]')!.textContent).toBe('1 of 1')
     expect(document.querySelector('[data-walk-every]')!.textContent).toBe('Every week')
 

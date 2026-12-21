@@ -670,7 +670,7 @@ describe('the row (notes-foglio D1)', () => {
     await waitFor(() => rows(container).length === 2, 'two rows')
     const row = container.querySelector('[data-note-key^="task:"][data-note-key]')!
     const plumber = [...rows(container)].find((r) => r.textContent?.includes('plumber'))!
-    expect(plumber.querySelector('[data-note-place]')!.textContent).toBe('Home')
+    expect(plumber.querySelector('[data-note-place]')!.textContent).toBe('#Home')
     expect(plumber.querySelector('[data-note-labels]')!.textContent).toContain('errand')
     expect(plumber.querySelector('time')).not.toBeNull()
     expect(plumber.querySelector('[data-note-preview]')!.textContent).toBe('ask about the boiler')

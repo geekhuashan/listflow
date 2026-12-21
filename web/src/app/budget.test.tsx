@@ -376,9 +376,15 @@ describe('on a phone (390 px)', () => {
       await waitFor(() => r.container.querySelectorAll('[data-task-id]').length > 0)
       // Today's head (title, date, briefing) is its header, in the page on a phone (precision-phone D1).
       const rows = chromeRows(r.container).filter((e) => !e.matches('[data-page-head="day"]'))
-      if (route.view === 'today') expect(r.container.querySelector('[data-list-page] > [data-page-head="day"] h1')?.textContent).toBe('Today')
-      expect(rows.map((e) => e.outerHTML.slice(0, 120)), route.view).toEqual([rows[0].outerHTML.slice(0, 120)])
-      expect(rows[0].querySelector('[role="combobox"]'), route.view).toBeTruthy()
+      if (route.view === 'today') {
+        expect(r.container.querySelector('[data-list-page] > [data-page-head="day"] h1')?.textContent).toBe('Today')
+        expect(r.container.querySelector('[data-todoist-inline-add] textarea[aria-label="Add task"]')).not.toBeNull()
+        const contentOrder = [...r.container.querySelectorAll('[data-task-id], [data-todoist-inline-add]')]
+        expect(contentOrder.at(-1)).toBe(r.container.querySelector('[data-todoist-inline-add]'))
+      } else {
+        expect(rows.map((e) => e.outerHTML.slice(0, 120)), route.view).toEqual([rows[0].outerHTML.slice(0, 120)])
+        expect(rows[0].querySelector('textarea[aria-label="Add a task"]'), route.view).toBeTruthy()
+      }
       await r.unmount()
     }
   })

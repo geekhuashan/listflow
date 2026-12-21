@@ -67,7 +67,7 @@ export function eventsItem(view: 'today' | 'upcoming', shown: boolean | undefine
   return [{ id: 'events', label: shown ? t('Hide calendar events') : t('Show calendar events'), icon: 'calendar-range', task: intent('events', [], { view, open: !shown }) }]
 }
 
-/** A project's or a label's colour as the light and the row's dot draw it. */
+/** A project's or a label's colour as the native surface draws it. */
 export const hueHex = (color: string | null | undefined): string | undefined => {
   if (!color) return undefined
   const name = hueFor(color)

@@ -103,7 +103,7 @@ describe('the switch', () => {
     const pinned = [...r.container.querySelectorAll('[data-testid="sidebar-notes-pinned"] [data-space-note]')].map((e) => e.textContent)
     expect(pinned).toEqual(['Packing list', 'Wi-Fi'])
     const collections = [...r.container.querySelectorAll('[data-testid="sidebar-notes-collections"] [data-space-collection]')].map((e) => e.textContent)
-    expect(collections).toEqual(['Home2'])
+    expect(collections).toEqual(['#Home2'])
     await r.unmount()
   })
 

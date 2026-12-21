@@ -137,9 +137,14 @@ private fun Entry(e: ShellSidebarEntry, selected: Boolean, rail: Boolean, onFold
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val hue = hueColor(e.hue)
-        if (hue != null) Box(Modifier.size(8.dp).background(hue, CircleShape))
+        val project = e.icon == "hash"
+        if (project) {
+            BasicText("#", Modifier.width(if (rail) 24.dp else 20.dp), style = kit.text(Tokens.Type.BODY, if (selected) "textStrong" else "text").copy(color = hue ?: kit.color("muted"), fontWeight = FontWeight.Bold))
+        } else if (hue != null) {
+            Box(Modifier.size(8.dp).background(hue, CircleShape))
+        }
         if (rail) {
-            BasicText(e.title.take(1), Modifier.width(24.dp), style = kit.text(Tokens.Type.BODY, if (selected) "textStrong" else "text"))
+            if (!project) BasicText(e.title.take(1), Modifier.width(24.dp), style = kit.text(Tokens.Type.BODY, if (selected) "textStrong" else "text"))
             return@Row
         }
         BasicText(e.title, Modifier.weight(1f), style = kit.text(Tokens.Type.BODY, if (selected) "textStrong" else "text").copy(fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal), maxLines = 1, overflow = TextOverflow.Ellipsis)

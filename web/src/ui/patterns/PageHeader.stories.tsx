@@ -65,11 +65,11 @@ export const ListPage: StoryObj = {
   ),
 }
 
-/** A project page: a colour dot before the title, meta, and a segmented control on the second row. */
+/** A project page: a coloured # prefix before the title, meta, and a segmented control on the second row. */
 export const ProjectPage: StoryObj = {
   render: () => (
     <Page>
-      <PageHeader title="Home" leading={<span className="h-3 w-3 shrink-0 rounded-full bg-hue-solid" data-hue="green" />} meta="6 open" help="project"
+      <PageHeader title="Home" leading={<span className="font-semibold leading-none text-hue-solid" data-hue="green">#</span>} meta="6 open" help="project"
         actions={<Button variant="ghost" size="sm" icon="users">Share</Button>}
         overflow={<><MenuItem label="Rename" icon="pencil" onSelect={noop} /><MenuItem label="Project activity" icon="history" onSelect={noop} /><MenuSeparator /><MenuItem label="Archive project" icon="archive" danger onSelect={noop} /></>}>
         <div role="group" aria-label="Project layout" className="inline-flex rounded-control border border-default p-0.5 text-body">
@@ -87,7 +87,7 @@ export const WithSubtitle: StoryObj = {
   render: () => (
     <Page>
       <PageHeader title="Website launch" subtitle="In progress · column 2 of 3" help="project"
-        leading={<span className="h-3 w-3 shrink-0 rounded-full bg-hue-solid" data-hue="violet" />}
+        leading={<span className="font-semibold leading-none text-hue-solid" data-hue="violet">#</span>}
         overflow={<MenuItem label="Rename" icon="pencil" onSelect={noop} />} />
       {rows(['Review the homepage copy', 'Compress the hero images'])}
     </Page>

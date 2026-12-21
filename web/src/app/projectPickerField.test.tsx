@@ -45,7 +45,7 @@ describe('ShareCapture project picker', () => {
 })
 
 describe('ProjectPickerField', () => {
-  it('shows project icons, keeps the dot fallback and keeps the No project symbol', async () => {
+  it('shows the coloured # prefix and keeps the No project symbol', async () => {
     const projects = [
       { ...project('work', 'Work'), icon: 'briefcase' },
       project('home', 'Home'),
@@ -54,13 +54,15 @@ describe('ProjectPickerField', () => {
     const view = await render(<ProjectPickerField label="Project" projects={projects} value="work" onChange={() => {}}
       rankContext="task.project" />)
     const button = document.querySelector('button[aria-label="Project: Work"]')!
-    expect(button.querySelector('[data-icon="briefcase"][aria-hidden="true"]')).not.toBeNull()
+    expect(button.querySelector('[data-hue="green"]')?.textContent).toBe('#')
+    expect(button.querySelector('[data-icon="briefcase"]')).toBeNull()
     await click(button)
-    const option = (name: string) => [...document.querySelectorAll('[role="option"]')].find((el) => el.textContent?.trim() === name)!
-    expect(option('Work').querySelector('[data-icon="briefcase"][aria-hidden="true"]')).not.toBeNull()
+    const option = (name: string) => [...document.querySelectorAll('[role="option"]')].find((el) => el.textContent?.includes(name))!
+    expect(option('Work').querySelector('[data-hue="green"]')?.textContent).toBe('#')
     expect(option('No project').querySelector('[data-icon="inbox"]')).not.toBeNull()
     for (const name of ['Home', 'New']) {
-      expect(option(name).querySelector('.rounded-full.bg-hue-solid[data-hue][aria-hidden="true"]')).not.toBeNull()
+      expect(option(name).querySelector('[data-hue="green"]')?.textContent).toBe('#')
+      expect(option(name).querySelector('.rounded-full')).toBeNull()
       expect(option(name).querySelector('svg')).toBeNull()
     }
     await view.unmount()

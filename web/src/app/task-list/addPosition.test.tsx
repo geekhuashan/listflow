@@ -151,7 +151,7 @@ describe('entry points follow the preference (2.2)', () => {
 })
 
 describe('the quick add stays reachable (3.1)', () => {
-  it('remeasures the sticky header when navigating between Today and a project', async () => {
+  it('keeps Today inline and uses the sticky row on project pages', async () => {
     const project = await createProject({ name: 'Work' })
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
       return this.dataset.pageHead === 'day' ? 100 : 47
@@ -163,14 +163,16 @@ describe('the quick add stays reachable (3.1)', () => {
       </>
     }
     const r = await render(<Screen inProject={false} />)
+    const inline = () => r.container.querySelector<HTMLElement>('[data-todoist-inline-add]')
     const addRow = () => r.container.querySelector<HTMLElement>('[data-quick-add-row]')
-    await waitFor(() => addRow()?.style.top === '128px', 'Today offset')
-    const row = addRow()
+    await waitFor(() => !!inline(), 'Today inline add')
+    expect(addRow()).toBeNull()
     await r.rerender(<Screen inProject />)
     await waitFor(() => addRow()?.style.top === '75px', 'project offset')
-    expect(addRow()).toBe(row)
+    expect(addRow()).not.toBeNull()
     await r.rerender(<Screen inProject={false} />)
-    await waitFor(() => addRow()?.style.top === '128px', 'Today offset after returning')
+    await waitFor(() => !!r.container.querySelector('[data-todoist-inline-add]'), 'Today inline add after returning')
+    expect(addRow()).toBeNull()
     await r.unmount()
   })
 

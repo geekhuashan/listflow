@@ -1,7 +1,7 @@
 import Foundation
 
 /// A fact on the row's second line: a time, a project, a date (`PhoneRowFact`). `tone` is
-/// `danger` or `accent`; `mark` a role drawn as a dot before it (a project's colour).
+/// `danger` or `accent`; `mark` is the project's stored colour.
 struct RowFact: Equatable {
     let id: String
     let text: String
@@ -90,7 +90,12 @@ struct TaskRow: View {
                         HStack(spacing: 8) {
                             ForEach(facts, id: \.id) { f in
                                 HStack(spacing: 4) {
-                                    if let mark = f.mark { Circle().fill(kit.color(mark)).frame(width: 8, height: 8) }
+                                    if f.id == "project" {
+                                        Text("#").kitFont(Tokens.TypeScale.meta, weight: 600)
+                                            .foregroundColor(f.mark.map { markColor($0, kit: kit) } ?? kit.color("muted"))
+                                    } else if let mark = f.mark {
+                                        Circle().fill(markColor(mark, kit: kit)).frame(width: 8, height: 8)
+                                    }
                                     Text(f.text).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color(RowLook.factRole(f))).lineLimit(1)
                                 }
                                 .layoutPriority(f.id == "project" || f.id == "labels" || facts.count == 1 ? 0 : 1)
@@ -112,6 +117,11 @@ struct TaskRow: View {
         .frame(minHeight: RowLook.minHeight(kit.density))
         .fixedSize(horizontal: false, vertical: true)
     }
+}
+
+private func markColor(_ value: String, kit: KitValues) -> Color {
+    if let rgba = KitTheme.rgba(value) { return Color(rgba: rgba) }
+    return kit.color(value)
 }
 
 /// The `selected` fill while pressed.

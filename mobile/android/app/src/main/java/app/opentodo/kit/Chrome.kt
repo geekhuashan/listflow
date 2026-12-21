@@ -70,6 +70,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -120,9 +121,9 @@ fun PageTitle(title: String, modifier: Modifier = Modifier, lead: String? = null
     val kit = Kit.current
     Column(modifier.fillMaxWidth().padding(start = (Tokens.Space.PAGE_GUTTER + 4).dp, end = Tokens.Space.PAGE_GUTTER.dp, top = 4.dp, bottom = 16.dp)) {
         if (mark == null) BasicText(title, Modifier.semantics { heading() }, style = kit.text(Tokens.Type.DISPLAY, "textStrong"))
-        // A project's dot before its name, as the phone's header leads with its mark (native-lists-polish D3).
+        // A project's coloured # prefix before its name (native-lists-polish D3).
         else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(12.dp).background(mark, CircleShape))
+            BasicText("#", style = kit.text(Tokens.Type.DISPLAY, "textStrong").copy(color = mark, fontWeight = FontWeight.Bold))
             BasicText(title, Modifier.semantics { heading() }, style = kit.text(Tokens.Type.DISPLAY, "textStrong"))
         }
         if (lead != null) BasicText(lead, Modifier.padding(top = 2.dp), style = kit.text(Tokens.Type.PROSE, "muted"))

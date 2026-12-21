@@ -10,6 +10,7 @@ export const noop = () => {}
 /** Project colours as the stored hex values are. */
 export const GREEN = '#2f9e6b', BLUE = '#3b82c4'
 export const Dot = ({ c }: { c: string }) => <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: c }} />
+export const Hash = ({ c }: { c: string }) => <span aria-hidden className="shrink-0 font-semibold leading-none" style={{ color: c }}>#</span>
 
 export const more = <IconButton icon="ellipsis" label="More actions" onClick={noop} className="touch-target" />
 export const schedule: FactModel[] = [
@@ -18,7 +19,7 @@ export const schedule: FactModel[] = [
   { id: 'reminders', label: 'Reminder', icon: 'alarm-clock', value: '1 reminder' },
 ]
 export const details: FactModel[] = [
-  { id: 'project', label: 'Project', icon: 'folder', value: <span className="inline-flex items-center gap-1.5"><Dot c={GREEN} />Home</span> },
+  { id: 'project', label: 'Project', icon: 'folder', value: <span className="inline-flex items-center gap-1.5"><Hash c={GREEN} />Home</span> },
   { id: 'priority', label: 'Priority', icon: 'flag', value: 'Priority 2' },
   { id: 'labels', label: 'Labels', icon: 'tag', value: 'errand, papers' },
 ]

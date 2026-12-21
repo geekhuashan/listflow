@@ -124,7 +124,7 @@ describe('a new project starts at the top level (GitHub issue 1759)', () => {
     const field = () => r.container.querySelector<HTMLInputElement>('input[placeholder="Project name"]')
     await waitFor(() => !!field(), 'the name field')
     await click(r.container.querySelector('button[aria-label="Parent project: Top level"]')!)
-    const option = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((el) => el.textContent?.trim() === 'Work')
+    const option = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((el) => el.textContent?.trim() === '#Work')
     await waitFor(() => !!option(), 'the Work option')
     await click(option()!)
     await waitFor(() => !!r.container.querySelector('button[aria-label="Parent project: Work"]'), 'Work as the parent')

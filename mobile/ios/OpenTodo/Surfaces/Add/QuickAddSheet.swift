@@ -342,7 +342,11 @@ struct QuickAddToolSheet: View {
                     ForEach(tool.options, id: \.id) { o in
                         Button { onPick(o) } label: {
                             HStack(spacing: 10) {
-                                if let hue = ListLook.hue(o.color) { Circle().fill(hue).frame(width: 10, height: 10) }
+                                if tool.id == .project {
+                                    Text("#").kitFont(Tokens.TypeScale.prose, weight: 600).foregroundColor(ListLook.hue(o.color) ?? kit.color("muted"))
+                                } else if let hue = ListLook.hue(o.color) {
+                                    Circle().fill(hue).frame(width: 10, height: 10)
+                                }
                                 Text(o.label).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("text")).lineLimit(1)
                                 Spacer(minLength: 0)
                             }

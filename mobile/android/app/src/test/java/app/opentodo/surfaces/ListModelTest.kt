@@ -138,7 +138,7 @@ class ListModelTest {
     }
 
     @Test
-    fun aProjectHasItsDotItsSectionsAddsItsLayoutsAndItsFolds() {
+    fun aProjectHasItsHashItsSectionsAddsItsLayoutsAndItsFolds() {
         val v = view("list-project.json")
         val want = fixture("list-project.json").getJSONObject("expect")
         assertEquals(want.getString("mark"), v.mark)

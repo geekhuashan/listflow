@@ -9,12 +9,13 @@ import { useProjects } from '../../lib/localData'
 import { firstLineOf } from '../../lib/noteCapture'
 import { useNoteRows } from '../../lib/noteRows'
 import { t } from '../../lib/i18n'
-import { hueFor, SidebarGroup, SidebarItem } from '../../ui'
+import { SidebarGroup, SidebarItem } from '../../ui'
 import { act } from '../actionError'
 import { NoteFavouriteMenu } from '../FavouritesGroup'
 import { navigate, type Route } from '../router'
 import { useFavourites } from '../useFavourites'
 import { openCollection } from './noteCollections'
+import { ProjectMark } from '../ProjectMark'
 
 /** How many collections the space lists, the fullest first. */
 export const SIDEBAR_COLLECTIONS = 8
@@ -75,7 +76,7 @@ export function NotesSidebar({ route, collapsed }: { route: Route; collapsed: bo
         <SidebarGroup title={t('Projects')} collapsed={collapsed} testId="sidebar-notes-collections">
           {collections.map(({ p, n }) => (
             <SidebarItem key={p.id} data-space-collection={p.id} label={p.name} count={n} collapsed={collapsed}
-              leading={<span aria-hidden className="h-2.5 w-2.5 rounded-full bg-hue-solid" data-hue={hueFor(p.color)} />}
+              leading={<ProjectMark project={p} size="sm" />}
               onClick={() => openCollection(p.id, p.name)} />
           ))}
         </SidebarGroup>

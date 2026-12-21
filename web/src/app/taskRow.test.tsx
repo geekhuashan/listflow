@@ -329,12 +329,12 @@ describe('one row language (rows-v2)', () => {
     await r.unmount()
   })
 
-  it('Project in the column: one name, in its own cell with the project\'s dot', async () => {
+  it('Project in the column: one # prefix and name, in its own cell', async () => {
     const r = await row({ estimate_minutes: 30 }, { showProject: true, project: { id: 'p', name: 'Home renovation', color: '#f00' } as unknown as Project })
     const names = r.container.querySelectorAll('[data-project]')
     expect(names.length).toBe(1)
     const cell = names[0].closest('[data-row-cell="project"]')!
-    expect(cell.textContent).toBe('Home renovation')
+    expect(cell.textContent).toBe('#Home renovation')
     expect(names[0].className).toContain('text-muted')
     expect(names[0].className).not.toMatch(/\bbg-/)
     expect(cell.querySelector('[aria-hidden="true"]')).toBeTruthy()
@@ -353,22 +353,24 @@ describe('one row language (rows-v2)', () => {
     await r.unmount()
   })
 
-  it.each(['line', 'detailed'] as const)('uses the configured project icon in %s rows', async (layout) => {
+  it.each(['line', 'detailed'] as const)('uses the coloured # project prefix in %s rows', async (layout) => {
     const project = { id: 'p', name: 'Home renovation', color: '#f00', icon: 'briefcase' } as Project
     const r = await row({ project_id: project.id }, { layout, showProject: true, project })
     const cell = r.container.querySelector('[data-row-cell="project"]')!
-    expect(cell.querySelector('svg[data-icon="briefcase"][aria-hidden="true"]')).toBeTruthy()
+    expect(cell.querySelector('[data-hue="red"]')?.textContent).toBe('#')
+    expect(cell.querySelector('svg')).toBeNull()
     expect(cell.querySelector('.rounded-full')).toBeNull()
     expect(spokenText(cell)).toBe(project.name)
     await r.unmount()
   })
 
-  it('keeps the project colour dot for an icon from a newer client', async () => {
+  it('keeps the coloured # prefix for an icon from a newer client', async () => {
     const project = { id: 'p', name: 'Home renovation', color: '#f00', icon: 'from-a-newer-release' } as Project
     const r = await row({ project_id: project.id }, { showProject: true, project })
     const cell = r.container.querySelector('[data-row-cell="project"]')!
     expect(cell.querySelector('svg')).toBeNull()
-    expect(cell.querySelector<HTMLElement>('.rounded-full.bg-hue-solid')?.dataset.hue).toBe('red')
+    expect(cell.querySelector<HTMLElement>('[data-hue="red"]')?.textContent).toBe('#')
+    expect(cell.querySelector('.rounded-full')).toBeNull()
     expect(spokenText(cell)).toBe(project.name)
     await r.unmount()
   })

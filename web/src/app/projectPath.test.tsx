@@ -49,7 +49,7 @@ describe('the path above a sub-project', () => {
     const s = await tree()
     await moveProject(s.clients, null)
     const r = await render(<ProjectHeader project={await row(s.clientA)} />)
-    await waitFor(() => !!path() && reads() === 'Clients › Halloween › Client A', 'the path')
+    await waitFor(() => !!path() && reads() === 'Clients › Halloween › #Client A', 'the path')
     expect(path()!.getAttribute('aria-label')).toBe('Project path')
     const name = path()!.querySelector('[data-crumb="page"]')!
     expect(name.getAttribute('aria-current')).toBe('page')
@@ -61,14 +61,14 @@ describe('the path above a sub-project', () => {
     await click(path()!.querySelector('[data-crumb="project"]')!)
     expect(location.pathname).toBe(`/project/${s.clients}`)
     await r.rerender(<ProjectHeader project={await row(s.halloween)} />)
-    await waitFor(() => reads() === 'Clients › Halloween', 'the parent\'s path')
+    await waitFor(() => reads() === 'Clients › #Halloween', 'the parent\'s path')
     await r.unmount()
   })
 
   it('four levels by keyboard: Tab reaches every step, the fold opens on its first item', async () => {
     const s = await tree()
     const r = await render(<ProjectHeader project={await row(s.clientA)} />)
-    await waitFor(() => !!path() && reads() === 'Work › … › Halloween › Client A', 'the folded path')
+    await waitFor(() => !!path() && reads() === 'Work › … › Halloween › #Client A', 'the folded path')
     expect(stops().map((e) => e.getAttribute('aria-label') || e.textContent)).toEqual(['Work', '… 1 parent in between', 'Halloween', 'Client A'])
     const more = path()!.querySelector<HTMLButtonElement>('[data-crumb="more"]')!
     more.focus()
@@ -95,7 +95,7 @@ describe('the path above a sub-project', () => {
     const s = await tree()
     await moveProject(s.clients, null)
     const r = await render(<ProjectHeader project={await row(s.clientA)} />)
-    await waitFor(() => !!path() && reads() === 'Clients › Halloween › Client A', 'the path')
+    await waitFor(() => !!path() && reads() === 'Clients › Halloween › #Client A', 'the path')
     expect(path()!.getAttribute('aria-label')).toBe('مسار المشروع')
     // Tab follows the reading order, which starts at the right edge right to left.
     expect(stops().map((e) => e.textContent)).toEqual(['Clients', 'Halloween', 'Client A'])
@@ -127,12 +127,12 @@ describe('the path above a sub-project', () => {
     await moveProject(s.clients, null)
     const seasonal = await createProject({ name: 'Seasonal' })
     const r = await render(<ProjectHeader project={await row(s.clientA)} />)
-    await waitFor(() => !!path() && reads() === 'Clients › Halloween › Client A', 'the path')
+    await waitFor(() => !!path() && reads() === 'Clients › Halloween › #Client A', 'the path')
     await act(async () => { await moveProject(s.halloween, seasonal) })
-    await waitFor(() => reads() === 'Seasonal › Halloween › Client A', 'the path after the move')
+    await waitFor(() => reads() === 'Seasonal › Halloween › #Client A', 'the path after the move')
     // Deleting it here moves Client A up to Seasonal; a tombstone synced without that move ends the path.
     await act(async () => { await deleteProject(s.halloween) })
-    await waitFor(() => reads() === 'Seasonal › Client A', 'the path after the delete')
+    await waitFor(() => reads() === 'Seasonal › #Client A', 'the path after the delete')
     await act(async () => { await db.projects.update(s.clientA, { parent_id: s.halloween }) })
     await waitFor(() => !path(), 'no path while the parent is gone')
     await r.unmount()
@@ -142,7 +142,7 @@ describe('the path above a sub-project', () => {
     const s = await tree()
     await moveProject(s.clients, null)
     const r = await render(<ProjectHeader project={await row(s.clientA)} />)
-    await waitFor(() => !!path() && reads() === 'Clients › Halloween › Client A', 'the path')
+    await waitFor(() => !!path() && reads() === 'Clients › Halloween › #Client A', 'the path')
     await act(async () => { await db.projects.update(s.halloween, { archived: true }) })
     await waitFor(() => !path(), 'no path while the parent is archived')
     await r.unmount()
@@ -154,7 +154,7 @@ describe('the path above a sub-project', () => {
     const base = (id: string) => [op(id, 'name', id, 1, 'A'), op(id, 'color', '#000', 1, 'A'), op(id, 'created_at', 1, 1, 'A')]
     await applyOps([...base('X'), ...base('Y'), op('Y', 'parent_id', 'X', 100, 'A'), op('X', 'parent_id', 'Y', 200, 'B')])
     const r = await render(<ProjectHeader project={await row('Y')} />)
-    await waitFor(() => !!path() && reads() === 'X › Y', 'Y under X')
+    await waitFor(() => !!path() && reads() === 'X › #Y', 'Y under X')
     await r.rerender(<ProjectHeader project={await row('X')} />)
     await waitFor(() => document.querySelector('[data-page-header] h1 [data-project-name]')?.textContent === 'X', 'the header')
     expect(path()).toBeNull()

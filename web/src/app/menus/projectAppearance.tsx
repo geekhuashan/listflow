@@ -17,19 +17,19 @@ export function ProjectIconPicker({ icon, color, onPick, onClose }: {
   onPick: (icon: string | null) => void
   onClose: () => void
 }) {
-  return <IconPicker value={icon} color={color} onClose={onClose} noneMark={<ProjectDot color={color} />} onPick={onPick} />
+  return <IconPicker value={icon} color={color} onClose={onClose} noneMark={<ProjectMark color={color} />} onPick={onPick} />
 }
 
-/** "No icon" in a project's icon picker: its colour dot. */
-function ProjectDot({ color }: { color?: string }) {
-  return <span data-hue={color ? hueFor(color) : undefined} className={`block size-2.5 rounded-full ${color ? 'bg-hue-solid' : 'bg-faint'}`} />
+/** "No icon" in a project's icon picker: the project's Todoist-style prefix. */
+function ProjectMark({ color }: { color?: string }) {
+  return <span aria-hidden="true" data-hue={color ? hueFor(color) : undefined} className="inline-flex items-center justify-center text-meta font-semibold leading-none text-hue-solid">#</span>
 }
 
 /** The project menu's Appearance… (menus-one-order): its colour, then its icon. A project always has a colour. */
 export function projectAppearanceItem(project: Project): ActionItem {
   return appearanceItem({
     colour: { value: project.color, pick: (hex) => { if (hex) setProjectColour(project, hex) } },
-    icon: { value: project.icon, noneMark: <ProjectDot color={project.color} />, pick: (icon) => act(projectEditUndoable(project.id, { icon }, t('Project updated'))) },
+    icon: { value: project.icon, noneMark: <ProjectMark color={project.color} />, pick: (icon) => act(projectEditUndoable(project.id, { icon }, t('Project updated'))) },
   })
 }
 

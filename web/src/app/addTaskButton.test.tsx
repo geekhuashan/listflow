@@ -36,7 +36,7 @@ beforeEach(async () => {
 afterEach(() => { window.matchMedia = original; setShortcutHints(false); vi.unstubAllGlobals() })
 
 const button = () => document.querySelector<HTMLButtonElement>('[data-add-task-button]')
-const listField = () => document.querySelector<HTMLTextAreaElement>('[data-quick-add-row] textarea')
+const listField = () => document.querySelector<HTMLTextAreaElement>('[data-quick-add-row] textarea, [data-todoist-inline-add] textarea')
 const barField = () => document.querySelector<HTMLTextAreaElement>('[data-quick-add-layout="palette"] textarea')
 
 /** Clicks Add task in `route`, types `title` where the focus lands and adds it; returns the saved task. */

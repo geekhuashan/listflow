@@ -1565,6 +1565,41 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    and project stay near its title; the space on the right stays empty. Below 100 rem,
    laptops and 1080p screens, nothing changes. Board, timeline and Columns keep the surface. */
 [data-list-room] { container: list-room / inline-size; }
+/* Todoist workspace pass 1 (todogarden-todoist-1-1): Today keeps the shell wide
+   and puts the task content into a centered reading column. Project and Inbox
+   pages retain the wider list frame because their project metadata and fields
+   need the available row width. */
+@media screen and (min-width: 768px) {
+  [data-app-shell][data-todoist-route="today"] [data-list-room] {
+    padding-inline: 0;
+  }
+  [data-app-shell][data-todoist-route="today"] [data-list-page] {
+    max-width: 50rem;
+    margin-inline: auto;
+    padding-top: 2rem;
+  }
+  [data-app-shell][data-todoist-route="today"] [data-page-header] {
+    margin-bottom: 1.5rem;
+  }
+}
+
+/* Todoist's tail add row is a quiet action line with the same left edge as a
+   task title. QuickAdd owns the editor and mutation behavior inside it. */
+.todoist-inline-add {
+  margin-inline: 0.5rem;
+  border-top: 1px solid var(--ot-border-soft);
+}
+.todoist-inline-add .quick-add-surface {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  min-height: 2.5rem;
+  padding-inline: 0;
+}
+.todoist-inline-add .quick-add-surface:hover,
+.todoist-inline-add .quick-add-surface:focus-within {
+  background: var(--ot-hover);
+}
 @container list-room (width >= 100rem) {
   .page-frame[data-page-read] { max-width: 64rem; }
 }

@@ -42,14 +42,16 @@ struct PageGlow: View {
 struct PageTitle: View {
     let title: String
     var lead: String?
-    /// A project's colour, as a dot before the title.
+    /// A project's colour, as a # prefix before the title.
     var mark: Color?
     @Environment(\.kit) private var kit
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 10) {
-                if let mark { Circle().fill(mark).frame(width: 12, height: 12).accessibilityHidden(true) }
+                if let mark {
+                    Text("#").kitFont(Tokens.TypeScale.display, weight: 650).foregroundColor(mark).accessibilityHidden(true)
+                }
                 Text(title).kitFont(Tokens.TypeScale.display, relativeTo: .largeTitle).foregroundColor(kit.color("textStrong"))
                     .accessibilityAddTraits(.isHeader)
             }

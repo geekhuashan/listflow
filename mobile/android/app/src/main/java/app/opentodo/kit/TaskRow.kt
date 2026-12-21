@@ -25,15 +25,16 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.opentodo.contract.ShellDensity
 
-/** A fact on the row's second line: a time, a project, a date (`PhoneRowFact`). [tone] is `danger` or `accent`; [mark] a role drawn as a dot before it (a project's colour). */
+/** A fact on the row's second line: a time, a project, a date (`PhoneRowFact`). [tone] is `danger` or `accent`; [mark] is the project's stored colour. */
 data class RowFact(val id: String, val text: String, val tone: String? = null, val mark: String? = null)
 
-/** A fact's dot: a colour role, or a project's own `#rrggbb`. */
+/** A fact colour role, or a project's own `#rrggbb`. */
 @Composable
 private fun markColor(mark: String): Color =
     if (mark.startsWith("#") && mark.length == 7) mark.substring(1).toLongOrNull(16)?.let { Color(0xFF000000 or it) } ?: Kit.current.color("muted")
@@ -149,7 +150,11 @@ fun TaskRow(
                     facts.forEachIndexed { i, f ->
                         val shrinks = f.id == "project" || f.id == "labels" || facts.size == 1
                         Row(if (shrinks) Modifier.weight(1f, fill = false) else Modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            f.mark?.let { Box(Modifier.size(8.dp).background(markColor(it), CircleShape)) }
+                            if (f.id == "project") {
+                                BasicText("#", style = kit.text(Tokens.Type.META, RowLook.factRole(f)).copy(color = f.mark?.let(::markColor) ?: kit.color("muted"), fontWeight = FontWeight.Bold))
+                            } else {
+                                f.mark?.let { Box(Modifier.size(8.dp).background(markColor(it), CircleShape)) }
+                            }
                             val style = kit.text(Tokens.Type.META, RowLook.factRole(f))
                             RowLook.glyph(f)?.let { GlyphIcon(it, style.color, Modifier.size(12.dp)) }
                             BasicText(f.text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)

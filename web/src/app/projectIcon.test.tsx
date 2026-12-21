@@ -2,7 +2,7 @@
 // Project icon (OpenSpec changes ux-overhaul D8 and icons-and-section-style,
 // project-organization "Project icon"): an additive field picked from the icon
 // catalogue through the searchable picker in the project menu, written as one op
-// offline, shown in the sidebar and the header; the colour dot otherwise.
+// offline, shown in the sidebar and the header with the coloured # prefix.
 import 'fake-indexeddb/auto'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -31,21 +31,19 @@ afterEach(() => {
 
 
 describe('project mark', () => {
-  it('is the colour dot by default, the icon in the project colour once set, and the dot again for a name this client does not know', () => {
-    const dot = renderToStaticMarkup(<ProjectMark project={{ color: '#22c55e', icon: null }} />)
-    expect(dot).toContain('rounded-full')
+  it('always renders the coloured # prefix, regardless of the stored project icon', () => {
+    const mark = renderToStaticMarkup(<ProjectMark project={{ color: '#22c55e', icon: null }} />)
+    expect(mark).toContain('>#</span>')
     // The theme's shade of the stored colour, never the stored hex itself (GitHub issue 1579).
-    expect(dot).toContain('data-hue="green"')
-    expect(dot).toContain('bg-hue-solid')
-    expect(dot).not.toContain('#22c55e')
-    expect(dot).not.toContain('<svg')
-    const icon = renderToStaticMarkup(<ProjectMark project={{ color: '#22c55e', icon: 'briefcase' }} />)
-    expect(icon).toContain('<svg')
-    expect(icon).toContain('data-hue="green"')
-    expect(icon).toContain('text-hue-solid')
-    expect(icon).not.toContain('#22c55e')
-    expect(renderToStaticMarkup(<ProjectMark project={{ color: '#000', icon: 'from-a-newer-release' }} />)).not.toContain('<svg')
-    expect(renderToStaticMarkup(<ProjectMark project={{ color: '#000' }} />)).toContain('rounded-full')
+    expect(mark).toContain('data-hue="green"')
+    expect(mark).toContain('text-hue-solid')
+    expect(mark).not.toContain('rounded-full')
+    expect(mark).not.toContain('<svg')
+    const withIcon = renderToStaticMarkup(<ProjectMark project={{ color: '#22c55e', icon: 'briefcase' }} />)
+    expect(withIcon).toContain('>#</span>')
+    expect(withIcon).not.toContain('<svg')
+    expect(renderToStaticMarkup(<ProjectMark project={{ color: '#000', icon: 'from-a-newer-release' }} />)).toContain('>#</span>')
+    expect(renderToStaticMarkup(<ProjectMark project={{ color: '#000' }} />)).toContain('>#</span>')
   })
 })
 
@@ -77,7 +75,8 @@ describe('icon picker', () => {
     expect(ops).toHaveLength(1)
     expect(ops[0].value).toBe('briefcase')
     // Offline, the sidebar shows it at once.
-    await waitFor(() => side.container.querySelector(`[data-project-id="${id}"] svg[data-icon="briefcase"]`) !== null)
+    await waitFor(() => side.container.querySelector(`[data-project-id="${id}"]`)?.textContent?.includes('#') === true)
+    expect(side.container.querySelector(`[data-project-id="${id}"] [data-icon]`)).toBeNull()
     expect(document.querySelector('[data-icon-picker]')).toBeNull()
 
     // An icon outside the interface set loads with the catalogue and is drawn too.
@@ -88,9 +87,10 @@ describe('icon picker', () => {
     await waitFor(() => document.querySelector('[data-icon-option="briefcase"]')?.getAttribute('aria-selected') === 'true')
     await click(document.querySelector('[data-icon-option="paw-print"]')!)
     await waitFor(async () => (await db.projects.get(id))?.icon === 'paw-print')
-    await waitFor(() => side.container.querySelector(`[data-project-id="${id}"] svg[data-icon="paw-print"]`) !== null)
+    await waitFor(() => side.container.querySelector(`[data-project-id="${id}"]`)?.textContent?.includes('#') === true)
+    expect(side.container.querySelector(`[data-project-id="${id}"] [data-icon]`)).toBeNull()
 
-    // "No icon" brings the dot back.
+    // "No icon" keeps the same project prefix.
     await r.rerender(<ProjectHeader project={(await db.projects.get(id))!} />)
     await click(r.container.querySelector('button[aria-label="Project menu"]')!)
     await waitFor(() => !!iconItem(), 'the Appearance… item')

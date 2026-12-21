@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 import { PhoneFrame } from '../stories/frame'
-import { BLUE, Dot, noop } from '../stories/sample'
+import { BLUE, Hash, noop } from '../stories/sample'
 import { PhoneRow, type PhoneRowModel } from './PhoneRow'
 
 // One task on a phone list (phone-ui-trial "Phone task rows"): every state a row has.
@@ -14,10 +14,10 @@ const states: PhoneRowModel[] = [
   { ...base, id: 'two', title: 'Call the bank about the card limit before the trip to Lisbon next week', facts: [{ id: 'due', text: '15:00', tone: 'accent' }] },
   { ...base, id: 'four', title: 'Send the invoice to Northwind', priority: 1, facts: [
     { id: 'due', text: 'Tomorrow 09:30' }, { id: 'subtasks', text: '1/3', icon: 'list-checks' }, { id: 'repeat', text: 'every month', icon: 'repeat' },
-    { id: 'project', text: 'Work and everything that belongs to the office', mark: <Dot c={BLUE} /> },
+    { id: 'project', text: 'Work and everything that belongs to the office', mark: <Hash c={BLUE} /> },
   ] },
   { ...base, id: 'labels', title: 'Pick up the parcel', facts: [
-    { id: 'due', text: '17:00', tone: 'accent' }, { id: 'project', text: 'Home', mark: <Dot c={BLUE} /> },
+    { id: 'due', text: '17:00', tone: 'accent' }, { id: 'project', text: 'Home', mark: <Hash c={BLUE} /> },
     { id: 'labels', text: 'post office, errand, on the way home from work', icon: 'tag' },
   ] },
   { ...base, id: 'late', title: 'Book the dentist', priority: 2, facts: [{ id: 'due', text: '13 Oct', tone: 'danger' }] },

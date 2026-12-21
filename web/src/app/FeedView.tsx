@@ -186,7 +186,7 @@ export function FeedView() {
                       {isPending(e, pending) && <Tooltip label={t('Not yet synced')}><span className="ms-1 rounded-chip text-meta italic text-warning" tabIndex={0}>{t('(pending)')}</span></Tooltip>}
                       {!sameProject && <span className="mt-0.5 flex items-center gap-1 text-meta text-faint" data-feed-project-line>
                         {p ? <ProjectMark project={p} size="xs" />
-                          : <span className="inline-block h-2 w-2 rounded-full bg-hue-solid" data-hue={hueFor(undefined)} aria-hidden />}
+                          : <span className="inline-flex shrink-0 items-center justify-center text-hint font-semibold leading-none text-hue-solid" data-hue={hueFor(undefined)} aria-hidden>#</span>}
                         <button type="button" className="min-h-6 min-w-0 truncate text-start hover:underline" onClick={() => e.projectId && navigate({ view: 'project', id: e.projectId })}>
                           {projectName(e.projectId, e.projectName)}
                         </button>

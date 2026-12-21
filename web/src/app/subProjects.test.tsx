@@ -47,7 +47,7 @@ describe('sub-projects group', () => {
     await waitFor(() => r.container.textContent!.includes('Paint') && r.container.querySelector('[data-sub-projects]') !== null)
     const group = r.container.querySelector('[data-sub-projects]')!
     // Direct children only, each with the open total of its whole subtree.
-    expect([...group.querySelectorAll('[data-sub-project]')].map((b) => visibleText(b))).toEqual(['Kitchen3', 'Garden0'])
+    expect([...group.querySelectorAll('[data-sub-project]')].map((b) => visibleText(b))).toEqual(['#Kitchen3', '#Garden0'])
     expect(visibleText(group.querySelector('[data-group-header] [data-group-count]')!)).toBe('2')
     // Above the list, below the header.
     const order = [...r.container.querySelectorAll('[data-page-header], [data-sub-projects], [data-task-id]')]
@@ -243,7 +243,7 @@ describe('a sub-project open in place', () => {
     await waitFor(() => !!block(p.garden)?.querySelector(`[data-task-id="${p.mow}"]`), 'Garden opened')
     expect(toggle(p.garden)!.getAttribute('aria-expanded')).toBe('true')
     // Its tasks, then Beds one step in, folded; its count is the subtree's.
-    expect(visibleText(block(p.garden)!.querySelector('[data-sub-project]')!)).toBe('Garden3')
+    expect(visibleText(block(p.garden)!.querySelector('[data-sub-project]')!)).toBe('#Garden3')
     const order = [...document.querySelectorAll('[data-sub-project-row], [data-task-id]')].map((el) => el.getAttribute('data-sub-project-row') ?? el.getAttribute('data-task-id'))
     expect(order).toEqual([p.garden, p.mow, p.weed, p.beds, p.kitchen, p.paint])
     expect(block(p.beds)!.querySelector('[data-sub-project-row]')!.getAttribute('style')).toContain(`padding-inline-start: ${rowIndent(1)}`)
