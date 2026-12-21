@@ -1,0 +1,20 @@
+services:
+  opentodo:
+    image: ${OPENTODO_IMAGE:-ghcr.io/opentodoapp/opentodo:1.25.1}
+    container_name: opentodo-local
+    restart: unless-stopped
+    ports:
+      - "${OPENTODO_HOST_PORT:-8085}:8080"
+    env_file:
+      - .env
+    environment:
+      OPENTODO_ADDR: ":8080"
+      OPENTODO_DATA_DIR: /data
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "/opentodo", "healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
