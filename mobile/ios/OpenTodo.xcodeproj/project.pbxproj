@@ -43,7 +43,7 @@
 		405EE73A8C49116F83C05E74 /* ShellDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96393A759F2B87B27D9E7E0A /* ShellDataTests.swift */; };
 		43C8F24F401E63B43B8C1CEC /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7229625A454320B750458C4 /* Channel.swift */; };
 		46BF50EE221B4736B6EEB6EB /* ContractRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7018117FB3E9032F4DBFC3F /* ContractRuntime.swift */; };
-		4765AC84702C76D4DCAE3AA1 /* OpenTodoWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 54FD68501123AE1BE87BC42B /* OpenTodoWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		4765AC84702C76D4DCAE3AA1 /* ListflowWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 54FD68501123AE1BE87BC42B /* ListflowWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		48F06E0EE49EB38758030C88 /* CheckTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C91B010FF87D6842A063F89 /* CheckTests.swift */; };
 		49BDEDE91D605613D757ED93 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DBD2D9F3CA1F7C5D63C9F0FC /* Assets.xcassets */; };
 		4A84DB2EF94F4EDC2A6CBEF4 /* JSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D81052402DC912DF25E566D /* JSON.swift */; };
@@ -173,7 +173,7 @@
 			containerPortal = 29511AAFB9964A16788035A3 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 44263A0906623E1EAFA2A7F2;
-			remoteInfo = OpenTodoWidget;
+			remoteInfo = ListflowWidget;
 		};
 		EE92B1B5C4661BF983AC8740 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -198,7 +198,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				4765AC84702C76D4DCAE3AA1 /* OpenTodoWidget.appex in Embed Foundation Extensions */,
+				4765AC84702C76D4DCAE3AA1 /* ListflowWidget.appex in Embed Foundation Extensions */,
 				F5191A0E8249CEE610DA9512 /* OpenTodoShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
@@ -279,7 +279,7 @@
 		515D618C98BC2E8FD2D20108 /* KitGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitGallery.swift; sourceTree = "<group>"; };
 		526CE481110261528C6FCF8A /* WatchLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
 		54171258681CF50F8C46A234 /* QuickAddSurfaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddSurfaceTests.swift; sourceTree = "<group>"; };
-		54FD68501123AE1BE87BC42B /* OpenTodoWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = OpenTodoWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		54FD68501123AE1BE87BC42B /* ListflowWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ListflowWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		55ADCA306C2312AC40B41447 /* ListScreenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListScreenTests.swift; sourceTree = "<group>"; };
 		5647643740915258C2EA69D1 /* WatchLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLinkTests.swift; sourceTree = "<group>"; };
 		57B107DD9B99CEDCFA24CABB /* ListScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListScreen.swift; sourceTree = "<group>"; };
@@ -373,7 +373,7 @@
 				1BC891710726BD12FF8B163B /* OpenTodoUITests.xctest */,
 				839E8C719F0068DACF63F900 /* OpenTodoWatch.app */,
 				40FF826ED527370A17047C4C /* OpenTodoWatchWidget.appex */,
-				54FD68501123AE1BE87BC42B /* OpenTodoWidget.appex */,
+				54FD68501123AE1BE87BC42B /* ListflowWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -684,9 +684,9 @@
 			productReference = B6BE98DF31BC6BB01D13DDE2 /* OpenTodo.app */;
 			productType = "com.apple.product-type.application";
 		};
-		44263A0906623E1EAFA2A7F2 /* OpenTodoWidget */ = {
+		44263A0906623E1EAFA2A7F2 /* ListflowWidget */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 6F1D8DC32E4C067CBF694F3A /* Build configuration list for PBXNativeTarget "OpenTodoWidget" */;
+			buildConfigurationList = 6F1D8DC32E4C067CBF694F3A /* Build configuration list for PBXNativeTarget "ListflowWidget" */;
 			buildPhases = (
 				DA5D0A1397BB01229262F4B1 /* Sources */,
 				A0D5205D1CEA80E4E421A42B /* Resources */,
@@ -695,11 +695,11 @@
 			);
 			dependencies = (
 			);
-			name = OpenTodoWidget;
+			name = ListflowWidget;
 			packageProductDependencies = (
 			);
-			productName = OpenTodoWidget;
-			productReference = 54FD68501123AE1BE87BC42B /* OpenTodoWidget.appex */;
+			productName = ListflowWidget;
+			productReference = 54FD68501123AE1BE87BC42B /* ListflowWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 		444C005D8B98F8A1BC5EC21B /* OpenTodoShare */ = {
@@ -831,7 +831,7 @@
 			projectRoot = "";
 			targets = (
 				28FFF891690EF0F8BE77EE6B /* OpenTodo */,
-				44263A0906623E1EAFA2A7F2 /* OpenTodoWidget */,
+				44263A0906623E1EAFA2A7F2 /* ListflowWidget */,
 				444C005D8B98F8A1BC5EC21B /* OpenTodoShare */,
 				1198CD3CE8C54144D195F6BE /* OpenTodoWatch */,
 				4579BCD031BA9D0134CE902F /* OpenTodoWatchWidget */,
@@ -1115,7 +1115,7 @@
 		};
 		BDAFC342B7348FDC1891C8A1 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 44263A0906623E1EAFA2A7F2 /* OpenTodoWidget */;
+			target = 44263A0906623E1EAFA2A7F2 /* ListflowWidget */;
 			targetProxy = 7F33DBAA36B33C3FDB6788E2 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -1325,6 +1325,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "app.open-todo.ios.widget";
+				PRODUCT_NAME = ListflowWidget;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1462,6 +1463,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "app.open-todo.ios.widget";
+				PRODUCT_NAME = ListflowWidget;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1564,7 +1566,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		6F1D8DC32E4C067CBF694F3A /* Build configuration list for PBXNativeTarget "OpenTodoWidget" */ = {
+		6F1D8DC32E4C067CBF694F3A /* Build configuration list for PBXNativeTarget "ListflowWidget" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				D3D86C54D7046D10856D84E7 /* Debug */,

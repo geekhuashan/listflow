@@ -1,4 +1,4 @@
-name: Listflow
+name: OpenTodo
 options:
   bundleIdPrefix: app.open-todo.ios
   deploymentTarget:
@@ -121,7 +121,7 @@ targets:
             i=$((i + 1))
           done
     dependencies:
-      - target: OpenTodoWidget
+      - target: ListflowWidget
       - target: OpenTodoShare
       - target: OpenTodoWatch
     scheme:
@@ -130,7 +130,7 @@ targets:
         - OpenTodoUITests
       gatherCoverageData: false
 
-  OpenTodoWidget:
+  ListflowWidget:
     type: app-extension
     platform: iOS
     sources:
@@ -157,6 +157,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.open-todo.ios.widget
+        PRODUCT_NAME: ListflowWidget
         INFOPLIST_FILE: OpenTodoWidget/Info.plist
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES

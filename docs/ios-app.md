@@ -167,8 +167,8 @@ Running it in the simulator needs nothing more than Xcode. For your own iPhone y
 
 **Everything but the widget and the share sheet: a free Apple ID is enough.** Those two are app extensions, and they share their data with the app through an App Group, which is a paid capability, so a personal team cannot sign them. Remove them for a local build — these edits stay on your Mac, do not commit them:
 
-1. Select the `OpenTodo` target ▸ **General** ▸ *Frameworks, Libraries, and Embedded Content*, select `OpenTodoWidget.appex` and `OpenTodoShare.appex` and remove them with −.
-2. Delete the `OpenTodoWidget` and `OpenTodoShare` targets in the project navigator.
+1. Select the `OpenTodo` target ▸ **General** ▸ *Frameworks, Libraries, and Embedded Content*, select `ListflowWidget.appex` and `OpenTodoShare.appex` and remove them with −.
+2. Delete the `ListflowWidget` and `OpenTodoShare` targets in the project navigator.
 3. On `OpenTodo` ▸ **Signing & Capabilities**, remove **App Groups** with −, then pick your personal team.
 
 Reminders, Face ID, the certificate and local-network behaviour and the background refresh all work in that build. A free build stops launching after seven days; run it again from Xcode to renew it.
