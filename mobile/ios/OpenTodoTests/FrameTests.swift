@@ -131,7 +131,7 @@ final class FrameBarTests: XCTestCase {
 
     /// calm-mobile D2: the tabs are icons, so Projects needs its own spoken name and picture.
     func testProjectsHasANameAndAnIcon() {
-        XCTAssertEqual(FrameTabBar.spokenName(.projects, count: 0), "Projects")
+        XCTAssertEqual(FrameTabBar.spokenName(.projects, count: 0), "Browse")
         XCTAssertEqual(FrameTabBar.icon(.projects), "FrameProjects")
     }
 

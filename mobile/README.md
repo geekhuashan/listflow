@@ -1,6 +1,6 @@
-# OpenTodo apps: native shells and native surfaces
+# Listflow apps: native shells and native surfaces
 
-Thin apps around the OpenTodo web app (OpenSpec change `native-shells`). A shell never bundles the web app: it loads it from the user's own server, so sessions, IndexedDB, the service worker and the capture screen work exactly as in the installed web app, and the shell needs no release when the web app changes. What only a native app can do (reminders without a push service, the share menu, widgets, biometric unlock) goes through a small, versioned bridge.
+Thin apps around the Listflow web app (OpenSpec change `native-shells`). A shell never bundles the web app: it loads it from the user's own server, so sessions, IndexedDB, the service worker and the capture screen work exactly as in the installed web app, and the shell needs no release when the web app changes. What only a native app can do (reminders without a push service, the share menu, widgets, biometric unlock) goes through a small, versioned bridge. Internal OpenTodo identifiers remain where they are required for compatibility.
 
 - `android/`: the Android app (Kotlin, one `app` module, AndroidX only; OpenSpec change `native-shells`).
 - `ios/`: the iOS app (Swift, one app target and two extensions, no third-party code; OpenSpec change `ios-shell`).

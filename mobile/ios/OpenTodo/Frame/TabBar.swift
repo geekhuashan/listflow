@@ -76,7 +76,7 @@ struct FrameTabBar: View {
     var body: some View {
         let minimised = ui.minimised && !reduceMotion
         let tabs = FrameUi.order(ui.tabs, projects: ui.projects)
-        HStack(alignment: .bottom, spacing: 8) {
+        ZStack(alignment: .top) {
             HStack(spacing: FrameBar.gap) {
                 ForEach(tabs, id: \.self) { tab in
                     FrameTab(tab: tab, active: tab == ui.current,
@@ -86,19 +86,19 @@ struct FrameTabBar: View {
                              onHold: tab == .inbox || tab == .today ? { onHold(tab) } : nil)
                 }
             }
-            .padding(4)
-            .background(Capsule().fill(kit.color(kit.dark ? "raised" : "surface").opacity(0.9)))
-            .overlay(Capsule().strokeBorder(kit.color("borderSoft"), lineWidth: 1))
-            .clipShape(Capsule())
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Rectangle().fill(kit.color(kit.dark ? "raised" : "surface").opacity(0.96)))
+            .overlay(alignment: .top) { Rectangle().fill(kit.color("borderSoft")).frame(height: 1) }
             .shadow(color: .black.opacity(kit.dark ? 0.4 : 0.12), radius: 8, y: 2)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text("Primary destinations"))
             .accessibilityIdentifier("frame-tab-bar")
             if ui.add && !minimised {
-                FrameAddButton(onAdd: onAdd)
+                FrameAddButton(onAdd: onAdd).offset(y: -28)
             }
         }
-        .padding(.horizontal, 12)
+        .padding(.top, ui.add && !minimised ? 28 : 0)
         .padding(.bottom, 8)
         .animation(reduceMotion ? nil : .easeOut(duration: Double(Tokens.Duration.ui) / 1000), value: minimised)
     }
@@ -111,7 +111,7 @@ struct FrameTabBar: View {
         case .today: return String(localized: "Today")
         case .upcoming: return String(localized: "Upcoming|tab", defaultValue: "Upcoming")
         case .search: return String(localized: "Search")
-        case .projects: return String(localized: "Projects")
+        case .projects: return String(localized: "Browse")
         }
     }
 
@@ -145,17 +145,26 @@ private struct FrameTab: View {
     @Environment(\.kit) private var kit
 
     var body: some View {
-        Image(FrameTabBar.icon(tab))
-            .renderingMode(.template)
-            .resizable()
-            .frame(width: 22, height: 22)
-            .foregroundColor(kit.color(active ? "accent" : "muted"))
-            // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
-            .overlay(alignment: .topTrailing) {
-                if count > 0 { Circle().fill(kit.color("accent")).frame(width: 6, height: 6).offset(x: 4, y: -2) }
+        VStack(spacing: 1) {
+            Image(FrameTabBar.icon(tab))
+                .renderingMode(.template)
+                .resizable()
+                .frame(width: 20, height: 20)
+                .foregroundColor(kit.color(active ? "accent" : "muted"))
+                // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
+                .overlay(alignment: .topTrailing) {
+                    if count > 0 { Circle().fill(kit.color("accent")).frame(width: 6, height: 6).offset(x: 4, y: -2) }
+                }
+            if !minimised {
+                Text(FrameTabBar.label(tab))
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(kit.color(active ? "accent" : "muted"))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
-            .frame(maxWidth: .infinity, minHeight: minimised ? 40 : 56, maxHeight: minimised ? 40 : 56)
-            .background(active ? Capsule().fill(kit.color("raised")).shadow(color: .black.opacity(kit.dark ? 0.3 : 0.1), radius: 2, y: 1) : nil)
+        }
+        .frame(maxWidth: .infinity, minHeight: minimised ? 40 : 56, maxHeight: minimised ? 40 : 56)
+        .background(active ? RoundedRectangle(cornerRadius: 12).fill(kit.color("accentSoft")) : nil)
             .contentShape(Capsule())
             .onTapGesture(perform: onTap)
             .onLongPressGesture(minimumDuration: 0.5) {
@@ -182,7 +191,7 @@ private struct FrameAddButton: View {
                 .resizable()
                 .frame(width: 24, height: 24)
                 .foregroundColor(kit.color("onAccent"))
-                .frame(width: 64, height: 64)
+                .frame(width: 56, height: 56)
                 .background(Circle().fill(kit.color("accent")))
                 .shadow(color: .black.opacity(0.18), radius: 8, y: 2)
         }

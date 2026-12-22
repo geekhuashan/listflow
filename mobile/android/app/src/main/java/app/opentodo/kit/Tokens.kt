@@ -61,12 +61,12 @@ object Tokens {
 /** The fallback theme (Listflow Light and Dark) by role, as ARGB: what a role reads before the web app sends a theme, and when a theme lacks it. */
 object FallbackRoles {
     val LIGHT: Map<String, Long> = mapOf(
-        "canvas" to 0xFFFAF7F2L,
+        "canvas" to 0xFFF8F5F3L,
         "surface" to 0xFFFFFFFFL,
         "raised" to 0xFFFCFAF6L,
         "sunken" to 0xFFF4F1EBL,
         "hover" to 0xFFF9F6F0L,
-        "selected" to 0xFFF8E9E4L,
+        "selected" to 0xFFFFF1ECL,
         "selectedRow" to 0xFFFAF3ECL,
         "textStrong" to 0xFF19120BL,
         "text" to 0xFF19120BL,
@@ -76,10 +76,10 @@ object FallbackRoles {
         "borderSoft" to 0xFFE9E4DDL,
         "borderInput" to 0xFF8B796CL,
         "lineStrong" to 0xFFDBD5CDL,
-        "accent" to 0xFFB8492EL,
+        "accent" to 0xFFE44332L,
         "accentHover" to 0xFF963A24L,
         "onAccent" to 0xFFFFFFFFL,
-        "accentText" to 0xFFB8492EL,
+        "accentText" to 0xFFE44332L,
         "accentSoft" to 0xFFFAEDE9L,
         "accentSoftText" to 0xFF88341FL,
         "focus" to 0xFFC6664EL,

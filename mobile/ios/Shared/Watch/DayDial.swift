@@ -196,10 +196,10 @@ extension View {
     }
 }
 
-/// The Calma accent (calm-mobile D7): emerald on Luce, the brighter emerald on Notte and on the watch.
+/// The Listflow accent used by the widgets and watch surfaces.
 enum CalmaAccent {
-    static let light: UInt32 = 0x157A5C
-    static let dark: UInt32 = 0x41D69A
+    static let light: UInt32 = 0xE44332
+    static let dark: UInt32 = 0xFF8A80
 
     static var color: Color {
         #if os(iOS)
@@ -209,12 +209,12 @@ enum CalmaAccent {
         #endif
     }
 
-    /// Text on the accent: white on Luce, the night green on Notte.
+    /// Text on the accent for both widget appearances.
     static var on: Color {
         #if os(iOS)
-        Color(UIColor { $0.userInterfaceStyle == .dark ? rgb(0x05261A) : rgb(0xFFFFFF) })
+        Color(UIColor { $0.userInterfaceStyle == .dark ? rgb(0x3B0A08) : rgb(0xFFFFFF) })
         #else
-        Color(red: 5 / 255, green: 38 / 255, blue: 26 / 255)
+        Color(red: 59 / 255, green: 10 / 255, blue: 8 / 255)
         #endif
     }
 

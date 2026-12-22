@@ -67,12 +67,12 @@ enum Tokens {
 /// The fallback theme (Listflow Light and Dark) by role, as RGBA: what a role reads before the web app sends a theme, and when a theme lacks it.
 enum FallbackRoles {
     static let light: [String: UInt32] = [
-        "canvas": 0xFAF7F2FF,
+        "canvas": 0xF8F5F3FF,
         "surface": 0xFFFFFFFF,
         "raised": 0xFCFAF6FF,
         "sunken": 0xF4F1EBFF,
         "hover": 0xF9F6F0FF,
-        "selected": 0xF8E9E4FF,
+        "selected": 0xFFF1ECFF,
         "selectedRow": 0xFAF3ECFF,
         "textStrong": 0x19120BFF,
         "text": 0x19120BFF,
@@ -82,10 +82,10 @@ enum FallbackRoles {
         "borderSoft": 0xE9E4DDFF,
         "borderInput": 0x8B796CFF,
         "lineStrong": 0xDBD5CDFF,
-        "accent": 0xB8492EFF,
+        "accent": 0xE44332FF,
         "accentHover": 0x963A24FF,
         "onAccent": 0xFFFFFFFF,
-        "accentText": 0xB8492EFF,
+        "accentText": 0xE44332FF,
         "accentSoft": 0xFAEDE9FF,
         "accentSoftText": 0x88341FFF,
         "focus": 0xC6664EFF,

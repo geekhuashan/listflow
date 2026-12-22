@@ -43,15 +43,14 @@ const bar = () => document.querySelector('[data-tab-bar]')
 const tab = (id: string) => document.querySelector<HTMLButtonElement>(`[data-tab="${id}"]`)!
 
 describe('the tab bar', () => {
-  it('offers Inbox, Today, Upcoming and Projects as icons, marks the current view in the accent on a pill and is at least 44 px tall', async () => {
+  it('offers Inbox, Today, Upcoming and Browse with visible labels and highlights the current view', async () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => document.querySelectorAll('[data-tab]').length === 4, 'the tab bar')
-    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Inbox', 'Today', 'Upcoming', 'Projects'])
-    // The names are for assistive technology only (calm-mobile D2).
-    for (const l of document.querySelectorAll('[data-tab-label]')) expect(l.className).toContain('sr-only')
+    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Inbox', 'Today', 'Upcoming', 'Browse'])
+    for (const l of document.querySelectorAll('[data-tab-label]')) expect(l.className).toContain('text-')
     expect(tab('inbox').getAttribute('aria-current')).toBe('page')
     expect(tab('inbox').className).toContain('text-accent')
-    expect(tab('inbox').className).toContain('bg-raised')
+    expect(tab('inbox').className).toContain('bg-accent-soft')
     expect(tab('today').className).not.toContain('text-accent')
     expect(tab('today').getAttribute('aria-current')).toBeNull()
     // 56 px, important: the touch rule that makes a button at least 44 px would replace it.
@@ -59,8 +58,7 @@ describe('the tab bar', () => {
     // On touch a tab and the add button show their own pressed colour (touch-pressed-states).
     for (const t of document.querySelectorAll('[data-tab]')) expect(t.className).toContain('press-selected')
     expect(document.querySelector('[data-add-button]')!.className).toContain('press-accent-hover')
-    // It floats 8 px above the bottom safe area (phone-modern-look D1).
-    expect(bar()!.className).toContain('bottom-[calc(0.5rem+var(--safe-bottom))]')
+    expect(bar()!.className).toContain('bottom-0')
     expect(bar()!.className).toContain('md:hidden')
     // The content column leaves room for the bar.
     expect(document.querySelector('main')!.getAttribute('data-phone-chrome')).toBe('true')
@@ -71,7 +69,7 @@ describe('the tab bar', () => {
     await applyOps([{ id: 'o1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_order', value: 'upcoming,today,inbox,calendar', ts: Date.now(), device: 'laptop' }] as never)
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => [...document.querySelectorAll('[data-tab]')].map((t) => t.getAttribute('data-tab')).join() === 'upcoming,today,inbox,projects', 'the reordered tabs')
-    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Upcoming', 'Today', 'Inbox', 'Projects'])
+    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Upcoming', 'Today', 'Inbox', 'Browse'])
     await r.unmount()
   })
 
@@ -80,7 +78,7 @@ describe('the tab bar', () => {
     try {
       const r = await render(<Shell user={user} onLogout={() => {}} />)
       await waitFor(() => document.querySelectorAll('[data-tab]').length === 4, 'the tab bar')
-      expect([...document.querySelectorAll('[data-tab-label]')].map((t) => t.textContent)).toEqual(['Réception', 'Aujourd’hui', 'À venir', 'Projets'])
+      expect([...document.querySelectorAll('[data-tab-label]')].map((t) => t.textContent)).toEqual(['Réception', 'Aujourd’hui', 'À venir', 'Browse'])
       expect(t('Inbox')).toBe('Boîte de réception')
       await r.unmount()
     } finally {

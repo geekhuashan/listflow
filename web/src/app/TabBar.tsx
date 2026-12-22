@@ -58,7 +58,7 @@ const TABS: { id: string; label: () => string; icon: IconName; route?: Route }[]
   { id: 'inbox', label: () => t('Inbox', { context: 'tab' }), icon: 'inbox', route: { view: 'inbox' } },
   { id: 'today', label: () => t('Today'), icon: 'sun', route: { view: 'today' } },
   { id: 'upcoming', label: () => t('Upcoming', { context: 'tab' }), icon: 'calendar-days', route: { view: 'upcoming' } },
-  { id: 'projects', label: () => t('Projects'), icon: 'folder', route: { view: 'projects' } },
+  { id: 'projects', label: () => t('Browse'), icon: 'list', route: { view: 'projects' } },
   // A native frame from before calm-mobile ends its bar with Search: its tap still opens it.
   { id: 'search', label: () => t('Search'), icon: 'search' },
 ]
@@ -128,14 +128,13 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
         const count = active ? 0 : item.id === 'inbox' ? counts.inbox : item.id === 'today' ? counts.today : 0
         return (
           <button key={item.id} type="button" onClick={onClick} {...hold.props(holds[item.id])} data-tab={item.id} data-focus-key={`tab-${item.id}`} aria-current={active ? 'page' : undefined}
-            className={`${TAB_FRAME} text-hint press-selected select-none [-webkit-touch-callout:none] ${TAB_HEIGHT} ${active ? 'bg-raised text-accent shadow-2' : 'text-muted'}`}>
+            className={`${TAB_FRAME} text-hint press-selected select-none [-webkit-touch-callout:none] ${TAB_HEIGHT} ${active ? 'bg-accent-soft text-accent' : 'text-muted'}`}>
             <span className="relative flex">
-              <Icon name={item.icon} size="md" />
+              <Icon name={item.icon} size="sm" />
               {/* Open tasks there: one accent dot on the icon, never a filled count (state-fixes); the name says the number. */}
               {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="absolute -top-0.5 -end-1 h-1.5 w-1.5 rounded-full bg-accent" />}
             </span>
-            {/* The tabs are icons (calm-mobile D2): the word stays the tab's name for assistive technology. */}
-            <span data-tab-label className="sr-only">{item.label()}</span>
+            <span data-tab-label className="truncate px-0.5 text-[0.6875rem] leading-4">{item.label()}</span>
             {count > 0 && <span className="sr-only">{`, ${t('{n, plural, one {# task} other {# tasks}}', { n: count })}`}</span>}
           </button>
         )
@@ -183,8 +182,8 @@ export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; op
   const task = kind === 'task'
   return (
     <button ref={ref} type="button" onClick={onClick} aria-label={kind === 'note' ? t('New note') : kind === 'habit' ? t('New habit') : t('Add task')} aria-haspopup={task ? 'dialog' : undefined} aria-expanded={task ? open : undefined} data-add-button={kind === 'task' ? '' : kind} data-focus-key="add-button"
-      className={`fixed inset-e-[calc(0.75rem+var(--safe-end))] z-bar flex h-16 w-16 items-center justify-center rounded-full bg-accent text-on-accent shadow-3 press-accent-hover md:hidden`}
-      style={{ bottom: `calc(${TAB_BAR_LIFT_REM}rem + var(--safe-bottom))` }}>
+      className="fixed inset-x-0 z-bar mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent text-on-accent shadow-3 press-accent-hover md:hidden"
+      style={{ bottom: 'calc(var(--tab-bar-h, 5rem) + 1rem)' }}>
       <Icon name="plus" size="lg" />
     </button>
   )

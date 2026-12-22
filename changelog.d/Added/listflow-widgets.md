@@ -1,0 +1,1 @@
+- **Listflow mobile clients include branded task widgets.** Android provides Today, Upcoming, Inbox, Project, Calendar, Completed and Quick add widgets. iPhone and iPad provide Today and Completed widgets plus the Focus Live Activity, with task completion routed through the existing sync bridge.

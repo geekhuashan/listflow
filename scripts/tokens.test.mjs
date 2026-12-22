@@ -39,7 +39,7 @@ test('the fallback roles are Listflow Light and Dark in sRGB', () => {
   assert.equal(oklchHex([1, 0, 0, 1]), '#ffffff')
   assert.equal(oklchHex([0, 0, 0, 0.5]), '#00000080')
   // Coral, the default accent, as the web app draws it.
-  assert.equal(t.light.accent, '#b8492e')
+  assert.equal(t.light.accent, '#e44332')
   assert.equal(t.light.surface, '#ffffff')
   const roles = nativeRoleNames(reference)
   assert.ok(roles.includes('p1') && roles.includes('hue-slate-text') && !roles.includes('chart-base'))
@@ -52,8 +52,8 @@ test('the fallback roles are Listflow Light and Dark in sRGB', () => {
 test('both files carry every role, as ARGB on Android and RGBA on iOS', () => {
   const kt = tokensKotlin(t)
   const sw = tokensSwift(t)
-  assert.match(kt, /"accent" to 0xFFB8492EL,/)
-  assert.match(sw, /"accent": 0xB8492EFF,/)
+  assert.match(kt, /"accent" to 0xFFE44332L,/)
+  assert.match(sw, /"accent": 0xE44332FF,/)
   assert.match(kt, /"scrim" to 0x59[0-9A-F]{6}L,/)
   for (const k of Object.keys(t.light)) {
     assert.ok(kt.includes(`"${k}" to `), k)

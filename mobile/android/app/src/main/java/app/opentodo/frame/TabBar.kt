@@ -9,6 +9,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,8 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -32,6 +33,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -45,6 +47,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.opentodo.R
 import app.opentodo.contract.ShellTab
@@ -118,14 +121,14 @@ fun FrameTabBar(
     val minimised = ui.minimised && !reduceMotion
     val barName = stringResource(R.string.frame_tabs)
     val tabs = FrameUi.order(ui.tabs, ui.projects)
-    Row(modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
+    Box(modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.BottomCenter) {
         Row(
-            Modifier.weight(1f)
-                .shadow(8.dp, CircleShape)
-                .clip(CircleShape)
+            Modifier.fillMaxWidth()
+                .shadow(8.dp, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
                 .background(kit.color(if (kit.dark) "raised" else "surface").copy(alpha = 0.9f))
-                .border(1.dp, kit.color("borderSoft"), CircleShape)
-                .padding(4.dp)
+                .border(1.dp, kit.color("borderSoft"), RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                .padding(horizontal = 8.dp, vertical = 4.dp)
                 .semantics { paneTitle = barName; isTraversalGroup = true }
                 .testTag("frame-tab-bar"),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -138,8 +141,7 @@ fun FrameTabBar(
             }
         }
         if (ui.add && !minimised) {
-            Spacer(Modifier.width(8.dp))
-            AddButton(onAdd)
+            Box(Modifier.align(Alignment.TopCenter).offset(y = (-28).dp)) { AddButton(onAdd) }
         }
     }
 }
@@ -154,8 +156,8 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
     Box(
         modifier.height(height)
             .then(if (active) Modifier.shadow(2.dp, CircleShape) else Modifier)
-            .clip(CircleShape)
-            .then(if (active) Modifier.background(kit.color("raised")) else Modifier)
+            .clip(RoundedCornerShape(12.dp))
+            .then(if (active) Modifier.background(kit.color("accentSoft")) else Modifier)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = kit.ripple,
@@ -166,10 +168,20 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
             .clearAndSetSemantics { contentDescription = name; role = Role.Tab; selected = active },
         contentAlignment = Alignment.Center,
     ) {
-        Box {
-            Image(painterResource(iconOf(tab)), null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(kit.color(if (active) "accent" else "muted")))
-            // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
-            if (count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp).size(6.dp).clip(CircleShape).background(kit.color("accent")))
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Box {
+                Image(painterResource(iconOf(tab)), null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(kit.color(if (active) "accent" else "muted")))
+                // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
+                if (count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp).size(6.dp).clip(CircleShape).background(kit.color("accent")))
+            }
+            if (!minimised) {
+                BasicText(
+                    text = label,
+                    style = kit.text(Tokens.Type.HINT, if (active) "accent" else "muted"),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -179,7 +191,7 @@ private fun AddButton(onAdd: () -> Unit) {
     val kit = Kit.current
     val label = stringResource(R.string.frame_add_task)
     Box(
-        Modifier.size(64.dp)
+        Modifier.size(56.dp)
             .shadow(8.dp, CircleShape)
             .clip(CircleShape)
             .background(kit.color("accent"))
@@ -197,7 +209,7 @@ internal fun labelOf(tab: ShellTab): Int = when (tab) {
     ShellTab.TODAY -> R.string.widget_today
     ShellTab.UPCOMING -> R.string.frame_upcoming
     ShellTab.SEARCH -> R.string.frame_search
-    ShellTab.PROJECTS -> R.string.frame_projects
+    ShellTab.PROJECTS -> R.string.frame_browse
 }
 
 internal fun iconOf(tab: ShellTab): Int = when (tab) {

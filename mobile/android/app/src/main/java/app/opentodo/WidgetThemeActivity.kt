@@ -66,8 +66,7 @@ class WidgetThemeActivity : ComponentActivity() {
             override fun load() = prefs.theme
             override fun save(json: String) { prefs.theme = json }
         })
-        val title = info.loadLabel(packageManager)?.takeIf { it.isNotBlank() }
-            ?: getString(R.string.widget_theme_title)
+        val title = "${getString(R.string.app_name)} · ${getString(R.string.widget_theme_title)}"
 
         setContentView(
             androidx.compose.ui.platform.ComposeView(this).apply {
