@@ -53,7 +53,7 @@ struct CompletedWidgetView: View {
                     bars
                 }
             } else {
-                Text("Open OpenTodo to fill this widget.").font(.caption).foregroundStyle(.secondary)
+                Text("Open Listflow to fill this widget.").font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
             if !updated.isEmpty { Text(updated).font(.caption2).foregroundStyle(.tertiary) }

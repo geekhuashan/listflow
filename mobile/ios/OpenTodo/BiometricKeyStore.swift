@@ -38,7 +38,7 @@ enum BiometricKeyStore {
 
     static func read() -> String? {
         let context = LAContext()
-        context.localizedReason = String(localized: "Unlock your OpenTodo account")
+        context.localizedReason = String(localized: "Unlock your Listflow account")
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,

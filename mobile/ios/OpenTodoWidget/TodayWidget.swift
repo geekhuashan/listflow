@@ -155,8 +155,8 @@ struct TodayWidgetView: View {
     }
 
     private var empty: Text? {
-        if entry.publication == nil { return Text("Open OpenTodo to fill this widget.") }
-        if day.rows.isEmpty { return Text(day.locked && day.open > 0 ? "Locked. Open OpenTodo to see your tasks." : "Nothing left for today.") }
+        if entry.publication == nil { return Text("Open Listflow to fill this widget.") }
+        if day.rows.isEmpty { return Text(day.locked && day.open > 0 ? "Locked. Open Listflow to see your tasks." : "Nothing left for today.") }
         return nil
     }
 
@@ -533,9 +533,9 @@ struct InboxWidgetView: View {
                 if entry.publication?.inbox != nil { Text(count, format: .number).font(.subheadline).foregroundStyle(.secondary) }
             }
             if entry.publication?.inbox == nil {
-                Text("Open OpenTodo to fill this widget.").font(.caption).foregroundStyle(.secondary)
+                Text("Open Listflow to fill this widget.").font(.caption).foregroundStyle(.secondary)
             } else if rows.isEmpty {
-                Text(entry.publication?.locked == true && count > 0 ? "Locked. Open OpenTodo to see your tasks." : "Nothing in the Inbox.")
+                Text(entry.publication?.locked == true && count > 0 ? "Locked. Open Listflow to see your tasks." : "Nothing in the Inbox.")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
                 TaskRows(tasks: rows, publication: entry.publication, now: entry.date)

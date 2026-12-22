@@ -61,7 +61,7 @@ final class TodaySummaryTests: XCTestCase {
     }
 
     func testNothingPublishedYet() {
-        XCTAssertEqual(answer(nil), ["Open OpenTodo once to see today here."])
+        XCTAssertEqual(answer(nil), ["Open Listflow once to see today here."])
     }
 
     func testCountOverdueTitlesWithTimesAndTheTime() {
@@ -87,7 +87,7 @@ final class TodaySummaryTests: XCTestCase {
     func testLockedGivesCountsOnly() {
         let p = Publication(updatedAt: at, locked: true, count: 3, overdue: 1, tasks: [task("a", "Secret")])
         let lines = answer(p)
-        XCTAssertEqual(lines, ["3 today · 1 overdue", "Locked. Open OpenTodo to see your tasks.", updated])
+        XCTAssertEqual(lines, ["3 today · 1 overdue", "Locked. Open Listflow to see your tasks.", updated])
         XCTAssertFalse(TodaySummary.text(p, now: now).contains("Secret"))
     }
 

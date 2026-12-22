@@ -78,9 +78,9 @@ enum TaskIntentError: Error, CustomLocalizedStringResourceConvertible {
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .locked: return "Unlock OpenTodo first."
+        case .locked: return "Unlock Listflow first."
         case .notFound: return "That task is gone."
-        case .unavailable: return "OpenTodo didn’t answer. Open it and try again."
+        case .unavailable: return "Listflow didn’t answer. Open it and try again."
         }
     }
 }

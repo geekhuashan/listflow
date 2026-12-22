@@ -1,5 +1,6 @@
 # Build outputs of `make ios` and Xcode
 build/
+build-*/
 DerivedData/
 xcuserdata/
 *.xcuserstate

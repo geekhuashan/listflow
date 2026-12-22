@@ -154,7 +154,7 @@ final class Reminders {
         let delivered = await center.deliveredNotifications().map { ($0.request.identifier, $0.date) }
         for reminder in chosen where !armed.contains(reminder.id) {
             let content = UNMutableNotificationContent()
-            content.title = reminder.title ?? String(localized: "OpenTodo reminder")
+            content.title = reminder.title ?? String(localized: "Listflow reminder")
             content.body = reminder.due ?? ""
             content.sound = reminder.silent ? nil : .default
             content.categoryIdentifier = Self.categoryIdentifier
@@ -211,7 +211,7 @@ final class Reminders {
         Self.showBadge()
         registerCategory()
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "OpenTodo reminder")
+        content.title = String(localized: "Listflow reminder")
         content.body = String(localized: "This is what a reminder looks like.")
         content.sound = .default
         content.categoryIdentifier = Self.categoryIdentifier
@@ -475,7 +475,7 @@ enum AlarmKitScheduler {
     /// The alarm: the task's title or the generic text, Stop (the system's, design D6) and
     /// Snooze 10 min, which opens the app on the reminder's snooze address.
     private static func configuration(_ r: Reminders.Handed) -> AlarmManager.AlarmConfiguration<ReminderAlarm> {
-        let title: LocalizedStringResource = r.title.map { LocalizedStringResource(stringLiteral: $0) } ?? "OpenTodo reminder"
+        let title: LocalizedStringResource = r.title.map { LocalizedStringResource(stringLiteral: $0) } ?? "Listflow reminder"
         let alert = AlarmPresentation.Alert(
             title: title,
             stopButton: AlarmButton(text: "Stop", textColor: .white, systemImageName: "stop.circle"),

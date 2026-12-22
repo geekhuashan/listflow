@@ -92,7 +92,7 @@ struct TodayView: View {
         NavigationStack {
             List {
                 if store.today.locked {
-                    Text("Locked. Open OpenTodo on your iPhone to see your tasks.")
+                    Text("Locked. Open Listflow on your iPhone to see your tasks.")
                         .foregroundStyle(.secondary)
                 } else if store.today.rows.isEmpty {
                     Text("Nothing left for today.")

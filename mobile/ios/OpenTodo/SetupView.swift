@@ -2,7 +2,7 @@ import Network
 import SwiftUI
 import WebKit
 
-/// First run: type the address of your own OpenTodo server, check it, continue.
+/// First run: type the address of your own Listflow server, check it, continue.
 /// Mirrors `mobile/android/app/src/main/java/app/opentodo/SetupActivity.kt`.
 struct SetupView: View {
     @EnvironmentObject private var model: AppModel
@@ -53,7 +53,7 @@ struct SetupView: View {
                         if insecure {
                             Label("This connection is not encrypted.", systemImage: "lock.open")
                         }
-                        Text("OpenTodo runs on your own server. Enter the address you use in the browser.")
+                        Text("Listflow runs on your own server. Enter the address you use in the browser.")
                     }
                     .foregroundStyle(.primary)
                 }
@@ -88,7 +88,7 @@ struct SetupView: View {
                     .listRowBackground(Color.clear)
                 }
             }
-            .navigationTitle("OpenTodo")
+            .navigationTitle("Listflow")
             .onAppear { if address.isEmpty { address = Prefs.shared.serverOrigin ?? "" } }
             .onDisappear { networkReturn.stop() }
             .sheet(item: $signInTarget) { target in
@@ -142,14 +142,14 @@ struct SetupView: View {
                     Task { await connect() }
                 }
             case .notOpenTodo:
-                message = String(localized: "That address does not answer like an OpenTodo server.")
+                message = String(localized: "That address does not answer like a Listflow server.")
             case .untrusted:
                 message = String(localized: "The certificate of that server is not trusted by this device.")
             case .loginWall:
                 message = String(localized: "This server is behind a login page. Sign in to it here; the app connects as soon as you're through.")
                 signInOffer = SignInTarget(origin: origin, insecure: insecure)
             case .webPage:
-                message = String(localized: "This address answers with a web page, not like an OpenTodo server. If your server is behind a login page, sign in to it here; otherwise check the address.")
+                message = String(localized: "This address answers with a web page, not like a Listflow server. If your server is behind a login page, sign in to it here; otherwise check the address.")
                 signInOffer = SignInTarget(origin: origin, insecure: insecure)
             }
         }

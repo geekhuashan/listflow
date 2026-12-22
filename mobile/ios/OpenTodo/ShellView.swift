@@ -841,7 +841,7 @@ struct SiteBar: View {
             Text("Signing in on \(host)").font(.footnote).lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 8)
             Button(action: close) { Image(systemName: "xmark").font(.body.weight(.semibold)).frame(width: 44, height: 44) }
-                .accessibilityLabel("Back to OpenTodo")
+                .accessibilityLabel("Back to Listflow")
                 .accessibilityIdentifier("site-bar-close")
         }
         .padding(.leading, 16)

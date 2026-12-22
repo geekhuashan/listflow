@@ -114,7 +114,7 @@ enum TodaySummary {
     static func lines(_ publication: WidgetPublication.Publication?, phoneLocked: Bool = false,
                       now: Date = Date(), calendar: Calendar = .current) -> [String] {
         guard let p = publication else {
-            return [phoneLocked ? String(localized: "Unlock to see today.") : String(localized: "Open OpenTodo once to see today here.")]
+            return [phoneLocked ? String(localized: "Unlock to see today.") : String(localized: "Open Listflow once to see today here.")]
         }
         var lines: [String] = []
         let date = Date(timeIntervalSince1970: p.updatedAt / 1000)
@@ -127,7 +127,7 @@ enum TodaySummary {
         } else {
             lines.append(p.overdue > 0 ? String(localized: "\(p.count) today · \(p.overdue) overdue") : String(localized: "\(p.count) today"))
             if p.locked {
-                lines.append(String(localized: "Locked. Open OpenTodo to see your tasks."))
+                lines.append(String(localized: "Locked. Open Listflow to see your tasks."))
             } else if !phoneLocked, !p.tasks.isEmpty {
                 lines.append(ListFormatter.localizedString(byJoining: p.tasks.prefix(maxTitles).map(item)))
             }

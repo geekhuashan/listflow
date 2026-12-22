@@ -151,7 +151,7 @@ fun TaskRow(
                         val shrinks = f.id == "project" || f.id == "labels" || facts.size == 1
                         Row(if (shrinks) Modifier.weight(1f, fill = false) else Modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             if (f.id == "project") {
-                                BasicText("#", style = kit.text(Tokens.Type.META, RowLook.factRole(f)).copy(color = f.mark?.let(::markColor) ?: kit.color("muted"), fontWeight = FontWeight.Bold))
+                                BasicText("#", style = kit.text(Tokens.Type.META, RowLook.factRole(f)).copy(color = f.mark?.let { markColor(it) } ?: kit.color("muted"), fontWeight = FontWeight.Bold))
                             } else {
                                 f.mark?.let { Box(Modifier.size(8.dp).background(markColor(it), CircleShape)) }
                             }
