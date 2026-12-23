@@ -121,27 +121,34 @@ fun FrameTabBar(
     val minimised = ui.minimised && !reduceMotion
     val barName = stringResource(R.string.frame_tabs)
     val tabs = FrameUi.order(ui.tabs, ui.projects, ui.search)
-    Box(modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.BottomCenter) {
-        Row(
-            Modifier.fillMaxWidth()
-                .shadow(8.dp, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
-                .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
-                .background(kit.color(if (kit.dark) "raised" else "surface").copy(alpha = 0.9f))
-                .border(1.dp, kit.color("borderSoft"), RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
-                .padding(horizontal = 8.dp, vertical = 4.dp)
-                .semantics { paneTitle = barName; isTraversalGroup = true }
-                .testTag("frame-tab-bar"),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            for (tab in tabs) {
-                val active = tab == ui.current
-                // The current tab's screen lists its tasks: no count there.
-                val count = if (active) 0L else when (tab) { ShellTab.INBOX -> ui.inbox; ShellTab.TODAY -> ui.today; else -> 0L }
-                Tab(tab, active, count, minimised, reduceMotion, { onTap(tab) }, if (tab == ShellTab.INBOX || tab == ShellTab.TODAY) ({ onHold(tab) }) else null, Modifier.weight(1f))
+    Column(modifier.fillMaxWidth()) {
+        if (ui.add && !minimised) {
+            Box(
+                Modifier.fillMaxWidth().padding(top = 8.dp, end = 16.dp, bottom = 12.dp),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                AddButton(onAdd)
             }
         }
-        if (ui.add && !minimised) {
-            Box(Modifier.align(Alignment.TopCenter).offset(y = (-28).dp)) { AddButton(onAdd) }
+        Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.BottomCenter) {
+            Row(
+                Modifier.fillMaxWidth()
+                    .shadow(8.dp, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                    .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                    .background(kit.color(if (kit.dark) "raised" else "surface").copy(alpha = 0.9f))
+                    .border(1.dp, kit.color("borderSoft"), RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .semantics { paneTitle = barName; isTraversalGroup = true }
+                    .testTag("frame-tab-bar"),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                for (tab in tabs) {
+                    val active = tab == ui.current
+                    // The current tab's screen lists its tasks: no count there.
+                    val count = if (active) 0L else when (tab) { ShellTab.INBOX -> ui.inbox; ShellTab.TODAY -> ui.today; else -> 0L }
+                    Tab(tab, active, count, minimised, reduceMotion, { onTap(tab) }, if (tab == ShellTab.INBOX || tab == ShellTab.TODAY) ({ onHold(tab) }) else null, Modifier.weight(1f))
+                }
+            }
         }
     }
 }

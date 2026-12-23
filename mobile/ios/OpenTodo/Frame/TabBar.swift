@@ -78,7 +78,16 @@ struct FrameTabBar: View {
     var body: some View {
         let minimised = ui.minimised && !reduceMotion
         let tabs = FrameUi.order(ui.tabs, projects: ui.projects, search: ui.search)
-        ZStack(alignment: .top) {
+        VStack(spacing: 0) {
+            if ui.add && !minimised {
+                HStack {
+                    Spacer(minLength: 0)
+                    FrameAddButton(onAdd: onAdd)
+                }
+                .padding(.top, 8)
+                .padding(.trailing, 16)
+                .padding(.bottom, 12)
+            }
             HStack(spacing: FrameBar.gap) {
                 ForEach(tabs, id: \.self) { tab in
                     FrameTab(tab: tab, active: tab == ui.current,
@@ -96,11 +105,7 @@ struct FrameTabBar: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text("Primary destinations"))
             .accessibilityIdentifier("frame-tab-bar")
-            if ui.add && !minimised {
-                FrameAddButton(onAdd: onAdd).offset(y: -28)
-            }
         }
-        .padding(.top, ui.add && !minimised ? 28 : 0)
         .padding(.bottom, 8)
         .animation(reduceMotion ? nil : .easeOut(duration: Double(Tokens.Duration.ui) / 1000), value: minimised)
     }
