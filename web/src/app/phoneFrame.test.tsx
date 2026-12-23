@@ -48,10 +48,10 @@ describe('the cold-start skeleton on a phone', () => {
   })
 
   it('shows rows only on a screen without the tab bar', async () => {
-    for (const route of [{ view: 'share' }, { view: 'task', id: 't1' }, { view: 'invite', token: 'x' }, { view: 'rules', id: 'r1' }] as Route[]) {
+    for (const route of [{ view: 'share' }, { view: 'task', id: 't1' }, { view: 'invite', token: 'x' }, { view: 'rules', id: 'r1' }, { view: 'settings' }] as Route[]) {
       expect(hasPhoneChrome(route), route.view).toBe(false)
       expect((await skeleton(route)).bar, route.view).toBeUndefined()
     }
-    for (const route of [{ view: 'inbox' }, { view: 'today' }, { view: 'upcoming' }, { view: 'rules' }, { view: 'labels' }, { view: 'stats' }, { view: 'settings' }] as Route[]) expect(hasPhoneChrome(route), route.view).toBe(true)
+    for (const route of [{ view: 'inbox' }, { view: 'today' }, { view: 'upcoming' }, { view: 'rules' }, { view: 'labels' }, { view: 'stats' }] as Route[]) expect(hasPhoneChrome(route), route.view).toBe(true)
   })
 })

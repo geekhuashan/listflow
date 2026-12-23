@@ -21,6 +21,7 @@ import { useNewsDot } from '../lib/whatsNew'
 import { NewsDot } from './NewsDot'
 import { composing } from '../lib/composeKey'
 import { useProfile } from './profile/ProfileSection'
+import { useOwnBar } from '../phone/chrome'
 
 export { followLink }
 
@@ -33,77 +34,101 @@ const PAGE_HELP_SCREENS: Record<SettingsSectionId, string> = {
 
 export { SETTINGS_TWO_COLUMN_QUERY }
 
-/** The mobile Settings drawer follows Todoist's two-step pattern. The labels
- * stay familiar to Todoist users while each row opens Listflow's real setting
- * surface, so the compact menu does not remove any existing capability. */
-const MOBILE_SETTINGS_ITEMS: readonly { label: string; icon: IconName; section: SettingsSectionId; page?: string }[] = [
-  { label: 'Account', icon: 'user-round', section: 'account' },
-  { label: 'General', icon: 'settings', section: 'general' },
-  { label: 'Subscription', icon: 'wallet', section: 'about' },
-  { label: 'Theme', icon: 'palette', section: 'appearance', page: 'theme' },
-  { label: 'Sidebar', icon: 'panel-left-open', section: 'appearance', page: 'layout' },
-  { label: 'Quick Add', icon: 'clipboard-paste', section: 'capture', page: 'quick-add' },
-  { label: 'Productivity', icon: 'trending-up', section: 'general', page: 'start' },
-  { label: 'Reminders', icon: 'alarm-clock', section: 'notifications', page: 'reminders' },
-  { label: 'Notifications', icon: 'bell', section: 'notifications', page: 'push' },
-  { label: 'Backups', icon: 'archive', section: 'data' },
-  { label: 'Integrations', icon: 'link', section: 'integrations' },
-  { label: 'Calendars', icon: 'calendar-days', section: 'integrations', page: 'calendars' },
+/** Mobile Settings groups follow Todoist's native Settings layout: clean grouped
+ * rows with red section headings and real Listflow destination routes. */
+const MOBILE_SETTINGS_GROUPS: readonly {
+  id: string
+  heading?: string
+  items: readonly { label: string; subtitle?: string; icon: IconName; section: SettingsSectionId; page?: string }[]
+}[] = [
+  {
+    id: 'core',
+    items: [
+      { label: 'Account', icon: 'user-round', section: 'account' },
+      { label: 'General', icon: 'settings', section: 'general' },
+      { label: 'Calendar', icon: 'calendar-days', section: 'integrations', page: 'calendars' },
+    ],
+  },
+  {
+    id: 'personalization',
+    heading: 'Personalization',
+    items: [
+      { label: 'Theme', subtitle: 'Listflow', icon: 'palette', section: 'appearance', page: 'theme' },
+      { label: 'Navigation menu', icon: 'panel-left-open', section: 'appearance', page: 'layout' },
+      { label: 'Quick Add', icon: 'clipboard-paste', section: 'capture', page: 'quick-add' },
+    ],
+  },
+  {
+    id: 'productivity',
+    heading: 'Productivity',
+    items: [
+      { label: 'Productivity', icon: 'trending-up', section: 'general', page: 'start' },
+      { label: 'Reminders', icon: 'alarm-clock', section: 'notifications', page: 'reminders' },
+      { label: 'Notifications', icon: 'bell', section: 'notifications', page: 'push' },
+    ],
+  },
+  {
+    id: 'more',
+    heading: 'More',
+    items: [
+      { label: 'Workspaces', icon: 'blocks', section: 'workspaces' },
+      { label: 'AI', icon: 'sparkles', section: 'ai' },
+      { label: 'Integrations', icon: 'link', section: 'integrations' },
+      { label: 'Backups & Data', icon: 'archive', section: 'data' },
+      { label: 'About', icon: 'info', section: 'about' },
+    ],
+  },
 ]
 
 /** How long a setting opened from search or a link stays highlighted (settings-subpages D3). */
 export const HIGHLIGHT_MS = 1600
 
 function closeSettings(): void {
-  navigate({ view: 'inbox' })
+  navigate({ view: 'projects' })
 }
 
 function MobileSettingsHeader({ title, menu = false }: { title: string; menu?: boolean }) {
+  useOwnBar()
   return (
     <header data-mobile-settings-header>
-      {menu ? (
-        <h1>{title}</h1>
-      ) : (
-        <button type="button" aria-label={t('Open settings')} onClick={() => navigate({ view: 'settings' })} data-mobile-settings-menu-button>
-          <Icon name="panel-left-open" size="sm" />
-        </button>
-      )}
-      {!menu && <h1>{title}</h1>}
-      <button type="button" aria-label={t('Close settings')} onClick={closeSettings} data-mobile-settings-close>
-        <Icon name="x" size="sm" />
+      <button
+        type="button"
+        aria-label={menu ? t('Close settings') : t('Back')}
+        onClick={menu ? closeSettings : () => navigate({ view: 'settings' })}
+        data-mobile-settings-menu-button={!menu ? '' : undefined}
+        data-mobile-settings-close={menu ? '' : undefined}
+      >
+        <Icon name="arrow-left" size="md" />
       </button>
+      <h1>{title}</h1>
     </header>
   )
 }
 
 function MobileSettingsMenu({ user }: { user: User }) {
-  const [query, setQuery] = useState('')
-  const visible = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase()
-    return needle ? MOBILE_SETTINGS_ITEMS.filter((item) => item.label.toLocaleLowerCase().includes(needle)) : MOBILE_SETTINGS_ITEMS
-  }, [query])
   return (
     <div data-mobile-settings data-mobile-settings-menu data-settings-overview>
       <MobileSettingsHeader title={t('Settings')} menu />
-      <div data-mobile-settings-search>
-        <Icon name="search" size="sm" />
-        <input aria-label={t('Search')} value={query} placeholder={t('Search')} onChange={(event) => setQuery(event.target.value)} />
-      </div>
       <nav aria-label={t('Settings')} data-mobile-settings-items>
-        {visible.map((item) => (
-          <a key={`${item.section}:${item.page ?? ''}`} href={routePath({ view: 'settings', section: item.section, ...(item.page ? { page: item.page } : {}) })}
-            onClick={(event) => followLink(event, { view: 'settings', section: item.section, ...(item.page ? { page: item.page } : {}) })}>
-            <Icon name={item.icon} size="sm" />
-            <span>{t(item.label)}</span>
-          </a>
+        {MOBILE_SETTINGS_GROUPS.map((group) => (
+          <section key={group.id} data-mobile-settings-group={group.id}>
+            {group.heading && <h2 data-mobile-settings-group-heading>{t(group.heading)}</h2>}
+            {group.items.map((item) => {
+              const target = { view: 'settings' as const, section: item.section, ...(item.page ? { page: item.page } : {}) }
+              return (
+                <a key={`${item.section}:${item.page ?? ''}`} href={routePath(target)}
+                  onClick={(event) => followLink(event, target)}>
+                  <span data-mobile-settings-icon aria-hidden="true"><Icon name={item.icon} size="md" /></span>
+                  <span data-mobile-settings-text>
+                    <span data-mobile-settings-label>{t(item.label)}</span>
+                    {item.subtitle && <span data-mobile-settings-subtitle>{t(item.subtitle)}</span>}
+                  </span>
+                </a>
+              )
+            })}
+          </section>
         ))}
       </nav>
-      <div data-mobile-settings-footer>
-        <button type="button" onClick={() => navigate({ view: 'settings', section: 'workspaces' })}>
-          <Icon name="plus" size="sm" />
-          <span>{t('Add team')}</span>
-        </button>
-      </div>
       <span className="sr-only">{user.email}</span>
     </div>
   )

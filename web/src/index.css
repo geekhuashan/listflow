@@ -3635,85 +3635,105 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   }
 
   [data-mobile-settings-header] {
+    position: sticky;
+    top: 0;
+    z-index: 10;
     display: flex;
-    min-height: 3rem;
+    min-height: 3.5rem;
     align-items: center;
-    gap: 0.625rem;
-    padding: 0 0.75rem;
-    border-bottom: 1px solid var(--ot-border-soft);
+    gap: 1rem;
+    padding: max(0.25rem, var(--safe-top)) 1rem 0.25rem 0.75rem;
+    background: var(--ot-canvas);
   }
 
   [data-mobile-settings-header] h1 {
     min-width: 0;
     flex: 1;
     margin: 0;
-    font-size: 1rem;
-    line-height: 1.25rem;
-    font-weight: 650;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 500;
+    color: var(--ot-text-strong);
   }
 
   [data-mobile-settings-header] button {
     display: inline-flex;
-    width: 2rem;
-    height: 2rem;
-    flex: 0 0 2rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: 0 0 2.5rem;
     align-items: center;
     justify-content: center;
-    border-radius: 0.5rem;
+    border-radius: 9999px;
     color: var(--ot-muted);
   }
 
   [data-mobile-settings-header] button:hover,
   [data-mobile-settings-header] button:focus-visible {
     background: var(--ot-hover);
-    color: var(--ot-text);
+    color: var(--ot-text-strong);
   }
-
-  [data-mobile-settings-search] {
-    display: flex;
-    height: 2.125rem;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0.625rem 0.75rem 0.75rem;
-    padding: 0 0.5rem;
-    border: 1px solid var(--ot-border-soft);
-    border-radius: 0.375rem;
-    color: var(--ot-muted);
-  }
-
-  [data-mobile-settings-search]:focus-within {
-    border-color: var(--ot-border-input);
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--ot-accent) 20%, transparent);
-  }
-
-  [data-mobile-settings-search] input {
-    min-width: 0;
-    flex: 1;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: var(--ot-text);
-    font-size: 0.875rem;
-  }
-
-  [data-mobile-settings-search] input::placeholder { color: var(--ot-faint); }
 
   [data-mobile-settings-items] {
     display: flex;
     flex-direction: column;
-    padding: 0 0.75rem;
+    padding-bottom: max(1.5rem, var(--safe-bottom));
+    background: var(--ot-surface);
+  }
+
+  [data-mobile-settings-group] {
+    padding: 0.375rem 0;
+    border-bottom: 1px solid var(--ot-border-soft);
+  }
+
+  [data-mobile-settings-group]:last-child {
+    border-bottom: 0;
+  }
+
+  [data-mobile-settings-group-heading] {
+    margin: 0;
+    padding: 0.75rem 1.25rem 0.375rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--ot-accent);
   }
 
   [data-mobile-settings-items] a {
     display: flex;
-    min-height: 2rem;
+    min-height: 3.5rem;
     align-items: center;
-    gap: 0.625rem;
-    padding: 0 0.5rem;
-    border-radius: 0.375rem;
-    color: var(--ot-text);
+    gap: 1.25rem;
+    padding: 0.625rem 1.25rem;
+    color: var(--ot-text-strong);
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  [data-mobile-settings-icon] {
+    display: inline-flex;
+    width: 1.5rem;
+    flex: 0 0 1.5rem;
+    align-items: center;
+    justify-content: center;
+    color: var(--ot-muted);
+  }
+
+  [data-mobile-settings-text] {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  [data-mobile-settings-label] {
+    font-weight: 450;
+    color: var(--ot-text-strong);
+  }
+
+  [data-mobile-settings-subtitle] {
     font-size: 0.875rem;
     line-height: 1.25rem;
+    color: var(--ot-muted);
   }
 
   [data-mobile-settings-items] a:hover,
