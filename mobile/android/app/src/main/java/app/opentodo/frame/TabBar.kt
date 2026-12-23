@@ -124,19 +124,19 @@ fun FrameTabBar(
     Column(modifier.fillMaxWidth()) {
         if (ui.add && !minimised) {
             Box(
-                Modifier.fillMaxWidth().padding(top = 8.dp, end = 16.dp, bottom = 12.dp),
-                contentAlignment = Alignment.CenterEnd,
+                Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp),
+                contentAlignment = Alignment.Center,
             ) {
                 AddButton(onAdd)
             }
         }
-        Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.BottomCenter) {
+        Column(
+            Modifier.fillMaxWidth()
+                .background(kit.color(if (kit.dark) "raised" else "surface"))
+        ) {
+            Box(Modifier.fillMaxWidth().height(0.5.dp).background(kit.color("borderSoft").copy(alpha = 0.6f)))
             Row(
                 Modifier.fillMaxWidth()
-                    .shadow(8.dp, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
-                    .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
-                    .background(kit.color(if (kit.dark) "raised" else "surface").copy(alpha = 0.9f))
-                    .border(1.dp, kit.color("borderSoft"), RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
                     .padding(horizontal = 8.dp, vertical = 4.dp)
                     .semantics { paneTitle = barName; isTraversalGroup = true }
                     .testTag("frame-tab-bar"),
@@ -162,9 +162,7 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
     val name = if (count > 0) "$label, ${pluralStringResource(R.plurals.frame_tasks, count.toInt(), count.toInt())}" else label
     Box(
         modifier.height(height)
-            .then(if (active) Modifier.shadow(2.dp, CircleShape) else Modifier)
             .clip(RoundedCornerShape(12.dp))
-            .then(if (active) Modifier.background(kit.color("accentSoft")) else Modifier)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = kit.ripple,
@@ -175,11 +173,18 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
             .clearAndSetSemantics { contentDescription = name; role = Role.Tab; selected = active },
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Box {
-                Image(painterResource(iconOf(tab)), null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(kit.color(if (active) "accent" else "muted")))
-                // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
-                if (count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp).size(6.dp).clip(CircleShape).background(kit.color("accent")))
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)) {
+            Box(
+                Modifier.size(width = 56.dp, height = 30.dp)
+                    .clip(CircleShape)
+                    .then(if (active) Modifier.background(kit.color("accentSoft")) else Modifier),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box {
+                    Image(painterResource(iconOf(tab)), null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(kit.color(if (active) "accent" else "muted")))
+                    // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
+                    if (count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp).size(6.dp).clip(CircleShape).background(kit.color("accent")))
+                }
             }
             if (!minimised) {
                 BasicText(
@@ -197,10 +202,11 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
 private fun AddButton(onAdd: () -> Unit) {
     val kit = Kit.current
     val label = stringResource(R.string.frame_add_task)
+    val shape = RoundedCornerShape(16.dp)
     Box(
         Modifier.size(56.dp)
-            .shadow(8.dp, CircleShape)
-            .clip(CircleShape)
+            .shadow(6.dp, shape)
+            .clip(shape)
             .background(kit.color("accent"))
             .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = kit.ripple, onClick = onAdd)
             .testTag("frame-add")

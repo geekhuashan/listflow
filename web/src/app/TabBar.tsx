@@ -123,13 +123,13 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
         const count = active ? 0 : item.id === 'today' ? counts.today : item.id === 'inbox' ? counts.inbox : 0
         return (
           <button key={item.id} type="button" onClick={onClick} {...hold.props(holds[item.id])} data-tab={item.id} data-focus-key={`tab-${item.id}`} aria-current={active ? 'page' : undefined}
-            className={`${TAB_FRAME} text-hint press-selected select-none [-webkit-touch-callout:none] ${TAB_HEIGHT} ${active ? 'bg-accent-soft text-accent' : 'text-muted'}`}>
-            <span className="relative flex">
+            className={`${TAB_FRAME} text-hint press-selected select-none [-webkit-touch-callout:none] ${TAB_HEIGHT} ${active ? 'text-accent' : 'text-muted'}`}>
+            <span className={`relative flex h-7 w-14 items-center justify-center rounded-full ${active ? 'bg-accent-soft' : ''}`}>
               <Icon name={item.icon} size="sm" />
               {/* Open tasks there: one accent dot on the icon, never a filled count (state-fixes); the name says the number. */}
-              {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="absolute -top-0.5 -end-1 h-1.5 w-1.5 rounded-full bg-accent" />}
+              {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="absolute top-1 end-3.5 h-1.5 w-1.5 rounded-full bg-accent" />}
             </span>
-            <span data-tab-label className="truncate px-0.5 text-[0.6875rem] leading-4">{item.label()}</span>
+            <span data-tab-label className={`truncate px-0.5 text-[0.6875rem] leading-4 ${active ? 'font-medium' : ''}`}>{item.label()}</span>
             {count > 0 && <span className="sr-only">{`, ${t('{n, plural, one {# task} other {# tasks}}', { n: count })}`}</span>}
           </button>
         )
@@ -177,8 +177,8 @@ export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; op
   const task = kind === 'task'
   return (
     <button ref={ref} type="button" onClick={onClick} aria-label={kind === 'note' ? t('New note') : kind === 'habit' ? t('New habit') : t('Add task')} aria-haspopup={task ? 'dialog' : undefined} aria-expanded={task ? open : undefined} data-add-button={kind === 'task' ? '' : kind} data-focus-key="add-button"
-      className="fixed end-[max(1rem,var(--safe-end))] start-auto z-bar flex h-14 w-14 items-center justify-center rounded-full bg-accent text-on-accent shadow-3 press-accent-hover md:hidden"
-      style={{ bottom: 'calc(var(--tab-bar-h, 5rem) + 1rem)' }}>
+      className="fixed start-1/2 z-bar flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-2xl bg-accent text-on-accent shadow-3 press-accent-hover md:hidden"
+      style={{ bottom: 'calc(var(--tab-bar-h, 5rem) + 0.75rem)' }}>
       <Icon name="plus" size="lg" />
     </button>
   )

@@ -80,13 +80,9 @@ struct FrameTabBar: View {
         let tabs = FrameUi.order(ui.tabs, projects: ui.projects, search: ui.search)
         VStack(spacing: 0) {
             if ui.add && !minimised {
-                HStack {
-                    Spacer(minLength: 0)
-                    FrameAddButton(onAdd: onAdd)
-                }
-                .padding(.top, 8)
-                .padding(.trailing, 16)
-                .padding(.bottom, 12)
+                FrameAddButton(onAdd: onAdd)
+                    .padding(.top, 8)
+                    .padding(.bottom, 12)
             }
             HStack(spacing: FrameBar.gap) {
                 ForEach(tabs, id: \.self) { tab in
@@ -101,12 +97,10 @@ struct FrameTabBar: View {
             .padding(.vertical, 4)
             .background(Rectangle().fill(kit.color(kit.dark ? "raised" : "surface").opacity(0.96)))
             .overlay(alignment: .top) { Rectangle().fill(kit.color("borderSoft")).frame(height: 1) }
-            .shadow(color: .black.opacity(kit.dark ? 0.4 : 0.12), radius: 8, y: 2)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text("Primary destinations"))
             .accessibilityIdentifier("frame-tab-bar")
         }
-        .padding(.bottom, 8)
         .animation(reduceMotion ? nil : .easeOut(duration: Double(Tokens.Duration.ui) / 1000), value: minimised)
     }
 
@@ -152,7 +146,7 @@ private struct FrameTab: View {
     @Environment(\.kit) private var kit
 
     var body: some View {
-        VStack(spacing: 1) {
+        VStack(spacing: 2) {
             Image(FrameTabBar.icon(tab))
                 .renderingMode(.template)
                 .resizable()
@@ -162,6 +156,8 @@ private struct FrameTab: View {
                 .overlay(alignment: .topTrailing) {
                     if count > 0 { Circle().fill(kit.color("accent")).frame(width: 6, height: 6).offset(x: 4, y: -2) }
                 }
+                .frame(width: 56, height: 30)
+                .background(active ? Capsule().fill(kit.color("accentSoft")) : nil)
             if !minimised {
                 Text(FrameTabBar.label(tab))
                     .font(.system(size: 11, weight: .medium))
@@ -171,8 +167,7 @@ private struct FrameTab: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: minimised ? 40 : 56, maxHeight: minimised ? 40 : 56)
-        .background(active ? RoundedRectangle(cornerRadius: 12).fill(kit.color("accentSoft")) : nil)
-            .contentShape(Capsule())
+            .contentShape(Rectangle())
             .onTapGesture(perform: onTap)
             .onLongPressGesture(minimumDuration: 0.5) {
                 guard let onHold else { return onTap() }
@@ -199,8 +194,8 @@ private struct FrameAddButton: View {
                 .frame(width: 24, height: 24)
                 .foregroundColor(kit.color("onAccent"))
                 .frame(width: 56, height: 56)
-                .background(Circle().fill(kit.color("accent")))
-                .shadow(color: .black.opacity(0.18), radius: 8, y: 2)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(kit.color("accent")))
+                .shadow(color: .black.opacity(0.18), radius: 6, y: 2)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Add task"))
