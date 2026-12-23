@@ -1,27 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One task of the Today, Upcoming and Inbox widgets (android-widget-list D1, D4), drawn as the
-     app's compact row (widget-rows-like-app D1, D4): the priority circle, the title on one line,
-     and a muted line of details. Colours come from the layout only, so the launcher resolves
-     light and dark itself (#966). A widget inflates framework views, so the marks are
-     android:drawableStart, not AppCompat's. -->
+<!-- Todoist 1:1 widget task row: open circle, title, date on bottom-left, project aligned bottom-right -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
-    android:minHeight="40dp"
+    android:minHeight="56dp"
     android:orientation="horizontal"
+    android:paddingTop="9dp"
+    android:paddingBottom="9dp"
     tools:ignore="UseCompatTextViewDrawableXml">
 
     <ImageView
         android:id="@+id/check"
         android:layout_width="36dp"
-        android:layout_height="40dp"
+        android:layout_height="36dp"
         android:contentDescription="@null"
         android:paddingStart="0dp"
-        android:paddingTop="10dp"
+        android:paddingTop="8dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="10dp"
+        android:paddingBottom="8dp"
         android:src="@drawable/widget_circle" />
 
     <LinearLayout
@@ -29,12 +27,8 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:minHeight="40dp"
         android:gravity="center_vertical"
-        android:orientation="vertical"
-        android:paddingTop="3dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="3dp">
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/title"
@@ -43,12 +37,13 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="@color/widget_text"
-            android:textSize="14sp" />
+            android:textSize="15sp" />
 
         <LinearLayout
             android:id="@+id/details"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -109,6 +104,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:gravity="end"
                 android:maxLines="1"
                 android:textColor="@color/widget_muted"
                 android:textSize="12sp" />

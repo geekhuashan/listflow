@@ -5,7 +5,11 @@
     <color name="text">#FFE8EAED</color>
     <color name="text_muted">#FFA0A8B2</color>
     <color name="accent">#FFFF8A80</color>
-    <color name="widget_background">#F21E2226</color>
+    <color name="widget_background">#FF1E2226</color>
+    <color name="widget_header_bg">#FF282E33</color>
+    <color name="widget_divider">#24E8EAED</color>
+    <color name="widget_add_bg">#FFD5DBE0</color>
+    <color name="widget_add_fg">#FF1E2226</color>
     <color name="widget_text">#FFE8EAED</color>
     <color name="widget_muted">#FFA0A8B2</color>
     <color name="widget_track">#2EE8EAED</color>
