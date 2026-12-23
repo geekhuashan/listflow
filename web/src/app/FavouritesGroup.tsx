@@ -81,7 +81,7 @@ export function FavouritesGroup({ favourites, route, collapsed, projects, tree, 
   const isActive = (f: Favourite) => (f.kind === 'note' ? route.view === 'notes' && route.id === f.id : f.kind === 'list' ? route.view === f.id : route.view === f.kind && 'id' in route && route.id === f.id)
 
   return (
-    <SidebarGroup title={t('Favourites')} collapsed={collapsed} testId="sidebar-favourites">
+    <SidebarGroup title={t('Favorites')} label={t('Favourites')} groupId="Favourites" collapsed={collapsed} testId="sidebar-favourites">
       {favourites.map((f) => {
         const common = {
           'data-favourite': keyOf(f), active: isActive(f), collapsed, onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => onKey(e, f),

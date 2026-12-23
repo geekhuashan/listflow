@@ -39,7 +39,7 @@ opentodo-icon: house
 aliases: [flat]
 ---
 
-Things for the flat. The task lines sync with OpenTodo; this paragraph stays here.
+Things for the flat. The task lines sync with Listflow; this paragraph stays here.
 
 - [ ] Book the plumber 📅 2026-10-25 [time:: 09:00] [deadline:: 2026-10-30] [estimate:: 45m] ⏫ #errands ⛔ t-home2 🆔 t-home1
 - [ ] Fix the boiler 🔺 [origin:: https://github.com/acme/flat/issues/7] [tracked:: 1h20m] 🆔 t-home2
@@ -133,7 +133,7 @@ When the owner is gone for good, `ot vault sync --take-over` (or `watch --take-o
 
 ## TaskNotes
 
-If you keep bigger tasks as notes with the Obsidian plugin [TaskNotes](https://github.com/callumalpass/tasknotes), link its folder to the vault. Each task note becomes one OpenTodo task, so it shows in Today, the calendar and your reminders, and simple tasks can stay as lines.
+If you keep bigger tasks as notes with the Obsidian plugin [TaskNotes](https://github.com/callumalpass/tasknotes), link its folder to the vault. Each task note becomes one Listflow task, so it shows in Today, the calendar and your reminders, and simple tasks can stay as lines.
 
 ```bash
 ot vault tasknotes ~/Notes/TaskNotes/Tasks   # in the vault folder, or --vault ~/Notes/Tasks
@@ -176,7 +176,7 @@ opentodo-id: t-plumber
 Ask about the boiler too.
 ```
 
-| TaskNotes field (default name) | OpenTodo |
+| TaskNotes field (default name) | Listflow |
 | --- | --- |
 | `title` (or the file name) | title |
 | `status` | done when it is a status TaskNotes counts as completed; open statuses such as `in-progress` are kept as written |
@@ -192,7 +192,7 @@ Ask about the boiler too.
 | `timeEntries` | your time entries (other members' are read-only) |
 | the note's text | description |
 
-`dateModified` is set whenever the vault changes a value. `dateCreated`, `blockedBy`, reminders, pomodoros, calendar links and any other key are kept but not synced. A rule OpenTodo can't express (hourly, several weekdays per month…) or a value in a form the vault can't read makes that one field read-only for the note, with a warning.
+`dateModified` is set whenever the vault changes a value. `dateCreated`, `blockedBy`, reminders, pomodoros, calendar links and any other key are kept but not synced. A rule Listflow can't express (hourly, several weekdays per month…) or a value in a form the vault can't read makes that one field read-only for the note, with a warning.
 
 Merging works as for lines. When the same field changed on both sides the app wins, and the note's value goes to `tasknotes.conflict.md` in the vault folder.
 

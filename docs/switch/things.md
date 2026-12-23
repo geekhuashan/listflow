@@ -1,6 +1,6 @@
 ---
 title: Switch from Things
-summary: Bring your Things 3 areas, projects, headings, to-dos, checklists and tags to OpenTodo by copying its database.
+summary: Bring your Things 3 areas, projects, headings, to-dos, checklists and tags to Listflow by copying its database.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -9,7 +9,7 @@ order: 20
 ---
 # Switch from Things
 
-Things 3 has no export button, but OpenTodo can read a copy of its database directly. Your areas, projects, headings, to-dos, checklists, tags and notes come with you.
+Things 3 has no export button, but Listflow can read a copy of its database directly. Your areas, projects, headings, to-dos, checklists, tags and notes come with you.
 
 ## Export from Things
 
@@ -27,7 +27,7 @@ On iPhone or iPad, with no Mac:
 3. Long-press `Things Database.thingsdatabase` and choose **Compress**. Files makes a ZIP of it.
 4. Upload that ZIP on **Settings → Import**, as below.
 
-## Import into OpenTodo
+## Import into Listflow
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose `main.sqlite` (or the ZIP). The preview shows **Things 3 database**.
@@ -47,7 +47,7 @@ The file is read on your server from a private copy, read-only, and deleted righ
 - Deadlines, as the task's [deadline](../deadlines-and-start-dates.md#deadlines).
 - Someday, as a [parked](../deadlines-and-start-dates.md#when-a-task-starts) task (a Someday to-do that also has a date keeps the date, with a warning).
 - This Evening, as the task's evening flag.
-- Repeating to-dos, when OpenTodo's [recurrence rules](../recurrence.md) can express them.
+- Repeating to-dos, when Listflow's [recurrence rules](../recurrence.md) can express them.
 - Completed and canceled items (canceled ones get the label `canceled`).
 
 The full mapping is in [Import formats](../import.md#things-database-things-db).

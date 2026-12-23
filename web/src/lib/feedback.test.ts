@@ -45,7 +45,7 @@ describe('the title', () => {
 describe('the doors', () => {
   it('builds the new-issue link with the title and the body', () => {
     const url = new URL(githubUrl('Hi', 'the body'))
-    expect(url.origin + url.pathname).toBe('https://github.com/OpenTodoApp/OpenTodo/issues/new')
+    expect(url.origin + url.pathname).toBe('https://github.com/geekhuashan/listflow/issues/new')
     expect(url.searchParams.get('title')).toBe('Hi')
     expect(url.searchParams.get('body')).toBe('the body')
   })

@@ -12,11 +12,11 @@ order: 41
 Some MCP clients let you paste a token; others sign in with OAuth. Google
 Gemini's **Connected apps** requires it (*"Gemini requires standard OAuth for
 server connections"*), and ChatGPT and claude.ai connect a remote MCP server the
-same way. OpenTodo therefore serves a small OAuth 2.1 authorization server next
+same way. Listflow therefore serves a small OAuth 2.1 authorization server next
 to `/mcp`, so such a client signs in and works like any other MCP client
 afterwards.
 
-OpenTodo knows the redirect addresses of three apps, as their makers document
+Listflow knows the redirect addresses of three apps, as their makers document
 them, and accepts nothing else unless the owner adds an address:
 
 | App | Redirect addresses accepted | Source |
@@ -41,9 +41,9 @@ AI assistants** first, or every address below answers 404.
    Copy both into Gemini's dialog.
 4. In Gemini, add `https://<your-server>/mcp` as the MCP server URL. Its redirect
    address (`https://oauth-redirect…googleusercontent.com/…`) is already
-   accepted — OpenTodo registers Google's six connector prefixes automatically,
+   accepted — Listflow registers Google's six connector prefixes automatically,
    both for a client you create here and for one that registers itself.
-5. Sign in to OpenTodo in that browser when Google sends you back. OpenTodo asks
+5. Sign in to Listflow in that browser when Google sends you back. Listflow asks
    **Connect Gemini to your account?**, with what it will be able to do and
    where the answer goes; press **Allow**. Gemini is connected.
 
@@ -53,7 +53,7 @@ ChatGPT adds a remote MCP server as a custom plugin; your ChatGPT account or
 workspace has to allow custom MCP servers. OpenAI describes the steps in
 [Connect and test your plugin](https://developers.openai.com/apps-sdk/deploy/connect-chatgpt).
 
-1. In OpenTodo, open **Settings → AI → AI apps → Apps that sign
+1. In Listflow, open **Settings → AI → AI apps → Apps that sign
    in with OAuth**, choose **App: ChatGPT** and a permission, and press **Create
    client**. Keep the client ID and the secret (shown once) at hand.
 2. In ChatGPT, go to **Plugins**, select the plus button, then **Add custom MCP
@@ -67,7 +67,7 @@ workspace has to allow custom MCP servers. OpenAI describes the steps in
    is expected. Leave **Token endpoint auth method** on `client_secret_post`
    (`client_secret_basic` works too). Review the risk warning and select **I
    understand and want to continue**, then **Create as a plugin**.
-5. ChatGPT sends you to OpenTodo. Sign in if asked; OpenTodo asks **Connect
+5. ChatGPT sends you to Listflow. Sign in if asked; Listflow asks **Connect
    ChatGPT to your account?** and shows `chatgpt.com` as where the answer goes.
    Press **Allow**.
 
@@ -83,9 +83,9 @@ MCP server as a custom connector and share one redirect address,
 `https://claude.ai/api/mcp/auth_callback`. Anthropic describes the dialog in
 [Add a custom connector](https://claude.com/docs/connectors/custom/add-unlisted).
 Claude Code is different: connect it with a token through the
-[OpenTodo plugin](claude.md).
+[Listflow plugin](claude.md).
 
-1. In OpenTodo, open **Settings → AI → AI apps → Apps that sign
+1. In Listflow, open **Settings → AI → AI apps → Apps that sign
    in with OAuth**, choose **App: Claude** and a permission, and press **Create
    client**. Keep the client ID and the secret (shown once) at hand.
 2. In Claude, go to **Customize → Connectors** and click **Add custom
@@ -95,7 +95,7 @@ Claude Code is different: connect it with a token through the
 4. Enter the client ID and secret from step 1: under **Advanced settings**, or,
    when the dialog has two steps, with **Use your own OAuth client**. Click
    **Add**.
-5. Click **Connect**. Claude sends you to OpenTodo; sign in if asked, check that
+5. Click **Connect**. Claude sends you to Listflow; sign in if asked, check that
    the answer goes to `claude.ai`, and press **Allow**.
 
 Without step 1 and the client ID, Claude can register itself (**Register
@@ -130,7 +130,7 @@ client reads only.
 | `POST /oauth/token` | Code exchange (`client_secret_post` or `client_secret_basic`) and refresh |
 | `POST /oauth/revoke` | RFC 7009 revocation by the client of its own access or refresh token |
 
-Every access token is an ordinary OpenTodo API token, so it appears in
+Every access token is an ordinary Listflow API token, so it appears in
 **Settings → Integrations → API tokens** as `MCP: <client name>` (`MCP: Gemini` for a
 client that registered itself), is refused on
 everything except the MCP endpoint's tools, and dies with the account. Access

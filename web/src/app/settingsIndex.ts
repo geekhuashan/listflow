@@ -420,6 +420,9 @@ let pending: string | null = null
 
 export function requestSettingsFocus(anchor: string): void {
   pending = anchor
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('listflow:settings-focus', { detail: anchor }))
+  }
 }
 
 /** The setting a link asked to open, without taking it (a page that opens the part holding it). */

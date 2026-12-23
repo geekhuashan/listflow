@@ -8,7 +8,7 @@ order: 45
 ---
 # Outgoing email
 
-OpenTodo works without email. When you give it an SMTP server, it can also send:
+Listflow works without email. When you give it an SMTP server, it can also send:
 
 - **Password resets.** "Forgot password?" appears on the sign-in screen, and administrators can send a reset link instead of copying it.
 - **Sign-up confirmations.** With open sign-up on (`OPENTODO_ALLOW_SIGNUP=true`), new accounts are created only after the person opens the link mailed to their address.
@@ -19,7 +19,7 @@ Nothing else is ever sent: no newsletters, no notifications of task changes, no 
 
 ## Set the base URL first
 
-Links in these emails always start with `OPENTODO_BASE_URL`, the address people open OpenTodo at, such as `https://todo.example.com`. The server never builds a mailed link from the request: anyone can send a request with a made-up host name, and a reset link pointing to their site would hand them the account.
+Links in these emails always start with `OPENTODO_BASE_URL`, the address people open Listflow at, such as `https://todo.example.com`. The server never builds a mailed link from the request: anyone can send a request with a made-up host name, and a reset link pointing to their site would hand them the account.
 
 Without `OPENTODO_BASE_URL`, outgoing email stays configured, the test message and weekly digests still go out, but password resets, sign-up confirmations and invitations are not sent by email:
 
@@ -40,7 +40,7 @@ As the owner, open **Settings → Server → Outgoing email** and choose **Confi
 | Port | 587 for STARTTLS (the default), 465 for TLS from the start |
 | Security | **STARTTLS**, **TLS**, or **None** (only for a relay on your network that needs no sign-in) |
 | Username, Password | The SMTP account, if the server needs one. Leave the password empty to keep the stored one |
-| From | The sender, such as `todo@example.com` or `OpenTodo <todo@example.com>`. Bounces go to this address |
+| From | The sender, such as `todo@example.com` or `Listflow <todo@example.com>`. Bounces go to this address |
 
 Then press **Send test email**. The message goes to your own address, and the panel shows either that it was sent or at which stage it failed, with the server's reply.
 
@@ -69,7 +69,7 @@ services:
       OPENTODO_SMTP_HOST: smtp.example.com:587
       OPENTODO_SMTP_USER: todo@example.com
       OPENTODO_SMTP_PASSWORD_FILE: /run/secrets/smtp_password
-      OPENTODO_SMTP_FROM: OpenTodo <todo@example.com>
+      OPENTODO_SMTP_FROM: Listflow <todo@example.com>
     secrets: [smtp_password]
 secrets:
   smtp_password:
@@ -81,7 +81,7 @@ A demo instance (`OPENTODO_DEMO=true`) never sends email, whatever is configured
 ## Provider notes
 
 - **Gmail and Google Workspace:** host `smtp.gmail.com`, port 587, STARTTLS, your address as username and an [app password](https://support.google.com/accounts/answer/185833) (your normal password is refused).
-- **Microsoft 365 / Outlook.com:** host `smtp.office365.com`, port 587, STARTTLS. The account needs "Authenticated SMTP" enabled by its administrator. OpenTodo uses the LOGIN method these servers offer.
+- **Microsoft 365 / Outlook.com:** host `smtp.office365.com`, port 587, STARTTLS. The account needs "Authenticated SMTP" enabled by its administrator. Listflow uses the LOGIN method these servers offer.
 - **Transactional services** (Postmark, Mailgun, Amazon SES, Brevo and others): use their SMTP host, port 587 and the SMTP credentials they give you, and a From address on a domain you verified with them.
 - **A relay on your network** (Postfix, a NAS, your router): security **None** and no username, if the relay accepts mail from the server's address. The panel warns that this connection is not encrypted.
 

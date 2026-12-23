@@ -9,27 +9,27 @@ order: 32
 ---
 # Home Assistant
 
-The [OpenTodo integration for Home Assistant](https://github.com/OpenTodoApp/opentodo-homeassistant) shows your OpenTodo lists as Home Assistant to-do lists, counts what is due, puts dated tasks on a calendar and fires an event when a task changes. Automations can then react to your tasks, and you can add and tick off tasks from a dashboard, a script or by voice.
+The [Listflow integration for Home Assistant](https://github.com/ListflowApp/opentodo-homeassistant) shows your Listflow lists as Home Assistant to-do lists, counts what is due, puts dated tasks on a calendar and fires an event when a task changes. Automations can then react to your tasks, and you can add and tick off tasks from a dashboard, a script or by voice.
 
-It talks only to your own OpenTodo server, through the [HTTP API](api.md) with one token, and needs no change on the server. It runs in Home Assistant 2026.3 or later against OpenTodo 0.12 or later.
+It talks only to your own Listflow server, through the [HTTP API](api.md) with one token, and needs no change on the server. It runs in Home Assistant 2026.3 or later against Listflow 0.12 or later.
 
 ## Install
 
 The integration is installed through [HACS](https://hacs.xyz) as a custom repository:
 
-1. In HACS, open the menu (⋮), choose **Custom repositories**, enter `https://github.com/OpenTodoApp/opentodo-homeassistant` and pick the type **Integration**.
-2. Search HACS for **OpenTodo**, open it and choose **Download**.
+1. In HACS, open the menu (⋮), choose **Custom repositories**, enter `https://github.com/ListflowApp/opentodo-homeassistant` and pick the type **Integration**.
+2. Search HACS for **Listflow**, open it and choose **Download**.
 3. Restart Home Assistant.
 
 Without HACS, copy the `custom_components/opentodo` folder of the repository into the `custom_components` folder of your Home Assistant configuration and restart.
 
 ## Connect it
 
-1. In OpenTodo, open **Settings → Integrations → API tokens**, choose **New token**, name it "Home Assistant" and pick the access **Full access**. Copy the token: it is shown once.
-2. In Home Assistant, open **Settings → Devices & services**, choose **Add integration** and pick **OpenTodo**.
-3. Enter the address you open OpenTodo at, such as `http://192.168.1.20:8080` or `https://todo.example.com`, and paste the token.
+1. In Listflow, open **Settings → Integrations → API tokens**, choose **New token**, name it "Home Assistant" and pick the access **Full access**. Copy the token: it is shown once.
+2. In Home Assistant, open **Settings → Devices & services**, choose **Add integration** and pick **Listflow**.
+3. Enter the address you open Listflow at, such as `http://192.168.1.20:8080` or `https://todo.example.com`, and paste the token.
 
-Home Assistant checks the address and the token before it saves anything, and says what is wrong: the server cannot be reached, the address is not an OpenTodo server, or the token was refused.
+Home Assistant checks the address and the token before it saves anything, and says what is wrong: the server cannot be reached, the address is not an Listflow server, or the token was refused.
 
 ### Which token
 
@@ -48,7 +48,7 @@ An account with [end-to-end encryption](e2ee.md) cannot be connected: the server
 
 ## What it adds
 
-All entities belong to one account, so a household with several OpenTodo accounts adds the integration once per account.
+All entities belong to one account, so a household with several Listflow accounts adds the integration once per account.
 
 ### To-do lists
 
@@ -56,7 +56,7 @@ All entities belong to one account, so a household with several OpenTodo account
 - **Today**: what the app's Today shows: due today or earlier, a deadline reached, or a start date that has come. Items added here are due today.
 - **One list per project**, for every project or the ones you pick in the options. Archived projects have none.
 
-Each list holds the open tasks in the app's order, sections and subtasks included (a subtask follows its parent), followed by the tasks completed in the last day. From Home Assistant you can add, rename, complete, reopen, give a date or a time, edit the notes, reorder and remove tasks. A task with a repeat rule moves on to its next date when completed, as in the app. Removing a task, or **Clear completed**, moves it to OpenTodo's [Trash](trash-and-history.md), where it can be restored.
+Each list holds the open tasks in the app's order, sections and subtasks included (a subtask follows its parent), followed by the tasks completed in the last day. From Home Assistant you can add, rename, complete, reopen, give a date or a time, edit the notes, reorder and remove tasks. A task with a repeat rule moves on to its next date when completed, as in the app. Removing a task, or **Clear completed**, moves it to Listflow's [Trash](trash-and-history.md), where it can be restored.
 
 The text of a new item is read with the [quick-add](quick-add.md) syntax in your account's language: `milk tomorrow #Home p1 @errands` becomes the task "milk" in Home, due tomorrow, priority 1, with the label errands (created when it does not exist yet). A `#project` in the text wins over the list the item was added to; a date picked in Home Assistant wins over a date in the text. The options can turn this off.
 
@@ -87,7 +87,7 @@ One calendar, **Tasks**, holds every task with a do-on date: all day for a date,
 | `opentodo_task_assigned` | a task gets an assignee (fires next to created or updated) |
 | `opentodo_task_due` | a timed task's time comes, or the day of a task with a date only begins |
 
-The event data has `task_id`, `title`, `description`, `project_id`, `project_name`, `due`, `deadline`, `priority`, `labels` (names), `assignee_id`, `completed_at`, `completed_by`, `series_id`, `url` (opens the task in OpenTodo), `source` (from the webhook: `device`, `server`, `caldav`, `rule`, …), `delivery` (`push`, `poll` or `clock`) and, for changes, `changes` in the [webhook](webhooks.md#payload-version-1) format. Changes made from Home Assistant fire events too.
+The event data has `task_id`, `title`, `description`, `project_id`, `project_name`, `due`, `deadline`, `priority`, `labels` (names), `assignee_id`, `completed_at`, `completed_by`, `series_id`, `url` (opens the task in Listflow), `source` (from the webhook: `device`, `server`, `caldav`, `rule`, …), `delivery` (`push`, `poll` or `clock`) and, for changes, `changes` in the [webhook](webhooks.md#payload-version-1) format. Changes made from Home Assistant fire events too.
 
 ### The add_task action
 
@@ -107,9 +107,9 @@ Home Assistant's own list sentences work with every list: "add bread to the Home
 
 ### Zones
 
-Home Assistant's zones can be your [saved locations](locations-and-places.md) in OpenTodo, so the places you already keep in Home Assistant are offered when you give a task a location, and its [location reminders](location-reminders.md) use them. Home Assistant stays the source: a zone added there is added in OpenTodo, a renamed or moved zone changes there too, and a removed zone is no longer offered, while the tasks that already use it keep the location as it was set. Locations you made in OpenTodo are never touched, and you can still type any other location.
+Home Assistant's zones can be your [saved locations](locations-and-places.md) in Listflow, so the places you already keep in Home Assistant are offered when you give a task a location, and its [location reminders](location-reminders.md) use them. Home Assistant stays the source: a zone added there is added in Listflow, a renamed or moved zone changes there too, and a removed zone is no longer offered, while the tasks that already use it keep the location as it was set. Locations you made in Listflow are never touched, and you can still type any other location.
 
-A zone kept this way cannot be edited or deleted in OpenTodo; change it in Home Assistant. The list is sent with [`PUT /api/v1/places/home-assistant`](api.md), so an automation can send it until the integration does, with a `full` token in `secrets.yaml`:
+A zone kept this way cannot be edited or deleted in Listflow; change it in Home Assistant. The list is sent with [`PUT /api/v1/places/home-assistant`](api.md), so an automation can send it until the integration does, with a `full` token in `secrets.yaml`:
 
 ```yaml
 rest_command:
@@ -125,7 +125,7 @@ rest_command:
       "lon": {{ z.attributes.longitude }}}{% if not loop.last %},{% endif %}{% endfor %}]}
 
 automation:
-  - alias: Zones to OpenTodo
+  - alias: Zones to Listflow
     triggers:
       - trigger: homeassistant
         event: start
@@ -139,9 +139,9 @@ An account with end-to-end encryption cannot keep zones: the server would have t
 
 ## Instant updates
 
-When it starts, the integration creates one [webhook](webhooks.md) in your account that calls Home Assistant on every task and project change, so the lists and events follow within a second. Every delivery is signed and Home Assistant checks the signature and its time before it accepts it. The integration checks the webhook every hour: it re-enables it when OpenTodo disabled it after failures and follows a change of Home Assistant's address. Removing the integration deletes the webhook. Without the webhook it asks OpenTodo for changes every two minutes (an option); with it, every 15 minutes as a safety net.
+When it starts, the integration creates one [webhook](webhooks.md) in your account that calls Home Assistant on every task and project change, so the lists and events follow within a second. Every delivery is signed and Home Assistant checks the signature and its time before it accepts it. The integration checks the webhook every hour: it re-enables it when Listflow disabled it after failures and follows a change of Home Assistant's address. Removing the integration deletes the webhook. Without the webhook it asks Listflow for changes every two minutes (an option); with it, every 15 minutes as a safety net.
 
-OpenTodo refuses webhooks to private network addresses until its owner allows them (see [Private network protection](webhooks.md#private-network-protection)). When Home Assistant runs on your LAN, the owner turns on **Settings → Integrations → Webhooks → Allow private network targets**; until then Home Assistant shows a repair issue that says so, and polls. When OpenTodo cannot reach Home Assistant at the address Home Assistant uses for itself, for example in separate Docker networks, set **Home Assistant address for OpenTodo** in the integration's options.
+Listflow refuses webhooks to private network addresses until its owner allows them (see [Private network protection](webhooks.md#private-network-protection)). When Home Assistant runs on your LAN, the owner turns on **Settings → Integrations → Webhooks → Allow private network targets**; until then Home Assistant shows a repair issue that says so, and polls. When Listflow cannot reach Home Assistant at the address Home Assistant uses for itself, for example in separate Docker networks, set **Home Assistant address for Listflow** in the integration's options.
 
 ## Options
 
@@ -153,7 +153,7 @@ OpenTodo refuses webhooks to private network addresses until its owner allows th
 | Read quick-add syntax in new items | on |
 | Check for changes every (minutes) | 2 |
 | Instant updates | on |
-| Home Assistant address for OpenTodo | empty |
+| Home Assistant address for Listflow | empty |
 
 ## Automation examples
 
@@ -252,7 +252,7 @@ sensor:
 - Lists are flat: subtasks follow their parent and keep their parent when moved.
 - Dates without a time zone are read in Home Assistant's time zone. The app's "Day starts at" preference is not applied to Today and Earlier.
 - The calendar shows a repeating task's next occurrence only, and nothing about deadlines.
-- In a shared project where you are a viewer, changes are refused with OpenTodo's message.
+- In a shared project where you are a viewer, changes are refused with Listflow's message.
 - Projects kept away from AI assistants are not hidden: the integration uses an ordinary Full access token.
 
-To run OpenTodo itself inside Home Assistant OS, see [Running as a Home Assistant add-on](self-hosting/home-assistant-addon.md), which is a separate project. Problems with the integration go to its [issue tracker](https://github.com/OpenTodoApp/opentodo-homeassistant/issues).
+To run Listflow itself inside Home Assistant OS, see [Running as a Home Assistant add-on](self-hosting/home-assistant-addon.md), which is a separate project. Problems with the integration go to its [issue tracker](https://github.com/ListflowApp/opentodo-homeassistant/issues).

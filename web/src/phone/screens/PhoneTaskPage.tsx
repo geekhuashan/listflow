@@ -11,6 +11,7 @@ import { roleOf } from '../../lib/sharing'
 import { useTaskBarArrows } from '../../lib/taskBarArrows'
 import type { Task } from '../../lib/types'
 import { Icon, IconButton, setPageBar } from '../../ui'
+import { ProjectMark } from '../../app/ProjectMark'
 import { LabelChip } from '../../app/LabelPicker'
 import { LocationPreview } from '../../app/locations/LocationPreview'
 import { SampleNotice } from '../../app/SampleNotice'
@@ -28,6 +29,8 @@ import { TaskActionsMenu } from '../../app/task-detail/TaskActionsMenu'
 import { ReadOnlyNote, TaskRelations } from '../../app/task-detail/TaskHead'
 import { TaskNotes } from '../../app/task-detail/TaskNotes'
 import { lazy } from '../../lib/lazy'
+import { navigate } from '../../app/router'
+import { TaskPath } from '../../app/task-detail/TaskPath'
 import type { TaskPageViewProps } from '../../app/task-detail/taskPageProps'
 import { type TaskDetailModel, useTaskDetail } from '../../app/task-detail/useTaskDetail'
 import { type Fact, useTaskFacts } from '../../app/task-detail/useTaskFacts'
@@ -84,11 +87,11 @@ export function PhoneTaskPage({ taskId, userId, readOnly: viewer, projects, labe
 
 /** A fact as the phone draws it; while its sheet opens from Add, `value` is the fact's quiet action ("Set a deadline"). */
 /** The facts a phone task page always lists, set or not (calm-mobile D3): the day, the reminder, where it lives. */
-const ALWAYS = new Set(['due', 'reminders', 'project'])
+const ALWAYS = new Set(['due', 'deadline', 'priority', 'reminders', 'project', 'location'])
 
 const shown = (f: Fact, fixed: boolean): FactModel => ({
-  id: f.id, label: f.label, icon: f.icon, fixed,
-  value: f.value ?? f.empty,
+  id: f.id, label: f.id === 'due' ? t('Date') : f.label, icon: f.icon, fixed,
+  value: f.value ?? (f.id === 'due' ? t('No Date') : f.empty),
   tone: f.value === null ? 'text-faint' : f.tone,
 })
 
@@ -107,12 +110,12 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
   const fixed = (x: Fact) => readOnly || (x.id === 'origin' && !!f.parts.get('origin')?.fixed)
   // What the task has, as rows (task-facts-set-only); a fact picked from Add is a row while its sheet is open.
   // Do, Reminder and Project are always rows on a phone (calm-mobile D3); the rest only once set, from Add details.
-  const always = (x: Fact) => !readOnly && ALWAYS.has(x.id)
+  const always = (x: Fact) => !readOnly && ALWAYS.has(x.id) && !x.onlySet
   const schedule = f.schedule.filter((x) => f.shows(x) || always(x) || (x.id === 'due' && dating)).map((x) => shown(x, fixed(x)))
   // The desktop column's order: details, labels, then where the task is.
-  const details = f.details.filter(f.shows).map((x) => shown(x, fixed(x)))
+  const details = f.details.filter((x) => f.shows(x) || always(x)).map((x) => shown(x, fixed(x)))
   const labels = f.m.labels
-  if (f.labelsShown) {
+  if (f.labelsShown || (!readOnly && !f.labelsShown)) {
     details.push({ id: 'labels', label: t('Labels'), icon: 'tag', fixed: readOnly, tone: labels.length ? undefined : 'text-faint',
       value: labels.length ? <span className="flex min-w-0 flex-wrap justify-end gap-1">{labels.map((l) => <LabelChip key={l.id} label={l} />)}</span> : t('Add labels') })
   }
@@ -124,6 +127,21 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
     f.pe.activate(id)
   }
   const position = nav.position ? t('{n} of {total}', { n: nav.position.index + 1, total: nav.position.total }) : ''
+  const project = task.project_id ? props.projects.find((p) => p.id === task.project_id) : undefined
+  const origin = nav.backLabel && !nav.fromProject
+  const path = (
+    <TaskPath
+      origin={origin ? { label: nav.backLabel, onClick: nav.onBack } : null}
+      project={project
+        ? { label: project.name, onClick: nav.fromProject ? nav.onBack : () => navigate({ view: 'project', id: project.id }), mark: <ProjectMark project={project} /> }
+        : !origin ? { label: t('Inbox'), onClick: nav.onBack } : null}
+      parents={m.parents.map((parent) => ({ id: parent.id, title: parent.title }))}
+      current={task.title || t('Untitled')}
+      onOpen={onOpen}
+      nearestOnly
+      back
+    />
+  )
 
   return (
     <>
@@ -136,6 +154,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
         )}
         done={!!task.completed_at} priority={(task.priority >= 1 && task.priority <= 4 ? task.priority : 4) as 1 | 2 | 3 | 4} readOnly={locked}
         backLabel={nav.backLabel}
+        path={path}
         schedule={schedule} details={details} openFact={dating ? 'due' : f.pe.open} factAnchor={f.pe.partRef} factsRef={f.m.section}
         add={!locked && (
           <AddFactMenu groups={offers} attachTo={task.id} label={t('Add details')} onPick={(id) => (id === 'due' ? setDating(true) : f.add(id))}

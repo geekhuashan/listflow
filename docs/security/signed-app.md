@@ -9,7 +9,7 @@ order: 44
 ---
 # Signed app code
 
-The server delivers the web app's code. For an end-to-end encrypted account, a server that changed that code could capture the passphrase on the next load. Signed app code lets an installed app check that the code it runs is the code OpenTodo released (OpenSpec change `signed-web-app`).
+The server delivers the web app's code. For an end-to-end encrypted account, a server that changed that code could capture the passphrase on the next load. Signed app code lets an installed app check that the code it runs is the code Listflow released (OpenSpec change `signed-web-app`).
 
 **Report-only mode is on.** The app runs every check and records the result in Settings → About, but still installs an update that fails. A later release turns refusal on, after real setups (PikaPods, servers behind Cloudflare) have been seen to pass. Until then the check protects nothing; it shows whether it would.
 
@@ -40,7 +40,7 @@ A key's fingerprint is the SHA-256 of its SubjectPublicKeyInfo. About shows the 
 
 The service worker (`web/src/sw.ts`, `web/src/lib/appInstall.ts`) checks when a new worker installs, after navigations and when a tab comes back into focus or online, at most once a minute:
 
-1. The list parses and is OpenTodo's.
+1. The list parses and is Listflow's.
 2. A key the device trusts signed it.
 3. The version is newer than the newest one the device verified.
 4. Every `install` file downloads with the listed size and hash.
@@ -102,7 +102,7 @@ What it shows: a device must install a release signed with both keys before the 
 
 A self-built server can sign its own builds. Make a key pair with `go run ./cmd/websign keygen -out my-key.pem`, keep the private key on the build machine, then build with `make build WEB_SIGNING_KEY=my-key.pem`, or `docker build --secret id=web_signing_key,src=my-key.pem .` for the image. The build trusts that key alone, the list is signed with it, and About reads **Signed with this server's key**. The running server needs no key. Moving an installed base from the official key to your own, or back, needs a release signed by the old key that names the new one; otherwise each device starts over.
 
-Check any server with `go run github.com/OpenTodoApp/opentodo/cmd/websign@latest verify https://your.server/` (`-keys release-keys.json` for your own key).
+Check any server with `go run github.com/ListflowApp/opentodo/cmd/websign@latest verify https://your.server/` (`-keys release-keys.json` for your own key).
 
 ## What the check does not cover
 

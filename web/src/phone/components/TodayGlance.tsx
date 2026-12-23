@@ -80,6 +80,7 @@ function DoneCard({ onClick, className, children }: { onClick?: () => void; clas
     : <div data-glance="done" className={className}>{children}</div>
 }
 
+/** @internal */
 export function TodayGlance({ listed, all, late, today, onLate, onDone, at }: {
   listed: readonly Task[]; all: readonly Task[]; late: number; today: string; onLate: () => void
   /** Opens the Done today group (phone-calm D6); the card is a button while something was done. */

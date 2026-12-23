@@ -1,6 +1,6 @@
 ---
 title: Open Loops
-summary: OpenTodo's own method for everything on your mind, inspired by GTD - five moves, seven principles, the Places a task can live and the rhythms that keep it all trustworthy.
+summary: Listflow's own method for everything on your mind, inspired by GTD - five moves, seven principles, the Places a task can live and the rhythms that keep it all trustworthy.
 audience: user
 section: Open Loops
 specs: [open-loops, weekly-review]
@@ -13,7 +13,7 @@ order: 1
 
 An open loop is anything that has your attention and has not been dealt with: a call to return, an idea for the garden, the tax form on the desk. Kept in your head, open loops nag. **Open Loops** is a calm method for closing them: everything that has your attention gets a home you trust, so your head is free for the work in front of you.
 
-It is OpenTodo's own method, inspired by David Allen's GTD and simplified. You can use as much of it as you like: the app works the same without it.
+It is Listflow's own method, inspired by David Allen's GTD and simplified. You can use as much of it as you like: the app works the same without it.
 
 ## The five moves
 

@@ -8,7 +8,7 @@ order: 30
 ---
 # Backups
 
-OpenTodo can back up its data directory on a schedule to a local directory, an
+Listflow can back up its data directory on a schedule to a local directory, an
 S3-compatible bucket or a WebDAV collection, keep a bounded number of archives,
 optionally encrypt them with a passphrase, and restore them from the web app or
 with nothing but the `opentodo` binary.
@@ -199,7 +199,7 @@ runs, or with `opentodo restore` while it is stopped.
    or shell is needed. The page shows **Restoring and restarting…** and reloads
    when the server is back, usually within seconds. Where the server cannot
    start itself again (for example in a chroot without `/proc/self/exe`), or
-   has not come back within a minute, the page says **Restart OpenTodo to
+   has not come back within a minute, the page says **Restart Listflow to
    finish the restore.** The server then exits with status 75, so a supervisor
    that restarts it on failure (systemd `Restart=on-failure`, a container
    restart policy) starts it again; otherwise start it by hand. The restore is
@@ -462,7 +462,7 @@ is opened with the final flag. This detects every kind of damage:
 
 A wrong passphrase fails on the first chunk. Changing the passphrase affects
 future backups only; keep the old passphrase for as long as you keep archives
-made with it. **A forgotten passphrase cannot be recovered**: OpenTodo stores
+made with it. **A forgotten passphrase cannot be recovered**: Listflow stores
 no copy outside `<data>/secrets/backup.json`, and that file is not in the archive.
 
 The same code path is used by `opentodo restore`, so no external tool is needed.

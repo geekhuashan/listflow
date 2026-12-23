@@ -40,11 +40,11 @@ A webhook channel POSTs one JSON message per notification:
 
 ```json
 {"version": 1, "id": "…", "event": "reminder", "createdAt": 1760000000000,
- "title": "OpenTodo", "message": "A reminder is due", "body": "A reminder is due",
+ "title": "Listflow", "message": "A reminder is due", "body": "A reminder is due",
  "url": "https://todo.example.com/?task=…", "task": {"id": "…"}}
 ```
 
-The request is signed like [webhooks](webhooks.md): check `X-OpenTodo-Signature` with the signing secret shown once when you created the channel. **New signing secret** in the menu replaces it.
+The request is signed like [webhooks](webhooks.md): check `X-Listflow-Signature` with the signing secret shown once when you created the channel. **New signing secret** in the menu replaces it.
 
 - **Apprise:** point the channel at your Apprise API server's notify address (`https://apprise.example.com/notify/<key>`). Apprise reads `title` and `body`.
 - **Home Assistant:** create an automation with a **Webhook** trigger and use its address. The message is in `trigger.json`.

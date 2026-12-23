@@ -9,7 +9,7 @@ order: 87
 ---
 # App icon badge
 
-<picture><source srcset="images/mobile-today-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mobile-today-light.webp" alt="OpenTodo installed on a phone, showing the Today list whose open tasks the icon badge counts."></picture>
+<picture><source srcset="images/mobile-today-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mobile-today-light.webp" alt="Listflow installed on a phone, showing the Today list whose open tasks the icon badge counts."></picture>
 
 Where the system supports it, the installed app's icon shows how many of today's tasks are still open. It is the same number as **Today** in the sidebar: overdue tasks, tasks due or started today and deadlines that have come, all of them, not only the places your [Today limit](today-limit.md) leaves.
 

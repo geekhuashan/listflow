@@ -1,6 +1,6 @@
 ---
 title: Host mode (many servers in one process)
-summary: "For operators of a hosted OpenTodo service: one process serves many independent tenants by host name, opened on demand, with one scheduler, per-tenant limits and an operator interface."
+summary: "For operators of a hosted Listflow service: one process serves many independent tenants by host name, opened on demand, with one scheduler, per-tenant limits and an operator interface."
 audience: admin
 specs: [multi-tenant-host]
 screens: []
@@ -8,7 +8,7 @@ order: 70
 ---
 # Host mode
 
-Host mode lets one OpenTodo process serve many independent **tenants**: a household, a team or a person, each with its own accounts and data. It is meant for a hosted service. A self-hosted server needs none of it, and without the variables below nothing changes.
+Host mode lets one Listflow process serve many independent **tenants**: a household, a team or a person, each with its own accounts and data. It is meant for a hosted service. A self-hosted server needs none of it, and without the variables below nothing changes.
 
 Each tenant is an ordinary data directory, exactly like a self-hosted server's. It can be exported as a backup archive and restored into a self-hosted server with `opentodo restore`, and a self-hosted server's archive can become a tenant. Leaving the hosted service takes one download.
 

@@ -7,7 +7,6 @@ import { useRef, useState, type KeyboardEvent } from 'react'
 import { t, translatedMap } from '../../lib/i18n'
 import { SETTINGS_COPY } from '../../lib/settingsCopy'
 import { useAllLabels } from '../../lib/localData'
-import { METHOD_NAME } from '../../lib/method'
 import { METHOD_MODES, setMethodMode, type MethodMode } from '../../lib/method/mode'
 import { createStarterContexts, hasContext, STARTER_CONTEXTS } from '../../lib/method/starter'
 import { Button, Icon, Notice, type IconName } from '../../ui'
@@ -83,7 +82,7 @@ export function MethodModeChooser({ value, onChosen, writeOnChoose = true, offer
       </div>
       <p className="mt-2">
         <button type="button" className="text-meta text-accent underline" data-learn-method data-help-screen={METHOD_HELP_SCREENS.overview} aria-haspopup="dialog"
-          onClick={(e) => openHelp(METHOD_HELP_SCREENS.overview, e.currentTarget)}>{t('What is {method}?', { method: METHOD_NAME })}</button>
+          onClick={(e) => openHelp(METHOD_HELP_SCREENS.overview, e.currentTarget)}>{t('About task workflows')}</button>
       </p>
       {offers.includes('contexts') && (
         <div className="mt-3" data-offer="contexts">

@@ -8,6 +8,7 @@ import type { Project } from '../lib/types'
 import { useProjectMenu } from './menus/useProjectMenu'
 import { renameProject } from './menus/projectAppearance'
 import { ProjectMark } from './Sidebar'
+import { requestProjectNote } from './ProjectNote'
 import { useShortcutScope } from './shortcuts'
 import { keysOf } from '../lib/shortcuts'
 import { t } from '../lib/i18n'
@@ -23,7 +24,7 @@ import { useProjects } from '../lib/localData'
 import { projectAncestors } from '../lib/projects'
 import { navigate } from './router'
 import { TaskPath } from './task-detail/TaskPath'
-import { projectLine } from './projectLine'
+import { requestDisplayOptions } from './views/DisplayPanel'
 
 export { moveTargets, projectMenuGroups, type MoveTarget } from './menus/projectMenu'
 
@@ -160,18 +161,37 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   // members and the public links open from Share in the project menu, and 44 px controls
   // there would make the bar grow when the membership arrives. A narrow header's own row
   // shows the same text as its lead line, whole or not at all (tablet-header-room).
-  const phoneMeta = projectLine({ percent, members: membership?.members.length, viewer: role === 'viewer', maintenance: inMaintenance(project), isPublic })
+  const projectMeta = <span data-todoist-project-meta>{meta}</span>
+  const projectDescription = !project.description?.trim() && editable ? (
+    <button type="button" className="text-body text-muted hover:text-default" data-project-description onClick={() => requestProjectNote(project.id)}>
+      {t('Add a description')}
+    </button>
+  ) : null
+  const projectBreadcrumb = (
+    <>
+      <button type="button" className="todoist-project-breadcrumb-link" onClick={() => navigate({ view: 'projects' })}>{t('My Projects')}</button>
+      <span aria-hidden="true" className="todoist-project-breadcrumb-separator">/</span>
+    </>
+  )
 
   return (
     <>
-      <PageHeader title={heading} subtitle={phone ? (subtitle ?? phoneMeta) : subtitle} leading={above.length === 0 && mark} meta={phone ? phoneMeta : meta} help="project"
+      <PageHeader title={heading} subtitle={subtitle} leading={above.length === 0 && mark} meta={phone ? undefined : projectMeta} breadcrumb={projectBreadcrumb} help="project" data-todoist-project-header
         barActions={!!phone}
-        actions={phone ? phone.slots : <>
+        actions={phone ? <>
+          <Tooltip label={t('Share project')}>
+            <Button variant="ghost" size="sm" icon="users" aria-label={t('Share project')} onClick={() => menu.share()} data-project-share />
+          </Tooltip>
+          <Tooltip label={t('Display options')}>
+            <Button variant="ghost" size="sm" icon="list" aria-label={t('Display options')} onClick={requestDisplayOptions} data-display-trigger />
+          </Tooltip>
+          {phone.slots}
+        </> : <>
           <Tooltip label={isPublic ? t('{n, plural, one {Public: # active link. Open the public links} other {Public: # active links. Open the public links}}', { n: publicLinks }) : canManageMembers(role) ? t('Share project') : t('Members')} shortcut={keysOf('project.share')}>
-            <Button variant="ghost" size="sm" icon={isPublic ? 'globe' : 'users'} onClick={() => menu.share(isPublic ? 'public' : undefined)} aria-haspopup="dialog" data-project-share
+            <Button variant="ghost" size="sm" icon="users" onClick={() => menu.share(isPublic ? 'public' : undefined)} aria-haspopup="dialog" data-project-share
               data-public-badge={isPublic ? '' : undefined}>
               {/* A public project says so on its Share button (public-links, header-diet). */}
-              {isPublic ? t('Public') : canManageMembers(role) ? t('Share') : t('Members')}
+              {canManageMembers(role) ? t('Share') : t('Members')}
             </Button>
           </Tooltip>
           {actions}{display}
@@ -179,7 +199,7 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
         menu={<ActionMenu label={t('Project menu')} title={project.name} groups={phone ? [...phone.groups, { items: [shareItem] }, ...groups] : [...(menuGroups ?? []), ...groups]}
           trigger={<Icon name="ellipsis" size="md" />} triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-2 py-1.5" width="sm:w-72"
           open={menuOpen} onOpenChange={(v) => { setMenuOpen(v); if (!v) setStartPicker(null) }} startPicker={startPicker} />}>
-        {secondary}
+        {secondary ?? projectDescription}
       </PageHeader>
       {menu.dialogs}
     </>

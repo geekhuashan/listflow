@@ -61,7 +61,7 @@ class SignInActivity : AppCompatActivity() {
             allowContentAccess = false
             setSupportMultipleWindows(false)
             // The same user agent as the app's web view, for walls that tie a session to it.
-            userAgentString = "$userAgentString OpenTodoAndroid/${BuildConfig.VERSION_NAME}"
+            userAgentString = "$userAgentString ListflowAndroid/${BuildConfig.VERSION_NAME}"
         }
         web.webViewClient = Client()
         web.loadUrl("$origin/")

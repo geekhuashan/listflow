@@ -12,7 +12,7 @@ export const PHONE_BAR_FRAME = 'flex min-h-12 items-center gap-1 ps-2 pe-2 pt-[m
 export const PHONE_BAR_LINE = 'border-b border-soft'
 /** The tab bar follows Todoist's phone layout: a full-width bottom surface with a quiet top hairline. */
 export const TAB_BAR_FRAME = 'fixed inset-x-0 bottom-0 z-bar flex border-t border-soft bg-surface/96 px-2 pb-[calc(0.25rem+var(--safe-bottom))] pt-1 backdrop-blur-xl md:hidden'
-/** The tab bar keeps its full width while the add button floats above its centre. */
+/** The tab bar keeps its full width while the add button floats above the trailing edge. */
 export function tabBarFrame(_withAdd: boolean): string {
   return `${TAB_BAR_FRAME} transition-colors duration-(--duration-ui)`
 }

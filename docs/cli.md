@@ -9,7 +9,7 @@ order: 20
 ---
 # Command-line client (`ot`)
 
-`ot` is a small, statically linked client for the OpenTodo REST API. It is built for two audiences: people who live in a terminal (`ot add "Call the plumber" --due tomorrow`, `ot today`) and scripts, cron jobs and editor integrations that want stable JSON output and exit codes instead of hand-written `curl`.
+`ot` is a small, statically linked client for the Listflow REST API. It is built for two audiences: people who live in a terminal (`ot add "Call the plumber" --due tomorrow`, `ot today`) and scripts, cron jobs and editor integrations that want stable JSON output and exit codes instead of hand-written `curl`.
 
 It is an **online** client: it keeps no local copy of your tasks and makes no change when the server cannot be reached. The one exception is [`ot vault`](vault.md), which keeps a folder of Markdown files and its own sync state. Every write goes through the REST API, which records it in the operation log, so changes made with `ot` reach your phone and browser on their next sync and converge under the same per-field last-writer-wins rule as any other edit.
 
@@ -24,8 +24,8 @@ Install `ot` on the machine you type on with your package manager. The package i
 | System | Install |
 | --- | --- |
 | macOS, Linux (Homebrew) | `brew install opentodoapp/tap/opentodo-cli` |
-| Windows (winget) | `winget install OpenTodoApp.OpenTodoCLI` |
-| Windows (Scoop) | `scoop bucket add opentodo https://github.com/OpenTodoApp/scoop-bucket`, then `scoop install opentodo-cli` |
+| Windows (winget) | `winget install ListflowApp.ListflowCLI` |
+| Windows (Scoop) | `scoop bucket add opentodo https://github.com/ListflowApp/scoop-bucket`, then `scoop install opentodo-cli` |
 | Windows (Chocolatey) | `choco install opentodo-cli` |
 | Debian, Ubuntu | the APT repository below, then `sudo apt install opentodo-cli` |
 | Fedora, RHEL, openSUSE | the RPM repository below, then `sudo dnf install opentodo-cli` (or `zypper install`) |
@@ -59,12 +59,12 @@ On openSUSE, `sudo zypper addrepo https://opentodoapp.github.io/packages/opentod
 **From source** (Go 1.27+, no other dependency):
 
 ```bash
-go install github.com/OpenTodoApp/opentodo/cmd/ot@latest   # into $(go env GOPATH)/bin; or @vX.Y.Z for a release
+go install github.com/ListflowApp/opentodo/cmd/ot@latest   # into $(go env GOPATH)/bin; or @vX.Y.Z for a release
 # or, from a checkout:
 make cli                                              # -> bin/ot
 ```
 
-`go install` works from a clean `GOPATH` with the module path as declared (`github.com/OpenTodoApp/opentodo`, the repository name in lower case); an older local Go downloads the required toolchain itself.
+`go install` works from a clean `GOPATH` with the module path as declared (`github.com/ListflowApp/opentodo`, the repository name in lower case); an older local Go downloads the required toolchain itself.
 
 Updating `ot` keeps your configuration file and profiles. `ot` never checks for updates by itself: your package manager does.
 
@@ -403,7 +403,7 @@ steps:
 
 ## Calendar events
 
-The events your calendar views show, and changing those of a [connected calendar](calendar-sync.md#edit-your-calendars-events) with **Edit events in OpenTodo** on:
+The events your calendar views show, and changing those of a [connected calendar](calendar-sync.md#edit-your-calendars-events) with **Edit events in Listflow** on:
 
 ```bash
 ot calendar [--from today] [--to <day>]               # id, date, time, title, calendar, whether it can be changed
@@ -480,7 +480,7 @@ ot issues sync 7f3a --dry-run   # print the request, run nothing
 
 ## Audit log
 
-For the server owner: check that the [audit log](self-hosting/docker.md#checking-the-log-for-tampering) was not changed outside OpenTodo.
+For the server owner: check that the [audit log](self-hosting/docker.md#checking-the-log-for-tampering) was not changed outside Listflow.
 
 ```bash
 ot audit verify          # Audit chain intact: 1203 events checked, newest 8512.  Head: 8512 9f2c…
@@ -506,9 +506,9 @@ ot export --out opentodo-$(date +%F).json
 
 ## Import
 
-`ot import <file>` sends a file to the server's importer, the same one as **Settings → Data → Import data**: an OpenTodo export, a CSV file or another app's export (the [formats](import.md#formats)). It starts the job, waits until it has finished and prints what was created, skipped and failed; `--json` prints the job ([schema](#machine-readable-help-ot-schema) `import_job`). With `--dry-run` it only asks for the preview, which writes nothing, and prints its totals and notes (in `--json`, under `preview` in the dry-run document).
+`ot import <file>` sends a file to the server's importer, the same one as **Settings → Data → Import data**: an Listflow export, a CSV file or another app's export (the [formats](import.md#formats)). It starts the job, waits until it has finished and prints what was created, skipped and failed; `--json` prints the job ([schema](#machine-readable-help-ot-schema) `import_job`). With `--dry-run` it only asks for the preview, which writes nothing, and prints its totals and notes (in `--json`, under `preview` in the dry-run document).
 
-`--workspace` (or `OPENTODO_WORKSPACE`, or the profile's workspace) chooses the [workspace](import.md#workspace) the import goes into. Without one, the server's default applies: the default workspace, or an OpenTodo export's own workspaces.
+`--workspace` (or `OPENTODO_WORKSPACE`, or the profile's workspace) chooses the [workspace](import.md#workspace) the import goes into. Without one, the server's default applies: the default workspace, or an Listflow export's own workspaces.
 
 ```bash
 ot import todoist-backup.zip --workspace Work --dry-run   # what would happen
@@ -517,7 +517,7 @@ ot import tasks.csv --duplicates import --time-zone Europe/Rome
 ot import opentodo-export.json --existing overwrite       # restore, keeping the export's workspaces
 ```
 
-`--format` forces a format id instead of detection (`ot import --help` lists them; for example `notion-csv` for a single Notion CSV, which is never detected), `--existing skip|overwrite` applies to an OpenTodo export, `--duplicates skip|import` to possible duplicates, and `--time-zone` (default: this machine's zone) to date-times written with a zone. Imports need a `full` or `admin` token: `read` and `agent` tokens and read-only mode exit 5 before the file is sent. A failed job exits 1 with `import_failed`; undo an import in the app under **Past imports**.
+`--format` forces a format id instead of detection (`ot import --help` lists them; for example `notion-csv` for a single Notion CSV, which is never detected), `--existing skip|overwrite` applies to an Listflow export, `--duplicates skip|import` to possible duplicates, and `--time-zone` (default: this machine's zone) to date-times written with a zone. Imports need a `full` or `admin` token: `read` and `agent` tokens and read-only mode exit 5 before the file is sent. A failed job exits 1 with `import_failed`; undo an import in the app under **Past imports**.
 
 ## MCP bridge and encryption
 

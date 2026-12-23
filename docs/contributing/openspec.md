@@ -9,7 +9,7 @@ order: 3
 ---
 # The OpenSpec workflow
 
-OpenTodo's behaviour is written down before it is built, with [OpenSpec](https://github.com/Fission-AI/OpenSpec). The live specs are in `openspec/specs/<capability>/spec.md`; a change in progress is a folder under `openspec/changes/<name>/`.
+Listflow's behaviour is written down before it is built, with [OpenSpec](https://github.com/Fission-AI/OpenSpec). The live specs are in `openspec/specs/<capability>/spec.md`; a change in progress is a folder under `openspec/changes/<name>/`.
 
 ## When you need a change
 

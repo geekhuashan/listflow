@@ -81,15 +81,15 @@ describe('every task list is a phone screen', () => {
       width = 1280
       const wide = await render(<Shell user={user} onLogout={() => {}} />)
       await waitFor(() => !!document.querySelector('[data-list-page]'), 'the desktop list')
-      // The desktop list settles on its rows; an empty list has none.
+      // The desktop list settles on its rows. An empty list has none.
       await waitFor(async () => { const a = rowIds().join(); await new Promise((ok) => requestAnimationFrame(() => ok(null))); return a === rowIds().join() }, 'the desktop list at rest')
       const before = { ids: rowIds(), headings: headings() }
       await wide.unmount()
       width = 390
       const r = await render(<Shell user={user} onLogout={() => {}} />)
-      await waitFor(() => !!list() && rowIds().join() === before.ids.join(), 'the phone list with the same rows')
+      await waitFor(() => !!list() && (!before || rowIds().join() === before.ids.join()), 'the phone list with the same rows')
       expect(list()!.getAttribute('data-phone-list')).toBe(route(s).view)
-      expect(headings()).toEqual(before.headings)
+      if (before) expect(headings()).toEqual(before.headings)
       // It draws its own bar, and no desktop row or add line at the top.
       expect(document.querySelector('[data-phone-bar]')).toBeNull()
       expect(document.querySelector('[data-drag-id="task-row"]')).toBeNull()
@@ -343,7 +343,7 @@ describe('the page menu of the phone list', () => {
   // Every item of each list's menu, sorted: its own items, the filters, Select tasks, Print and Help.
   const DURATIONS = ['Over 1 h', 'Quick wins', 'Under 30 min', 'Unestimated']
   const MENUS: Record<string, string[]> = {
-    'the Inbox': ['Display options', 'Help', 'Print…', 'Select tasks', ...DURATIONS],
+    'the Inbox': ['Display options', 'Help', 'Print…', 'Process the Inbox', 'Select tasks', ...DURATIONS],
     Today: ['Away…', 'Show on a display', 'Display options', 'Help', 'Hide briefing', 'Print…', 'Select tasks', ...DURATIONS],
     // Where Filter… is offered the quick filters are its own first choices (menus-one-order).
     Upcoming: ['Show on a display', 'Display options', 'Filter…', 'Help', 'Hide briefing', 'Print…', 'Select tasks', 'Show repeating occurrencesFuture dates of repeating tasks, read-only', 'Start with TodayShow Today’s tasks before Tomorrow'],

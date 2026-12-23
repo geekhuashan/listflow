@@ -11,11 +11,12 @@ import { t } from '../lib/i18n'
 import { useLoaded } from '../lib/useLoaded'
 import { Badge, Button, CopyButton, LinkButton, Notice, SettingRow } from '../ui'
 import { navigate } from './router'
+import { DOCS_URL } from '../lib/website'
 
-export const SECURITY_URL = 'https://open-todo.app/security#app-signing'
+export const SECURITY_URL = `${DOCS_URL}/security#app-signing`
 // The published fingerprints, to compare with the one shown here (#1778): the docs'
 // key table, until the website's /security/verify page ships (signed-web-app 5.5).
-export const VERIFY_URL = 'https://open-todo.app/docs/security/signed-app#the-keys'
+export const VERIFY_URL = `${DOCS_URL}/security/signed-app#the-keys`
 
 /** The trust record and whether its key is an official one; undefined while loading. */
 function useTrust(): { record: TrustRecord | null | undefined; official: boolean } {

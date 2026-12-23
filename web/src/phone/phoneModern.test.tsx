@@ -6,7 +6,7 @@ import { addDaysISO, setDateTime } from '../lib/dates'
 import type { Task } from '../lib/types'
 import { click, render } from '../ui/test-utils'
 import { glanceOf, TodayGlance } from './components/TodayGlance'
-import { WeekStrip } from './components/WeekStrip'
+import { WeekStrip } from '../ui/WeekStrip'
 
 const opened: string[] = []
 vi.mock('./transition', () => ({ openTaskFromList: (id: string) => opened.push(id) }))

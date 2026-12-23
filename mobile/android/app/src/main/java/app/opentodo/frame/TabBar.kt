@@ -66,8 +66,9 @@ class FrameUi {
     var today by mutableLongStateOf(0L)
     /** The tab whose list is open, if any. */
     var current by mutableStateOf<ShellTab?>(null)
-    /** The bar ends with Projects (calm-mobile D2): false only for a web app whose `chrome` does not say so. */
+    /** The current mobile bar follows Todoist's default phone destinations. Search lives inside Browse. */
     var projects by mutableStateOf(true)
+    var search by mutableStateOf(true)
 
     companion object {
         val DEFAULT_TABS = listOf(ShellTab.INBOX, ShellTab.TODAY, ShellTab.UPCOMING)
@@ -87,13 +88,12 @@ class FrameUi {
         fun countOf(tab: ShellTab, current: ShellTab?, inbox: Long, today: Long): Long =
             if (tab == current) 0L else when (tab) { ShellTab.INBOX -> inbox; ShellTab.TODAY -> today; else -> 0L }
 
-        /**
-         * The bar's destinations: the person's order of the lists, then Projects (calm-mobile D2);
-         * on a web app from before it, Search in its place, as that web app has no Search of its own.
-         */
-        fun order(tabs: List<ShellTab>?, projects: Boolean = true): List<ShellTab> =
-            (tabs?.filter { it != ShellTab.SEARCH && it != ShellTab.PROJECTS }?.distinct()?.takeIf { it.isNotEmpty() } ?: DEFAULT_TABS) +
+        /** The current Listflow bar is fixed to Inbox, Today, Upcoming and Browse. */
+        fun order(tabs: List<ShellTab>?, projects: Boolean = true, search: Boolean = true): List<ShellTab> {
+            if (projects && search) return listOf(ShellTab.INBOX, ShellTab.TODAY, ShellTab.UPCOMING, ShellTab.PROJECTS)
+            return (tabs?.filter { it != ShellTab.SEARCH && it != ShellTab.PROJECTS }?.distinct()?.takeIf { it.isNotEmpty() } ?: DEFAULT_TABS) +
                 (if (projects) ShellTab.PROJECTS else ShellTab.SEARCH)
+        }
     }
 }
 
@@ -120,7 +120,7 @@ fun FrameTabBar(
     val kit = Kit.current
     val minimised = ui.minimised && !reduceMotion
     val barName = stringResource(R.string.frame_tabs)
-    val tabs = FrameUi.order(ui.tabs, ui.projects)
+    val tabs = FrameUi.order(ui.tabs, ui.projects, ui.search)
     Box(modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.BottomCenter) {
         Row(
             Modifier.fillMaxWidth()

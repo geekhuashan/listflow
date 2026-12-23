@@ -1,6 +1,6 @@
 ---
 title: Offline and sync
-summary: How OpenTodo keeps working without a connection, what the sync status means, and what happens when two devices change the same task.
+summary: How Listflow keeps working without a connection, what the sync status means, and what happens when two devices change the same task.
 audience: user
 section: Guides
 specs: [offline-first-sync]
@@ -12,7 +12,7 @@ card: sync-status
 
 <picture><source srcset="images/sync-status-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/sync-status-light.webp" alt="The end of the sidebar reading Offline with the changes waiting, beside an hourglass."></picture>
 
-OpenTodo keeps a full copy of your tasks on each device. Everything you do happens on that copy first, so the app is fast and works the same with or without a connection. Your server keeps every device up to date and holds the backup.
+Listflow keeps a full copy of your tasks on each device. Everything you do happens on that copy first, so the app is fast and works the same with or without a connection. Your server keeps every device up to date and holds the backup.
 
 ## Working offline
 
@@ -40,11 +40,11 @@ Open the status and choose **Retry** to sync now. **Copy** copies a diagnostic r
 
 ## Several devices
 
-Use OpenTodo on as many devices as you like. A task added on your phone appears on your laptop within seconds when both are online. A device that was off catches up the next time it opens.
+Use Listflow on as many devices as you like. A task added on your phone appears on your laptop within seconds when both are online. A device that was off catches up the next time it opens.
 
 ## When two devices change the same task
 
-You don't need to resolve conflicts. OpenTodo tracks each field of a task separately: title, date, priority and so on.
+You don't need to resolve conflicts. Listflow tracks each field of a task separately: title, date, priority and so on.
 
 - If your phone changes the **date** and your laptop changes the **priority**, both changes are kept.
 - If both change the **same** field, the change made last wins on every device.

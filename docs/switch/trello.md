@@ -1,6 +1,6 @@
 ---
 title: Switch from Trello
-summary: Move a Trello board to OpenTodo as a project that opens as a board, with its lists, cards, labels, checklists, dates, comments and custom fields.
+summary: Move a Trello board to Listflow as a project that opens as a board, with its lists, cards, labels, checklists, dates, comments and custom fields.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -17,7 +17,7 @@ Each board becomes a project that opens as a board, with the same lists as colum
 2. Choose **Print, export and share → Export as JSON**. Your browser saves or shows the file; save it as `board.json`.
 3. Repeat for each board. You can put several board files in one ZIP and import them together.
 
-## Import into OpenTodo
+## Import into Listflow
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose the JSON file (or the ZIP). The preview shows **Trello board (JSON)**.

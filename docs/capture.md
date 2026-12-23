@@ -9,11 +9,11 @@ order: 50
 ---
 # Capturing pages
 
-Many tasks start as "deal with this page later". OpenTodo can receive a page from three places, and all of them open the same **capture screen** at `/share` on your own server:
+Many tasks start as "deal with this page later". Listflow can receive a page from three places, and all of them open the same **capture screen** at `/share` on your own server:
 
 | From | How | Works offline |
 | --- | --- | --- |
-| Phone or desktop share sheet | Install the app, then choose **OpenTodo** in the share menu | Yes, once the app has been opened online |
+| Phone or desktop share sheet | Install the app, then choose **Listflow** in the share menu | Yes, once the app has been opened online |
 | Any desktop browser | The bookmarklet from **Settings → Capture → Bookmarklet and extension** | The popup opens from the app's offline cache once the app has been loaded in that browser |
 | Chromium and Firefox | The browser extension in [`extension/`](../extension/) | Same as the bookmarklet in Capture screen mode |
 
@@ -36,17 +36,17 @@ A task saved from a shared link also remembers that link as its **origin**. The 
 
 To forget the origin, remove the **Origin** chip in the task panel; the description keeps the link. The [command palette](search.md) also finds a task by its issue id (`eng-123`) or the shared page title. Tasks [from email](email.md) carry an **Email** origin without a link, and [imported](import.md) tasks carry their source (`origin: todoist`), which reads **Imported from Todoist** in the task panel. A message saved from Gmail or Outlook on the web with the extension's Quick save reads **Gmail** or **Outlook**, opens the message, has the subject as its tooltip, and is listed by `origin: gmail` or `origin: outlook`.
 
-A task can also come from a note in [Obsidian](https://obsidian.md) (sent with the [OpenTodo plugin for Obsidian](obsidian.md), or written by an [AI agent](mcp.md) or the [API](api.md#task-fields)). Its chip shows a note icon and the note's name, its tooltip reads **Open in Obsidian:** followed by the vault and the note's path, and `origin: obsidian` lists these tasks in a filter. Activating the chip opens the note in Obsidian: the browser first asks whether to open the app, and nothing happens when Obsidian is not installed. Only a link that opens a note is followed; any other Obsidian link (a new note, a search, a plugin's own command) is never opened. The Android and iPhone apps hand the link to Obsidian the same way; an older version of the app shows the chip with **Copy link** in its menu instead, and there the task panel's **Origin** copies the link.
+A task can also come from a note in [Obsidian](https://obsidian.md) (sent with the [Listflow plugin for Obsidian](obsidian.md), or written by an [AI agent](mcp.md) or the [API](api.md#task-fields)). Its chip shows a note icon and the note's name, its tooltip reads **Open in Obsidian:** followed by the vault and the note's path, and `origin: obsidian` lists these tasks in a filter. Activating the chip opens the note in Obsidian: the browser first asks whether to open the app, and nothing happens when Obsidian is not installed. Only a link that opens a note is followed; any other Obsidian link (a new note, a search, a plugin's own command) is never opened. The Android and iPhone apps hand the link to Obsidian the same way; an older version of the app shows the chip with **Copy link** in its menu instead, and there the task panel's **Origin** copies the link.
 
 A task made from one of your own notes with [Make task](notes-to-tasks.md#making-a-task-from-a-note) shows a note icon and the note's title; activating the chip opens the note, and `origin: note` lists these tasks.
 
 ## Share sheet (installed app)
 
-The web app manifest declares a [Web Share Target](https://developer.mozilla.org/docs/Web/Manifest/share_target) (`POST /share` with `title`, `text`, `url` and `files`), so the app is offered for links, text, images and documents. The browser adds OpenTodo to the share menu once the app is **installed**:
+The web app manifest declares a [Web Share Target](https://developer.mozilla.org/docs/Web/Manifest/share_target) (`POST /share` with `title`, `text`, `url` and `files`), so the app is offered for links, text, images and documents. The browser adds Listflow to the share menu once the app is **installed**:
 
 | Platform | Install | Share |
 | --- | --- | --- |
-| Android, Chrome / Edge / Samsung Internet | Menu → **Install app** (or **Add to Home screen**) | Share from any app → **OpenTodo** |
+| Android, Chrome / Edge / Samsung Internet | Menu → **Install app** (or **Add to Home screen**) | Share from any app → **Listflow** |
 | Android, other browsers (Vivaldi, Brave …) or a device without Google Play services (GrapheneOS, /e/OS, LineageOS) | Usually only a home-screen shortcut, which Android cannot list in the share menu | See [below](#opentodo-is-missing-from-the-share-menu-on-android) |
 | Windows, ChromeOS, Chrome / Edge | Install icon in the address bar | Share from apps that use the system share dialog |
 | macOS, Chrome / Edge | Install icon in the address bar | Support for receiving shares varies by version; use the bookmarklet or extension |
@@ -57,11 +57,11 @@ The web app manifest declares a [Web Share Target](https://developer.mozilla.org
 
 The [Android app](android-app.md) is in the share menu as soon as it is installed, also on phones without Google Play services. Links and text open the capture screen as above; photos and files (up to ten, 20 MB each, 25 MB together) are handed to it the way the browser extension hands over a screenshot, and stay on the phone until you save. A share that arrives before you have entered a server waits until you have. The [iOS app](ios-app.md), built from source, is in the share sheet the same way and hands text, links and up to ten files to the capture screen.
 
-### OpenTodo is missing from the share menu on Android
+### Listflow is missing from the share menu on Android
 
-Android lists a web app in the share menu only when it was installed as a real app (a *WebAPK*), not as a home-screen shortcut. Chrome creates that app through Google Play services, Samsung Internet through its own service. Other browsers such as Vivaldi or Brave, and any browser on a device without Google Play services (GrapheneOS without sandboxed Google Play, /e/OS, LineageOS), add a shortcut instead. OpenTodo then opens normally from the home screen but cannot receive shares. Nothing on your server can change this.
+Android lists a web app in the share menu only when it was installed as a real app (a *WebAPK*), not as a home-screen shortcut. Chrome creates that app through Google Play services, Samsung Internet through its own service. Other browsers such as Vivaldi or Brave, and any browser on a device without Google Play services (GrapheneOS without sandboxed Google Play, /e/OS, LineageOS), add a shortcut instead. Listflow then opens normally from the home screen but cannot receive shares. Nothing on your server can change this.
 
-To check: open Android **Settings → Apps**. If **OpenTodo** is listed there, it is installed as an app; if not, it is a shortcut.
+To check: open Android **Settings → Apps**. If **Listflow** is listed there, it is installed as an app; if not, it is a shortcut.
 
 What works instead:
 
@@ -79,7 +79,7 @@ The service worker only takes a share from the system share sheet or from the ap
 
 ## Bookmarklet
 
-**Settings → Capture → Bookmarklet and extension** shows an **Add to OpenTodo** button generated for your server's address. Drag it to the bookmarks bar (or use **Copy bookmarklet** and paste the code as the address of a new bookmark). Clicking it on any page opens a small popup with the capture screen, prefilled with the page's address, title and the text you selected.
+**Settings → Capture → Bookmarklet and extension** shows an **Add to Listflow** button generated for your server's address. Drag it to the bookmarks bar (or use **Copy bookmarklet** and paste the code as the address of a new bookmark). Clicking it on any page opens a small popup with the capture screen, prefilled with the page's address, title and the text you selected.
 
 The bookmarklet contains no password or token. It only opens your server's `/share` page in a popup, where your normal sign-in applies. Its source, with your server's address in place of `https://todo.example.com`:
 
@@ -89,7 +89,7 @@ javascript:(function () {
   var s = String(window.getSelection ? getSelection() : '').slice(0, 16384)
   var u = "https://todo.example.com/share" + '?url=' + e(location.href) + '&title=' + e(document.title) + (s ? '&text=' + e(s) : '')
   if (!window.open(u, 'opentodo-capture', 'popup,width=480,height=640'))
-    alert('Allow pop-ups for this site to capture it to OpenTodo.')
+    alert('Allow pop-ups for this site to capture it to Listflow.')
 })()
 ```
 
@@ -99,7 +99,7 @@ If nothing happens, the browser blocked the popup: allow pop-ups for the site yo
 
 [`extension/`](../extension/) holds a small Manifest V3 extension for Chromium-based browsers (Chrome, Edge, Brave, Vivaldi) and Firefox 128 or later. The toolbar button and **Alt+Shift+O** (change it at `chrome://extensions/shortcuts` or in Firefox's **Manage Extension Shortcuts**) open a popup: one line with the page's title, the text you selected, a project and a label picker, the page as the task's origin (remove it with its cross), and **Save**. **Enter** saves, **Esc** closes without keeping anything.
 
-Right-click to start from something else with **Add to OpenTodo**: on a link, the link's text is the line and its address the origin; on an image, the file name is the line and the image's address starts the description (the extension never downloads the image). On a message open in Gmail or Outlook on the web, the subject is the line and **From:** with the sender starts the description; the message body is never read.
+Right-click to start from something else with **Add to Listflow**: on a link, the link's text is the line and its address the origin; on an image, the file name is the line and the image's address starts the description (the extension never downloads the image). On a message open in Gmail or Outlook on the web, the subject is the line and **From:** with the sender starts the description; the message body is never read.
 
 **Two modes**, chosen in the extension's options:
 
@@ -117,9 +117,9 @@ To load it without a store, download `opentodo-browser-extension-chrome.zip` or 
 
 **First use**: if no server is set, the extension opens its options page and asks for your server's address (for example `https://todo.example.com`); the capture you started continues once it is saved.
 
-**Clip to note**: select text, right-click and choose **Clip to note in OpenTodo** (it is on the page's menu too). The capture screen opens on **Note** with the selection as a quote and a link to the page; clip more from the same page and each quote joins that note.
+**Clip to note**: select text, right-click and choose **Clip to note in Listflow** (it is on the page's menu too). The capture screen opens on **Note** with the selection as a quote and a link to the page; clip more from the same page and each quote joins that note.
 
-**Screenshot**: right-click a page and choose **Add screenshot to OpenTodo**. The visible part of the tab is handed to the capture screen as a PNG under **Files**; nothing is saved until you press Save. This needs access to your server's address, which the options page asks for.
+**Screenshot**: right-click a page and choose **Add screenshot to Listflow**. The visible part of the tab is handed to the capture screen as a PNG under **Files**; nothing is saved until you press Save. This needs access to your server's address, which the options page asks for.
 
 **Privacy**: the extension talks only to the server address you enter. It stores that address and the mode in the browser's extension sync storage, and the token, in Quick save mode, on this device only (browsers never synchronise it); a token travels only over `https` (or to `localhost`). It has no content scripts and opens no connections while idle. Permissions: `activeTab` (the clicked tab's address, title and selection), `contextMenus`, `scripting` (read the selection or a mail's sender, hand a screenshot over), `storage`, and, optional, access to your server's address only.
 

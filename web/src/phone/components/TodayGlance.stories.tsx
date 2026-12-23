@@ -4,7 +4,7 @@ import type { Task } from '../../lib/types'
 import { PhoneFrame } from '../stories/frame'
 import { noop } from '../stories/sample'
 import { TodayGlance } from './TodayGlance'
-import { WeekStrip } from './WeekStrip'
+import { WeekStrip } from '../../ui/WeekStrip'
 
 // Today at a glance and Upcoming's week (phone-modern-look D2), at a fixed day and time.
 const meta: Meta = { title: 'Phone/Components/Glance' }

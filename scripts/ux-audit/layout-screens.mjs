@@ -122,7 +122,16 @@ export function screens(ids, base) {
     { name: 'labels', path: '/labels', ready: heading('Labels'), overlays: ['label-menu', 'label-appearance', 'label-merge-picker', 'confirm-dialog', 'new-label'] },
     { name: 'views', path: '/views', ready: heading('Views'), overlays: ['view-menu', 'rename-view', 'new-dashboard'] },
     // All projects (sidebar-favourites D6): the tree, the find field, and the archived projects opened from Settings → Data.
-    { name: 'projects', path: '/projects', ready: heading('Projects') },
+    // The desktop route keeps the Projects heading. On a phone the same route is
+    // the Todoist-style Browse destination hub, whose page title is Browse.
+    { name: 'projects', path: '/projects', ready: async (p) => {
+      // The phone and desktop routes render different project surfaces. Choose the
+      // ready locator from the viewport before waiting so a not-yet-mounted phone
+      // marker cannot race with the desktop heading.
+      const phone = await p.evaluate(() => window.innerWidth < 768)
+      await p.locator(phone ? '[data-phone-projects]' : '[data-testid="projects-page"]').waitFor({ state: 'visible' })
+      await p.getByRole('heading', { name: phone ? 'Browse' : 'Projects', exact: true }).waitFor({ state: 'visible' })
+    } },
     // Routines (routines-editor) and the editor page (routines-editor-page): one column on a phone with the actions in a bar at the bottom.
     { name: 'routines', path: '/routines', ready: heading('Routines') },
     // A word's list opens next to it, never a centred modal (routines-dynamic-data D13).
@@ -304,7 +313,7 @@ export const OVERLAYS = {
   async notifications(p) {
     // The bell lives in the sidebar footer (app-shell "No desktop top bar"): a drawer below 768 px and on a touch tablet.
     await openSidebar(p)
-    const trigger = p.locator('[data-notifications]')
+    const trigger = p.locator('[data-notifications]').filter({ visible: true }).first()
     await trigger.click()
     return { overlay: p.getByRole('dialog', { name: 'Notifications' }), trigger, kind: 'popover' }
   },
@@ -328,7 +337,7 @@ export const OVERLAYS = {
   async help(p) {
     await openSidebar(p)
     // Keyboard shortcuts is in the account menu at the bottom of the sidebar (quiet-sidebar D5).
-    const trigger = p.locator('[data-account-menu]')
+    const trigger = p.locator('[data-account-menu]').filter({ visible: true }).first()
     const reopen = async () => { await trigger.click(); await p.getByRole('menuitem', { name: 'Keyboard shortcuts' }).click() }
     await reopen()
     return { overlay: p.getByRole('dialog', { name: 'Keyboard shortcuts' }), trigger, kind: 'dialog', reopen }
@@ -762,7 +771,7 @@ export const OVERLAYS = {
   // a proposal to review after a scripted answer.
   async assistant(p) {
     await openSidebar(p)
-    const trigger = p.locator('[data-assistant-launcher]')
+    const trigger = p.locator('[data-assistant-launcher]').filter({ visible: true }).first()
     await trigger.click()
     return { overlay: p.locator('[data-assistant-panel]'), trigger, kind: 'dialog' }
   },

@@ -1,6 +1,6 @@
 ---
 title: Installing the app
-summary: Put OpenTodo on your home screen or desktop so it opens in its own window and works offline, on iPhone, Android, Windows, macOS and Linux.
+summary: Put Listflow on your home screen or desktop so it opens in its own window and works offline, on iPhone, Android, Windows, macOS and Linux.
 audience: user
 section: Get started
 specs: [web-app]
@@ -10,35 +10,35 @@ card: mobile-today
 ---
 # Installing the app
 
-<picture><source srcset="images/mobile-today-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mobile-today-light.webp" alt="OpenTodo on a phone, showing the Today list full screen."></picture>
+<picture><source srcset="images/mobile-today-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mobile-today-light.webp" alt="Listflow on a phone, showing the Today list full screen."></picture>
 
-OpenTodo is a web app you can install. Once installed it has its own icon, opens in its own window without browser bars, starts without a connection, and on most platforms can show reminders while it's closed. There is no app store involved: you install it from your server's address, and updates arrive by themselves.
+Listflow is a web app you can install. Once installed it has its own icon, opens in its own window without browser bars, starts without a connection, and on most platforms can show reminders while it's closed. There is no app store involved: you install it from your server's address, and updates arrive by themselves.
 
 On a phone the bottom bar switches between Today, Inbox, Upcoming, Search and More (the sidebar; on a top-level page, swipe from the left edge), **+** adds a task from anywhere, a task opens as a full-screen page you leave with Back, an edge swipe (it follows your finger) or a swipe down on its header, a board shows one column at a time (swipe sideways or tap a dot), and Week is a day-by-day list.
 
-Before you start, open your OpenTodo address in the browser and sign in once. Installing needs a secure address (one starting with `https://`); if your browser offers no install option at all, ask whoever runs your server to set that up.
+Before you start, open your Listflow address in the browser and sign in once. Installing needs a secure address (one starting with `https://`); if your browser offers no install option at all, ask whoever runs your server to set that up.
 
 ## iPhone and iPad
 
-In **Safari**, tap **Share**, then **Add to Home Screen** and **Add**. Open OpenTodo from the home screen from now on: on iOS 16.4 and later, push notifications for reminders work only in the installed app. The steps are in [Install on your phone](install-phone.md#iphone-and-ipad).
+In **Safari**, tap **Share**, then **Add to Home Screen** and **Add**. Open Listflow from the home screen from now on: on iOS 16.4 and later, push notifications for reminders work only in the installed app. The steps are in [Install on your phone](install-phone.md#iphone-and-ipad).
 
 ## Android
 
-In **Chrome** (Edge and Samsung Internet work the same way), open the browser menu and tap **Install app** or **Add to Home screen**. Afterwards OpenTodo also appears in Android's share menu. The steps are in [Install on your phone](install-phone.md#android).
+In **Chrome** (Edge and Samsung Internet work the same way), open the browser menu and tap **Install app** or **Add to Home screen**. Afterwards Listflow also appears in Android's share menu. The steps are in [Install on your phone](install-phone.md#android).
 
 ## Windows, macOS, Linux and ChromeOS
 
 In **Chrome** or **Edge**:
 
-1. Open your OpenTodo address.
-2. Click the install icon at the right end of the address bar (a small screen with a down arrow), or open the browser menu and choose **Install OpenTodo** (in Edge: **Apps → Install this site as an app**).
+1. Open your Listflow address.
+2. Click the install icon at the right end of the address bar (a small screen with a down arrow), or open the browser menu and choose **Install Listflow** (in Edge: **Apps → Install this site as an app**).
 3. Confirm with **Install**.
 
-OpenTodo opens in its own window and gets an entry in your Start menu, Dock or app launcher. **Back** and **Forward** sit at the top of its sidebar.
+Listflow opens in its own window and gets an entry in your Start menu, Dock or app launcher. **Back** and **Forward** sit at the top of its sidebar.
 
 In **Safari on macOS** (Sonoma or later), choose **File → Add to Dock**.
 
-Firefox on the desktop doesn't install web apps. You can still use OpenTodo in a Firefox tab with everything working, including offline use once the page has loaded.
+Firefox on the desktop doesn't install web apps. You can still use Listflow in a Firefox tab with everything working, including offline use once the page has loaded.
 
 ## On a tablet or an e-ink display
 

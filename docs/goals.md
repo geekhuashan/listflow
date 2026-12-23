@@ -10,7 +10,7 @@ order: 52
 
 # Goals
 
-A goal is a dated target ("Run a half marathon by June", "Keep sleep above 7 hours") whose progress updates automatically from the habits, projects and labels you already track in OpenTodo, plus an optional hand-logged metric for quantities no task can measure.
+A goal is a dated target ("Run a half marathon by June", "Keep sleep above 7 hours") whose progress updates automatically from the habits, projects and labels you already track in Listflow, plus an optional hand-logged metric for quantities no task can measure.
 
 ## Turn Goals on or off
 

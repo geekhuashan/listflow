@@ -9,7 +9,7 @@ order: 60
 ---
 # Import formats
 
-OpenTodo imports tasks, projects, sections, recurrence rules and reminders from files: its own JSON export (for moving between instances or recovering), CSV from a spreadsheet or a script, the JSON exports of other task managers, and iCalendar (`.ics`) files of tasks such as a Nextcloud Tasks export. Open **Settings → Data → Import data** in the web app (or press `g` then `Shift+I`), run [`ot import`](cli.md#import), or drive the same endpoints from a script; see [API](#api) below.
+Listflow imports tasks, projects, sections, recurrence rules and reminders from files: its own JSON export (for moving between instances or recovering), CSV from a spreadsheet or a script, the JSON exports of other task managers, and iCalendar (`.ics`) files of tasks such as a Nextcloud Tasks export. Open **Settings → Data → Import data** in the web app (or press `g` then `Shift+I`), run [`ot import`](cli.md#import), or drive the same endpoints from a script; see [API](#api) below.
 
 Every import works in two steps:
 
@@ -76,7 +76,7 @@ When an id already exists in the account the row is skipped (`exists`), unless t
 
 ### Todoist (`todoist-csv`, `todoist-backup`)
 
-**Without a backup:** Todoist's backups need Premium, but every account can create an API token. Choose **Switch from: Todoist**, then **Or import with a Todoist API token**: in Todoist open Settings → Integrations → Developer, copy the token, paste it and choose **Fetch from Todoist**. OpenTodo asks Todoist once for your projects, sections, labels, tasks and their comments (`POST /api/v1/import/todoist`) and previews the answer like a file (`json-items`), with the same options and Undo. The token is used for that one request and never stored. Comments join the end of their task's notes; completed tasks are not part of Todoist's answer and are not imported this way.
+**Without a backup:** Todoist's backups need Premium, but every account can create an API token. Choose **Switch from: Todoist**, then **Or import with a Todoist API token**: in Todoist open Settings → Integrations → Developer, copy the token, paste it and choose **Fetch from Todoist**. Listflow asks Todoist once for your projects, sections, labels, tasks and their comments (`POST /api/v1/import/todoist`) and previews the answer like a file (`json-items`), with the same options and Undo. The token is used for that one request and never stored. Comments join the end of their task's notes; completed tasks are not part of Todoist's answer and are not imported this way.
 
 Todoist exports one project as CSV from the project's menu, and keeps backups of every project as a ZIP in its settings (Backups). The backup is the better choice: its file names carry the project names (`Work [2203306141].csv`), so projects keep their names. A single CSV does not name its project, so its tasks go to the target project.
 
@@ -128,7 +128,7 @@ TickTick exports habits separately, as an Excel workbook with one sheet per habi
 | --- | --- |
 | `Habit Name` | the habit's name; a habit already imported from TickTick is skipped |
 | `Quote` | the description |
-| `Frequency` `every day`, or a rule OpenTodo can express | the habit's schedule |
+| `Frequency` `every day`, or a rule Listflow can express | the habit's schedule |
 | `Frequency` with a number of days per week or month | a target, for example 3 a week |
 | another `Frequency` | every day, with a warning |
 | `Goal` above 1 a day, for example `8 Glass/day` | an amount habit (8 glass); `Count` is no unit |
@@ -620,7 +620,7 @@ With `skip_rows`, bad rows are reported and everything else is imported; a bad r
 
 `workspace` puts the import into one of your [workspaces](workspaces.md): every project, label and saved view it creates, and every task it creates without a project, goes there (tasks in a project follow their project). An existing project or label is reused by name only when it is in that workspace, and a task without a project is a possible duplicate only of an open task in that workspace's Inbox. The Import screen offers the choice when you have more than one workspace, and starts with the workspace you have open; `ot import --workspace Work` does the same from the terminal.
 
-For an OpenTodo export the default is **As in the export**: the export's workspaces are matched to yours by id, then by name; one that matches nothing is created when it was the exporter's own and you have room under the workspace limit, and otherwise its items go to your default workspace with a note. Members and groups are never imported. Choose a workspace instead to put everything into it; then no workspace is created and the preview says "Everything goes into Work".
+For an Listflow export the default is **As in the export**: the export's workspaces are matched to yours by id, then by name; one that matches nothing is created when it was the exporter's own and you have room under the workspace limit, and otherwise its items go to your default workspace with a note. Members and groups are never imported. Choose a workspace instead to put everything into it; then no workspace is created and the preview says "Everything goes into Work".
 
 An id that is not one of your workspaces (it does not exist, or you are not a member) answers `400 invalid_input` with the same message either way, and a `targetProject` outside the chosen workspace is refused the same way. Any member of a workspace can import into it. Undo removes the job's items wherever they are.
 

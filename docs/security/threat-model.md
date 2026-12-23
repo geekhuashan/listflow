@@ -1,6 +1,6 @@
 ---
 title: Threat model
-summary: What an OpenTodo server protects, from whom, by which mechanism and which test, and what it does not defend against.
+summary: What an Listflow server protects, from whom, by which mechanism and which test, and what it does not defend against.
 audience: developer
 section: Internals
 specs: []
@@ -9,7 +9,7 @@ order: 40
 ---
 # Threat model
 
-This page says what an OpenTodo server protects, against whom, and how we know. Each attacker profile lists:
+This page says what an Listflow server protects, against whom, and how we know. Each attacker profile lists:
 
 - **Defended:** what the attacker cannot do.
 - **Mechanism:** the code that stops them.
@@ -18,7 +18,7 @@ This page says what an OpenTodo server protects, against whom, and how we know. 
 
 Where a control has no automated test, the page says so, and the gap is a follow-up task of the OpenSpec change `external-security-review`.
 
-Reviewed by the project's single maintainer; an independent review is sought ([#588](https://github.com/OpenTodoApp/OpenTodo/issues/588)).
+Reviewed by the project's single maintainer; an independent review is sought ([#588](https://github.com/geekhuashan/listflow/issues/588)).
 
 The model describes the code on `main` at the time of writing. An external review works from a pinned commit (see [Independent review scope](review-scope.md)), and the model at that commit is the one that counts. [How we verify security](how-we-verify.md) describes the methods behind the tests named here. [Security limits](limits.md) lists in one place what is not protected. [SECURITY.md](../../SECURITY.md) is the user-facing summary and the disclosure policy.
 
@@ -276,9 +276,9 @@ The person turned on end-to-end encryption and does not trust the server, its op
 - The signed file list (report-only for now): the shared vectors `internal/websign/testdata/manifest.vectors.json` (`TestVectors`, `web/src/lib/appCode.test.ts`), the worker's checks in `web/src/lib/appInstall.test.ts`, `TestServerDoesNotLinkSign` and `scripts/e2e-signed.mjs`; see [Signed app code](signed-app.md#tests).
 
 **Not defended.**
-- **Tampered JavaScript.** The server delivers the web app. A malicious server can change it and capture the passphrase or key on the next load. This is inherent to web-delivered end-to-end encryption. Installed apps now check every update against the release's signed file list, but **report-only mode is on**: the app checks and records, and still installs an update that fails. Refusal is switched on in a later release ([Signed app code](signed-app.md), [#970](https://github.com/OpenTodoApp/OpenTodo/issues/970)). Even then, in a browser a server can replace the service worker itself or clear the site's data and serve any code, and a first visit, or any visit before the app is installed, runs whatever the server sends.
+- **Tampered JavaScript.** The server delivers the web app. A malicious server can change it and capture the passphrase or key on the next load. This is inherent to web-delivered end-to-end encryption. Installed apps now check every update against the release's signed file list, but **report-only mode is on**: the app checks and records, and still installs an update that fails. Refusal is switched on in a later release ([Signed app code](signed-app.md), [#970](https://github.com/geekhuashan/listflow/issues/970)). Even then, in a browser a server can replace the service worker itself or clear the site's data and serve any code, and a first visit, or any visit before the app is installed, runs whatever the server sends.
 - **Metadata.** Dates, priorities, structure, labels on tasks, counts, timing, device ids and ciphertext lengths are plaintext ([docs/e2ee.md](../e2ee.md)).
-- **Rollback.** Apps still write `v1` ciphertext, whose additional data has no version, so the server can serve an older `v1` ciphertext of the same field. Every reader already understands `v2`, which binds a value to its operation's timestamp; a later release switches the writers and re-writes existing values ([#969](https://github.com/OpenTodoApp/OpenTodo/issues/969), OpenSpec change `e2ee-rollback`). Even then, a device that never held the newer value (a new device), a server that withholds the newest operations, and a server that shows different histories to different devices are not detected.
+- **Rollback.** Apps still write `v1` ciphertext, whose additional data has no version, so the server can serve an older `v1` ciphertext of the same field. Every reader already understands `v2`, which binds a value to its operation's timestamp; a later release switches the writers and re-writes existing values ([#969](https://github.com/geekhuashan/listflow/issues/969), OpenSpec change `e2ee-rollback`). Even then, a device that never held the newer value (a new device), a server that withholds the newest operations, and a server that shows different histories to different devices are not detected.
 - **An older key record.** A device and `ot` notice a key record older than the one they use when it is served unchanged (for example after the server was restored from a backup): they keep their own, warn in Settings and offer to upload it again. A record's version and creation time are not authenticated, so a hostile server can serve an older one under current numbers; binding them to the account key is planned for the writer release.
 - **The device relay.** While a device is opted in to the relay and unlocked, the server can ask it to decrypt any content value it holds, or to encrypt text of its choosing for any content field. It needs only the entity, id and field, which it knows.
   - The device checks that each field is a content field and enforces its own caps: 5,000 values an hour and 20,000 a day. With **Confirm changes first** on, it shows every encryption request before answering; with **Confirm reads first** on, every decryption request, with the values it would send.
@@ -318,7 +318,7 @@ The person turned on end-to-end encryption and does not trust the server, its op
 ### Malicious calendar, mail or issue server
 
 **Defended.**
-- A feed, issue host or calendar server making the OpenTodo server reach private or metadata addresses (SSRF), including through redirects or DNS rebinding.
+- A feed, issue host or calendar server making the Listflow server reach private or metadata addresses (SSRF), including through redirects or DNS rebinding.
 - Unbounded responses and recurrence expansion.
 - MIME bombs.
 - Writes back to the remote: issues are never written to.
@@ -435,7 +435,7 @@ The model behind an MCP client or the in-app assistant follows instructions hidd
 - `TestAssistantConcurrencyIsHostWide` (`internal/host`), `TestSharedSlotsAcrossServices` (`internal/assistant`).
 
 **Not defended.**
-- Tenants share one process, so one tenant's load affects the others' latency. Limits bound this but do not isolate CPU or memory. Isolation is planned after 1.0 ([#968](https://github.com/OpenTodoApp/OpenTodo/issues/968)).
+- Tenants share one process, so one tenant's load affects the others' latency. Limits bound this but do not isolate CPU or memory. Isolation is planned after 1.0 ([#968](https://github.com/geekhuashan/listflow/issues/968)).
 - The host's per-client request limit lives in the host's memory and starts again when the host restarts. Each tenant's own rate limits and agent limits are kept in its database.
 
 ### Demo visitor
@@ -475,12 +475,12 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
   - TOTP: `TestTOTPReplayRefused`, `TestRecoveryCodesSingleUseAndRegenerate`.
   - Passkeys: `TestVerifyAssertionRejectsMismatches`, `TestCOSEKeyOffCurveRefused`, and the five `internal/webauthn` fuzz targets.
   - Single sign-on: `TestVerifyIDTokenVectors`, which refuses `alg: none`, HS256 key confusion, the wrong issuer, audience, `azp`, expiry and nonce; `FuzzVerifyIDToken`.
-- **App sign-in:** the OpenTodo app signs in through this same sign-in in the system browser; see [App sign-in](#app-sign-in).
+- **App sign-in:** the Listflow app signs in through this same sign-in in the system browser; see [App sign-in](#app-sign-in).
 
 ### Token scopes
 
 - **Code:** `internal/auth` (scope side tables `api_token_scopes`, `api_token_agent`, `api_token_admin`, `api_token_app`) and `internal/httpapi/middleware.go`.
-- The `app` scope of the OpenTodo app's access tokens acts as `full`, so the credential and administration routes refuse it. `TestAppScopeIsFullOverTheRouteTable` checks every route of the table.
+- The `app` scope of the Listflow app's access tokens acts as `full`, so the credential and administration routes refuse it. `TestAppScopeIsFullOverTheRouteTable` checks every route of the table.
 - **Covered in:** [API token holders](#api-token-holders).
 
 ### Route policy wrapper
@@ -529,7 +529,7 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
 ### App sign-in
 
 - **Code:** `internal/mcpoauth/app.go`, `internal/httpapi/app_sign_in.go`, `internal/auth/appsessions.go`, `web/src/app/AppSignIn.tsx` (OpenSpec `app-sign-in`).
-- **How it works:** the OpenTodo app opens `/app/sign-in` in the system's authentication sheet. The server's own sign-in runs in it, then a confirmation; Confirm is a same-origin POST from a session, never a token, so a link alone grants nothing. The server then redirects to `opentodo://signed-in` with a code, and the app exchanges the code and its PKCE verifier at `POST /api/v1/app/token`.
+- **How it works:** the Listflow app opens `/app/sign-in` in the system's authentication sheet. The server's own sign-in runs in it, then a confirmation; Confirm is a same-origin POST from a session, never a token, so a link alone grants nothing. The server then redirects to `opentodo://signed-in` with a code, and the app exchanges the code and its PKCE verifier at `POST /api/v1/app/token`.
 - **Controls:**
   - **PKCE (S256 only).** The code is bound to the challenge and the `state`, single-use, and valid for 60 seconds. The first exchange attempt uses it up, right or wrong, so a code tried without the verifier is gone for everyone.
   - **Scheme interception.** Another app on the device can register `opentodo://` and receive the redirect. It gets only the code, and without the verifier, which never leaves the app, the code is useless ([RFC 8252 §8.1](https://www.rfc-editor.org/rfc/rfc8252#section-8.1)). The `state` lets the app refuse an answer to a request it did not make.
@@ -599,14 +599,14 @@ Each item of the [review scope](review-scope.md) has a section here: where the c
 
 ### Android and iOS bridges
 
-- **Code:** `web/src/lib/shell.ts`, `mobile/android/app/src/main/java/app/opentodo/Bridge.kt`, `mobile/ios/OpenTodo/Bridge.swift`.
+- **Code:** `web/src/lib/shell.ts`, `mobile/android/app/src/main/java/app/opentodo/Bridge.kt`, `mobile/ios/Listflow/Bridge.swift`.
 - **Controls:**
   - The bridge is exposed to the configured server's origin only: Android's `addWebMessageListener` with that origin as its only rule and a main-frame check, and iOS's message handler checking the frame's security origin.
   - Navigation leaves the server only inside a sign-in flow.
   - The microphone is granted to that origin only.
 - **Tests:**
   - Android: `BridgeFixtureTest`, `SignInFlowTest`, `WebMicrophoneTest` (`mobile/android/app/src/test/java/app/opentodo/`).
-  - iOS: `BridgeTests` (`mobile/ios/OpenTodoTests/ShellDataTests.swift`). `testMessagesAreAnsweredOnlyFromTheConfiguredOrigin` checks the message handler's origin decision (`Bridge.accepts`): the main frame of the configured origin only, by scheme, host and port. `testScriptIsGuardedByOriginAndAdvertisesTheContract` checks the page script's guard. These run in CI on every iOS change (the `iOS (build and test)` job, `make ios`).
+  - iOS: `BridgeTests` (`mobile/ios/ListflowTests/ShellDataTests.swift`). `testMessagesAreAnsweredOnlyFromTheConfiguredOrigin` checks the message handler's origin decision (`Bridge.accepts`): the main frame of the configured origin only, by scheme, host and port. `testScriptIsGuardedByOriginAndAdvertisesTheContract` checks the page script's guard. These run in CI on every iOS change (the `iOS (build and test)` job, `make ios`).
 - **Gap:** the iOS test checks the origin decision on the parts WebKit reports, not a real `WKWebView` loading another origin.
 
 ### Container image

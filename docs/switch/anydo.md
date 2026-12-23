@@ -18,7 +18,7 @@ Any.do has no export button, but it sends you a copy of your data when you ask f
 
 Any.do does not document this file, and its format may change without notice. If the import does not recognise your file, [tell us](../feedback-and-support.md) and attach a copy with the personal text removed.
 
-## Import into OpenTodo
+## Import into Listflow
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose the JSON file. The preview shows **Any.do (JSON from a data request)**.

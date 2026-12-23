@@ -14,9 +14,9 @@ import { themeFileName } from './files'
 import { ALPHA_TOKEN, cssName, DEFAULT_GROUP_TINT, DEFAULT_RADIUS, RADIUS_STEPS, TOKEN_GROUPS } from './tokens'
 
 /** Where the published JSON Schema of the format is read from by an editor (never by the app). */
-export const THEME_SCHEMA_URL = 'https://raw.githubusercontent.com/OpenTodoApp/OpenTodo/main/docs/themes/opentodo-theme.schema.json'
+export const THEME_SCHEMA_URL = 'https://raw.githubusercontent.com/geekhuashan/listflow/main/docs/themes/opentodo-theme.schema.json'
 /** The format's documentation. */
-export const THEME_DOCS_URL = 'https://github.com/OpenTodoApp/OpenTodo/blob/main/docs/themes.md#what-a-theme-is'
+export const THEME_DOCS_URL = 'https://github.com/geekhuashan/listflow/blob/main/docs/themes.md#what-a-theme-is'
 /** The template's file name: `nord-custom-template.opentodo-theme.jsonc`. */
 export function templateFileName(name: string): string {
   return themeFileName(`${name} template`).replace(/\.json$/, '.jsonc')

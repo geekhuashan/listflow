@@ -1,6 +1,6 @@
 ---
 title: "Settings: Features"
-summary: The optional features of OpenTodo, each with its switch and a link to its guide.
+summary: The optional features of Listflow, each with its switch and a link to its guide.
 audience: user
 section: Guides
 specs: []

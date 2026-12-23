@@ -10,7 +10,7 @@ order: 9
 
 You can look at your work from three heights. Each answers a different question, and each has its rhythm.
 
-| Horizon | Question | In OpenTodo | Looked at in |
+| Horizon | Question | In Listflow | Looked at in |
 | --- | --- | --- | --- |
 | **Next step** | What do I do now? | a task, the project's next action | Anytime's next actions, Today's focus |
 | **Project** | What am I trying to finish? | a project, its note holds the outcome | the weekly review's project walk |

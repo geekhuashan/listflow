@@ -8,11 +8,11 @@ order: 45
 ---
 # Calendar apps (CalDAV)
 
-OpenTodo can act as a CalDAV server for tasks, so Apple Reminders, Thunderbird, Nextcloud Tasks (through DAVx⁵) and other CalDAV clients become one more synced device. Each project is a task list (a calendar collection of VTODO resources), and the Inbox is its own list. Edits made in a calendar app are ordinary operations in the op log, so they converge with every other device under the usual rules: no "pick a version" dialogs.
+Listflow can act as a CalDAV server for tasks, so Apple Reminders, Thunderbird, Nextcloud Tasks (through DAVx⁵) and other CalDAV clients become one more synced device. Each project is a task list (a calendar collection of VTODO resources), and the Inbox is its own list. Edits made in a calendar app are ordinary operations in the op log, so they converge with every other device under the usual rules: no "pick a version" dialogs.
 
 Implemented by the OpenSpec change `caldav`. The endpoint lives under `/dav/` and needs no extra service, port or dependency.
 
-Google Calendar and Outlook show events, not to-dos, so they never show what this endpoint serves. To get tasks into the calendar you use, with changes coming back, use [calendar sync](calendar-sync.md): there OpenTodo is the client of your iCloud, Fastmail, Nextcloud, Google or Microsoft account and writes tasks as events.
+Google Calendar and Outlook show events, not to-dos, so they never show what this endpoint serves. To get tasks into the calendar you use, with changes coming back, use [calendar sync](calendar-sync.md): there Listflow is the client of your iCloud, Fastmail, Nextcloud, Google or Microsoft account and writes tasks as events.
 
 ## Turn it on
 
@@ -43,7 +43,7 @@ By default the lists are to-do lists, which Apple's Calendar and most calendar a
 - the notes are the event's description and the event links to the task;
 - a repeating task is its next occurrence; tasks without a date and completed tasks are not shown.
 
-Moving or resizing an event moves the task (its date, time, start and estimate), renaming it renames the task, and editing the description edits the notes. Labels, priority, reminders and the repeat rule are not in the event, so an edit never changes them. Deleting an event removes the task's date and keeps the task. A new event in one of the calendars becomes a task. Ticking tasks off happens in OpenTodo or in a to-do app, since events cannot be completed.
+Moving or resizing an event moves the task (its date, time, start and estimate), renaming it renames the task, and editing the description edits the notes. Labels, priority, reminders and the repeat rule are not in the event, so an edit never changes them. Deleting an event removes the task's date and keeps the task. A new event in one of the calendars becomes a task. Ticking tasks off happens in Listflow or in a to-do app, since events cannot be completed.
 
 Accounts with two-factor authentication or in SSO-only mode use app passwords like everyone else: creating one requires a recent sign-in (the same step-up check as API tokens). Failed sign-ins are limited to 10 a minute per address; after that the endpoint answers 429 for a minute.
 
@@ -56,7 +56,7 @@ The server address is `https://<your server>/dav/` (Settings shows it with a cop
 - iOS / iPadOS: **Settings → Apps → Calendar → Calendar Accounts → Add Account → Other → Add CalDAV Account** (on older versions: Settings → Calendar → Accounts). Server: your server's host name (or the full address above), user name: your email, password: the app password. Under *Advanced settings* make sure SSL is on.
 - macOS: **System Settings → Internet Accounts → Add Account → Add Other Account → CalDAV Account**, account type *Manual*, then the same values.
 - Turn on **Reminders** for the account. Your projects appear as lists; new lists created in Reminders become projects.
-- Create new items in **Reminders**, not Calendar. An event you save or move into the OpenTodo account in Calendar becomes a task: due at the event's start, with its length as the estimate, its alarms as reminders and its repeat rule where OpenTodo can express it. After the next sync it shows in Reminders and OpenTodo instead of Calendar. Nothing is lost; the server just serves tasks, never events.
+- Create new items in **Reminders**, not Calendar. An event you save or move into the Listflow account in Calendar becomes a task: due at the event's start, with its length as the estimate, its alarms as reminders and its repeat rule where Listflow can express it. After the next sync it shows in Reminders and Listflow instead of Calendar. Nothing is lost; the server just serves tasks, never events.
 - Subtasks show as reminders of their own: Apple Reminders nests reminders only in iCloud lists. The server still serves each subtask's parent (`RELATED-TO`), so apps that nest tasks show the hierarchy.
 
 ### Thunderbird
@@ -69,11 +69,11 @@ In DAVx⁵ add an account with **Login with URL and user name**: base URL is the
 
 ### Nextcloud
 
-The Nextcloud Tasks web app only shows calendars stored in Nextcloud itself. Use DAVx⁵ on Android, or any desktop client above, to reach OpenTodo directly.
+The Nextcloud Tasks web app only shows calendars stored in Nextcloud itself. Use DAVx⁵ on Android, or any desktop client above, to reach Listflow directly.
 
 ## What maps to what
 
-| VTODO property | OpenTodo field | Notes |
+| VTODO property | Listflow field | Notes |
 | --- | --- | --- |
 | `UID` | task id | A UID that is not a usable id (longer than 64 characters, unusual characters) is kept next to a generated id; the client always sees its own UID and resource name. |
 | `SUMMARY` | title | |
@@ -121,13 +121,13 @@ What a VTODO does to the due date and the deadline depends only on which date pr
 | `DTSTART` alone | unchanged (`DTSTART` kept as client data) | unchanged |
 | neither, no duration | cleared | unchanged |
 
-So a scheduling client such as Mitra, which writes `DTSTART` and `ESTIMATED-DURATION` without `DUE`, moves a task with a deadline or a repeat rule without erasing either. A task with a due **time** is served with `DTSTART` equal to `DUE`, so such clients show it as scheduled; when they move it and send the old `DUE` back unchanged, the task moves and gains no deadline. To give a task a deadline from a calendar app, change `DUE` (to another day than the start), or set the deadline in OpenTodo.
+So a scheduling client such as Mitra, which writes `DTSTART` and `ESTIMATED-DURATION` without `DUE`, moves a task with a deadline or a repeat rule without erasing either. A task with a due **time** is served with `DTSTART` equal to `DUE`, so such clients show it as scheduled; when they move it and send the old `DUE` back unchanged, the task moves and gains no deadline. To give a task a deadline from a calendar app, change `DUE` (to another day than the start), or set the deadline in Listflow.
 
 ### Recurrence
 
 Rules that the [recurrence grammar](recurrence.md) can express map both ways: `FREQ=DAILY/WEEKLY/MONTHLY/YEARLY` with `INTERVAL`, weekday lists (`FREQ=WEEKLY;INTERVAL=2;BYDAY=SA` is `every 2 weeks on saturday`, or `every 2 weeks` when the task's `DTSTART` or `DUE` is a Saturday), `BYMONTHDAY` (including `-1`, also with `INTERVAL`: `FREQ=MONTHLY;INTERVAL=6;BYMONTHDAY=-1` is `every 6 months on the last day`; and a list of days such as `BYMONTHDAY=1,15`, which is `every 1st, 15th`), `BYDAY=2TU` / `-1FR`, the 1st to 4th or last weekday of the month (`BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1` … `4` or `-1`), both also with `INTERVAL` (`FREQ=MONTHLY;INTERVAL=6;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1` is `every 6 months on the last weekday`), `UNTIL` and `COUNT`. A recurring task is served with `DTSTART` equal to its due date, like any task with a due time. A `for N times` rule is served with `UNTIL` set to the date of its last remaining occurrence instead of `COUNT`, because `DTSTART` is the current occurrence and not the first; that `RRULE` sent back leaves the rule as it was. A completion-relative rule (`every 3 days after completion`) is served as its plain interval and kept as is when the client sends the same `RRULE` back.
 
-Completing a recurring task in a calendar app does what completing it in OpenTodo does: an occurrence record is added to Completed and the task moves to its next due date. Apple Reminders and DAVx⁵ apps that advance the due date themselves keep working: their edit is applied as an ordinary due-date change. Thunderbird's task list completes one occurrence as an override (`RECURRENCE-ID` with `STATUS:COMPLETED`); an override of the current occurrence completes it the same way. todoman finishes the task without its rule and creates the next occurrence as a new task, so that task carries on the series under a new id.
+Completing a recurring task in a calendar app does what completing it in Listflow does: an occurrence record is added to Completed and the task moves to its next due date. Apple Reminders and DAVx⁵ apps that advance the due date themselves keep working: their edit is applied as an ordinary due-date change. Thunderbird's task list completes one occurrence as an override (`RECURRENCE-ID` with `STATUS:COMPLETED`); an override of the current occurrence completes it the same way. todoman finishes the task without its rule and creates the next occurrence as a new task, so that task carries on the series under a new id.
 
 ### One occurrence alone
 
@@ -144,11 +144,11 @@ Overrides are never stored: the next fetch serves the series with the `EXDATE` a
 
 A repeating task changed from one date on ([This and following](recurrence.md#this-and-following)) is served as two repeating VTODOs: the task with the `UNTIL` of the day before that date (`RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;UNTIL=20261013`), and the task that continues it as its own object, with its own UID, its rule as `RRULE`, its current occurrence as `DTSTART` and `DUE`, and `RELATED-TO;RELTYPE=SIBLING` naming the task it continues. Each one ends the day before the next one starts, even before an app has written that `UNTIL` into its rule. A calendar app's own "this and future" edit (it ends the series with an `UNTIL` and creates a new object for the following dates) is read as what it is: the task's rule gains that `until`, and the new object becomes a new repeating task, not linked to the first one.
 
-An `RRULE` the grammar cannot express (hourly rules, `BYHOUR`, several ordinals…) is kept in `ical_extra`: the calendar app keeps repeating the task, OpenTodo shows it as a plain task.
+An `RRULE` the grammar cannot express (hourly rules, `BYHOUR`, several ordinals…) is kept in `ical_extra`: the calendar app keeps repeating the task, Listflow shows it as a plain task.
 
 ### Alarms and reminders
 
-OpenTodo reminders are served as display alarms, one `VALARM` per reminder, with a `UID` (and Apple's `X-WR-ALARMUID`) that stays the same across fetches:
+Listflow reminders are served as display alarms, one `VALARM` per reminder, with a `UID` (and Apple's `X-WR-ALARMUID`) that stays the same across fetches:
 
 - "30 minutes before" → `TRIGGER;RELATED=END:-PT30M`. On a task with a deadline, where `DUE` is the deadline, it is `RELATED=START` (the due date) with `X-OPENTODO-KIND:RELATIVE`.
 - A deadline reminder → `TRIGGER;RELATED=END:-P1D` with `X-OPENTODO-KIND:DEADLINE`.
@@ -158,7 +158,7 @@ A display alarm a calendar app adds becomes a reminder: a relative trigger count
 
 Kept as client data, never a reminder: sound, email and procedure alarms, `REPEAT`/`DURATION` snooze patterns, a `RELATED=START` alarm on a task with no start, an offset beyond one year, any alarm past the 20th, and location alarms (`PROXIMITY:ARRIVE` or `DEPART`, such as Apple Reminders' "When I arrive", whatever their placeholder trigger).
 
-[Location reminders](location-reminders.md) are not served as alarms, so a calendar app never sees them and saving the task there never deletes them. Delivered and dismissed state is not exchanged: dismissing a reminder in OpenTodo leaves the calendar app's alarm as it is.
+[Location reminders](location-reminders.md) are not served as alarms, so a calendar app never sees them and saving the task there never deletes them. Delivered and dismissed state is not exchanged: dismissing a reminder in Listflow leaves the calendar app's alarm as it is.
 
 Upgrading from a server without this mapping: alarms set earlier in a calendar app stay client data until the app saves the task again; from then on they are reminders.
 
@@ -189,7 +189,7 @@ Calendar apps normally learn about a change only when they poll. With **Push to 
 
 ## Limits
 
-Not supported: events (VEVENT; to see other calendars' events in Day and Week, or to subscribe to your tasks from a calendar app that has no CalDAV, see [Calendar feeds](calendar-feeds.md)), scheduling and invitations, free/busy, calendar sharing through CalDAV (use project sharing), CardDAV, attachments, "this and following" changes of a series, server-side recurrence expansion, and OpenTodo acting as a client of another CalDAV server.
+Not supported: events (VEVENT; to see other calendars' events in Day and Week, or to subscribe to your tasks from a calendar app that has no CalDAV, see [Calendar feeds](calendar-feeds.md)), scheduling and invitations, free/busy, calendar sharing through CalDAV (use project sharing), CardDAV, attachments, "this and following" changes of a series, server-side recurrence expansion, and Listflow acting as a client of another CalDAV server.
 
 Thunderbird and todoman were run against a real server with the scenario below (served due forms, deadlines, the date shapes, estimates, alarms, completing a repeating task, moves, deletion and incremental sync); what each sent is kept in `internal/caldav/testdata/thunderbird-158/` and `todoman-4.7/` and pinned by `internal/httpapi/caldav_clients_test.go`. The other rows rest on recorded-style fixtures and protocol tests (`internal/caldav/testdata/`, `caldav_interop_test.go`) until someone runs them on the real app:
 
@@ -201,7 +201,7 @@ Thunderbird and todoman were run against a real server with the scenario below (
 | todoman 4.7.0 + vdirsyncer 0.21.0 (2026-10-22) | works; times are rewritten in UTC (same instant) | works | works | kept (not shown) | kept (todoman has no alarms) | the next occurrence arrives as a new task; the done one keeps no rule | works | works | works (etags, no sync token) | not verified (2026-10-31) | not verified (2026-11-11) |
 | DAVx⁵ + Tasks.org | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-31) | not verified (2026-11-11) |
 | DAVx⁵ + jtx Board | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-31) | not verified (2026-11-11) |
-| Tasks CalDAV Sync 1.6.1 (Obsidian 1.15 plugin, Linux, OpenTodo 1.3.0, 2026-11-13) | works; the plugin writes dates only and keeps the time of a task that has one | works: ⏳ (`DTSTART`) and a different 📅 (`DUE`) become the due date and the deadline | not verified (2026-11-13) | not verified (2026-11-13) | not verified (2026-11-13) | completing a weekly task in OpenTodo works, but the plugin then replaces the series with a new task (its issue 179) | not verified (2026-11-13) | works: the task goes to the Trash and the plugin sees the removal | not verified (2026-11-13) | not verified (2026-11-13) | not verified (2026-11-13) |
+| Tasks CalDAV Sync 1.6.1 (Obsidian 1.15 plugin, Linux, Listflow 1.3.0, 2026-11-13) | works; the plugin writes dates only and keeps the time of a task that has one | works: ⏳ (`DTSTART`) and a different 📅 (`DUE`) become the due date and the deadline | not verified (2026-11-13) | not verified (2026-11-13) | not verified (2026-11-13) | completing a weekly task in Listflow works, but the plugin then replaces the series with a new task (its issue 179) | not verified (2026-11-13) | works: the task goes to the Trash and the plugin sees the removal | not verified (2026-11-13) | not verified (2026-11-13) | not verified (2026-11-13) |
 | Mitra | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-21) | not verified (2026-10-31) | not verified (2026-11-11) |
 
 "Not verified" means the behaviour has not been tried on that client yet; the guide does not claim it works there. Each column is one block of the [verification script](caldav-verification.md), which also says how to send a run's results and fixtures. Testers are welcome: see issue #9.

@@ -427,14 +427,14 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const framed = useFrameState() // in the native frame the app draws the bar and the add button (native-chrome-android D3)
 
   return (
-    <div className="flex h-full bg-canvas px-safe" data-app-shell data-todoist-route={route.view}>
+    <div className="flex h-full overflow-x-clip bg-canvas px-safe" data-app-shell data-todoist-route={route.view}>
       <SkipLink frame={frame} content={content} />
       {/* The sidebar column: a drawer below 768 px, a column from there, resizable and collapsible from 1024 px (app-shell); its colour, shared by the sticky group headers, is --sidebar-bg: the surface in the drawer, the canvas as a column (precision-tokens D1), where it sits beside the inset content surface without an edge (precision-shell D1). */}
       {drawer.open && !framed.sidebar && <DrawerOverlay panel={drawer.drawer} onClose={() => setSidebarOpen(false)} backToClose={!drawerByBack} />}
       {/* With the native tablet frame's sidebar the page leaves out its own (native-tablet-android D1). */}
       {!framed.sidebar && <aside {...drawer.aside} id="sidebar" data-sidebar data-sidebar-width={sidebar.collapsed ? 'collapsed' : sidebar.width}
         style={{ '--sidebar-w': `${sidebar.collapsed ? SIDEBAR_COLLAPSED_REM : sidebar.width}rem` } as React.CSSProperties}
-        className={tabletUi ? tabletDrawer(sidebarOpen) : `fixed inset-y-0 inset-s-0 z-drawer flex w-80 max-w-[85vw] max-md:[&_[data-sidebar-item]]:min-h-12 transform max-md:border-e max-md:border-default bg-(--sidebar-bg) [--sidebar-bg:var(--color-surface)] md:[--sidebar-bg:var(--color-canvas)] md:pointer-fine:[--sidebar-bg:var(--color-sidebar)] max-md:ps-safe transition-transform md:relative md:z-sticky md:h-full md:min-h-0 md:w-(--sidebar-w) md:max-w-none md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full max-md:rtl:translate-x-full'}`}
+        className={tabletUi ? tabletDrawer(sidebarOpen) : `fixed inset-y-0 inset-s-0 z-drawer flex w-80 max-w-[85vw] max-md:[&_[data-sidebar-item]]:min-h-12 transform max-md:border-e max-md:border-default bg-(--sidebar-bg) [--sidebar-bg:var(--color-surface)] md:[--sidebar-bg:var(--color-canvas)] md:pointer-fine:[--sidebar-bg:var(--color-sidebar)] max-md:ps-safe transition-[transform,visibility] md:visible md:pointer-events-auto md:relative md:z-sticky md:h-full md:min-h-0 md:w-(--sidebar-w) md:max-w-none md:translate-x-0 ${sidebarOpen ? 'translate-x-0 visible pointer-events-auto' : '-translate-x-full max-md:rtl:translate-x-full max-md:invisible max-md:pointer-events-none'}`}
       >
         <div className="min-w-0 flex-1">
           <Sidebar route={route} user={user} onSearch={openPalette} onAddTask={palette.quickAdd} onShortcuts={() => setShowHelp(true)} onFeedback={() => { setSidebarOpen(false); openFeedback() }} onSignOut={onLogout} onAssistant={showLauncher(assistant) ? openAssistant : undefined} collapsed={sidebar.collapsed && !tabletUi} />
@@ -446,7 +446,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <main ref={frame} className={`flex min-w-0 flex-1 flex-col md:!pb-0 md:overflow-hidden md:border-s md:border-soft md:bg-canvas ${tabletUi && !framed.sidebar ? 'ms-[calc(5.25rem+var(--safe-start))]' : ''}`} data-app-frame data-phone-chrome={phoneChrome || undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
 >
         {/* Below 768 px: the bar with the menu button, the page's title and its actions (app-shell "No desktop top bar"). */}
-        <PhoneBar onMenu={() => setSidebarOpen(true)} /><PullHost scroller={content} />
+        <PhoneBar onMenu={() => setSidebarOpen(true)} shown={phoneChrome} /><PullHost scroller={content} />
         {/* relative: the containing block of absolutely positioned content (every
             .sr-only label), which would otherwise be the page and stretch the
             document below the frame (issue #95). */}
@@ -500,6 +500,10 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <Suspense fallback={SCREEN_LOADING}><AskScreen role={user.role} name={user.name} /></Suspense>
           ) : route.view === 'day' || route.view === 'week' ? (
             <Suspense fallback={SCREEN_LOADING}><CalendarView mode={route.view} date={route.date} /></Suspense>
+          ) : route.view === 'upcoming' && !phoneUi ? (
+            // Todoist's Upcoming destination is the task list. Calendar remains available
+            // through the explicit Day, Week, Month, Quarter and Plan destinations.
+            <TaskListView userId={user.id} userRole={user.role} route={route} />
           ) : route.view === 'month' || route.view === 'quarter' || route.view === 'plan' ? (
             <Suspense fallback={null}>{route.view === 'month' ? <MonthView date={route.date} /> : route.view === 'quarter' ? <QuarterView date={route.date} /> : <PlanView date={route.date} />}</Suspense>
           ) : (
@@ -550,7 +554,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
 function DrawerOverlay({ panel, onClose, backToClose }: { panel: React.RefObject<HTMLElement | null>; onClose: () => void; backToClose: boolean }) {
   useOverlay({ panel, onClose, backToClose })
   // Drawn only while the drawer is open: the phone's, and the touch tablet's (calm-mobile).
-  return <div className="fixed inset-0 z-drawer touch-none bg-scrim" onClick={onClose} />
+  return <div className="fixed inset-0 z-drawer touch-none bg-scrim" data-overlay-root onClick={onClose} />
 }
 
 /**
@@ -594,12 +598,12 @@ function SidebarResizer({ width }: { width: number }) {
  * so its bar holds only the menu button and the actions, without a hairline; a page
  * with Back (a task, a nested page) puts Back where the menu button is (precision-phone D1).
  */
-function PhoneBar({ onMenu }: { onMenu: () => void }) {
+function PhoneBar({ onMenu, shown }: { onMenu: () => void; shown: boolean }) {
   const bar = usePageBar()
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   // A phone UI screen draws its own bar (phone-ui-trial D2).
   const own = usePhoneOwnBar()
-  if (desktop || own) return null
+  if (!shown || desktop || own) return null
   const day = !!bar?.day
   return (
     <header className={`${PHONE_BAR_FRAME} ${day ? '' : PHONE_BAR_LINE}`} data-phone-bar data-phone-bar-day={day || undefined}>

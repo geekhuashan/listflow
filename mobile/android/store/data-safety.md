@@ -2,7 +2,7 @@
 
 Answers for the Play Console "Data safety" form, kept next to the code so a change to the app's behaviour changes them in the same pull request.
 
-- **Does the app collect or share any of the required user data types?** No. The app talks only to the OpenTodo server the user enters on the first-run screen, which the user or their organisation runs. Nothing is sent to the developer or to any third party.
+- **Does the app collect or share any of the required user data types?** No. The app talks only to the Listflow server the user enters on the first-run screen, which the user or their organisation runs. Nothing is sent to the developer or to any third party.
 - **Third-party SDKs:** none. The app ships AndroidX libraries only (`./gradlew :app:checkDependencies` fails on anything else).
 - **Analytics, crash reporting, advertising:** none.
 - **Location:** not collected or shared. With "Location reminders on this phone" turned on, the app watches the places of the user's location reminders through Android's own proximity alerts (no Google Play services, no third-party library) and shows a notification when the phone arrives at or leaves one. The position is used on the device only: it is never sent to the user's server, the developer or anyone else, never handed to the web app and never logged; the one position kept is the point the places were last ranked from, in app-private storage.

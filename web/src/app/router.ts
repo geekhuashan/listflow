@@ -248,6 +248,11 @@ export function parseRoute(pathname: string): Route {
       return parts[2] && /^[a-z][a-z-]*$/.test(parts[2]) ? { view: 'settings', section: parts[1], page: parts[2] } : { view: 'settings', section: parts[1] }
     case 'labels':
       return { view: 'labels' }
+    case 'filters-labels':
+      // Todoist uses this address for the combined Filters & Labels screen.
+      // Keep the existing `labels` route as the canonical internal view while
+      // accepting the Todoist-compatible public path for direct navigation.
+      return { view: 'labels' }
     case 'locations':
       return { view: 'places' }
     case 'rules':
@@ -405,8 +410,9 @@ export function routePath(r: Route): string {
     case 'task':
       return `/task/${r.id}${r.asTask ? '?as=task' : ''}`
     case 'project':
-    case 'label':
       return `/${r.view}/${r.id}`
+    case 'label':
+      return `/label/${r.id}`
     case 'view':
       return `/views/${r.id}`
     case 'place':
@@ -442,6 +448,8 @@ export function routePath(r: Route): string {
       return (r.first ?? readString(ANYTIME_FIRST_KEY) === 'first') ? '/anytime/first' : '/anytime'
     case 'inbox':
       return '/'
+    case 'labels':
+      return '/filters-labels'
     case 'settings':
       return r.section ? `/settings/${r.section}${r.page ? `/${r.page}` : ''}` : '/settings'
     case 'theme-editor':

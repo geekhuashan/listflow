@@ -86,7 +86,7 @@ export function ListGroupHeader({ title, icon, count, countLabel, kind = 'genera
     </>
   )
   return (
-    <div className={`group flex items-center gap-1.5 ${bar ? 'mt-2 mb-0.5 min-h-8 rounded-chip row-inset' : `min-h-9 ${hue ? 'rounded-chip row-inset' : 'px-1'}`} ${hue ? 'ui-group-tint' : bar ? 'bg-raised' : ''} ${actionsAlwaysVisible ? 'flex-wrap' : ''} ${className}`} data-group-header data-group-bar={bar || undefined} data-hue={hue} data-testid={testId} data-collapsed={collapsed || undefined}>
+    <div className={`group flex items-center gap-1.5 ${bar ? 'mt-4 mb-1 min-h-8 border-b border-soft row-inset' : `min-h-9 ${hue ? 'rounded-chip row-inset' : 'px-1'}`} ${hue ? 'ui-group-tint' : ''} ${actionsAlwaysVisible ? 'flex-wrap' : ''} ${className}`} data-group-header data-group-bar={bar || undefined} data-hue={hue} data-testid={testId} data-collapsed={collapsed || undefined}>
       <H className="flex min-w-0 flex-1 items-center">
         {collapsible ? (
           // Named by its visible title and count (WCAG 2.5.3 Label in Name); aria-expanded says whether it is open.

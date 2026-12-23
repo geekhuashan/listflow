@@ -12,7 +12,7 @@ card: today
 
 <picture><source srcset="images/repeat-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/repeat-light.webp" alt="The When editor on its Repeat tab: one-click rules, the rule every monday with its next three dates, the Skip and This occurrence only buttons, and Track as a habit."></picture>
 
-Some tasks come back: pay the rent, water the plants, the weekly one-to-one. Make them repeat once and OpenTodo moves them forward each time you complete them. Add a reminder and you'll get a nudge when it matters.
+Some tasks come back: pay the rent, water the plants, the weekly one-to-one. Make them repeat once and Listflow moves them forward each time you complete them. Add a reminder and you'll get a nudge when it matters.
 
 ## Make a task repeat
 
@@ -42,7 +42,7 @@ Open a task and select **+ Add reminder** under **Reminders**: at the due time, 
 
 ## When a reminder goes off
 
-While OpenTodo is open, a reminder pops up in the corner of the screen with snooze and dismiss buttons, without a connection and without any permission. To get reminders when the app is closed, turn on notifications for each device in **Settings → Notifications**. See [Task reminders](task-reminders.md#when-a-reminder-goes-off).
+While Listflow is open, a reminder pops up in the corner of the screen with snooze and dismiss buttons, without a connection and without any permission. To get reminders when the app is closed, turn on notifications for each device in **Settings → Notifications**. See [Task reminders](task-reminders.md#when-a-reminder-goes-off).
 
 ## Shared projects
 

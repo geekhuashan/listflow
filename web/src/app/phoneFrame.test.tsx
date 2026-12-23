@@ -15,7 +15,7 @@ async function skeleton(route: Route, signedIn = true) {
 
 describe('the cold-start skeleton on a phone', () => {
   it('holds the bar and the tab bar in the real frame around the rows', async () => {
-    const { container, bar, tabs } = await skeleton({ view: 'inbox' })
+    const { container, bar, tabs } = await skeleton({ view: 'labels' })
     expect(bar.className).toBe(`${PHONE_BAR_FRAME} ${PHONE_BAR_LINE}`)
     // The skeleton holds the place of the bar beside the add button, as on Today and every list.
     expect(tabs.className).toBe(tabBarFrame(true))
@@ -52,6 +52,6 @@ describe('the cold-start skeleton on a phone', () => {
       expect(hasPhoneChrome(route), route.view).toBe(false)
       expect((await skeleton(route)).bar, route.view).toBeUndefined()
     }
-    for (const route of [{ view: 'inbox' }, { view: 'today' }, { view: 'rules' }, { view: 'settings' }] as Route[]) expect(hasPhoneChrome(route), route.view).toBe(true)
+    for (const route of [{ view: 'inbox' }, { view: 'today' }, { view: 'upcoming' }, { view: 'rules' }, { view: 'labels' }, { view: 'stats' }, { view: 'settings' }] as Route[]) expect(hasPhoneChrome(route), route.view).toBe(true)
   })
 })

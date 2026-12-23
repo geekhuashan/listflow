@@ -20,6 +20,7 @@ import { useServerVersion } from '../lib/serverVersion'
 import { useNewsDot } from '../lib/whatsNew'
 import { NewsDot } from './NewsDot'
 import { composing } from '../lib/composeKey'
+import { useProfile } from './profile/ProfileSection'
 
 export { followLink }
 
@@ -32,8 +33,152 @@ const PAGE_HELP_SCREENS: Record<SettingsSectionId, string> = {
 
 export { SETTINGS_TWO_COLUMN_QUERY }
 
+/** The mobile Settings drawer follows Todoist's two-step pattern. The labels
+ * stay familiar to Todoist users while each row opens Listflow's real setting
+ * surface, so the compact menu does not remove any existing capability. */
+const MOBILE_SETTINGS_ITEMS: readonly { label: string; icon: IconName; section: SettingsSectionId; page?: string }[] = [
+  { label: 'Account', icon: 'user-round', section: 'account' },
+  { label: 'General', icon: 'settings', section: 'general' },
+  { label: 'Subscription', icon: 'wallet', section: 'about' },
+  { label: 'Theme', icon: 'palette', section: 'appearance', page: 'theme' },
+  { label: 'Sidebar', icon: 'panel-left-open', section: 'appearance', page: 'layout' },
+  { label: 'Quick Add', icon: 'clipboard-paste', section: 'capture', page: 'quick-add' },
+  { label: 'Productivity', icon: 'trending-up', section: 'general', page: 'start' },
+  { label: 'Reminders', icon: 'alarm-clock', section: 'notifications', page: 'reminders' },
+  { label: 'Notifications', icon: 'bell', section: 'notifications', page: 'push' },
+  { label: 'Backups', icon: 'archive', section: 'data' },
+  { label: 'Integrations', icon: 'link', section: 'integrations' },
+  { label: 'Calendars', icon: 'calendar-days', section: 'integrations', page: 'calendars' },
+]
+
 /** How long a setting opened from search or a link stays highlighted (settings-subpages D3). */
 export const HIGHLIGHT_MS = 1600
+
+function closeSettings(): void {
+  navigate({ view: 'inbox' })
+}
+
+function MobileSettingsHeader({ title, menu = false }: { title: string; menu?: boolean }) {
+  return (
+    <header data-mobile-settings-header>
+      {menu ? (
+        <h1>{title}</h1>
+      ) : (
+        <button type="button" aria-label={t('Open settings')} onClick={() => navigate({ view: 'settings' })} data-mobile-settings-menu-button>
+          <Icon name="panel-left-open" size="sm" />
+        </button>
+      )}
+      {!menu && <h1>{title}</h1>}
+      <button type="button" aria-label={t('Close settings')} onClick={closeSettings} data-mobile-settings-close>
+        <Icon name="x" size="sm" />
+      </button>
+    </header>
+  )
+}
+
+function MobileSettingsMenu({ user }: { user: User }) {
+  const [query, setQuery] = useState('')
+  const visible = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase()
+    return needle ? MOBILE_SETTINGS_ITEMS.filter((item) => item.label.toLocaleLowerCase().includes(needle)) : MOBILE_SETTINGS_ITEMS
+  }, [query])
+  return (
+    <div data-mobile-settings data-mobile-settings-menu data-settings-overview>
+      <MobileSettingsHeader title={t('Settings')} menu />
+      <div data-mobile-settings-search>
+        <Icon name="search" size="sm" />
+        <input aria-label={t('Search')} value={query} placeholder={t('Search')} onChange={(event) => setQuery(event.target.value)} />
+      </div>
+      <nav aria-label={t('Settings')} data-mobile-settings-items>
+        {visible.map((item) => (
+          <a key={`${item.section}:${item.page ?? ''}`} href={routePath({ view: 'settings', section: item.section, ...(item.page ? { page: item.page } : {}) })}
+            onClick={(event) => followLink(event, { view: 'settings', section: item.section, ...(item.page ? { page: item.page } : {}) })}>
+            <Icon name={item.icon} size="sm" />
+            <span>{t(item.label)}</span>
+          </a>
+        ))}
+      </nav>
+      <div data-mobile-settings-footer>
+        <button type="button" onClick={() => navigate({ view: 'settings', section: 'workspaces' })}>
+          <Icon name="plus" size="sm" />
+          <span>{t('Add team')}</span>
+        </button>
+      </div>
+      <span className="sr-only">{user.email}</span>
+    </div>
+  )
+}
+
+function MobileAccountContent({ user }: { user: User }) {
+  const { profile } = useProfile(user)
+  const me = profile.user
+  return (
+    <div data-mobile-account-content>
+      <section data-mobile-account-plan>
+        <div>
+          <h2>{t('Plan')}</h2>
+          <strong>{t('Free')}</strong>
+        </div>
+        <a href={routePath({ view: 'settings', section: 'about' })} onClick={(event) => followLink(event, { view: 'settings', section: 'about' })}>{t('Manage plan')}</a>
+      </section>
+      <section data-mobile-account-profile>
+        <h2>{t('Photo')}</h2>
+        <PersonAvatar id={me.id} name={me.name || me.email} size="lg" />
+        <h2>{t('Name')}</h2>
+        <p>{me.name || t('No name')}</p>
+        <h2>{t('Email')}</h2>
+        <p>{me.email}</p>
+      </section>
+      <a data-mobile-account-manage href={routePath({ view: 'settings', section: 'account', page: 'profile' })}
+        onClick={(event) => followLink(event, { view: 'settings', section: 'account', page: 'profile' })}>
+        {t('Manage account')} <Icon name="external-link" size="xs" />
+      </a>
+      <nav aria-label={t('Account')} data-mobile-account-links>
+        {[
+          ['Security', 'security', 'shield-check'],
+          ['Language and region', 'language', 'languages'],
+          ['Invitations', 'invitations', 'mail'],
+        ].map(([label, page, icon]) => {
+          const target = { view: 'settings' as const, section: 'account' as const, page }
+          return <a key={page} href={routePath(target)} onClick={(event) => followLink(event, target)}><Icon name={icon as IconName} size="sm" /><span>{t(label)}</span><Icon name="chevron-right" size="sm" /></a>
+        })}
+      </nav>
+    </div>
+  )
+}
+
+function MobileSettingsScreen({ title, shown, sub, sole, hasOverview, user, onLogout }: {
+  title: string
+  shown: SettingsSection
+  sub: SettingsPage | null
+  sole: SettingsPage | null
+  hasOverview: boolean
+  user: User
+  onLogout: () => void
+}) {
+  const pageRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    pageRef.current?.focus({ preventScroll: true })
+  }, [shown.id, sub?.id])
+  return (
+    <div ref={pageRef} tabIndex={-1} data-mobile-settings data-mobile-settings-page={shown.id} data-settings-section={shown.id}>
+      <MobileSettingsHeader title={title} />
+      <div data-mobile-settings-body>
+        {shown.id === 'account' && !sub
+          ? <MobileAccountContent user={user} />
+          : (
+            <SettingsPageProvider key={`${shown.id}/${sub?.id ?? ''}`} title={title}>
+              <SettingsPendingGate key={`${shown.id}/${sub?.id ?? ''}`}>
+                {hasOverview && !sub
+                  ? <SettingsOverviewPage section={shown} user={user} />
+                  : <SettingsPageContent section={shown} page={sub} sole={sole} user={user} onLogout={onLogout} />}
+              </SettingsPendingGate>
+            </SettingsPageProvider>
+          )}
+      </div>
+    </div>
+  )
+}
 
 /** Scrolls to the element, focuses it and tints it briefly, so the eye finds the setting that was asked for. */
 function revealSetting(el: HTMLElement): void {
@@ -65,6 +210,36 @@ function whenSettled(el: HTMLElement, fn: () => void): () => void {
 // The sub-page a person left by going back to its overview, whose row then takes focus.
 let leftPage: { section: string; page: string } | null = null
 
+type SettingsViewProps = { user: User; onLogout: () => void; section?: SettingsSectionId; page?: string; anchor?: string }
+
+function MobileSettingsRoute({ user, onLogout, section, page: pageId }: SettingsViewProps) {
+  const parts = typeof location !== 'undefined' ? location.pathname.split('/') : []
+  const requested = parts[2]
+  const current = resolveSection(user, section)
+  const shown = current ?? firstSection(user)
+  const pages = visiblePages(user, shown)
+  const hasOverview = pages.length > 0
+  const sub = current ? resolvePage(user, shown, pageId) : null
+  const sole = soleVisiblePage(user, shown)
+  useEffect(() => {
+    if (!requested || requested === 'import') return
+    if (!current) {
+      navigate({ view: 'settings', section: firstSection(user).id }, { replace: true })
+      return
+    }
+    if (pageId && !sub) navigate({ view: 'settings', section: current.id }, { replace: true })
+  }, [requested, current, pageId, sub, user])
+  if (!section && !requested) return <MobileSettingsMenu user={user} />
+  return <MobileSettingsScreen title={sub?.label ?? (shown.id === 'about' ? t('Subscription') : shown.label)} shown={shown} sub={sub} sole={sole} hasOverview={hasOverview} user={user} onLogout={onLogout} />
+}
+
+export function SettingsView(props: SettingsViewProps) {
+  const twoColumn = useMediaQuery(SETTINGS_TWO_COLUMN_QUERY)
+  const tablet = useMediaQuery('(min-width: 48rem)')
+  const phone = !twoColumn && !tablet
+  return phone ? <MobileSettingsRoute {...props} /> : <SettingsViewDesktop {...props} />
+}
+
 /**
  * Settings (OpenSpec change ux-overhaul, settings-navigation, design D6; settings-subpages):
  * one layout. The section list (profile card, search, groups, footer) is the left
@@ -75,7 +250,7 @@ let leftPage: { section: string; page: string } | null = null
  * their content, and an unknown or hidden id opens the first visible section (or the
  * section's overview), all replacing the address.
  */
-export function SettingsView({ user, onLogout, section, page: pageId, anchor }: { user: User; onLogout: () => void; section?: SettingsSectionId; page?: string; anchor?: string }) {
+function SettingsViewDesktop({ user, onLogout, section, page: pageId, anchor }: SettingsViewProps) {
   const current = resolveSection(user, section)
   const twoColumn = useMediaQuery(SETTINGS_TWO_COLUMN_QUERY)
   const first = firstSection(user)
@@ -248,7 +423,7 @@ export function SettingsView({ user, onLogout, section, page: pageId, anchor }: 
 const PAGE_LEADS: Readonly<Record<string, string>> = {
   // settings-features-section D3: the section's list line names features; its page says what a switch does.
   features: msg('Optional features you can turn on or off. Turning one off keeps your data.'),
-  'account/profile': msg('Who you are on this server, and how much of the method the app shows.'),
+  'account/profile': msg('Who you are on this server, and how the task workflow appears in the app.'),
   // Two sections (the assistant and the agent accounts), so the page leads with its own line.
   'ai/apps': msg('Apps such as Claude or ChatGPT that use your tasks, and what they may do.'),
   'ai/routines': msg('Routines that use an AI step, and what the assistant keeps about you to answer better.'),
@@ -406,7 +581,7 @@ export function SettingsList({
         </a>
       ) : (
         <p className="text-meta text-faint">
-          {t('Listflow is free software (AGPL-3.0). No telemetry, no tracking, no subscription.')}<a className="ms-1 underline" href="https://github.com/OpenTodoApp/Listflow" target="_blank" rel="noreferrer">{t('Source code')}</a>
+          {t('Listflow is free software (AGPL-3.0). No telemetry, no tracking, no subscription.')}<a className="ms-1 underline" href="https://github.com/geekhuashan/listflow" target="_blank" rel="noreferrer">{t('Source code')}</a>
           {' · '}<a className="underline" href={routePath({ view: 'settings', section: 'about' })} data-settings-link="about" onClick={(e) => followLink(e, { view: 'settings', section: 'about' })}>{t('About and support')}</a>{newsDot && <NewsDot />}
         </p>
       )}

@@ -43,7 +43,7 @@ A test reads the code and fails when a variable is read but missing here, or lis
 | Variable | Default | Example | Explained in |
 | --- | --- | --- | --- |
 | `OPENTODO_SETUP_TOKEN` | unset | a secret of 16+ characters | [The setup code](docker.md#the-setup-code) |
-| `OPENTODO_SETUP_TOKEN_FILE` | unset | a file holding the setup token, read when the first account is created, so a companion such as OpenTodoFamily can write it after start; not with `OPENTODO_SETUP_TOKEN` | [The setup code](docker.md#the-setup-code) |
+| `OPENTODO_SETUP_TOKEN_FILE` | unset | a file holding the setup token, read when the first account is created, so a companion such as ListflowFamily can write it after start; not with `OPENTODO_SETUP_TOKEN` | [The setup code](docker.md#the-setup-code) |
 | `OPENTODO_SETUP_CODE` | `off` | `required` | [The setup code](docker.md#the-setup-code) |
 | `OPENTODO_ALLOW_SIGNUP` | `false` | `true` | [Docker](docker.md#the-setup-code) |
 | `OPENTODO_SESSION_DAYS` | `90` | `30` | [Account security](../account-security.md) |
@@ -88,7 +88,7 @@ A test reads the code and fails when a variable is read but missing here, or lis
 | `OPENTODO_SMTP_USER` | unset | `todo@example.com` | [Outgoing email](outgoing-email.md#configure-with-environment-variables) |
 | `OPENTODO_SMTP_PASSWORD` | unset | the password | [Outgoing email](outgoing-email.md#configure-with-environment-variables) |
 | `OPENTODO_SMTP_PASSWORD_FILE` | unset | `/run/secrets/smtp_password` | [Outgoing email](outgoing-email.md#configure-with-environment-variables) |
-| `OPENTODO_SMTP_FROM` | unset | `OpenTodo <todo@example.com>` | [Outgoing email](outgoing-email.md#configure-with-environment-variables) |
+| `OPENTODO_SMTP_FROM` | unset | `Listflow <todo@example.com>` | [Outgoing email](outgoing-email.md#configure-with-environment-variables) |
 
 ## Email to task
 
@@ -103,7 +103,7 @@ The first four go together and turn it on; setting only some stops startup.
 | `OPENTODO_EMAIL_IMAP_PASSWORD_FILE` | unset | `/run/secrets/imap_password` | [Email to task](../email.md#operator-setup) |
 | `OPENTODO_EMAIL_IMAP_MAILBOX` | `INBOX` | `Tasks` | [Email to task](../email.md#operator-setup) |
 | `OPENTODO_EMAIL_POLL_SECONDS` | `60` | `300` (at least 15) | [Email to task](../email.md#operator-setup) |
-| `OPENTODO_EMAIL_PROCESSED` | `move:OpenTodo/Processed` | `delete` | [Email to task](../email.md#operator-setup) |
+| `OPENTODO_EMAIL_PROCESSED` | `move:Listflow/Processed` | `delete` | [Email to task](../email.md#operator-setup) |
 
 ## Calendar sync clients
 

@@ -1,6 +1,6 @@
 ---
 title: How we verify security
-summary: A retrospective of how OpenTodo's security is built and checked, with the tests and tools behind each claim, past issues and known gaps.
+summary: A retrospective of how Listflow's security is built and checked, with the tests and tools behind each claim, past issues and known gaps.
 audience: developer
 section: Internals
 specs: []
@@ -9,7 +9,7 @@ order: 41
 ---
 # How we verify security
 
-People asked for a deep retrospective of how OpenTodo's security, encryption and architecture have been verified, and for outside review. This page is that retrospective.
+People asked for a deep retrospective of how Listflow's security, encryption and architecture have been verified, and for outside review. This page is that retrospective.
 
 For each area it covers:
 
@@ -274,7 +274,7 @@ The last five rows were added with this retrospective.
 - **Secrets never serialised.** `TestAssistantSecretsNeverSerialised` checks the assistant's key in JSON, `slog` and every `%v` form.
 - **Contracts between Go and TypeScript.** Logic that exists on both sides is pinned by shared fixtures ([Shared contracts](../contracts.md)). `scripts/contracts.test.mjs` checks the index of fixtures.
 - **Race detector.** The full Go suite runs nightly with `-race`.
-- **Native shell bridges.** On Android, `addWebMessageListener` takes the configured origin as its only rule, and the handler checks for the main frame. On iOS, `BridgeTests.testMessagesAreAnsweredOnlyFromTheConfiguredOrigin` (`mobile/ios/OpenTodoTests/ShellDataTests.swift`) pins the message handler's decision: other schemes, hosts, ports, subframes and pages without a host are refused. The iOS test runs in the macOS CI job on iOS changes. See [Android and iOS bridges](threat-model.md#android-and-ios-bridges).
+- **Native shell bridges.** On Android, `addWebMessageListener` takes the configured origin as its only rule, and the handler checks for the main frame. On iOS, `BridgeTests.testMessagesAreAnsweredOnlyFromTheConfiguredOrigin` (`mobile/ios/ListflowTests/ShellDataTests.swift`) pins the message handler's decision: other schemes, hosts, ports, subframes and pages without a host are refused. The iOS test runs in the macOS CI job on iOS changes. See [Android and iOS bridges](threat-model.md#android-and-ios-bridges).
 
 ## Disclosure policy
 
@@ -307,7 +307,7 @@ Every item below is in the CHANGELOG's Security section of its release. Most wer
   Text written before encryption was on stayed plaintext on the server. Text written afterwards was always encrypted.
   
   - **Root cause:** the job's list of kinds was kept by hand, so new content kinds were added to the schema but not to the job.
-  - **Fix ([#806](https://github.com/OpenTodoApp/OpenTodo/pull/806)):** the job covers every kind, devices finish the job once for accounts that already encrypt, and `e2eeCoverage.test.ts` ties the job to the generated content list.
+  - **Fix ([#806](https://github.com/geekhuashan/listflow/pull/806)):** the job covers every kind, devices finish the job once for accounts that already encrypt, and `e2eeCoverage.test.ts` ties the job to the generated content list.
   - **Lesson:** a hand-kept list beside a generated one is a gap waiting to happen. The remaining hand-kept list, the content prefix families, is pinned across Go and TypeScript by a fixture but not derived from the schema.
 - **0.20.0: Multipath TCP turned off** (`godebug multipathtcp=0`). This narrows exposure to CVE-2026-98432, a kernel use-after-free reachable through MPTCP listeners.
 - **0.16.0: adding someone to a project by email no longer adds them without their consent,** and no longer reveals which addresses have accounts.
@@ -366,4 +366,4 @@ This is an extra layer, not an independent review. It is a tool the maintainer r
 
 We are seeking an independent security review. The reviewer must have made no contribution to the repository in the 12 months before the engagement. They would work from a pinned commit, with source review and dynamic testing of a demo-mode instance and a host-mode instance.
 
-The scope is ready: [Independent review scope](review-scope.md) lists every area with its code and its section of the [threat model](threat-model.md), and says how findings are recorded and gated before a release. The review is optional for 1.0 and depends on funding. Until a report is published in `docs/security/reviews/`, nothing in OpenTodo's documentation or release notes claims an external review.
+The scope is ready: [Independent review scope](review-scope.md) lists every area with its code and its section of the [threat model](threat-model.md), and says how findings are recorded and gated before a release. The review is optional for 1.0 and depends on funding. Until a report is published in `docs/security/reviews/`, nothing in Listflow's documentation or release notes claims an external review.

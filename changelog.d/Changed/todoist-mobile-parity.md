@@ -1,0 +1,1 @@
+Mobile task lists now use a Todoist-style hierarchy with flat task rows, compact date headers and Todoist-style task-list headers. Inbox, Today, Upcoming, projects and related list destinations keep their own page chrome without the extra bottom navigation layer, and Upcoming uses the same week controls and date-only strip as the reference layout.

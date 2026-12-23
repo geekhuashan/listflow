@@ -1,6 +1,6 @@
 ---
 title: Switch from Todoist
-summary: Move your Todoist projects, sections, subtasks, labels, priorities and dates to OpenTodo in a few minutes.
+summary: Move your Todoist projects, sections, subtasks, labels, priorities and dates to Listflow in a few minutes.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -20,7 +20,7 @@ Use a **backup**: it holds every project and keeps their names.
 
 A single project can also be exported as CSV from the project's menu, but a lone CSV file does not say which project it was, so its tasks go to the project you choose when importing.
 
-## Import into OpenTodo
+## Import into Listflow
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose the ZIP file. The preview shows **Todoist backup (ZIP)** and lists every project, section and task.
@@ -37,7 +37,7 @@ Projects that were boards in Todoist open as boards on this device. Your other d
 - Labels written in tasks (`@errands`), removed from the title.
 - Descriptions and estimates (task durations in minutes).
 - Due dates and times, in the language you used Todoist in (English, German, French, Italian, Spanish, Portuguese, Dutch or Chinese). Dates without a year take the year of the backup.
-- Recurring dates such as `every monday` or `jeden Montag`, when OpenTodo's [recurrence rules](../recurrence.md) can express them.
+- Recurring dates such as `every monday` or `jeden Montag`, when Listflow's [recurrence rules](../recurrence.md) can express them.
 - Reminders with a time or an offset.
 - Deadlines, as the task's [deadline](../deadlines-and-start-dates.md#deadlines), read in the same language as due dates.
 - Comments, as comments on their task, in the same order. They are posted under your name, and each starts with who wrote it in Todoist and when (`**Pete** · 2023-11-01 16:08 UTC`).
@@ -49,6 +49,6 @@ The full mapping is in [Import formats](../import.md#todoist-todoist-csv-todoist
 - **Comments past 5,000** in one import are added to the task's description under "Comments" instead. A comment too long to post (64 KB) keeps its author and time and has its text cut to fit. The preview says how many of each.
 - A **deadline** that cannot be read is kept as a "Deadline: …" line in the description, with a warning.
 - **Assignees** are dropped; invite people and [share the project](../sharing.md) instead.
-- Dates or rules OpenTodo cannot read leave the task without a due date, with a warning that quotes them.
+- Dates or rules Listflow cannot read leave the task without a due date, with a warning that quotes them.
 
 Changed your mind? [Undo the import](../import.md#jobs-limits-and-undo) from the list of past imports.

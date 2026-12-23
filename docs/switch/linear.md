@@ -1,6 +1,6 @@
 ---
 title: Switch from Linear
-summary: Bring your Linear issues to OpenTodo with their projects, statuses as board columns, priorities, labels and sub-issues.
+summary: Bring your Linear issues to Listflow with their projects, statuses as board columns, priorities, labels and sub-issues.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -9,13 +9,13 @@ order: 40
 ---
 # Switch from Linear
 
-OpenTodo is a good fit for small teams and personal work that want speed without process. Your issues come with their projects, statuses, priorities, labels, due dates and sub-issues.
+Listflow is a good fit for small teams and personal work that want speed without process. Your issues come with their projects, statuses, priorities, labels, due dates and sub-issues.
 
 ## Export from Linear
 
 Linear exports a workspace's issues as one CSV file from its workspace settings (look for **Import / Export**).
 
-## Import into OpenTodo
+## Import into Listflow
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose the CSV file. The preview shows **Linear export (CSV)**.

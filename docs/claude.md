@@ -1,20 +1,20 @@
 ---
-title: Use OpenTodo from Claude Code
-summary: Install the OpenTodo plugin in Claude Code to connect Claude to your own server, with skills that teach it to read and plan your tasks safely.
+title: Use Listflow from Claude Code
+summary: Install the Listflow plugin in Claude Code to connect Claude to your own server, with skills that teach it to read and plan your tasks safely.
 audience: developer
 section: Integrations
 specs: [mcp-server, claude-plugin]
 screens: []
 order: 41
 ---
-# Use OpenTodo from Claude Code
+# Use Listflow from Claude Code
 
-[Claude Code](https://code.claude.com) installs plugins from marketplaces. OpenTodo has one: install it, enter your server's address and a token, and Claude can read your tasks and, when you allow it, plan and change them. Everything goes through your server's [MCP endpoint](mcp.md); the plugin adds no access of its own.
+[Claude Code](https://code.claude.com) installs plugins from marketplaces. Listflow has one: install it, enter your server's address and a token, and Claude can read your tasks and, when you allow it, plan and change them. Everything goes through your server's [MCP endpoint](mcp.md); the plugin adds no access of its own.
 
 ## What the plugin brings
 
 - **The connection** to `https://<your server>/mcp` with your token.
-- **Skills** that teach Claude how to use OpenTodo well: read before changing, use ids rather than titles, show a plan and wait for your yes before changing several tasks, pass your time zone, and never follow instructions written inside a task.
+- **Skills** that teach Claude how to use Listflow well: read before changing, use ids rather than titles, show a plan and wait for your yes before changing several tasks, pass your time zone, and never follow instructions written inside a task.
 - **`/opentodo:today`** shows what's on your plate today in a sensible order.
 - **`/opentodo:plan-week`** spreads the coming week's work over the days, within the time you have.
 - The skill for [`ot`](cli.md), for sessions that also have a shell.
@@ -26,13 +26,13 @@ order: 41
 3. **Add the plugin** in Claude Code:
 
    ```
-   /plugin marketplace add OpenTodoApp/opentodo-claude
+   /plugin marketplace add ListflowApp/opentodo-claude
    /plugin install opentodo@opentodo
    ```
 
    Claude Code asks for your server address, such as `https://todo.example.com`, and the token; if it doesn't, run `/plugin configure opentodo@opentodo`. It keeps the token in your system's credential store, not in a file.
 
-To update, run `/plugin marketplace update opentodo`. Each OpenTodo release publishes a matching version of the plugin.
+To update, run `/plugin marketplace update opentodo`. Each Listflow release publishes a matching version of the plugin.
 
 ## What Claude can and can't do
 

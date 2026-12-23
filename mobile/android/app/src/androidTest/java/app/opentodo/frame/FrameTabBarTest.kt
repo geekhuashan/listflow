@@ -49,15 +49,15 @@ class FrameTabBarTest {
     private fun order() = compose.onAllNodes(SemanticsMatcher("a tab") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.let { t -> t.startsWith("frame-tab-") && t != "frame-tab-bar" } == true }).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
 
     @Test
-    // calm-mobile D2: the lists in the person's order, then Projects; Search is in the page's header.
+    // Todoist-style mobile parity: the primary destinations stay fixed.
     fun theDestinationsInThePersonsOrderWithProjectsLast() {
         show(bar().apply { tabs = listOf(ShellTab.UPCOMING, ShellTab.TODAY, ShellTab.INBOX) })
-        assertEquals(listOf("frame-tab-upcoming", "frame-tab-today", "frame-tab-inbox", "frame-tab-projects"), order())
+        assertEquals(listOf("frame-tab-inbox", "frame-tab-today", "frame-tab-upcoming", "frame-tab-projects"), order())
     }
 
     @Test
     fun anOlderWebAppKeepsSearchLast() {
-        show(bar().apply { projects = false })
+        show(bar().apply { projects = false; search = false })
         assertEquals(listOf("frame-tab-inbox", "frame-tab-today", "frame-tab-upcoming", "frame-tab-search"), order())
     }
 

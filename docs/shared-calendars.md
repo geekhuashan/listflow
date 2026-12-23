@@ -23,4 +23,4 @@ Only you see its address, which is often all that protects a calendar, and only 
 
 It stops being shared when you choose **Nobody**, or when you leave the workspace. Calendars connected through [calendar sync](calendar-sync.md) can't be shared.
 
-An [API token](api.md#calendar-feeds) limited to the workspace can read the calendars shared with it, and no others. That is how an app such as [OpenTodo Family](https://github.com/OpenTodoApp/OpenTodoFamily) can show them.
+An [API token](api.md#calendar-feeds) limited to the workspace can read the calendars shared with it, and no others. That is how an app such as [Listflow Family](https://github.com/geekhuashan/listflowFamily) can show them.

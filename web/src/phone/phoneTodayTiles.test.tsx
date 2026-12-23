@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
-// Today's cards on a phone can be hidden (OpenSpec change phone-today-tiles-option, GitHub issue #2628):
-// a device choice in Today's display options; hidden, neither the cards nor the bar's ring show.
+// Legacy Today card preferences no longer affect the Todoist-style phone list.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, setMeta } from '../lib/db'
@@ -34,17 +33,16 @@ beforeEach(async () => {
 afterEach(() => { window.matchMedia = original; vi.unstubAllGlobals() })
 
 describe('Today\'s cards on a phone', () => {
-  it('shows them by default and leaves them out while this device hides them', async () => {
+  it('does not render legacy cards even when the old preference says to show them', async () => {
     await createTask({ title: 'Renew passport', due: { date: today } })
     await createTask({ title: 'Call the plumber', due: { date: today } })
     navigate({ view: 'today' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!document.querySelector('[data-phone-list="today"] [data-today-glance]'), 'the cards')
+    await waitFor(() => !!document.querySelector('[data-phone-list="today"] [data-task-id]'), 'the Today rows')
+    expect(document.querySelector('[data-phone-list="today"] [data-today-glance]')).toBeNull()
     await setMeta(TODAY_TILES_HIDDEN_KEY, true)
-    await waitFor(() => !document.querySelector('[data-today-glance]'), 'the cards hidden')
-    expect(document.querySelector('[data-phone-list="today"] [data-task-id]')).not.toBeNull()
-    await setMeta(TODAY_TILES_HIDDEN_KEY, false)
-    await waitFor(() => !!document.querySelector('[data-today-glance]'), 'the cards back')
+    await waitFor(() => !!document.querySelector('[data-phone-list="today"] [data-task-id]'), 'the rows after the legacy preference')
+    expect(document.querySelector('[data-phone-list="today"] [data-today-glance]')).toBeNull()
     await r.unmount()
   })
 

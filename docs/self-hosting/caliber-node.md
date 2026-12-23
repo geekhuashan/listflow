@@ -6,9 +6,9 @@ specs: [self-hosting]
 screens: []
 order: 39
 ---
-# Running OpenTodo on Caliber Node
+# Running Listflow on Caliber Node
 
-OpenTodo is one container with one data folder and no required settings. [Caliber Node](https://calibernode.com) does not list OpenTodo in its app catalogue yet, but it runs the released image as a custom app. Caliber Node is a paid managed host; OpenTodo is not affiliated with it.
+Listflow is one container with one data folder and no required settings. [Caliber Node](https://calibernode.com) does not list Listflow in its app catalogue yet, but it runs the released image as a custom app. Caliber Node is a paid managed host; Listflow is not affiliated with it.
 
 ## Deploy
 
@@ -22,7 +22,7 @@ OpenTodo is one container with one data folder and no required settings. [Calibe
 
 Open the app's address. The first visitor creates the owner account; after that, sign-up is closed and the owner invites people. The address is public from the first minute, so either open it right away or also set `OPENTODO_SETUP_TOKEN` to a random value of at least 16 characters before you start the app; the setup screen then asks for it.
 
-Other `OPENTODO_*` variables are in the [configuration table](https://github.com/OpenTodoApp/OpenTodo#configuration).
+Other `OPENTODO_*` variables are in the [configuration table](https://github.com/geekhuashan/listflow#configuration).
 
 ## Updates
 
@@ -30,10 +30,10 @@ The `stable` tag moves with every release. To update, pull the image again (rede
 
 ## Data and backups
 
-Everything OpenTodo stores (the database, attachments and its own backups) is on the `/data` volume. For backups off Caliber Node, turn on scheduled backups in OpenTodo's **Settings → Server → Backups** with an S3 or WebDAV destination; backups written only to `backups/` stay on the same volume. See [Backups](../backups.md).
+Everything Listflow stores (the database, attachments and its own backups) is on the `/data` volume. For backups off Caliber Node, turn on scheduled backups in Listflow's **Settings → Server → Backups** with an S3 or WebDAV destination; backups written only to `backups/` stay on the same volume. See [Backups](../backups.md).
 
 ## Troubleshooting
 
-- **The log says "permission denied", "readonly database" or "unable to open database file"**: OpenTodo cannot write `/data`. Check that the app's volume is mounted on `/data` and [open an issue](https://github.com/OpenTodoApp/OpenTodo/issues) with the log.
+- **The log says "permission denied", "readonly database" or "unable to open database file"**: Listflow cannot write `/data`. Check that the app's volume is mounted on `/data` and [open an issue](https://github.com/geekhuashan/listflow/issues) with the log.
 - **Sign-in does not stick, or passkeys fail**: `OPENTODO_BASE_URL` names another address. Set it to the https address you open.
 - **Live updates do not arrive**: see [Live updates through the proxy](docker.md#live-updates-through-the-proxy) for the test page.

@@ -116,7 +116,7 @@ describe('Add task in the sidebar', () => {
     await r.unmount()
   })
 
-  it('Tab from the workspace control reaches Search, then Add task', async () => {
+  it('Tab from the workspace control reaches Add task, then Search', async () => {
     navigate({ view: 'inbox' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!button(), 'the button')
@@ -125,7 +125,7 @@ describe('Add task in the sidebar', () => {
     const add = focusable.indexOf(button()!)
     const search = focusable.findIndex((el) => el.hasAttribute('data-palette-button'))
     expect(search).toBeGreaterThan(0)
-    expect(add).toBe(search + 1)
+    expect(add).toBe(search - 1)
     await r.unmount()
   })
 

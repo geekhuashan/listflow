@@ -130,7 +130,7 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
       {docked && !floating && <PanelResizeHandle />}
       {/* Sticky header (ux-overhaul, web-app "Task panel layout"): the checkbox, the title, the menu, Close. */}
       <div data-panel-header className="border-b border-default pt-[max(0.5rem,var(--safe-top))]">
-        {m.parents.length > 0 && (
+        {(m.parents.length > 0 || variant === 'dialog') && (
           <div className="px-2">
             <TaskPath compact
               project={project
@@ -158,28 +158,44 @@ function TaskDetailBody({ taskId, initial, userId, projects, labelMap, onClose, 
       {/* Relative, so absolutely placed descendants (screen-reader labels) scroll and clip
           with the body instead of hanging below the window and scrolling the whole page
           (GitHub issue 395). */}
-      <div className="relative min-w-0 flex-1 overflow-y-auto" data-panel-body>
-        <div className="min-w-0 space-y-4 p-4">
-          <TaskRelations m={m} onOpen={onOpen} readOnly={viewer} />
-          {/* The properties first and the notes in full after the attachments, so long notes
-              never push the facts out of view (task-panel-notes-below, GitHub issue 444). */}
-          <Facets task={task} userId={userId} readOnly={readOnly} projects={projects} labelMap={labelMap}
-            parent={m.parent ?? undefined} childCount={m.children.length} onOpen={onOpen} />
-          {/* Custom field values of the task's project (custom-fields). */}
-          <FieldsGroup task={task} readOnly={locked} />
-          {/* Billable and the billing text, for people with Billing on (billable-tasks). */}
-          <BillingSlot task={task} readOnly={locked} />
-          <Subtasks task={task} items={m.children} progress={m.progress} readOnly={locked} onToggle={m.toggle} onOpen={onOpen} />
-          {/* When a repeating task was done (completion-history). */}
-          <CompletionHistory task={task} />
-          <AttachmentsRow taskId={task.id} userId={userId} role={roleOf(task.project_id, m.memberships ?? new Map())} dropTarget={panel} />
-          <TaskNotes task={task} readOnly={locked} />
-          {/* An import's origin without a link, quietly at the foot (import-origin-quiet D1); Remove origin is in the header menu. */}
-          {originAtFoot(originOf(task)) && <p className="text-meta text-faint" data-origin-foot>{originText(originOf(task)!)}</p>}
+      {variant === 'dialog' ? (
+        <div className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_16rem]" data-dialog-body>
+          <div className="min-w-0 overflow-y-auto px-6 pb-6 pt-4" data-dialog-main>
+            <TaskRelations m={m} onOpen={onOpen} readOnly={viewer} />
+            <TaskNotes task={task} readOnly={locked} />
+            <Subtasks task={task} items={m.children} progress={m.progress} readOnly={locked} onToggle={m.toggle} onOpen={onOpen} />
+            <FieldsGroup task={task} readOnly={locked} />
+            <BillingSlot task={task} readOnly={locked} />
+            <CompletionHistory task={task} />
+            <AttachmentsRow taskId={task.id} userId={userId} role={roleOf(task.project_id, m.memberships ?? new Map())} dropTarget={panel} />
+            <TaskTimeline task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} compact />
+            {originAtFoot(originOf(task)) && <p className="text-meta text-faint" data-origin-foot>{originText(originOf(task)!)}</p>}
+          </div>
+          <aside className="min-w-0 overflow-y-auto border-s border-default px-5 pb-6 pt-5" data-dialog-facts aria-label={t('Properties')}>
+            <Facets task={task} userId={userId} readOnly={readOnly} projects={projects} labelMap={labelMap}
+              parent={m.parent ?? undefined} childCount={m.children.length} onOpen={onOpen} />
+          </aside>
         </div>
-        <TaskTimeline task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} />
-      </div>
-      <div ref={setFooter} data-panel-footer className="shrink-0 border-t border-default bg-surface px-4 py-3 empty:hidden" />
+      ) : (
+        <div className="relative min-w-0 flex-1 overflow-y-auto" data-panel-body>
+          <div className="min-w-0 space-y-4 p-4">
+            <TaskRelations m={m} onOpen={onOpen} readOnly={viewer} />
+            {/* The properties first and the notes in full after the attachments, so long notes
+                never push the facts out of view (task-panel-notes-below, GitHub issue 444). */}
+            <Facets task={task} userId={userId} readOnly={readOnly} projects={projects} labelMap={labelMap}
+              parent={m.parent ?? undefined} childCount={m.children.length} onOpen={onOpen} />
+            <FieldsGroup task={task} readOnly={locked} />
+            <BillingSlot task={task} readOnly={locked} />
+            <Subtasks task={task} items={m.children} progress={m.progress} readOnly={locked} onToggle={m.toggle} onOpen={onOpen} />
+            <CompletionHistory task={task} />
+            <AttachmentsRow taskId={task.id} userId={userId} role={roleOf(task.project_id, m.memberships ?? new Map())} dropTarget={panel} />
+            <TaskNotes task={task} readOnly={locked} />
+            {originAtFoot(originOf(task)) && <p className="text-meta text-faint" data-origin-foot>{originText(originOf(task)!)}</p>}
+          </div>
+          <TaskTimeline task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} />
+        </div>
+      )}
+      {variant !== 'dialog' && <div ref={setFooter} data-panel-footer className="shrink-0 border-t border-default bg-surface px-4 py-3 empty:hidden" />}
       {m.pageDialog && <Suspense fallback={null}><TaskPageDialog task={task} status={m.pageStatus ?? null} onClose={() => m.setPageDialog(false)} /></Suspense>}
     </aside>
     </>

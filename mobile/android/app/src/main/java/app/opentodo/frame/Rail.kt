@@ -52,7 +52,7 @@ const val RAIL_ROOM_DP = 84
 @Composable
 fun FrameTabletRail(ui: FrameUi, onMenu: () -> Unit, onTap: (ShellTab) -> Unit, onAdd: () -> Unit, modifier: Modifier = Modifier) {
     val kit = Kit.current
-    val tabs = FrameUi.order(ui.tabs, ui.projects)
+    val tabs = FrameUi.order(ui.tabs, ui.projects, ui.search)
     val barName = stringResource(R.string.frame_tabs)
     Column(
         modifier.width(60.dp)
@@ -67,7 +67,7 @@ fun FrameTabletRail(ui: FrameUi, onMenu: () -> Unit, onTap: (ShellTab) -> Unit, 
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         RailButton(R.drawable.ic_frame_menu, stringResource(R.string.frame_open_menu), "frame-rail-menu", tint = kit.color("muted"), onClick = onMenu)
-        if (ui.projects) RailButton(R.drawable.ic_frame_search, stringResource(R.string.frame_search), "frame-rail-search", tint = kit.color("muted")) { onTap(ShellTab.SEARCH) }
+        if (ui.search && ui.projects) RailButton(R.drawable.ic_frame_search, stringResource(R.string.frame_search), "frame-rail-search", tint = kit.color("muted")) { onTap(ShellTab.SEARCH) }
         Box(Modifier.padding(vertical = 2.dp).width(24.dp).height(1.dp).background(kit.color("borderSoft")))
         for (tab in tabs) {
             val active = tab == ui.current

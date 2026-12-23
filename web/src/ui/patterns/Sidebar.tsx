@@ -11,11 +11,11 @@ import { Tooltip } from '../Tooltip'
 // The row tones (sidebar-v2 D4, precision-shell D5): quiet at rest, default on hover and
 // focus over the hover tint, strong on the neutral selected surface when active. The icon
 // follows the text; colour is kept for state, so the active icon is not accent.
-const ACTIVE = 'bg-accent-soft font-medium text-strong'
+const ACTIVE = 'bg-accent-soft font-medium text-accent'
 const IDLE = 'text-faint hover:bg-hover hover:text-default focus-visible:text-default'
 
 /** A group heading's type (sidebar-v2 D7): More's menu row uses it too, so the two read as one kind. */
-export const SIDEBAR_HEADING = 'text-hint font-semibold uppercase tracking-wide text-faint'
+export const SIDEBAR_HEADING = 'text-hint font-semibold text-faint'
 
 export interface SidebarItemProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   label: ReactNode
@@ -61,7 +61,7 @@ export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(funct
   const room = trail === 'room' && countMode !== 'swap'
   // In the room trail the trail decides when the count shows, so it is not a reveal of its own.
   const quiet = countMode === 'hover' ? (room ? '' : ' ui-reveal') : countMode === 'hidden' ? ' sr-only' : countMode === 'swap' ? ' ui-swap-count' : ''
-  const countEl = count ? <span className={`text-meta tabular-nums ${active ? 'text-muted' : 'text-faint'}${quiet}`} data-count data-open-count={count} aria-hidden={countLabel ? true : undefined}>{count}</span> : null
+  const countEl = count ? <span className={`text-meta tabular-nums ${active ? 'text-accent' : 'text-faint'}${quiet}`} data-count data-open-count={count} aria-hidden={countLabel ? true : undefined}>{count}</span> : null
   const button = (
     <button ref={ref} type={type} aria-current={active ? 'page' : undefined} data-sidebar-item data-depth={depth} data-tone={active ? 'active' : 'quiet'}
       className={`flex min-h-9 w-full min-w-0 items-center gap-2 rounded-control py-1.5 text-start text-body transition-[transform,box-shadow] duration-(--duration-emphasis) ease-calm press-selected pointer-fine:min-h-8 pointer-fine:py-1 ${collapsed ? 'justify-center px-0' : 'px-2'} ${active ? ACTIVE : IDLE}${className ? ` ${className}` : ''}`}
@@ -99,6 +99,8 @@ export interface SidebarGroupProps {
   tight?: boolean
   children: ReactNode
   testId?: string
+  /** Stable internal group id when the visible title follows another product's wording. */
+  groupId?: string
 }
 
 /**
@@ -116,11 +118,11 @@ export function StatusDot({ label, className, ...rest }: { label: string } & HTM
 }
 
 /** A titled group of items: Filters, Projects, Labels. */
-export function SidebarGroup({ title, collapsible = false, open = true, onToggle, actions, label, badge, count, collapsed = false, tight = false, children, testId }: SidebarGroupProps) {
+export function SidebarGroup({ title, collapsible = false, open = true, onToggle, actions, label, badge, count, collapsed = false, tight = false, children, testId, groupId }: SidebarGroupProps) {
   // "Projects, 12 items" in every state; the visible number only while closed.
   const spoken = count !== undefined ? <span className="sr-only">{`, ${t('{n, plural, one {# item} other {# items}}', { n: count })}`}</span> : null
   const heading = collapsible ? (
-    <button type="button" className="flex min-h-6 min-w-0 items-center gap-1 rounded-chip uppercase hover:text-muted focus-visible:text-muted" onClick={onToggle} aria-expanded={open}>
+    <button type="button" className="flex min-h-6 min-w-0 items-center gap-1 rounded-chip hover:text-muted focus-visible:text-muted" onClick={onToggle} aria-expanded={open}>
       <Icon name="chevron-right" size="xs" className={`shrink-0 transition-transform duration-(--duration-ui) ${open ? 'rotate-90' : ''}`} /><span className="truncate">{title}</span>
       {!open && count !== undefined && <span data-group-count aria-hidden="true" className="ms-0.5 font-medium normal-case tracking-normal tabular-nums">{count}</span>}
       {spoken}
@@ -128,7 +130,7 @@ export function SidebarGroup({ title, collapsible = false, open = true, onToggle
     </button>
   ) : <span className="flex min-h-6 min-w-0 items-center"><span className="truncate">{title}</span>{spoken}</span>
   return (
-    <nav aria-label={label ?? title} data-sidebar-group={title} data-testid={testId}>
+    <nav aria-label={label ?? title} data-sidebar-group={groupId ?? title} data-testid={testId}>
       {/* The heading sticks to the top of the sidebar's scroller while its rows scroll (app-shell "Sticky sidebar group headers"); the top padding, not a margin, keeps the column's colour behind it (--sidebar-bg, set by the shell: sidebar-v2 D8). The actions show on hover and focus (D5). */}
       {!collapsed && (
         <div data-sidebar-group-header className={`${tight ? 'pt-2' : 'pt-5 pointer-fine:pt-4'} sticky top-0 z-raised flex items-center justify-between bg-(--sidebar-bg,var(--color-canvas)) px-2 pb-1 ${SIDEBAR_HEADING}`}>
@@ -150,7 +152,7 @@ export interface SidebarHeaderProps {
   railLabel: string
   collapsed?: boolean
   /**
-   * Add task (sidebar-room D1): a plain plus after search, at the row's end; in the rail,
+   * Add task (sidebar-room D1): the capture action under the workspace row; in the rail,
    * under search. Absent where the space offers no Add task.
    */
   onAdd?: () => void
@@ -158,7 +160,7 @@ export interface SidebarHeaderProps {
   addShortcut?: string
   /** A filled Todoist-style capture action in the expanded sidebar. */
   addVariant?: 'icon' | 'primary'
-  /** Keep Add task's place empty where it is absent (the Notes space), so search does not move between spaces. */
+  /** Keep Add task's place empty where it is absent (the Notes space), so Search stays in its normal row. */
   addSlot?: boolean
   /** Opens search and commands: after the left slot, and in the rail under the workspace's picture (sidebar-room D3). */
   onSearch?: () => void
@@ -169,13 +171,14 @@ export interface SidebarHeaderProps {
 }
 
 /**
- * The sidebar's first row (sidebar-v2 D1, sidebar-room D1, D3): a slot on the left, then
- * search and commands and, at the row's end, Add task; in the icon rail the workspace's
- * picture, search and Add task stacked in the same order, so each keeps its place.
+ * The sidebar's first rows (sidebar-v2 D1, sidebar-room D1, D3): the workspace slot,
+ * Add task and Search in the expanded sidebar. The icon rail keeps the workspace picture,
+ * Search and Add task stacked for compact navigation.
  */
 export function SidebarHeader({ left, rail, railLabel, collapsed = false, onAdd, addLabel, addShortcut, addVariant = 'icon', addSlot = false, onSearch, searchLabel, searchShortcut, nav }: SidebarHeaderProps) {
   const add = onAdd && addLabel ? onAdd : undefined
   const search = onSearch && searchLabel ? onSearch : undefined
+  const searchAriaShortcut = searchShortcut?.includes('Ctrl+K') ? 'Control+K Meta+K' : searchShortcut
   if (collapsed) {
     return (
       <div data-sidebar-header className="mb-2 flex flex-col items-stretch gap-0.5 pointer-fine:mb-1">
@@ -188,26 +191,33 @@ export function SidebarHeader({ left, rail, railLabel, collapsed = false, onAdd,
     )
   }
   return (
-    <div data-sidebar-header className="mb-2 flex min-h-9 items-center gap-1 px-1 pointer-fine:mb-1 pointer-fine:min-h-8">
-      <div className="me-1 flex min-w-0 flex-1 items-center gap-2">{left}</div>
-      {nav}
-      {search && (
-        <IconButton icon="search" label={searchLabel!} shortcut={searchShortcut} size="sm" onClick={search}
-          aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-palette-button />
-      )}
-      {add && (
-        addVariant === 'primary' ? (
-          <button type="button" onClick={add} aria-label={addLabel!} aria-keyshortcuts={addShortcut} data-add-task-button
-            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-control bg-accent px-3 text-body font-semibold text-on-accent shadow-1 transition-[background-color,transform] duration-(--duration-ui) hover:bg-accent-hover active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-fine:min-h-8">
-            <Icon name="plus" size="sm" />
-            <span>{addLabel}</span>
+    <div data-sidebar-header className="mb-2 flex min-w-0 flex-col gap-1 px-1 pointer-fine:mb-1">
+      <div data-sidebar-workspace-row className="flex min-h-9 min-w-0 items-center gap-1 pointer-fine:min-h-8">
+        <div className="me-1 flex min-w-0 flex-1 items-center gap-2">{left}</div>
+        {nav}
+      </div>
+      <div data-sidebar-capture-actions className="flex min-w-0 flex-col gap-0.5">
+        {add && (
+          addVariant === 'primary' ? (
+            <button type="button" onClick={add} aria-label={addLabel!} aria-keyshortcuts={addShortcut} data-add-task-button
+              className="flex min-h-9 w-full min-w-0 items-center gap-2 rounded-control px-2 text-start text-body font-medium text-accent transition-[background-color,transform] duration-(--duration-ui) hover:bg-accent-soft active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-fine:min-h-8">
+              <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><Icon name="plus" size="xs" /></span>
+              <span className="truncate">{addLabel}</span>
+            </button>
+          ) : (
+            <IconButton icon="plus" label={addLabel!} shortcut={addShortcut} size="sm" onClick={add}
+              aria-keyshortcuts={addShortcut} data-add-task-button />
+          )
+        )}
+        {!add && addSlot && <span aria-hidden="true" className="ui-btn ui-btn--icon ui-btn--ghost ui-btn--sm invisible" data-add-slot />}
+        {search && (
+          <button type="button" onClick={search} aria-label={searchLabel!} aria-keyshortcuts={searchAriaShortcut} data-palette-button
+            className="flex min-h-9 w-full min-w-0 items-center gap-2 rounded-control px-2 text-start text-body text-faint transition-colors duration-(--duration-ui) hover:bg-hover hover:text-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-fine:min-h-8">
+            <span className="flex w-5 shrink-0 items-center justify-center" aria-hidden="true"><Icon name="search" /></span>
+            <span className="truncate">{t('Search')}</span>
           </button>
-        ) : (
-          <IconButton icon="plus" label={addLabel!} shortcut={addShortcut} size="sm" onClick={add}
-            aria-keyshortcuts={addShortcut} data-add-task-button />
-        )
-      )}
-      {!add && addSlot && <span aria-hidden="true" className="ui-btn ui-btn--icon ui-btn--ghost ui-btn--sm invisible" data-add-slot />}
+        )}
+      </div>
     </div>
   )
 }

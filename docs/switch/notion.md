@@ -1,6 +1,6 @@
 ---
 title: Switch from Notion
-summary: Bring the tasks of your Notion databases to OpenTodo with Notion's Markdown & CSV export, choosing which column holds the status, due date, tags and priority.
+summary: Bring the tasks of your Notion databases to Listflow with Notion's Markdown & CSV export, choosing which column holds the status, due date, tags and priority.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -9,7 +9,7 @@ order: 120
 ---
 # Switch from Notion
 
-Notion task databases have columns you named yourself, so OpenTodo guesses which column is which and lets you change each choice before importing. Each database becomes a project; its rows become tasks, with the page of each row as the task's description.
+Notion task databases have columns you named yourself, so Listflow guesses which column is which and lets you change each choice before importing. Each database becomes a project; its rows become tasks, with the page of each row as the task's description.
 
 ## Export from Notion
 
@@ -19,7 +19,7 @@ Notion task databases have columns you named yourself, so OpenTodo guesses which
 
 You can also export your whole workspace from **Settings → Workspace → General → Export all workspace content**: every database in it becomes a project.
 
-## Import into OpenTodo
+## Import into Listflow
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose the ZIP. The preview shows **Notion (Markdown and CSV export)**.

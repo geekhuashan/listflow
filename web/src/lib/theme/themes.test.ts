@@ -37,7 +37,7 @@ describe('generated theme files', () => {
 
   it('names the token when the stylesheet changes and the documents are not regenerated', () => {
     const stored = opentodoDocument(css, 'dark')
-    const changed = css.replaceAll('--ot-muted: oklch(0.75 0.018 70);', '--ot-muted: oklch(0.70 0.018 70);')
+    const changed = css.replaceAll('--ot-muted: oklch(0.75 0.018 260);', '--ot-muted: oklch(0.70 0.018 260);')
     expect(changed).not.toBe(css)
     expect(staleTokens(stored, opentodoDocument(changed, 'dark'))).toEqual(['muted'])
   })

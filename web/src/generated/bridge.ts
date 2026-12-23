@@ -51,7 +51,7 @@ export interface ShellCounts {
   today: number
   nextTimedToday?: ShellNextTimed
   locked: boolean
-  /** The tab bar's destinations in the person's order (native-chrome-android D4). Search is not one: it always comes last. */
+  /** The tab bar's destinations in the person's order (native-chrome-android D4). Search is opened from Browse. */
   tabs?: ShellTab[]
   /** The account is end-to-end encrypted (native-chrome-android D5): a shell keeps no picture of its pages for a cold start, as it may start locked. */
   encrypted?: boolean
@@ -92,15 +92,17 @@ export interface ShellNavigate {
   replace?: boolean
 }
 
-/** The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell "Phone navigation"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only. */
+/** The `chrome` event: what the frame's tab bar shows, by the web app's rules. The current Listflow mobile bar is Inbox, Today, Upcoming and Browse. Sent on change only. */
 export interface ShellChrome {
   shown: boolean
   minimised: boolean
   add: boolean
   /** The add button adds a task here (not a note): a frame with a native quick-add sheet opens it (native-quick-add D4). */
   addTask?: boolean
-  /** The bar ends with Projects, and Search is in the page's own header (calm-mobile D2). An older web app says nothing: its bar ends with Search. */
+  /** The fixed mobile bar includes Browse as its last destination. */
   projects?: boolean
+  /** The fixed mobile bar includes Browse, which contains Search. */
+  search?: boolean
 }
 
 /** The `frame` event of a shell that lists `frame`: whether Native screens is on (`setting`), whether the frame draws the tab bar, the add button and Back now (`hosted`: on, and the window narrower than 600 dp), and the room its bar takes at the bottom of the page, in CSS pixels. Sent after `ready` and on every change. */

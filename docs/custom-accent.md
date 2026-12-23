@@ -1,6 +1,6 @@
 ---
 title: Your own accent colour
-summary: Pick your own accent colour in Settings, from a swatch or a hex code; how OpenTodo keeps it readable in light and dark, and away from the red of errors.
+summary: Pick your own accent colour in Settings, from a swatch or a hex code; how Listflow keeps it readable in light and dark, and away from the red of errors.
 audience: user
 section: Guides
 specs: [appearance-preferences, design-system]
@@ -28,7 +28,7 @@ Choosing another theme later keeps your colour: the Custom tile still shows it, 
 
 ## Readable in light and dark
 
-Text on the accent and the accent on every surface must stay readable, in light and in dark mode. OpenTodo keeps the hue of the colour you picked and makes it lighter or darker until every contrast rule of the design system passes:
+Text on the accent and the accent on every surface must stay readable, in light and in dark mode. Listflow keeps the hue of the colour you picked and makes it lighter or darker until every contrast rule of the design system passes:
 
 - a pale colour, such as a light yellow, becomes a darker yellow in light mode, so white text on a button stays readable, and a light yellow in dark mode;
 - a very dark colour becomes a little lighter, so the selected row's text still reads;
@@ -38,7 +38,7 @@ When the colour was changed, the picker says **Adjusted for contrast** and shows
 
 ## Away from the red of errors
 
-Red means errors and priority 1 in OpenTodo, so the accent never takes their place. A colour very close to that red is turned a little towards orange or pink, until it is as far from it as the Rose theme is, and the picker says **Turned away from the colour for errors**.
+Red means errors and priority 1 in Listflow, so the accent never takes their place. A colour very close to that red is turned a little towards orange or pink, until it is as far from it as the Rose theme is, and the picker says **Turned away from the colour for errors**.
 
 ## Where it shows
 

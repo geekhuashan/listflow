@@ -3,10 +3,7 @@
 // useListScreen (./task-list/useListScreen, OpenSpec changes web-component-structure
 // and phone-lists D1), shared with the phone list; this file draws the header, the add
 // row, the rows (TaskRow) and the bodies for the list, the board and the timeline.
-import { TodayStrip } from './habits/TodayStrip'
-import { GoalTrackerStrip } from './goals/GoalTrackers'
-import { CloseDayRow } from './CloseDayRow'
-import { Suspense, useRef, type CSSProperties } from 'react'
+import { Suspense, useRef, useState, type CSSProperties } from 'react'
 import { preloadable } from '../lib/lazy'
 import { ProjectCalendarLayout } from './task-list/listExtras'
 import { t } from '../lib/i18n'
@@ -15,7 +12,7 @@ import { canEditTasks, roleOf } from '../lib/sharing'
 import { LOGBOOK_PAGE } from '../lib/logbook'
 import { setCompletedDisplay } from '../lib/completedDisplay'
 import type { AccountRole, Task } from '../lib/types'
-import { frameKind, hueFor, PAGE_FRAME, Skeleton, useFinePointer } from '../ui'
+import { DESKTOP_HEADER_QUERY, frameKind, hueFor, Icon, PAGE_FRAME, Skeleton, useFinePointer, useMediaQuery, WeekStrip } from '../ui'
 import { UrgencyContext } from './useUrgency'
 import { BulkActionsMenu, ListReorderContext, SelectionBar } from './bulk/BulkActions'
 import { EarlierActions } from './task-list/EarlierActions'
@@ -79,12 +76,20 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
     displayControl, completedNarrowed, currentProject, currentLabel, currentPlace, phone, room, phoneActions, meta, methodSubtitle, title, agenda, ready, briefing,
   } = s
   const quickAddRow = useRef<HTMLDivElement>(null)
+  const [dayAddDate, setDayAddDate] = useState<string | null>(null)
   const fine = useFinePointer()
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
+  const todoistToday = route.view === 'today'
   const renderRow = useRowRenderer({
     view: route.view, labelId: route.view === 'label' ? route.id : undefined, withSubProjectsOf: m.withSubProjects ? projectId ?? undefined : undefined, userId, projectMap: m.projectMap, labelMap: m.labelMap, memberMap: m.memberMap, selectedId, progress: m.progress, blocked: m.blocked, flow: m.flow,
     habits: m.habits, isReadOnly, board, manual, ownOrder: !!ownOrder, dayOrderIds, treeView: m.treeView || m.nested, dropAt: drag.dropAt, draggingId: drag.draggingId, ticked: selection.ticked,
     showCheckbox: selectMode || (fine && selection.ticked.size > 0), selectMode, fieldColumns: m.fieldColumns, projectFieldDefs: m.projectFieldDefs, siblingPos: m.siblingPos,
-    timeColumn: m.timeColumn, slotsOff: m.slotsOff, rowLayout: m.display?.rowLayout, hidden: m.rowHidden, actions: rowActions, ...useAddLines(rows, ui), edgeOf, cardNotes,
+    timeColumn: m.timeColumn, slotsOff: m.slotsOff,
+    // Todoist's desktop Today and Project rows keep the date and time under the title.
+    // The phone keeps its compact one-line row language. Project rows also avoid the
+    // OpenTodo time column, which made a project list read like a report table.
+    rowLayout: (todoistToday || route.view === 'project') && desktop ? 'detailed' : m.display?.rowLayout,
+    hidden: m.rowHidden, actions: rowActions, ...useAddLines(rows, ui), edgeOf, cardNotes,
     inlineId: inline?.id ?? null, renderInline, expandedId, swipe: useListSwipe(listRoot, !fine && selection.ticked.size === 0 && !selectMode && !board, rows.length),
     swipeEditTitle: !timeline,
     editInPlace: !board && !timeline,
@@ -97,7 +102,6 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
   const headerProject = route.view === 'project' ? currentProject : undefined
   const projectCalendar = headerProject && viewMode === 'calendar'
   // Sidebar navigation can replace the header while keeping the quick add row mounted (#2212).
-  const todoistToday = route.view === 'today'
   const quickAddTop = useStickyQuickAdd(quickAddRow, ready && route.view !== 'completed' && !projectCalendar && !todoistToday,
     headerProject ? `project:${headerProject.id}` : route.view)
   if (route.view === 'project' && m.projects.length > 0 && !currentProject) return <MissingTarget kind="project" />
@@ -116,18 +120,39 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
               phone={phone ? { slots: phoneActions.slots, groups: phoneGroups(phoneActions.projectItems) } : undefined}
               menuGroups={phoneGroups(phoneActions.projectItems.filter((i) => !i.id.startsWith('layout-') && (i.id !== 'select' || !fine)))} />
           ) : (
-            <ListHeader route={route} title={title} label={currentLabel} meta={meta} subtitle={methodSubtitle} briefing={briefing} actions={pageActions} phone={phone ? phoneActions : null} agenda={agenda.toggle} upcomingEvents={upcomingCal.toggle} />
+            <ListHeader route={route} title={title} label={currentLabel}
+              meta={todoistToday ? (
+                <span className="flex items-center gap-1.5" data-todoist-task-count>
+                  <Icon name="circle-check-big" size="xs" />
+                  <span>{t('{n} tasks', { n: own.length })}</span>
+                </span>
+              ) : meta}
+              phoneMeta={undefined}
+              subtitle={methodSubtitle}
+              briefing={route.view === 'today' || route.view === 'upcoming' ? null : briefing}
+              actions={pageActions} phone={phone ? phoneActions : null} phoneMenuItems={phoneActions.items} agenda={agenda.toggle} upcomingEvents={upcomingCal.toggle}
+              secondary={route.view === 'upcoming' && desktop ? <div className="w-full"><WeekStrip today={today} desktop counts={new Map(groups.flatMap((g) => g.dropDay ? [[g.dropDay, g.count ?? g.rows.length] as const] : []))}
+                onDay={(date) => {
+                  const group = listRoot.current?.querySelector<HTMLElement>(`[data-group="${date}"], [data-task-drop="day:${date}"]`)
+                  const strip = group?.ownerDocument.querySelector<HTMLElement>('[data-week-sticky]')
+                  if (!group) return
+                  group.style.scrollMarginTop = `${(strip?.offsetHeight ?? 0) + 24}px`
+                  group.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }} /></div> : undefined} />
           )}
 
-          {route.view !== 'completed' && !todoistToday && (
+          {route.view !== 'completed' && !todoistToday && (route.view !== 'upcoming' || desktop) && (!headerProject || (desktop && !board && !timeline)) && (
             // Sticks under the page header from 768 px, so adding never needs a scroll back up (add-position D4).
             <div ref={quickAddRow} style={{ top: quickAddTop.top, '--below-head-gap': `${quickAddTop.gap}px` } as CSSProperties} className={`mb-3 pb-2 ${STICKY_QUICK_ADD}`} data-quick-add-row>
               {m.projectReadOnly ? <ReadOnlyQuickAdd /> : (
-                <QuickAdd ref={quickAddRef} draftKey={QUICK_ADD_DRAFT_KEYS.list} onAdd={onAdd} onAddAndOpen={onAddAndOpen} onAddMany={onAddMany} reuseProjectId={isReusable(currentProject) ? currentProject!.id : null} projectId={route.view === 'project' ? route.id : null} projects={m.projects} labels={m.labels} placeholder={placeholderFor(route, currentProject, currentLabel, currentPlace ?? undefined, workspaceName, phone)} voiceShortcut />
+                <QuickAdd ref={quickAddRef} draftKey={QUICK_ADD_DRAFT_KEYS.list} onAdd={onAdd} onAddAndOpen={onAddAndOpen} onAddMany={onAddMany}
+                  reuseProjectId={isReusable(currentProject) ? currentProject!.id : null} projectId={headerProject?.id ?? null}
+                  projects={m.projects} labels={m.labels}
+                  placeholder={headerProject && desktop ? t('Add task') : placeholderFor(route, currentProject, currentLabel, currentPlace ?? undefined, workspaceName, phone)} voiceShortcut />
               )}
             </div>
           )}
-          {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}{m.todayHabits && <TodayStrip tasks={m.allTasks} projects={m.projects} today={today} />}{route.view === 'today' && <GoalTrackerStrip today={today} scope="today" />}
+          {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}
 
           <SelectionBar ids={ticked} onClear={selection.clear} menuOpen={actions.forTicked}
             onMenuOpenChange={actions.onOpenChange} startPicker={actions.picker} onDone={selectMode ? () => setSelectMode(false) : undefined} />
@@ -155,26 +180,30 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
               onSelect={setSelectedId} onOpen={(id) => { setSelectedId(id); setOpenId(id) }} byId={taskMap} hue={hueFor(currentProject.color)}
               add={m.sectionsEditable ? { project: currentProject, projects: m.projects, labels: m.labels } : undefined} /></Suspense>
           ) : (
-            <GroupedList groups={groups} view={route.view} project={currentProject} fieldColumns={m.fieldColumns} projectFieldDefs={m.projectFieldDefs} siblingPos={(m.treeView || m.nested) && !board ? m.siblingPos : undefined} reveal={selectedId} todayDropTarget={ownOrder?.todayDrop?.canEdit} activeTodayDrop={drag.dropGroup}
+            <GroupedList today={today} groups={groups} view={route.view} project={currentProject} fieldColumns={m.fieldColumns} projectFieldDefs={m.projectFieldDefs} siblingPos={(m.treeView || m.nested) && !board ? m.siblingPos : undefined} reveal={selectedId} todayDropTarget={ownOrder?.todayDrop?.canEdit} activeTodayDrop={drag.dropGroup}
               contextualDrag={!!drag.draggingId && contextIds.has(drag.draggingId)}
               editable={m.sectionsEditable} canEdit={(id) => canEditTasks(roleOf(id, m.memberMap))} renderRow={renderRow} addingTo={addingTo} setAddingTo={ui.setAddingTo} onToggleSection={toggleSection}
               doneBySection={m.showCompleted ? NO_DONE : m.doneBySection} revealed={revealed}
               completed={m.showCompleted && projectId ? { tasks: m.completedTasks, rows: m.completedTree, open: m.completedOpen, onToggle: () => m.toggleCollapsed(completedOpenKey(projectId)) } : undefined} toggleCollapsed={m.toggleCollapsed} collapsedGroups={collapsedGroups} projects={m.projects} labels={m.labels}
               earlierActions={route.view === 'today' || m.upcomingToday ? earlierActions : undefined}
-              eventsFor={upcomingCal.eventsFor} summarised={summarised}
+              eventsFor={upcomingCal.eventsFor} summarised={summarised} dayAddDate={dayAddDate} onOpenDayAdd={setDayAddDate}
+              renderDayAdd={(date) => <QuickAdd ref={quickAddRef} autoFocus draftKey={`${QUICK_ADD_DRAFT_KEYS.list}:${date}`} onAdd={async (input) => { await onAdd({ ...input, due: input.due ?? { date } }); setDayAddDate(null) }} onAddAndOpen={async (input) => { await onAddAndOpen({ ...input, due: input.due ?? { date } }); setDayAddDate(null) }} onAddMany={async (inputs) => { await onAddMany(inputs.map((input) => ({ ...input, due: input.due ?? { date } }))); setDayAddDate(null) }}
+                projectId={headerProject?.id ?? null} projects={m.projects} labels={m.labels} hideHint placeholder={t('Add a task')} label={t('Add a task')} voiceShortcut day={date} />}
               onReveal={(key) => setRevealed((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n })} />
           )}
-          {todoistToday && !m.projectReadOnly && (
+          {(todoistToday || (route.view === 'project' && !desktop)) && !m.projectReadOnly && (
             <div className="todoist-inline-add mb-4" data-todoist-inline-add>
               <QuickAdd ref={quickAddRef} draftKey={QUICK_ADD_DRAFT_KEYS.list} onAdd={onAdd} onAddAndOpen={onAddAndOpen} onAddMany={onAddMany}
+                projectId={currentProject?.id ?? null}
                 projects={m.projects} labels={m.labels} hideHint placeholder={t('Add task')} label={t('Add task')} voiceShortcut />
             </div>
           )}
           {upcomingCal.hasEvents && <UpcomingEventsNote status={upcomingCal.status} fetchedAt={upcomingCal.fetchedAt} />}
           {own.length > 0 && hiddenDone > 0 && showCompleted && !board && !timeline && <HiddenNote count={hiddenDone} onShow={showCompleted} />}
-          {route.view === 'today' && <CloseDayRow />}{route.view === 'inbox' && <RoutinesInboxSlot />}
+          {route.view === 'inbox' && <RoutinesInboxSlot />}
           {m.logbook && <LogbookMore total={m.logbook.total} limit={m.logbookLimit} onMore={() => m.setLogbookLimit((n) => n + LOGBOOK_PAGE)} />}
-          {route.view === 'project' && !board && !timeline && m.projectEditable && <div className="mb-4"><AddSection projectId={route.id} layout="list" /></div>}
+          {/* Project sections own their Add section row. Keeping a second project-level row here
+              made the list end with two identical Add section actions. */}
           {route.view === 'inbox' && <div className="mb-4"><AddSection projectId={INBOX_HOME} layout="list" /></div>}
         </div>
       {ui.prompt && <CompleteParentPrompt parent={ui.prompt} onAccept={acceptPrompt} onDismiss={() => setPrompt(null)} />}

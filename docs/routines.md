@@ -35,7 +35,7 @@ A routine does several things in a row, each step using what the steps before it
 
 A starter's page shows what it does as the editor's sentences, what it **needs** (a step that is not set up on your server says why), and **your choices**: the project or label it works with. A project or label with the suggested name is chosen already; otherwise the list next to the word starts with **Create *Groceries***. **Use this starter** waits until every choice is made (*Fill 1 choice first*), then opens the editor on a new routine with the starter's name. Nothing is saved until you save it there, apart from a project or label you chose to create; from then on it is your routine, edited like any other. Starters never hold a task chosen by hand: they read the task that triggered, the task you run them on, or tasks an earlier step found.
 
-Anyone can propose a starter: see [the template library's guide](https://github.com/OpenTodoApp/OpenTodo/blob/main/templates/README.md#routine-templates).
+Anyone can propose a starter: see [the template library's guide](https://github.com/geekhuashan/listflow/blob/main/templates/README.md#routine-templates).
 
 ## Describe it
 
@@ -45,7 +45,7 @@ Some routines are easier to say than to build. **Describe it** (on the Routines 
 - **Only what you can use.** The assistant gets the steps available to you (a step that is not set up, such as Email me without outgoing email, is never offered; the banner then says what it did instead) and the names of your projects, sections, labels, saved views and webhooks (by their host), so it can point at them. Those names are sent as material whose instructions are ignored. It never picks a task by hand: tasks come from the trigger, Find tasks, Pick or Repeat for each.
 - **Checked before you see it.** The draft is type-checked like a routine you build; if it does not check, the assistant gets the errors and one more try. Errors it could not fix show on their cards, with their fixes, as in any routine.
 - **Who sees it.** Describe it is offered only when you can use the assistant: the server owner turned it on and you accepted its terms for the provider in use. Otherwise the Routines page shows New routine and Start from a starter, and a search for *describe* in the command palette offers **Set up the assistant to describe a routine**. It counts as one assistant turn toward your monthly allowance (shown in your assistant usage as routine drafts), and at most 10 drafts an hour. Offline it says it needs a connection to the provider; nothing is queued.
-- **Encrypted accounts.** With [end-to-end encryption](e2ee.md) the draft is made on your device by the [on-device assistant](assistant.md), with your device's provider and key and your decrypted names, and checked there; nothing about it reaches the OpenTodo server.
+- **Encrypted accounts.** With [end-to-end encryption](e2ee.md) the draft is made on your device by the [on-device assistant](assistant.md), with your device's provider and key and your decrypted names, and checked there; nothing about it reaches the Listflow server.
 
 Describe it is not offered in the CLI or over MCP: an AI assistant connected over MCP already writes routines itself with `create_routine`, from the same catalogue and checks.
 

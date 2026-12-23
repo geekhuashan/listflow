@@ -8,6 +8,7 @@
 import { useMemo } from 'react'
 import { Icon, Menu, MenuItem, MenuSeparator, StatusDot } from '../ui'
 import { WorkspaceMark } from './WorkspaceMark'
+import { PersonAvatar } from './PersonAvatar'
 import { t } from '../lib/i18n'
 import { archivedIds, assignedToSomeoneElse, listed } from '../lib/dayLists'
 import { inboxParents, isInboxTask } from '../lib/inbox'
@@ -16,7 +17,7 @@ import { useMe } from '../lib/sharing'
 import { useSettledValue } from '../lib/useSettledValue'
 import { useProjectsOfEveryWorkspace, useWorkspaceState } from '../lib/localData'
 import { useUnreadCounts } from '../lib/feed'
-import type { Workspace } from '../lib/types'
+import type { User, Workspace } from '../lib/types'
 import { inToday } from '../lib/views'
 import { ALL_WORKSPACES, Partition } from '../lib/workspaces'
 import { requestNewWorkspace } from './NewWorkspaceDialog'
@@ -68,12 +69,13 @@ export function useCurrentWorkspace(): { workspace: Workspace | undefined; name:
 }
 
 /** The sidebar header's control. `collapsed` is the icon rail: the picture alone, the name in the tooltip. */
-export function WorkspaceControl({ route, collapsed = false }: { route: Route; collapsed?: boolean }) {
+export function WorkspaceControl({ route, user, collapsed = false }: { route: Route; user?: User; collapsed?: boolean }) {
   const state = useWorkspaceState()
   const counts = useWorkspaceCounts()
   const all = !!state.all
   const current = state.list.find((w) => w.id === state.current)
   const name = all ? t('All workspaces') : current ? workspaceLabel(current.name, current.default) : t('Personal')
+  const accountName = user?.name || user?.email || name
   const isCurrent = (id: string) => !all && id === state.current
   const elsewhere = state.list.filter((w) => !isCurrent(w.id) && (counts.get(w.id)?.unread ?? 0) > 0)
   // All workspaces' Today count: the sum of the counted workspaces' (D1).
@@ -81,13 +83,13 @@ export function WorkspaceControl({ route, collapsed = false }: { route: Route; c
   const updates = elsewhere.length > 0 ? t('Updates in {names}', { names: elsewhere.map((w) => workspaceLabel(w.name, w.default)).join(', ') }) : ''
   return (
     <div data-workspace-control className={`flex min-w-0 ${collapsed ? 'justify-center' : 'flex-1'}`}>
-      <Menu kind="menu" label={updates ? t('Workspace: {name}, {updates}', { name, updates }) : t('Workspace: {name}', { name })} title={t('Workspaces')}
+      <Menu kind="menu" label={updates ? `${accountName}, ${updates}` : accountName} namedByContent={!collapsed} title={t('Workspaces')}
         align="start" width="sm:w-72" tip={collapsed || updates ? (updates || name) : undefined} tipSide={collapsed ? 'right' : 'bottom'}
         triggerProps={{ 'data-workspace-trigger': true }}
         triggerClassName={`flex min-h-9 min-w-0 items-center gap-2 rounded-control text-start hover:bg-sunken focus-visible:bg-sunken pointer-fine:min-h-8 dark:hover:bg-raised ${collapsed ? 'relative min-w-9 justify-center px-1.5' : 'flex-1 px-1'}`}
         trigger={<>
-          <WorkspaceMark workspace={current} all={all} />
-          {!collapsed && <span className="user-text min-w-0 flex-1 truncate text-body font-semibold text-strong" data-workspace-name>{name}</span>}
+          {user && !collapsed ? <span className="flex shrink-0" data-workspace-mark="account"><PersonAvatar id={user.id} name={accountName} /></span> : <WorkspaceMark workspace={current} all={all} />}
+          {!collapsed && <span className="user-text min-w-0 flex-1 truncate text-body font-semibold text-strong" data-workspace-name>{accountName}</span>}
           {updates && <StatusDot label={updates} data-workspace-updates />}
           {!collapsed && <span aria-hidden className="text-faint"><Icon name="chevron-down" size="xs" /></span>}
         </>}>

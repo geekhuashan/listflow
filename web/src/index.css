@@ -183,32 +183,32 @@
 }
 
 :root, [data-theme="light"] {
-  /* Listflow light workspace: warm canvas, quiet surface and ink text. */
-  --ot-canvas: oklch(0.977 0.008 80);
+  /* Listflow light workspace: neutral canvas, white work surface and coral actions. */
+  --ot-canvas: oklch(0.987 0.006 80);
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
   --ot-surface: oklch(1 0 0);
-  --ot-raised: oklch(0.985 0.006 80);
-  --ot-sunken: oklch(0.958 0.009 80);
+  --ot-raised: oklch(0.995 0.004 80);
+  --ot-sunken: oklch(0.968 0.007 80);
   /* The tone scale (tokens-v2 D6): to make text quieter, step down one tone. */
-  --ot-text-strong: oklch(0.19 0.018 65);
+  --ot-text-strong: oklch(0.22 0.025 60);
   /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-  --ot-pop: oklch(0.997 0.003 80);
-  --ot-hover: oklch(0.973 0.008 80);
-  --ot-selected: oklch(0.944 0.018 35);
-  --ot-selected-row: oklch(0.968 0.012 65);
-  --ot-line-strong: oklch(0.875 0.012 75);
+  --ot-pop: oklch(0.998 0.002 80);
+  --ot-hover: oklch(0.963 0.009 80);
+  --ot-selected: color-mix(in oklab, var(--ot-accent) 9%, var(--ot-surface));
+  --ot-selected-row: oklch(0.972 0.007 80);
+  --ot-line-strong: oklch(0.875 0.01 80);
   /* The shadow ink of the elevations (floating-surfaces D2). */
-  --ot-shadow-near: oklch(0.25 0.02 65 / 0.06);
-  --ot-shadow-far: oklch(0.25 0.02 65 / 0.14);
+  --ot-shadow-near: oklch(0.25 0.018 60 / 0.06);
+  --ot-shadow-far: oklch(0.25 0.018 60 / 0.14);
   color-scheme: light;
-  --ot-text: oklch(0.19 0.018 65);
-  --ot-muted: oklch(0.5 0.018 65);
-  --ot-faint: oklch(0.47 0.015 65);
+  --ot-text: oklch(0.22 0.025 60);
+  --ot-muted: oklch(0.5 0.02 60);
+  --ot-faint: oklch(0.47 0.016 60);
   /* Edges: a container, a softer divider, a control. */
-  --ot-border: oklch(0.89 0.012 75);
-  --ot-border-soft: oklch(0.92 0.01 75);
-  --ot-border-input: oklch(0.59 0.03 60);
+  --ot-border: oklch(0.89 0.012 80);
+  --ot-border-soft: oklch(0.925 0.009 80);
+  --ot-border-input: oklch(0.59 0.025 60);
   /* Accent (tokens-v2 D4): derived from the theme's three values, coral by default. */
   --ot-accent: var(--ot-al-accent, oklch(0.55 0.15 35));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
@@ -220,7 +220,9 @@
   --ot-chart-base: var(--ot-accent);
   --ot-focus: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-focus-light), oklch(1 0 0));
   --ot-p1: oklch(0.5771 0.2152 27.33);
-  --ot-p2: oklch(0.6461 0.1943 41.12);
+  /* P2 keeps Todoist's orange hue while reaching readable text contrast on the
+     light work surface. The ring remains visually distinct at the same hue. */
+  --ot-p2: oklch(0.555 0.18 41.12);
   --ot-p3: oklch(0.5461 0.2152 262.88);
   --ot-p4: oklch(0.5544 0.0407 257.42);
   --ot-p1-soft: oklch(0.9705 0.0129 17.38);
@@ -310,28 +312,28 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ot-canvas: oklch(0.18 0.012 65);
+    --ot-canvas: oklch(0.18 0.012 260);
     --ot-coffee: oklch(0.9 0.19 100);
     --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-    --ot-surface: oklch(0.215 0.014 65);
-    --ot-raised: oklch(0.245 0.016 65);
-    --ot-sunken: oklch(0.195 0.012 65);
-    --ot-text-strong: oklch(0.95 0.006 80);
+    --ot-surface: oklch(0.215 0.014 260);
+    --ot-raised: oklch(0.245 0.016 260);
+    --ot-sunken: oklch(0.195 0.012 260);
+    --ot-text-strong: oklch(0.95 0.006 260);
     /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-    --ot-pop: oklch(0.255 0.016 65);
-    --ot-hover: oklch(0.235 0.014 65);
-    --ot-selected: oklch(0.30 0.025 65);
-    --ot-selected-row: oklch(0.245 0.018 65);
-    --ot-line-strong: oklch(0.36 0.02 65);
+    --ot-pop: oklch(0.245 0.016 260);
+    --ot-hover: oklch(0.235 0.014 260);
+    --ot-selected: oklch(0.30 0.025 260);
+    --ot-selected-row: oklch(0.245 0.018 260);
+    --ot-line-strong: oklch(0.36 0.02 260);
     --ot-shadow-near: oklch(0 0 0 / 0.32);
     --ot-shadow-far: oklch(0 0 0 / 0.48);
     color-scheme: dark;
-    --ot-text: oklch(0.95 0.006 80);
-    --ot-muted: oklch(0.75 0.018 70);
-    --ot-faint: oklch(0.68 0.016 70);
-    --ot-border: oklch(0.31 0.018 65);
-    --ot-border-soft: oklch(0.28 0.016 65);
-    --ot-border-input: oklch(0.62 0.02 65);
+    --ot-text: oklch(0.95 0.006 260);
+    --ot-muted: oklch(0.75 0.018 260);
+    --ot-faint: oklch(0.68 0.016 260);
+    --ot-border: oklch(0.31 0.018 260);
+    --ot-border-soft: oklch(0.28 0.016 260);
+    --ot-border-input: oklch(0.62 0.02 260);
     /* Accent (tokens-v2 D4): buttons keep the light accent (or the theme's dark override); text, focus and soft steps use the bright accent. */
     --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.55 0.15 35)));
     --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
@@ -381,29 +383,29 @@
   }
 }
 :root[data-theme="dark"], [data-theme="dark"] {
-  /* Listflow dark workspace: deep warm surfaces with coral accents. */
-  --ot-canvas: oklch(0.18 0.012 65);
+  /* Listflow dark workspace: neutral surfaces with coral accents. */
+  --ot-canvas: oklch(0.18 0.012 260);
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-  --ot-surface: oklch(0.215 0.014 65);
-  --ot-raised: oklch(0.245 0.016 65);
-  --ot-sunken: oklch(0.195 0.012 65);
-  --ot-text-strong: oklch(0.95 0.006 80);
+  --ot-surface: oklch(0.215 0.014 260);
+  --ot-raised: oklch(0.245 0.016 260);
+  --ot-sunken: oklch(0.195 0.012 260);
+  --ot-text-strong: oklch(0.95 0.006 260);
   /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-  --ot-pop: oklch(0.255 0.016 65);
-  --ot-hover: oklch(0.235 0.014 65);
-  --ot-selected: oklch(0.30 0.025 65);
-  --ot-selected-row: oklch(0.245 0.018 65);
-  --ot-line-strong: oklch(0.36 0.02 65);
+  --ot-pop: oklch(0.245 0.016 260);
+  --ot-hover: oklch(0.235 0.014 260);
+  --ot-selected: oklch(0.30 0.025 260);
+  --ot-selected-row: oklch(0.245 0.018 260);
+  --ot-line-strong: oklch(0.36 0.02 260);
   --ot-shadow-near: oklch(0 0 0 / 0.32);
   --ot-shadow-far: oklch(0 0 0 / 0.48);
   color-scheme: dark;
-  --ot-text: oklch(0.95 0.006 80);
-  --ot-muted: oklch(0.75 0.018 70);
-  --ot-faint: oklch(0.68 0.016 70);
-  --ot-border: oklch(0.31 0.018 65);
-  --ot-border-soft: oklch(0.28 0.016 65);
-  --ot-border-input: oklch(0.62 0.02 65);
+  --ot-text: oklch(0.95 0.006 260);
+  --ot-muted: oklch(0.75 0.018 260);
+  --ot-faint: oklch(0.68 0.016 260);
+  --ot-border: oklch(0.31 0.018 260);
+  --ot-border-soft: oklch(0.28 0.016 260);
+  --ot-border-input: oklch(0.62 0.02 260);
   /* Accent (tokens-v2 D4): buttons keep the light accent (or the theme's dark override); text, focus and soft steps use the bright accent. */
   --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.55 0.15 35)));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
@@ -507,7 +509,7 @@
 }
 :root[data-accent][data-theme="dark"],
 [data-accent]:where([data-theme="dark"], [data-theme="dark"] *):where(:not([data-theme="dark"] [data-theme="light"], [data-theme="dark"] [data-theme="light"] *)) {
-  --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.55 0.15 35)));
+    --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.55 0.15 35)));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
   --ot-accent-text: var(--ot-ad-accent-text, oklch(0.76 0.15 35));
@@ -796,6 +798,12 @@ html, body, #root {
 html { -webkit-tap-highlight-color: transparent; }
 @media (pointer: coarse) {
   html, body { overscroll-behavior: none; }
+}
+
+/* A tablet can use the desktop columns layout while still being operated by
+   touch. Compact task cells need the same 44 px hit area as the phone rows. */
+@media screen and (min-width: 48rem) and (pointer: coarse) {
+  [data-row-shape="compact"] { min-block-size: 2.75rem; }
 }
 /* No double-tap zoom on touch (no-double-tap-zoom, GitHub issue 1386): panning and pinch
    zoom stay. On every element, because touch-action does not inherit through the app's
@@ -1325,6 +1333,19 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-card__chip { @apply inline-flex items-center gap-1 rounded-chip bg-sunken px-2 py-0.5 text-meta text-muted; }
 .note-column:has(.notes-frame[data-outline="column"]) { max-width: 53.5rem; padding-inline-start: 13.5rem; }
 [data-task-notes-block]:has(.notes-frame[data-outline="column"]) { padding-inline-start: 13.5rem; }
+
+/* Todoist's desktop task dialog uses a quiet two-column card. The task body owns
+   the scroll while the property rail stays visually separate from the editor. */
+[data-task-dialog] [data-dialog-body] { background: var(--ot-surface); }
+[data-task-dialog] [data-dialog-main] { scrollbar-gutter: stable; }
+[data-task-dialog] [data-dialog-facts] [data-facets] { padding-top: 0.25rem; }
+[data-task-dialog] [data-dialog-facts] [data-facet] { min-height: 2.75rem; border-bottom: 1px solid var(--ot-border-soft); padding-block: 0.25rem; }
+[data-task-dialog] [data-dialog-facts] [data-add-property] { margin-top: 0.25rem; }
+[data-task-dialog] [data-timeline-compact] { border-top: 0; padding-inline: 0; padding-bottom: 0; }
+[data-task-dialog] [data-timeline-compact] [data-comments-empty] { display: none; }
+[data-task-dialog] [data-dialog-composer-host] { min-height: 2.75rem; }
+[data-task-dialog] [data-timeline-compact] [data-composer-resting] { min-height: 2.75rem; border-color: var(--ot-border-input); padding-inline: 0.75rem; }
+[data-task-dialog] [data-dialog-comment-row] [data-composer-resting] { min-height: 2.75rem; }
 }
 
 /* Surfaces (OpenSpec change surfaces-v2): structure felt through soft fills and
@@ -1573,6 +1594,9 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
   [data-app-shell][data-todoist-route="today"] [data-list-room] {
     padding-inline: 0;
   }
+  [data-app-shell][data-todoist-route="upcoming"] [data-list-page] {
+    padding-top: 2.75rem;
+  }
   [data-app-shell][data-todoist-route="today"] [data-list-page] {
     max-width: 50rem;
     margin-inline: auto;
@@ -1583,11 +1607,134 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
   }
 }
 
+/* Todoist desktop shell pass 2. The live Todoist layout keeps the workspace control
+   at the top, puts capture and search on their own rows, and leaves the product mark
+   in the footer. Secondary Listflow spaces stay available through their routes while
+   the task sidebar keeps the compact Todoist hierarchy. */
+@media screen and (min-width: 48rem) {
+  [data-todoist-sidebar] [data-product-brand] { display: none !important; }
+  [data-todoist-sidebar] [data-space-switch] { display: none !important; }
+  [data-todoist-sidebar] [data-sidebar-group="Labels"],
+  [data-todoist-sidebar] [data-sidebar-group="Views"],
+  [data-todoist-sidebar] [data-sidebar-schedule] { display: none; }
+  [data-todoist-sidebar] [data-testid="sidebar-more"],
+  [data-todoist-sidebar] [data-sidebar-more-menu] { display: none; }
+  [data-todoist-sidebar] [data-sidebar-header] { margin-bottom: 1rem; gap: 0.5rem; }
+  [data-todoist-sidebar] [data-sidebar-workspace-row] { min-height: 2.25rem; }
+  [data-todoist-sidebar] [data-sidebar-capture-actions] { gap: 0.25rem; }
+  [data-todoist-sidebar] [data-sidebar-capture-actions] [data-add-task-button] { min-height: 2.25rem; }
+  [data-todoist-sidebar] [data-sidebar-capture-actions] [data-palette-button] { min-height: 2.25rem; }
+  [data-todoist-sidebar] [data-sidebar-scroll] { padding-top: 0.125rem; }
+  [data-todoist-sidebar] [data-sidebar-footer] [data-notifications] { display: none !important; }
+
+  /* Todoist's Projects view is a compact project list. Health, progress, due and
+     activity columns remain available in the data model and menus, but they do
+     not compete with the project name in the primary view. */
+  [data-app-shell][data-todoist-route="projects"] [data-projects-table] [data-projects-head] { display: none; }
+  [data-app-shell][data-todoist-route="projects"] [data-projects-table] [data-project-column="health"],
+  [data-app-shell][data-todoist-route="projects"] [data-project-column="progress"],
+  [data-app-shell][data-todoist-route="projects"] [data-project-column="next-due"],
+  [data-app-shell][data-todoist-route="projects"] [data-project-column="people"],
+  [data-app-shell][data-todoist-route="projects"] [data-project-column="updated"] { display: none !important; }
+  [data-app-shell][data-todoist-route="projects"] [data-projects-row] [data-project-column="open"] {
+    display: table-cell;
+    width: 3rem;
+    padding-inline: 0.5rem;
+    color: var(--ot-muted);
+    text-align: end;
+  }
+  [data-app-shell][data-todoist-route="projects"] [data-todoist-project-header] [data-todoist-project-meta] { display: none; }
+
+  [data-app-shell][data-todoist-route="today"] [data-page-head="day"] [data-page-header-row] {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+  }
+  [data-app-shell][data-todoist-route="today"] [data-page-head="day"] [data-page-heading] {
+    grid-column: 1;
+    grid-row: 1;
+    align-items: center;
+  }
+  [data-app-shell][data-todoist-route="today"] [data-page-head="day"] [data-page-lead] {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 0.125rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  [data-app-shell][data-todoist-route="today"] [data-page-head="day"] [data-page-actions] {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+  [data-app-shell][data-todoist-route="today"] [data-page-header-icon] {
+    color: var(--text-color-accent) !important;
+  }
+  [data-app-shell][data-todoist-route="today"] [data-field-badge],
+  [data-app-shell][data-todoist-route="today"] [data-field-more] { display: none !important; }
+  [data-app-shell][data-todoist-route="today"] [data-label-chip] {
+    border-color: transparent !important;
+    background: transparent !important;
+    padding-inline: 0;
+  }
+}
+
+/* The Todoist project header uses the title and task list as its primary chrome.
+   Keep extra project status available to assistive technology and menus while
+   keeping the visible header focused on the project itself. */
+[data-todoist-project-header] [data-todoist-project-meta],
+[data-page-header] [data-todoist-project-meta] { display: none !important; }
+
 /* Todoist's tail add row is a quiet action line with the same left edge as a
    task title. QuickAdd owns the editor and mutation behavior inside it. */
 .todoist-inline-add {
   margin-inline: 0.5rem;
   border-top: 1px solid var(--ot-border-soft);
+}
+
+/* Project capture follows the same quiet row as Todoist's project pages. The
+   editor remains the existing QuickAdd control, so keyboard shortcuts, parsing,
+   labels, priorities and project routing continue to use the same code path. */
+@media screen and (min-width: 48rem) {
+  [data-page-project] [data-quick-add-row] {
+    margin-top: 0.125rem;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  [data-page-project] [data-quick-add-row] .quick-add-surface {
+    min-height: 3.25rem;
+    border: 1px solid var(--ot-border-input);
+    border-radius: 0.625rem;
+    background: var(--ot-surface);
+    box-shadow: none;
+    padding-inline: 0.875rem;
+  }
+
+  [data-page-project] [data-quick-add-row] .quick-add-surface:focus-within {
+    border-color: var(--ot-accent);
+    background: var(--ot-hover);
+    box-shadow: none;
+  }
+
+  [data-page-project] [data-quick-add-row] [data-quick-add-tools] {
+    opacity: 1;
+  }
+
+  /* Todoist keeps a shared-project assignee compact on the task line. The avatar
+     remains visible and the full name stays available through the tooltip and
+     accessible text. */
+  [data-page-project] [data-row-assignee] [data-assignee] > :last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 .todoist-inline-add .quick-add-surface {
   border-color: transparent;
@@ -1599,10 +1746,68 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
 .todoist-inline-add .quick-add-surface:focus-within {
   background: var(--ot-hover);
 }
+.todoist-inline-add [data-quick-add-tools] {
+  opacity: 0;
+  transition: opacity var(--duration-ui);
+}
+.todoist-inline-add:focus-within [data-quick-add-tools],
+.todoist-inline-add:hover [data-quick-add-tools] {
+  opacity: 1;
+}
+
+/* Todoist task proportions. The existing row interaction area remains 44 px on
+   touch and keyboard, while the visible circle and text follow the desktop
+   Todoist rhythm. The divider starts after the leading control, matching the
+   reference layout without changing row ordering or mutation behavior. */
+@media screen and (min-width: 48rem) {
+  [data-app-shell][data-todoist-route="today"] li[data-task-id] {
+    margin-inline: 0.25rem;
+    padding-inline-start: 0.25rem;
+    padding-inline-end: 0.25rem;
+  }
+
+  [data-app-shell][data-todoist-route="today"] [data-row-title] {
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  [data-app-shell][data-todoist-route="today"] [data-check-mark] {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  [data-app-shell][data-todoist-route="today"] [data-todoist-task-count] {
+    color: var(--ot-muted);
+  }
+}
+/* A touch tablet has no reliable hover state. Keep the same task-detail tools
+   available at rest so date, reminder, priority, project and label remain one tap away. */
+@media (pointer: coarse) {
+  .todoist-inline-add [data-quick-add-tools] {
+    opacity: 1;
+  }
+}
+/* Chromium's 768 px touch audit keeps a fine pointer while the layout is still a
+   tablet. Todoist leaves the task details tools available at this width, so the
+   controls do not depend on a hover state that a real tablet may never produce. */
+@media screen and (max-width: 48rem) {
+  .todoist-inline-add [data-quick-add-tools] {
+    opacity: 1;
+  }
+}
 @media (hover: hover) {
   .todoist-inline-add .quick-add-surface:hover {
     background: var(--ot-hover);
   }
+}
+
+/* A plan block can use a yellow or cyan fill. The coral due-time colour has too
+   little contrast on those fills, so the time follows the block's readable text
+   colour while the surrounding task row keeps its Todoist-style accent states. */
+.ui-block[data-hue] [data-plan-time].text-accent,
+.ui-block[data-hue="yellow"] [data-plan-time],
+.ui-block[data-hue="cyan"] [data-plan-time] {
+  color: var(--ot-text-strong) !important;
 }
 @container list-room (width >= 100rem) {
   .page-frame[data-page-read] { max-width: 64rem; }
@@ -1720,7 +1925,7 @@ li[data-task-id][data-touch-hold] { background-color: color-mix(in oklab, var(--
    offered (`data-add-room`, set by the shell), so whatever ends a page scrolls clear of the button. A page that fills the
    column and scrolls inside itself (the calendar's Day and Week, the notes graph) is a `.page-fill`: it takes the room
    back and runs down to the tab bar, and its scroller ends with the same room (`.add-room-end`). */
-:root { --add-room: 1rem; }
+:root { --add-room: 4.5rem; }
 @layer components {
   .page-fill { height: 100%; }
 }
@@ -1791,11 +1996,11 @@ li[data-task-id][data-touch-hold] { background-color: color-mix(in oklab, var(--
    a screen lists phone rows, the rows of one list are one card, with hairlines that start
    at the text. The phone row exists only while the phone screens are on. No `:has()` over a
    list: it would restyle a 2,000-row list on every change (styleScope.perf.test). */
-[data-phone-rows] { @apply overflow-hidden rounded-phone-card; }
+[data-phone-rows] { @apply overflow-visible rounded-none; }
 /* A screen's own list of phone rows (Next, a saved view): the first and the last row round the card. */
 [data-phone-row]:first-child { border-top-left-radius: var(--radius-phone-card); border-top-right-radius: var(--radius-phone-card); }
 [data-phone-row]:last-child { border-bottom-left-radius: var(--radius-phone-card); border-bottom-right-radius: var(--radius-phone-card); }
-[data-phone-rows] [data-phone-row] { border-radius: 0; }
+[data-phone-rows] [data-phone-row] { border-radius: 0; background-color: var(--ot-canvas); }
 /* The keyboard's cursor row, on a phone with a keyboard. */
 [data-phone-row][aria-current="true"] { box-shadow: inset 3px 0 0 var(--ot-accent); }
 /* The light at the top of a phone list (phone-modern-look D3): two soft washes of the accent behind the title,
@@ -1806,6 +2011,7 @@ li[data-task-id][data-touch-hold] { background-color: color-mix(in oklab, var(--
     radial-gradient(70% 60% at 12% 0%, color-mix(in oklab, var(--glow-a, var(--ot-accent)) 22%, transparent), transparent 70%),
     radial-gradient(60% 50% at 95% 8%, color-mix(in oklab, var(--glow-b, var(--ot-info)) 14%, transparent), transparent 70%);
 }
+[data-phone-list] .phone-glow { display: none; }
 @media print { .phone-glow { display: none; } }
 /* phone-delight D1: the Done today ring moves to its new value. D8: an empty list sits in the middle of the free height,
    its drawing larger. D2: the tapped row's title and the task page's title share one name while a phone push or pop runs
@@ -2738,4 +2944,1326 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   --ot-muted: rgb(255 255 255 / 0.9);
   --ot-hover: rgb(255 255 255 / 0.16);
   color: #fff;
+}
+
+/* Todoist-style list surfaces: mobile lists read as one continuous surface and
+   Browse keeps navigation and projects in flat rows instead of stacked cards. */
+@media screen and (width < 48rem) {
+  [data-phone-rows] [data-phone-row],
+  [data-phone-row]:first-child,
+  [data-phone-row]:last-child {
+    border-radius: 0;
+  }
+
+  [data-phone-projects] [data-browse-destinations],
+  [data-phone-projects] [data-feature-tiles],
+  [data-phone-projects] [data-browse-projects] {
+    background-color: transparent;
+  }
+
+  [data-phone-projects] [data-project-card] {
+    border-radius: 0;
+    background-color: transparent;
+  }
+}
+
+/* Todoist-style parity refinements. Desktop list rows give the task title the first
+   visual line and keep the task facts together underneath it. The data-row cells remain
+   in the same DOM order, so project pages, filters and keyboard navigation keep their
+   existing behaviour. */
+@media screen and (min-width: 48rem) {
+  [data-week-strip-mode="desktop"] {
+    margin-inline: 0.5rem;
+  }
+
+  [data-week-strip-mode="desktop"] [data-week-day] {
+    transition: background-color var(--duration-ui), color var(--duration-ui);
+  }
+
+  [data-week-strip-mode="desktop"] [data-week-day]:hover {
+    background: var(--ot-hover);
+  }
+
+  /* The later precision-shell rule keeps page frames flush by default. Today is a
+     focused reading surface, so its fixed-width task column must be centered in the
+     available content surface. */
+  [data-app-shell][data-todoist-route="today"] [data-list-page] {
+    margin-inline: auto;
+  }
+
+  [data-app-shell][data-todoist-route="today"] main,
+  [data-app-shell][data-todoist-route="today"] #content,
+  [data-app-shell][data-todoist-route="today"] [data-list-room] {
+    background-color: var(--ot-surface);
+  }
+
+  [data-task-id][data-row-shape="row"] {
+    border-radius: 0;
+  }
+
+  [data-task-id][data-row-shape="row"] > [data-row-open] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  [data-task-id][data-row-shape="row"] [data-row-head] {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  [data-task-id][data-row-shape="row"] [data-row-meta="row"] {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.75rem;
+    row-gap: 0.125rem;
+    margin-top: 0.125rem;
+  }
+
+  [data-task-id][data-row-shape="row"] [data-row-props],
+  [data-task-id][data-row-shape="row"] [data-row-rest] {
+    display: contents;
+  }
+
+  [data-task-id][data-row-shape="row"] [data-row-cell] {
+    display: inline-flex;
+    grid-row: auto;
+    min-width: 0;
+    overflow: visible;
+    padding-inline-start: 0;
+  }
+
+  [data-task-id][data-row-shape="row"] [data-row-cell="project"],
+  [data-task-id][data-row-shape="row"] [data-row-cell="labels"],
+  [data-task-id][data-row-shape="row"] [data-row-cell="estimate"],
+  [data-task-id][data-row-shape="row"] [data-row-cell="date"],
+  [data-task-id][data-row-shape="row"] [data-row-cell="assignee"] {
+    justify-content: flex-start;
+  }
+
+  [data-task-id][data-row-shape="row"] [data-row-meta="row"] [data-row-labels] {
+    margin-inline: 0;
+  }
+}
+
+/* The phone Browse screen uses one quiet hairline system. It keeps the navigation
+   readable without turning every destination and project into a boxed card. */
+@media screen and (width < 48rem) {
+  html:not([data-contrast="high"]) [data-phone-projects] [data-browse-destinations],
+  html:not([data-contrast="high"]) [data-phone-projects] [data-feature-tiles],
+  html:not([data-contrast="high"]) [data-phone-projects] [data-browse-projects] [data-project-card] {
+    border-color: color-mix(in oklab, var(--ot-border-soft) 62%, var(--ot-canvas));
+  }
+
+  html:not([data-contrast="high"]) [data-phone-projects] [data-feature-tiles] > li + li {
+    border-inline-start-color: color-mix(in oklab, var(--ot-border-soft) 62%, var(--ot-canvas));
+  }
+
+  [data-phone-projects] [data-browse-destination-row] {
+    min-height: 3rem;
+  }
+
+  [data-phone-projects] [data-project-progress] {
+    opacity: 0.72;
+  }
+
+  [data-phone-projects] [data-project-next] {
+    color: var(--ot-muted);
+  }
+
+  /* The floating Add task button occupies the lower trailing gutter. Keep each
+     task row outside that footprint so titles and metadata remain tappable. */
+  [data-phone-list] [data-phone-rows] { padding-inline-end: 0; }
+  [data-app-frame][data-phone-chrome] [data-phone-list] [data-phone-rows] { padding-inline-end: 3.5rem; }
+
+  [data-phone-list] [data-phone-rows] [data-phone-row] {
+    width: 100%;
+    background-color: transparent;
+  }
+
+  /* The floating add button sits above the tab bar. Leave enough room after the
+     final task so the last title and its metadata can always be reached. */
+  [data-phone-list] { padding-bottom: 1.5rem; }
+  [data-app-frame][data-phone-chrome] [data-phone-list] {
+    padding-bottom: calc(1.5rem + var(--tab-bar-h, 5rem));
+  }
+
+  /* A project title shares the phone bar with Back and the overflow menu. Keep it
+     on one Todoist-style line so a long name does not push the bar controls away. */
+  [data-phone-list="project"] [data-phone-header] [data-phone-title],
+  [data-phone-list="project"] [data-page-title] {
+    min-width: 0;
+    max-width: calc(100vw - 7rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Todoist's mobile project header and task column share the same 278 px inset
+     at 390 px. The section column already uses this inset, so bring the title
+     area and the native phone-row controls onto that same grid. */
+  [data-phone-list="project"] [data-phone-head] {
+    margin-inline: 2.5rem;
+  }
+
+  [data-phone-list="project"] [data-phone-row] [data-phone-check] {
+    width: 1.75rem !important;
+    min-width: 1.75rem !important;
+    padding-inline: 0;
+  }
+
+  [data-phone-list="project"] [data-phone-head] [data-hue] {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 1rem;
+  }
+
+  [data-phone-list="project"] [data-phone-row] [data-check-mark] {
+    width: 1rem;
+    height: 1rem;
+    border-width: 1.5px;
+  }
+
+  /* The reference project page reserves a 56 px phone bar and an 84 px project
+     head. The project description is a text link in that head, so it does not
+     consume the 44 px touch-control height used by task actions. */
+  [data-phone-list="project"] [data-phone-header] {
+    min-height: 3.5rem;
+    height: 3.5rem;
+    padding-top: 0.375rem;
+  }
+
+  /* The real Todoist project bar keeps the collapsed project path between the
+     drawer control and the project actions. The full path remains available to
+     assistive technology and on desktop. */
+  [data-phone-list="project"] [data-phone-project-breadcrumb] {
+    display: inline-flex;
+    min-width: 2rem;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--ot-muted);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  [data-phone-list="project"] [data-phone-project-breadcrumb] .todoist-project-breadcrumb-link {
+    overflow: hidden;
+    width: 1rem;
+    padding: 0;
+    font-size: 0;
+    white-space: nowrap;
+  }
+
+  [data-phone-list="project"] [data-phone-project-breadcrumb] .todoist-project-breadcrumb-link::before {
+    content: '…';
+    font-size: 1rem;
+  }
+
+  [data-phone-list="project"] [data-phone-project-breadcrumb] .todoist-project-breadcrumb-separator {
+    color: var(--ot-faint);
+  }
+
+  [data-phone-list="project"] [data-phone-header] [data-page-actions] > * {
+    min-width: 2.5rem;
+  }
+
+  [data-phone-list="project"] [data-phone-head] {
+    height: 5.25rem;
+    min-height: 5.25rem;
+    padding-top: 0.375rem;
+    padding-bottom: 0.5625rem;
+  }
+
+  [data-phone-list="project"] [data-phone-head] [data-project-name] {
+    min-width: 0;
+    min-height: 2rem;
+    height: 2rem;
+    padding: 0;
+  }
+
+  [data-phone-list="project"] [data-phone-head] [data-project-description] {
+    min-width: 0;
+    min-height: 1.3125rem;
+    height: 1.3125rem;
+    padding: 0;
+    line-height: 1.3125rem;
+  }
+
+  /* Todoist gives each project section its own inset column. The right gutter
+     remains clear for the floating Add task button. */
+  [data-phone-list="project"] [data-phone-section] {
+    margin-inline: 2.5rem;
+    margin-bottom: 1rem;
+  }
+
+  [data-phone-list="project"] [data-phone-section] [data-phone-rows] {
+    padding-inline-end: 0;
+  }
+
+  [data-phone-list="project"] [data-phone-section] [data-section-heading] {
+    margin-top: 0;
+    margin-bottom: 0;
+    min-height: 2rem;
+    height: 2rem;
+  }
+
+  [data-phone-list="project"] [data-phone-section] [data-section-heading] [data-group-header] {
+    min-height: 2rem;
+    height: 2rem;
+  }
+
+  [data-phone-list="project"] [data-phone-section] [data-section-heading] :is(button, [role="button"]) {
+    min-height: 2rem;
+    min-width: 2rem;
+    height: 2rem;
+  }
+
+  [data-phone-list="project"] [data-phone-section] [data-section-heading=""] {
+    display: none;
+  }
+
+  [data-phone-list="project"] [data-section-add-task] {
+    width: calc(100% - 1.25rem);
+    margin-inline-start: -0.5rem;
+    min-height: 2.09375rem !important;
+    height: 2.09375rem;
+    padding-inline: 0.5rem;
+    color: var(--ot-muted);
+  }
+
+  [data-phone-list="project"] [data-section-add-task]:active {
+    background-color: var(--ot-hover);
+  }
+
+  [data-phone-list="project"] [data-section-add-section] {
+    min-height: 1.5rem;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+  }
+
+  [data-phone-list="project"] [data-section-add-section] [data-add-section] {
+    min-height: 1.5rem !important;
+    height: 1.5rem;
+    padding-inline: 0.5rem;
+  }
+
+  [data-phone-list="project"] > [data-phone-list-body] > [data-project-add-section] {
+    display: none;
+  }
+}
+
+/* Todoist's mobile My Projects screen keeps the phone chrome full width while
+   the page content uses the narrower project column. */
+@media screen and (width < 48rem) {
+  [data-phone-projects].todoist-phone-projects {
+    padding-inline: 3.5rem;
+  }
+
+  [data-phone-projects].todoist-phone-projects [data-phone-header] {
+    margin-inline: -3.5rem;
+  }
+
+  [data-phone-projects].todoist-phone-projects [data-phone-head] {
+    padding-top: 1rem;
+    padding-bottom: 0.75rem;
+  }
+
+  [data-phone-projects].todoist-phone-projects [data-phone-head] [data-page-title] {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  [data-phone-projects] .todoist-projects-content {
+    min-width: 0;
+  }
+
+  [data-phone-projects] .todoist-projects-meta {
+    margin-bottom: 1rem;
+  }
+
+  [data-phone-projects] .todoist-projects-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-bottom: 1.5rem;
+  }
+
+  [data-phone-projects] .todoist-projects-search {
+    min-height: 2.125rem;
+    border-radius: 0.375rem;
+    padding-inline: 2rem 0.625rem;
+    font-size: 0.875rem;
+  }
+
+  [data-phone-projects] .todoist-projects-search-wrap {
+    position: relative;
+    display: block;
+  }
+
+  [data-phone-projects] .todoist-projects-search-wrap > svg {
+    position: absolute;
+    inset-inline-start: 0.625rem;
+    top: 50%;
+    z-index: 1;
+    color: var(--ot-muted);
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+
+  [data-phone-projects] .todoist-projects-actions {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  [data-phone-projects] .todoist-projects-archive-switch {
+    display: inline-flex;
+    min-height: 2rem;
+    min-width: 0;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--ot-muted);
+    font-size: 0.875rem;
+    text-align: start;
+  }
+
+  [data-phone-projects] .todoist-projects-switch-track {
+    display: inline-flex;
+    height: 1.125rem;
+    width: 1.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--ot-muted) 42%, var(--ot-canvas));
+    padding: 0.125rem;
+  }
+
+  [data-phone-projects] .todoist-projects-switch-track span {
+    height: 0.875rem;
+    width: 0.875rem;
+    border-radius: 9999px;
+    background: var(--ot-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.16);
+  }
+
+  [data-phone-projects] .todoist-projects-add {
+    min-height: 2rem;
+    flex-shrink: 0;
+    gap: 0.375rem;
+    padding-inline: 0.625rem;
+  }
+
+  [data-phone-projects] .todoist-projects-count {
+    border-bottom: 1px solid var(--ot-border-soft);
+    padding-bottom: 0.5rem;
+    color: var(--ot-text-strong);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  [data-phone-projects] .todoist-projects-tree {
+    margin: 0;
+    padding: 0;
+  }
+
+  [data-phone-projects] .todoist-project-row {
+    list-style: none;
+    border-bottom: 1px solid var(--ot-border-soft);
+  }
+
+  [data-phone-projects] .todoist-project-row > button {
+    display: flex;
+    min-height: 3.25rem;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 0.625rem;
+    padding-inline: 0.125rem;
+    color: var(--ot-text-strong);
+    text-align: start;
+  }
+
+  [data-phone-projects] .todoist-project-row > button:focus-visible {
+    border-radius: 0.375rem;
+    outline: 2px solid var(--ot-focus);
+    outline-offset: -2px;
+  }
+
+  [data-phone-projects] .todoist-projects-add-project {
+    display: inline-flex;
+    min-height: 3.25rem;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--ot-muted);
+    font-size: 0.875rem;
+  }
+}
+
+/* A section's Add task line follows Todoist's inset action row at every width.
+   Its touch area is slightly narrower than the section so the title column and
+   trailing controls keep the same alignment as task rows. */
+[data-phone-section] [data-section-add-task] {
+  width: calc(100% - 1.25rem);
+  margin-inline-start: -0.5rem;
+  min-height: 2.09375rem;
+  height: 2.09375rem;
+  padding-inline: 0.5rem;
+}
+
+[data-phone-list="project"] [data-phone-section]:first-of-type {
+  padding-top: 0.375rem;
+}
+
+[data-phone-section] [data-section-add-section] {
+  min-height: 1.5rem;
+  height: 1.5rem;
+}
+
+[data-phone-section] [data-section-add-section] [data-add-section] {
+  min-height: 1.5rem !important;
+  height: 1.5rem;
+  margin-top: 0;
+  padding-inline: 0.5rem;
+}
+
+[data-section-heading=""] {
+  display: none;
+}
+
+/* Todoist marks the current mobile destination through its icon and label. A quiet
+   active state leaves more room for the four destinations than a filled pill. */
+[data-tab][aria-current="page"] {
+  background-color: transparent !important;
+  font-weight: 600;
+}
+
+/* Todoist parity pass 3. The reference workspace uses a warm navigation column beside
+   a white working surface. Keep the existing component structure and apply the finish
+   at the shell boundary so every route receives the same visual language. */
+@media screen and (min-width: 48rem) {
+  /* Todoist's Today heading repeats the destination icon beside the title. */
+  [data-app-shell][data-todoist-route="today"] [data-page-header-icon] {
+    display: inline-flex !important;
+    color: var(--ot-accent-text);
+  }
+
+  [data-app-shell] > aside[data-sidebar] {
+    border-inline-end: 1px solid var(--ot-border-soft);
+  }
+
+  /* Todoist keeps the sidebar collapse affordance visible in the header edge. */
+  [data-app-shell] > aside[data-sidebar] [data-sidebar-edge] {
+    top: calc(max(0.75rem, var(--safe-top)) + 0.5rem);
+    opacity: 1;
+    z-index: 2;
+  }
+
+  [data-app-shell] > main[data-app-frame] {
+    background-color: var(--ot-surface);
+  }
+
+  [data-todoist-sidebar] [data-sidebar-item],
+  [data-todoist-sidebar] [data-palette-button] {
+    color: var(--ot-text);
+  }
+
+  [data-todoist-sidebar] [data-sidebar-item][aria-current="page"] {
+    color: var(--ot-accent-text);
+  }
+
+  [data-todoist-sidebar] [data-sidebar-group-header] {
+    color: var(--ot-muted);
+  }
+
+  /* Todoist keeps the lower sidebar focused on account and help actions. Build
+     details remain available from Settings > About and diagnostic reports. */
+  [data-todoist-sidebar] [data-brand-line] {
+    display: none;
+  }
+
+  /* Todoist leaves a little more air above Today while keeping project pages compact. */
+  [data-app-shell][data-todoist-route="today"] [data-list-page] {
+    padding-top: 4.25rem;
+  }
+
+  [data-app-shell][data-todoist-route="today"] [data-page-header] {
+    margin-bottom: 0.5rem;
+  }
+
+  /* Todoist keeps Today focused on the display control in the header. Filtering
+     remains available from the overflow menu and the quick-filter state still
+     renders as a chip when active. */
+  [data-app-shell][data-todoist-route="today"] [data-page-actions] [data-duration-filter] {
+    display: inline-flex !important;
+  }
+
+  /* Today uses Todoist's quiet task rhythm. A row is separated by whitespace and
+     group headers carry the visual divisions, which keeps the title column easy
+     to scan when metadata is present. */
+  [data-app-shell][data-todoist-route="today"] li[data-task-id][data-row-shape="row"] {
+    border-bottom: 1px solid var(--ot-border-soft) !important;
+    padding-block: 0.5rem;
+  }
+
+  [data-app-shell][data-todoist-route="today"] li[data-task-id][data-task-group-separator] > [data-leading-slot]::after {
+    content: none !important;
+  }
+
+  [data-app-shell][data-todoist-route="today"] li[data-task-id] [data-row-title] {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  [data-app-shell][data-todoist-route="today"] li[data-task-id] [data-row-meta="detailed"] {
+    margin-top: 0;
+    line-height: 1.125rem;
+  }
+
+  /* Todoist leaves a quiet top bar above every desktop workspace. The old shell
+     only applied this rhythm to Today, which made Projects, Inbox and labels sit
+     visibly too close to the window edge. Keep layout boards full-width while
+     giving list pages the same centered reading column as Today. */
+  [data-app-shell] [data-page-header] {
+    padding-top: 1.5rem;
+  }
+
+  [data-app-shell][data-todoist-route="today"] [data-page-header] {
+    padding-top: 0;
+  }
+
+  [data-app-shell] [data-list-page]:not(:has([data-board], [data-timeline], [data-project-calendar])) {
+    max-width: 50rem;
+    margin-inline: auto;
+  }
+
+  /* Project pages use the full working surface in Todoist. Their task rows can
+     carry project fields and trailing controls across the available width, so
+     they must not inherit the centered reading column used by Today and the
+     simple list destinations. */
+  [data-app-shell] [data-list-page][data-page-project] {
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  /* Todoist opens the task detail pane after a task is chosen. An empty pane
+     permanently occupying half of Inbox makes the initial list look like a
+     split editor, so keep the existing dock behavior and let the unselected
+     Inbox use the full workspace until a task is opened. */
+  [data-app-shell][data-todoist-route="inbox"] [data-split-empty] {
+    display: none !important;
+  }
+
+  [data-app-shell][data-todoist-route="today"] [data-list-page] {
+    max-width: 50rem;
+    margin-inline: auto;
+    padding-top: 4.5rem;
+  }
+
+  @media (min-width: 90rem) {
+    [data-app-shell][data-todoist-route="today"] [data-page-actions] {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      z-index: 2;
+    }
+  }
+
+  /* Todoist keeps contextual help in the Help & resources entry and leaves the
+     task-view header reserved for display and task actions. The button remains
+     mounted for keyboard and accessibility tests, but does not add a visible
+     fourth icon to the desktop header. */
+  [data-app-shell] [data-page-actions] [data-help-screen] {
+    display: none;
+  }
+}
+
+/* Desktop Upcoming is the calendar destination's week grid. The route keeps
+   its Todoist name while the existing calendar engine supplies event feeds,
+   task blocks, drag-to-reschedule and range controls. */
+@media screen and (min-width: 48rem) {
+  [data-app-shell][data-todoist-route="upcoming"] [data-calendar-route="upcoming"] [data-page-header] {
+    padding-inline: 1.5rem;
+  }
+
+  [data-app-shell][data-todoist-route="upcoming"] [data-calendar-route="upcoming"] [data-page-title] {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    letter-spacing: -0.02em;
+    font-weight: 650;
+  }
+
+  [data-app-shell][data-todoist-route="upcoming"] [data-calendar-route="upcoming"] [data-calendar-scroller] {
+    border-top: 1px solid var(--ot-border-soft);
+  }
+
+  /* Upcoming has visible per-day Add task rows. Keep one desktop editor mounted
+     so the global Add task command can still focus the list's default tomorrow
+     capture without adding a second visible row above the calendar. */
+  [data-app-shell][data-todoist-route="upcoming"] [data-quick-add-row] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media screen and (width < 48rem) {
+  [data-app-shell] > main[data-app-frame],
+  [data-app-shell] [data-phone-screen] {
+    background-color: var(--ot-surface);
+  }
+
+  /* Todoist mobile Settings is a full-height two-step surface. The list and
+     the selected page share one quiet white canvas and use a compact 48 px
+     header instead of the task navigation bar. */
+  [data-mobile-settings] {
+    min-height: 100%;
+    background: var(--ot-surface);
+    color: var(--ot-text);
+  }
+
+  [data-mobile-settings-header] {
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0 0.75rem;
+    border-bottom: 1px solid var(--ot-border-soft);
+  }
+
+  [data-mobile-settings-header] h1 {
+    min-width: 0;
+    flex: 1;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.25rem;
+    font-weight: 650;
+  }
+
+  [data-mobile-settings-header] button {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    color: var(--ot-muted);
+  }
+
+  [data-mobile-settings-header] button:hover,
+  [data-mobile-settings-header] button:focus-visible {
+    background: var(--ot-hover);
+    color: var(--ot-text);
+  }
+
+  [data-mobile-settings-search] {
+    display: flex;
+    height: 2.125rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.625rem 0.75rem 0.75rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--ot-border-soft);
+    border-radius: 0.375rem;
+    color: var(--ot-muted);
+  }
+
+  [data-mobile-settings-search]:focus-within {
+    border-color: var(--ot-border-input);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--ot-accent) 20%, transparent);
+  }
+
+  [data-mobile-settings-search] input {
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ot-text);
+    font-size: 0.875rem;
+  }
+
+  [data-mobile-settings-search] input::placeholder { color: var(--ot-faint); }
+
+  [data-mobile-settings-items] {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0.75rem;
+  }
+
+  [data-mobile-settings-items] a {
+    display: flex;
+    min-height: 2rem;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0 0.5rem;
+    border-radius: 0.375rem;
+    color: var(--ot-text);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  [data-mobile-settings-items] a:hover,
+  [data-mobile-settings-items] a:focus-visible {
+    background: var(--ot-hover);
+    outline: 0;
+  }
+
+  [data-mobile-settings-items] a:first-child {
+    background: var(--ot-accent-soft);
+    color: var(--ot-accent-text);
+  }
+
+  [data-mobile-settings-items] svg { color: var(--ot-muted); }
+  [data-mobile-settings-items] a:first-child svg { color: var(--ot-accent-text); }
+
+  [data-mobile-settings-footer] {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 0.5rem 0.75rem calc(0.5rem + var(--safe-bottom));
+    border-top: 1px solid var(--ot-border-soft);
+    background: color-mix(in oklab, var(--ot-surface) 96%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  [data-mobile-settings-footer] button {
+    display: flex;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 0.5rem;
+    color: var(--ot-muted);
+    font-size: 0.875rem;
+  }
+
+  [data-mobile-settings-body] {
+    padding: 1rem;
+  }
+
+  [data-mobile-settings-page="account"] [data-mobile-settings-body] {
+    padding-top: 0;
+  }
+
+  [data-mobile-account-content] { max-width: 30rem; }
+
+  [data-mobile-account-plan] {
+    display: flex;
+    min-height: 4.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--ot-border-soft);
+  }
+
+  [data-mobile-account-plan] h2,
+  [data-mobile-account-profile] h2 {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 650;
+  }
+
+  [data-mobile-account-plan] strong {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 500;
+  }
+
+  [data-mobile-account-plan] a,
+  [data-mobile-account-manage] {
+    display: inline-flex;
+    min-height: 2rem;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 0.75rem;
+    border-radius: 0.375rem;
+    background: var(--ot-sunken);
+    color: var(--ot-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  [data-mobile-account-profile] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.125rem 0 1rem;
+    border-bottom: 1px solid var(--ot-border-soft);
+  }
+
+  [data-mobile-account-profile] h2:not(:first-child) { margin-top: 0.5rem; }
+  [data-mobile-account-profile] p { margin: 0; font-size: 0.875rem; line-height: 1.25rem; }
+
+  [data-mobile-account-manage] { margin-top: 1rem; }
+
+  [data-mobile-account-links] {
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--ot-border-soft);
+  }
+
+  [data-mobile-account-links] a {
+    display: flex;
+    min-height: 3.25rem;
+    align-items: center;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--ot-border-soft);
+    color: var(--ot-text);
+    font-size: 0.875rem;
+  }
+
+  [data-mobile-account-links] a span { flex: 1; }
+  [data-mobile-account-links] a svg:first-child { color: var(--ot-muted); }
+  [data-mobile-account-links] a svg:last-child { color: var(--ot-faint); }
+
+  [data-mobile-settings-page]:not([data-mobile-settings-page="account"]) [data-settings-overview-list] ul {
+    border-top: 0;
+  }
+
+  [data-mobile-settings-page] [data-settings-overview-list] a {
+    min-height: 3.25rem;
+    padding-inline: 0;
+  }
+
+  [data-mobile-settings-page] [data-settings-card] {
+    border-inline: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* Todoist parity pass 4. Tool pages, Projects and Settings use the same readable
+   heading scale as the task lists. Their existing routes and controls stay in place. */
+@media screen and (min-width: 48rem) {
+  [data-app-shell] [data-page-head="tool"] [data-page-title],
+  [data-testid="projects-page"] [data-page-title],
+  [data-settings-section] [data-page-title] {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    letter-spacing: -0.02em;
+    font-weight: 650;
+  }
+
+  [data-app-shell] [data-page-head="tool"] [data-page-lead] {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  [data-testid="projects-page"] [data-page-header],
+  [data-settings-section] [data-page-header] {
+    min-height: 4.5rem;
+  }
+
+  [data-testid="projects-page"] [data-projects-find] {
+    min-height: 2.75rem;
+    border-color: var(--ot-border-input);
+    background-color: var(--ot-surface);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--ot-accent) 15%, transparent);
+  }
+
+  [data-testid="projects-page"] [data-projects-row] > td {
+    border-color: var(--ot-border-soft);
+  }
+
+  [data-testid="projects-page"] [data-projects-row] [data-project-open] {
+    min-height: 2.75rem;
+    font-weight: 450;
+  }
+
+  [data-settings-section] [data-settings-pane] {
+    border-color: var(--ot-border-soft);
+  }
+
+  [data-settings-section] [data-settings-width="form"] {
+    max-width: 52rem;
+  }
+}
+
+/* The desktop sidebar follows Todoist's compact rhythm while preserving the
+   Calendar and Agent API entries required by Listflow. */
+@media screen and (min-width: 48rem) {
+  [data-todoist-sidebar] [data-sidebar-scroll] {
+    padding-bottom: 1rem;
+  }
+
+  [data-todoist-sidebar] [data-sidebar-group] {
+    margin-top: 1.125rem;
+  }
+
+  [data-todoist-sidebar] [data-sidebar-group="Projects"] {
+    margin-top: 1.25rem;
+  }
+
+  [data-todoist-sidebar] [data-sidebar-group-header] {
+    min-height: 1.75rem;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  [data-todoist-sidebar] [data-sidebar-group="Projects"] [data-sidebar-item] {
+    min-height: 2rem;
+  }
+
+  /* Keep the two Listflow integrations above the fixed account footer at the
+     reference desktop height. The default group header has room for richer
+     groups, while Apps only needs its label and two destinations. */
+  [data-todoist-sidebar] [data-sidebar-group="Apps"] {
+    margin-top: 0.5rem;
+  }
+
+  [data-todoist-sidebar] [data-sidebar-group="Apps"] [data-sidebar-group-header] {
+    min-height: 1.5rem;
+    padding-block: 0;
+  }
+
+  [data-todoist-sidebar] [data-sidebar-footer] {
+    border-top: 1px solid var(--ot-border-soft);
+    padding-top: 0.5rem;
+  }
+}
+
+/* Mobile task lists keep the same title and date rhythm across Inbox, Today,
+   Upcoming and project pages. */
+@media screen and (width < 48rem) {
+  /* Todoist's mobile Upcoming controls sit in a compact two-row calendar strip.
+     The hit targets keep their labels and focus rings while the visible geometry
+     follows the 390 px reference surface. */
+  [data-week-strip-mode="phone"] {
+    margin-bottom: 0;
+    padding: 0.25rem 0 0;
+  }
+
+  [data-week-strip-mode="phone"] [data-week-navigation] {
+    width: 18.375rem;
+    height: 2rem;
+    margin-inline: auto;
+  }
+
+  [data-week-strip-mode="phone"] [data-week-navigation] .ui-btn {
+    min-height: 2rem !important;
+    height: 2rem;
+  }
+
+  [data-week-strip-mode="phone"] [data-week-navigation] .ui-btn--icon {
+    width: 1.5rem;
+    min-width: 1.5rem !important;
+  }
+
+  [data-week-strip-mode="phone"] [data-week-strip] {
+    width: 17.375rem;
+    height: 1.75rem;
+    margin: 0.75rem auto 0;
+  }
+
+  [data-week-strip-mode="phone"] [data-week-day] {
+    width: 1.75rem;
+    min-width: 1.75rem !important;
+    height: 1.75rem;
+    min-height: 1.75rem !important;
+    padding: 0;
+  }
+
+  [data-week-strip-mode="phone"] [data-week-day] > span {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  [data-phone-list="upcoming"] [data-phone-head],
+  [data-phone-list="today"] [data-phone-head] {
+    width: 17.375rem;
+    margin-inline: auto;
+  }
+
+  /* Inbox keeps the same centered title column as Todoist's mobile Inbox,
+     including its red destination icon. */
+  [data-phone-list="inbox"] [data-phone-head] {
+    width: min(18.875rem, calc(100% - 2rem));
+    margin-inline: auto;
+  }
+
+  [data-phone-list="upcoming"] [data-phone-list-body] > section,
+  [data-phone-list="today"] [data-phone-list-body] > section {
+    width: min(20.3125rem, calc(100% - 2rem));
+    margin-inline: auto;
+  }
+
+  /* Todoist keeps Today in a narrower reading column than Upcoming. */
+  [data-phone-list="today"] [data-phone-list-body] > section {
+    width: 17.375rem;
+  }
+
+  [data-phone-list="upcoming"] [data-group-header],
+  [data-phone-list="today"] [data-group-header] {
+    width: calc(100% + 1.375rem);
+    margin-inline-start: -1.125rem;
+    padding-inline-start: 0.25rem;
+    position: relative;
+    border-bottom: 0;
+  }
+
+  [data-phone-list="upcoming"] [data-group-header]::after,
+  [data-phone-list="today"] [data-group-header]::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 1.125rem;
+    inset-inline-end: 0;
+    bottom: 0;
+    border-bottom: 1px solid var(--ot-border-soft);
+  }
+
+  [data-phone-list="upcoming"] [data-group]:not([data-group="today"]) [data-group-label] {
+    color: var(--text-color-muted);
+    font-weight: 600;
+  }
+
+  [data-phone-list] [data-phone-row]:last-child::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 3rem;
+    inset-inline-end: 0;
+    bottom: 0;
+    border-bottom: 1px solid var(--ot-border-soft);
+  }
+
+  [data-phone-list="upcoming"] [data-phone-row],
+  [data-phone-list="today"] [data-phone-row] {
+    width: calc(100% + 0.5rem);
+    margin-inline-start: -0.3125rem;
+  }
+
+  [data-phone-list="upcoming"] [data-phone-check],
+  [data-phone-list="today"] [data-phone-check] {
+    width: 2rem !important;
+    min-width: 2rem !important;
+    padding-inline: 0;
+  }
+
+  [data-phone-list="today"] [data-group-count],
+  [data-phone-list="upcoming"] [data-group-count] {
+    display: none;
+  }
+
+  [data-desktop-group-heading] { display: none; }
+  [data-phone-group-heading] { display: none; }
+  [data-phone-list="upcoming"] [data-phone-group-heading] { display: inline; }
+
+  [data-phone-today-add] {
+    margin-inline-start: 0;
+  }
+
+  [data-phone-screen="list"] [data-page-title] {
+    letter-spacing: -0.02em;
+  }
+
+  [data-phone-screen="list"] [data-page-meta] {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  [data-tab-bar] {
+    border-top-color: var(--ot-border-soft);
+    background-color: color-mix(in oklab, var(--ot-surface) 96%, transparent);
+  }
+
+  [data-add-button="task"] {
+    box-shadow: 0 4px 18px color-mix(in oklab, var(--ot-accent) 28%, transparent);
+  }
+
+  [data-page-breadcrumb] {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 48rem) {
+  [data-desktop-group-heading] { display: inline; }
+  [data-phone-group-heading],
+  [data-phone-today-add] {
+    display: none;
+  }
+
+  /* Todoist's Upcoming date bars use the full date label and leave task totals
+     to the seven-day strip. */
+  [data-app-shell][data-todoist-route="upcoming"] [data-group-count],
+  [data-app-shell][data-todoist-route="today"] [data-group-count] {
+    display: none;
+  }
+}
+
+/* Todoist project layout pass. Project pages use a full-width chrome row with a
+   centered 800 px task column below it. The title sits in its own header band and
+   the page actions stay in the upper trailing corner. */
+@media screen and (min-width: 48rem) {
+  [data-app-shell] [data-list-page][data-page-project] {
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] > :not([data-page-header]) {
+    width: min(50rem, 100%);
+    margin-inline: auto;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-page-header] {
+    position: relative;
+    min-height: 8.75rem;
+    margin-bottom: 0;
+    border-bottom: 0;
+    padding-top: 3.5rem;
+    background: var(--ot-surface);
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-page-breadcrumb] {
+    position: absolute;
+    top: 1.25rem;
+    inset-inline: 0;
+    width: min(50rem, 100%);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--ot-muted);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] .todoist-project-breadcrumb-link {
+    border-radius: 0.375rem;
+    padding: 0.125rem 0.25rem;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] .todoist-project-breadcrumb-link:hover {
+    background: var(--ot-hover);
+    color: var(--ot-text);
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] .todoist-project-breadcrumb-separator {
+    color: var(--ot-faint);
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-page-header-row] {
+    width: min(50rem, 100%);
+    min-height: 3rem;
+    margin-inline: auto;
+    align-items: center;
+    padding-block: 0;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-page-secondary] {
+    position: absolute;
+    top: 6.5rem;
+    inset-inline: 0;
+    width: min(50rem, 100%);
+    min-height: 2rem;
+    margin-inline: auto;
+    padding-block: 0;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-page-actions] {
+    position: absolute;
+    top: 0.5rem;
+    inset-inline-end: 1.25rem;
+  }
+
+  /* Todoist keeps a quiet project-level Add task row immediately below the
+     project description. The existing QuickAdd remains the editor behind it. */
+  /* Todoist's project-level capture is the No section's Add task row. Keep the
+     existing editor mounted for keyboard and automation paths, while the
+     visible row comes from the section itself so tasks and the action stay in
+     the same section column. */
+  [data-app-shell] [data-list-page][data-page-project] [data-quick-add-row] {
+    display: none;
+    min-height: 2.15625rem;
+    margin-bottom: 0.25rem;
+    padding-bottom: 0;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-page-title] {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-todoist-project-meta] {
+    display: none;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-quick-add-row] {
+    position: static;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-quick-add-row] .quick-add-surface {
+    min-height: 2.75rem;
+    border-color: transparent;
+    background: transparent;
+    padding: 0.25rem 0.5rem;
+    box-shadow: none;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-quick-add-row] .quick-add-surface:focus-within {
+    border-color: var(--ot-border-soft);
+    background: var(--ot-hover);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--ot-accent) 14%, transparent);
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-quick-add-row] .quick-add-field {
+    min-height: 2rem;
+    padding-block: 0.375rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-quick-add-row] .quick-add-lead:first-child {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-quick-add-row] .quick-add-lead:first-child > span {
+    display: inline-flex;
+    width: 1.25rem;
+    height: 1.25rem;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid currentColor;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-quick-add-tools] {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-ui) ease-calm;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-quick-add-row]:hover [data-quick-add-tools],
+  [data-app-shell] [data-list-page][data-page-project] [data-quick-add-row]:focus-within [data-quick-add-tools] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project] [data-add-section] {
+    margin-inline-start: 0;
+    margin-top: 0.25rem;
+    color: var(--ot-muted);
+  }
 }

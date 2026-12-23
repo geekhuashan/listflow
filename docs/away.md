@@ -11,7 +11,7 @@ order: 52
 
 <picture><source srcset="images/away-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/away-light.webp" alt="The Away dialog: from today to six days later, Everything chosen, Pause reminders on, and the line Skips 21 occurrences of 3 repeating tasks above Set away."></picture>
 
-Tell OpenTodo you are away and your repeating tasks skip those days, as if you had skipped each one yourself. Habit streaks survive, nothing piles up as overdue, and reminders stay quiet until you are back.
+Tell Listflow you are away and your repeating tasks skip those days, as if you had skipped each one yourself. Habit streaks survive, nothing piles up as overdue, and reminders stay quiet until you are back.
 
 ## Set an away period
 

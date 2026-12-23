@@ -565,7 +565,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
                 // the page says it applies the scale itself (textScaleApplied), so an older
                 // server's web app keeps the system text size.
                 systemTextZoom = textZoom
-                userAgentString = "$userAgentString OpenTodoAndroid/${BuildConfig.VERSION_NAME}"
+                userAgentString = "$userAgentString ListflowAndroid/${BuildConfig.VERSION_NAME}"
             }
             web.webViewClient = Client()
             web.webChromeClient = Chrome()

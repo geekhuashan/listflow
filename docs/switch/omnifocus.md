@@ -1,6 +1,6 @@
 ---
 title: Switch from OmniFocus
-summary: Bring your OmniFocus projects, actions, action groups, tags, dates, estimates and flags to OpenTodo with OmniFocus's CSV export.
+summary: Bring your OmniFocus projects, actions, action groups, tags, dates, estimates and flags to Listflow with OmniFocus's CSV export.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -9,7 +9,7 @@ order: 25
 ---
 # Switch from OmniFocus
 
-OmniFocus can export what you see as a CSV file. OpenTodo reads it: your projects, actions and action groups, tags, dates, estimates, flags and notes come with you.
+OmniFocus can export what you see as a CSV file. Listflow reads it: your projects, actions and action groups, tags, dates, estimates, flags and notes come with you.
 
 ## Export from OmniFocus
 
@@ -20,7 +20,7 @@ On a Mac:
 
 On iPhone or iPad, open **Settings → Database → Export to CSV**.
 
-## Import into OpenTodo
+## Import into Listflow
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose the CSV file. The preview shows **OmniFocus (CSV)**.

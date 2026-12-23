@@ -1,6 +1,6 @@
 ---
 title: Switch from Asana
-summary: Bring an Asana project to OpenTodo from its CSV export, with sections, subtasks, tags, dates, priorities, dependencies and custom fields.
+summary: Bring an Asana project to Listflow from its CSV export, with sections, subtasks, tags, dates, priorities, dependencies and custom fields.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -15,9 +15,9 @@ Each project comes with its sections, subtasks, tags, dates, priorities, depende
 
 1. Open the project and its menu (the arrow next to the project name).
 2. Choose **Export/Print → CSV**.
-3. Repeat for each project. The file name becomes the project name in OpenTodo, so rename the file if you like. Several project files in one ZIP import together.
+3. Repeat for each project. The file name becomes the project name in Listflow, so rename the file if you like. Several project files in one ZIP import together.
 
-## Import into OpenTodo
+## Import into Listflow
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose the CSV file (or the ZIP). The preview shows **Asana project (CSV)**.

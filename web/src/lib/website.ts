@@ -1,8 +1,8 @@
 // The project's website, which the app links to (About, Browse themes). A link is
 // opened by the user; the app never requests these addresses itself.
 
-export const WEBSITE_URL = 'https://open-todo.app'
-export const DOCS_URL = 'https://open-todo.app/docs/'
+export const WEBSITE_URL = 'https://github.com/geekhuashan/listflow'
+export const DOCS_URL = 'https://github.com/geekhuashan/listflow/tree/main/docs'
 
 /**
  * The theme library, told which instance to offer "Open in" for (theme-library D7):

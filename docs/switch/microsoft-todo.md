@@ -1,6 +1,6 @@
 ---
 title: Switch from Microsoft To Do
-summary: Save every Microsoft To Do list to one file with a short PowerShell script on Windows or macOS, import it, and see where each To Do feature lives in OpenTodo.
+summary: Save every Microsoft To Do list to one file with a short PowerShell script on Windows or macOS, import it, and see where each To Do feature lives in Listflow.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -9,7 +9,7 @@ order: 80
 ---
 # Switch from Microsoft To Do
 
-Microsoft To Do has no export button, but Microsoft Graph, the service behind it, lets you read your own lists. A short PowerShell script saves them to one file, `todo.json`, and OpenTodo imports it with a preview first and Undo after. It takes about ten minutes. If Microsoft publishes an export of its own, we will check it and support it if we can.
+Microsoft To Do has no export button, but Microsoft Graph, the service behind it, lets you read your own lists. A short PowerShell script saves them to one file, `todo.json`, and Listflow imports it with a preview first and Undo after. It takes about ten minutes. If Microsoft publishes an export of its own, we will check it and support it if we can.
 
 ## Export from Microsoft To Do
 
@@ -76,7 +76,7 @@ The script only reads. It asks Microsoft for one permission, **Tasks.Read** (rea
 
 The permission stays until you remove it: for a personal account in [your Microsoft account's app permissions](https://account.live.com/consent/Manage), for a work or school account in the [My Apps portal](https://myapps.microsoft.com).
 
-## Import into OpenTodo
+## Import into Listflow
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Under **Switching from…**, choose **Microsoft To Do**.
@@ -90,7 +90,7 @@ Your other devices receive everything on their next sync. Importing the same fil
 
 ## How things map
 
-| Microsoft To Do | OpenTodo |
+| Microsoft To Do | Listflow |
 | --- | --- |
 | Lists | Projects, matched by name to projects you already have. |
 | List groups | Not carried over: lists arrive side by side. Nest them as [sub-projects](../projects.md#sub-projects), or keep work and home apart in [workspaces](../workspaces.md). |
@@ -98,7 +98,7 @@ Your other devices receive everything on their next sync. Importing the same fil
 | My Day | Not carried over. [Today](../today-and-upcoming.md#plan-your-day-with-today) shows what is due today; a task you add there is due today. |
 | Important (the star) | Priority p1; normal and low importance become p4. The **Important** list is the filter `p1`, which you can [save as a view](../labels-and-filters.md#save-a-filter-as-a-view). |
 | Planned | [Upcoming](../today-and-upcoming.md#plan-your-week-with-upcoming) and the [Calendar](../built-in-views.md) show every dated task. |
-| Assigned to me | Not carried over: it comes from Planner and is not in the exported lists. In OpenTodo, **Assigned to me** lists tasks people assign you in [shared projects](../sharing.md#assign-tasks). |
+| Assigned to me | Not carried over: it comes from Planner and is not in the exported lists. In Listflow, **Assigned to me** lists tasks people assign you in [shared projects](../sharing.md#assign-tasks). |
 | Flagged email | A project **Flagged emails**; each task keeps a link to its email when Microsoft provides one. |
 | Steps | Subtasks; checked steps are completed. |
 | Notes | The task's notes, as plain text: formatting is removed. |
@@ -123,4 +123,4 @@ The field-by-field mapping is in [Import formats](../import.md#microsoft-to-do-m
 - **The preview names another format.** Choose **Microsoft To Do** under **Switching from…** and pick the file again.
 - **A large account.** The script can take several minutes; let it finish. A file over the server's upload limit (20 MB unless your server owner changed it) imports fine as a ZIP: compress `todo.json` and choose the ZIP. One import holds up to 50,000 tasks and steps.
 
-Still stuck? Ask on [Discord](https://discord.gg/mmSsuCRduD), in [GitHub Discussions](https://github.com/OpenTodoApp/OpenTodo/discussions), or [open an issue](https://github.com/OpenTodoApp/OpenTodo/issues).
+Still stuck? Ask on [Discord](https://discord.gg/mmSsuCRduD), in [GitHub Discussions](https://github.com/geekhuashan/listflow/discussions), or [open an issue](https://github.com/geekhuashan/listflow/issues).

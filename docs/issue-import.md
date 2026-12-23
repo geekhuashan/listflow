@@ -1,6 +1,6 @@
 ---
 title: Issue import
-summary: Bring the open GitHub and GitLab issues assigned to you into OpenTodo as tasks that complete when the issue closes.
+summary: Bring the open GitHub and GitLab issues assigned to you into Listflow as tasks that complete when the issue closes.
 audience: user
 section: Integrations
 specs: [webhooks, end-to-end-encryption, issue-connections]
@@ -22,7 +22,7 @@ The server owner turns issue import on under **Settings → Integrations → Iss
 2. Open **Settings → Integrations → Issues** and choose **Connect issues**.
 3. Pick the provider, keep `https://github.com` or `https://gitlab.com` or enter your own instance, and paste the token. The token is stored on your server, outside the database and its backups, and is never shown again.
 4. Choose which issues: all issues assigned to you, or only those in up to 20 repositories or projects. You can also require up to 10 labels.
-5. Choose the project the tasks go to (or the Inbox), whether issue labels become OpenTodo labels, and how often to check: every 15 minutes to once a day.
+5. Choose the project the tasks go to (or the Inbox), whether issue labels become Listflow labels, and how often to check: every 15 minutes to once a day.
 
 The connection checks the token at once and shows the account it belongs to. **Test token** checks it again later.
 

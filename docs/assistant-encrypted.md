@@ -11,7 +11,7 @@ order: 80
 
 <picture><source srcset="images/assistant-device-owner-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/assistant-device-owner-light.webp" alt="The owner's assistant configuration, group On-device assistant for encrypted accounts: the switch is on, Anthropic and a model server are allowed, with http://localhost:11434 as the model server address."></picture>
 
-With [end-to-end encryption](e2ee.md) on, the server holds no key to your tasks, so it never runs the assistant for you. If the server owner allows it, the assistant runs **on your device** instead: your browser, which already holds the key, reads your tasks there and sends what a question needs **directly to the provider you choose, with your own key**. The OpenTodo server sees none of it.
+With [end-to-end encryption](e2ee.md) on, the server holds no key to your tasks, so it never runs the assistant for you. If the server owner allows it, the assistant runs **on your device** instead: your browser, which already holds the key, reads your tasks there and sends what a question needs **directly to the provider you choose, with your own key**. The Listflow server sees none of it.
 
 ## Set it up on a device
 
@@ -27,15 +27,15 @@ Tasks, comments, projects, notes, tracked time, frames and slots, your [memory i
 
 ## Your key and your usage
 
-- **Your key stays in this browser.** It is never synced or sent to the OpenTodo server, and is deleted at sign-out. Like any page that calls a provider itself, the app's page can read it. Each device is set up on its own; change it in **Settings → AI → Assistant → On this device**.
-- **No connection to the server needed.** With a model server on the same computer, the assistant also answers while the OpenTodo server is unreachable.
+- **Your key stays in this browser.** It is never synced or sent to the Listflow server, and is deleted at sign-out. Like any page that calls a provider itself, the app's page can read it. Each device is set up on its own; change it in **Settings → AI → Assistant → On this device**.
+- **No connection to the server needed.** With a model server on the same computer, the assistant also answers while the Listflow server is unreachable.
 - **Usage stays on the device.** Each answer shows its tokens with "your key"; nothing is reported, and the owner's monthly allowance does not apply.
 
 [Routines](routines.md#encrypted-accounts) with AI steps use this setup on a device with **Run my routines on this device** on; the run keeps only token counts.
 
 ## Providers and browsers
 
-Anthropic accepts requests from a browser (OpenTodo sends its `anthropic-dangerous-direct-browser-access` header), and OpenAI's API does too; Google's endpoint is expected to, and **Test connection** tells you. Ollama needs `OLLAMA_ORIGINS` set to the app's address, and LM Studio its CORS switch on; your browser may ask before a page reaches `localhost`. Reload the page if a request is blocked right after the owner allowed a provider.
+Anthropic accepts requests from a browser (Listflow sends its `anthropic-dangerous-direct-browser-access` header), and OpenAI's API does too; Google's endpoint is expected to, and **Test connection** tells you. Ollama needs `OLLAMA_ORIGINS` set to the app's address, and LM Studio its CORS switch on; your browser may ask before a page reaches `localhost`. Reload the page if a request is blocked right after the owner allowed a provider.
 
 ## For the server owner
 

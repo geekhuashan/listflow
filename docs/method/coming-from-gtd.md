@@ -1,6 +1,6 @@
 ---
 title: Coming from GTD
-summary: The GTD words you know and where they live in Open Loops and OpenTodo - contexts, next actions, waiting for, someday/maybe, tickler, projects, areas and the weekly review.
+summary: The GTD words you know and where they live in Open Loops and Listflow - contexts, next actions, waiting for, someday/maybe, tickler, projects, areas and the weekly review.
 audience: user
 section: Open Loops
 specs: [task-dependencies]
@@ -10,7 +10,7 @@ order: 11
 
 Open Loops is inspired by GTD (Getting Things Done) and keeps its core: capture everything, clarify once, organise by what the next step needs, review weekly. It is not affiliated with David Allen or the David Allen Company, and it is simpler in places: three horizons instead of six, and contexts as ordinary labels.
 
-| GTD | Open Loops | In OpenTodo |
+| GTD | Open Loops | In Listflow |
 | --- | --- | --- |
 | Capture, collect | Catch | quick add <kbd>q</kbd>, email, share, voice, CLI |
 | In-basket | Inbox | the Inbox |

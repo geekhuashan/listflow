@@ -118,7 +118,7 @@ function usePlacement(dates: string[], today: string, prefs: GridPrefs, date: st
   return { placing, setPlacing, startPlacing }
 }
 
-export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: string }) {
+export function CalendarView({ mode, date, titleOverride }: { mode: 'day' | 'week'; date?: string; titleOverride?: string }) {
   const today = useToday()
   const nowMinutes = useNowMinutes()
   const anchor = date ?? today
@@ -265,9 +265,9 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
     }
   }, [selectedId, days])
 
-  const title = mode === 'day'
+  const title = titleOverride ?? (mode === 'day'
     ? formatDate(anchor, 'heading', resolved)
-    : `${formatShort(dates[0])} – ${formatShort(dates[dates.length - 1])}`
+    : `${formatShort(dates[0])} – ${formatShort(dates[dates.length - 1])}`)
   const dragTask = drag ? taskMap.get(drag.taskId) : undefined
   const dragSlot = drag ? slotIndex.get(drag.taskId) : undefined
   // Placing over a slot: Shift+Enter adds the task to it (calendar-slots D7).
@@ -332,7 +332,7 @@ export function CalendarView({ mode, date }: { mode: 'day' | 'week'; date?: stri
   </>
 
   return (
-    <CalendarLoading.Provider value={!loaded}><PageBody width="full" flush className="page-fill flex select-none flex-col" data-calendar-page={mode} aria-busy={!loaded || undefined} onContextMenu={taskMenu.onContextMenu}>
+    <CalendarLoading.Provider value={!loaded}><PageBody width="full" flush className="page-fill flex select-none flex-col" data-calendar-page={mode} data-calendar-route={titleOverride ? 'upcoming' : undefined} aria-busy={!loaded || undefined} onContextMenu={taskMenu.onContextMenu}>
         {taskMenu.element}
         <CalendarPageHeader chrome={chrome} title={title} meta={meta} actions={rangeActions} overflow={overflow} />
         {/* Below 900 px the open planning list shares the space under the header with the grid (phone-split-planning D2). */}

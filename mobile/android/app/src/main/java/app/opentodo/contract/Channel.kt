@@ -315,13 +315,14 @@ data class ShellNavigate(
     }
 }
 
-/** The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell "Phone navigation"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only. */
+/** The `chrome` event: what the frame's tab bar shows, by the web app's rules. The current Listflow mobile bar is Inbox, Today, Upcoming and Browse. Sent on change only. */
 data class ShellChrome(
     val shown: Boolean,
     val minimised: Boolean,
     val add: Boolean,
     val addTask: Boolean? = null,
     val projects: Boolean? = null,
+    val search: Boolean? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("shown", shown)
@@ -329,6 +330,7 @@ data class ShellChrome(
         put("add", add)
         addTask?.let { put("addTask", it) }
         projects?.let { put("projects", it) }
+        search?.let { put("search", it) }
     }
 
     companion object {
@@ -339,6 +341,7 @@ data class ShellChrome(
             add = ContractJson.bool(ContractJson.need(o, "add", "ShellChrome.add"), "ShellChrome.add"),
             addTask = o.opt("addTask")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellChrome.addTask") },
             projects = o.opt("projects")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellChrome.projects") },
+            search = o.opt("search")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.bool(it, "ShellChrome.search") },
         )
 
         fun parse(json: String): ShellChrome = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellChrome"))

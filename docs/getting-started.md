@@ -14,13 +14,13 @@ card: quick-add
 
 This guide takes you from your first visit to a task added, dated and ticked off. Follow along in the demo or on your own server.
 
-## Open OpenTodo
+## Open Listflow
 
 There are three ways in.
 
 ### Try the demo
 
-Go to [demo.open-todo.app](https://demo.open-todo.app) and select **Try the demo**. You get a private sandbox with sample projects and tasks that only you can see. It is deleted after two hours without activity and every night, so keep personal things on your own server, which takes one container.
+Go to [demo.github.com/geekhuashan/listflow](https://demo.github.com/geekhuashan/listflow) and select **Try the demo**. You get a private sandbox with sample projects and tasks that only you can see. It is deleted after two hours without activity and every night, so keep personal things on your own server, which takes one container.
 
 In the sandbox, one line at the top says so: **Details** shows the full text, **Learn more** opens this section and **Dismiss** hides it until you close the tab.
 
@@ -28,7 +28,7 @@ In the sandbox, one line at the top says so: **Details** shows the full text, **
 
 ### Set up your own server
 
-The first person to open a new OpenTodo server creates the owner account: enter your name, email and a password of at least 10 characters, then select **Create owner account**. On a public server, finish setup right after starting it, or turn on the [setup code](self-hosting/docker.md#the-setup-code). After that, sign-up is closed: other people join with an invitation from you (see [Sharing and comments](sharing.md#invite-someone-new)).
+The first person to open a new Listflow server creates the owner account: enter your name, email and a password of at least 10 characters, then select **Create owner account**. On a public server, finish setup right after starting it, or turn on the [setup code](self-hosting/docker.md#the-setup-code). After that, sign-up is closed: other people join with an invitation from you (see [Sharing and comments](sharing.md#invite-someone-new)).
 
 <picture><source srcset="images/setup-owner-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/setup-owner-light.webp" alt="The Create the owner account form with Name, Email and Password fields."></picture>
 
@@ -40,7 +40,7 @@ Once you're signed in, the app is stored on your device. You can keep using it w
 
 ## Find your way around
 
-The sidebar on the left lists your views and projects; its groups fold with a click on their name. The magnifier by the OpenTodo name searches everything (<kbd>Ctrl+K</kbd>); the one by **Projects** finds a project, label or filter. On a phone, the bottom bar goes to **Inbox**, **Today** and **Upcoming** and opens **Search**; the menu at the top left opens a drawer with everything else; the round **+** adds a task from any page with the page's defaults (today's date in Today, the project in a project).
+The sidebar on the left lists your views and projects; its groups fold with a click on their name. The magnifier by the Listflow name searches everything (<kbd>Ctrl+K</kbd>); the one by **Projects** finds a project, label or filter. On a phone, the bottom bar goes to **Inbox**, **Today** and **Upcoming** and opens **Search**; the menu at the top left opens a drawer with everything else; the round **+** adds a task from any page with the page's defaults (today's date in Today, the project in a project).
 
 - **Inbox** collects tasks that don't belong to a project yet.
 - **Today** shows what's due today, earlier days first.

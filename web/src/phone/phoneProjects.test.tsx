@@ -1,21 +1,16 @@
 // @vitest-environment happy-dom
-// The Projects tab on a phone (OpenSpec change calm-mobile, task 2.4): top-level projects
-// as cards with their counts, sub-projects included, and their next task; feature tiles
-// only while their feature is on; the desktop table from 768 px.
+// Todoist-style mobile Projects screen and its shared create/archive/search routes.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
-import { createProject, createTask, resetDeviceId, setTaskCompleted, updateProject } from '../lib/ops'
-import type { User, WorkspaceEntry } from '../lib/types'
-import { storeWorkspaces } from '../lib/workspaces'
+import { createProject, resetDeviceId } from '../lib/ops'
+import type { User } from '../lib/types'
 import { minWidthPx, render, waitFor } from '../ui/test-utils'
 import { resetPanel } from '../app/panel'
 import { navigate } from '../app/router'
 import { Shell } from '../app/Shell'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
-const workspace = (features: Record<string, boolean>): WorkspaceEntry =>
-  ({ id: 'w-p', name: 'Personal', icon: '', color: '', default: true, role: 'owner', ownerId: 'u1', features, members: [], groups: [] })
 let width = 390
 const original = window.matchMedia
 
@@ -35,18 +30,28 @@ beforeEach(async () => {
 })
 afterEach(() => { window.matchMedia = original; vi.unstubAllGlobals() })
 
-const card = (id: string) => document.querySelector<HTMLElement>(`[data-project-card="${id}"]`)
+const row = (id: string) => document.querySelector<HTMLElement>(`[data-project-row="${id}"]`)
 
 async function open() {
   navigate({ view: 'projects' })
   const r = await render(<Shell user={user} onLogout={() => {}} />)
-  await waitFor(() => !!document.querySelector('[data-phone-projects]'), 'the phone Projects tab')
+  await waitFor(() => !!document.querySelector('[data-phone-projects]'), 'the phone Projects screen')
   return r
 }
 
 describe('Projects on a phone', () => {
-  it('opened at /projects#archived, as a reload or a link from Settings does, shows the archived projects', async () => {
-    // The address keeps no fragment (router addressOf): only the page's own hash says archived.
+  it('matches Todoist mobile Projects chrome and controls', async () => {
+    const r = await open()
+    await waitFor(() => document.querySelector('[data-phone-head] [data-page-title]')?.textContent === 'My Projects', 'the Projects title')
+    expect(document.querySelector('[data-browse-destination-row]')).toBeNull()
+    expect(document.querySelector('[aria-label="Search projects"]')).not.toBeNull()
+    expect(document.querySelector('[role="switch"][aria-label="Archived projects only"]')).not.toBeNull()
+    expect([...document.querySelectorAll('button')].some((button) => button.textContent?.includes('Settings'))).toBe(true)
+    expect([...document.querySelectorAll('button')].some((button) => button.textContent?.includes('Add'))).toBe(true)
+    await r.unmount()
+  })
+
+  it('opened at /projects#archived, as a reload or a link from Settings does, shows archived projects', async () => {
     navigate({ view: 'projects' })
     history.replaceState(null, '', '/projects#archived')
     const r = await render(<Shell user={user} onLogout={() => {}} />)
@@ -56,73 +61,33 @@ describe('Projects on a phone', () => {
     await r.unmount()
   })
 
-  it('shows each top-level project as a card with its counts, sub-projects included, and its next task', async () => {
+  it('shows the complete active project tree with Todoist indentation', async () => {
     const home = await createProject({ name: 'Home' })
     const garden = await createProject({ name: 'Garden', parent_id: home })
-    const done = await createTask({ title: 'Buy paint', project_id: home })
-    await setTaskCompleted(done, true)
-    await createTask({ title: 'Paint the fence', project_id: home, due: { date: '2030-05-02' } })
-    await createTask({ title: 'Plant the roses', project_id: garden, due: { date: '2030-05-01' } })
     const r = await open()
-    await waitFor(() => card(home)?.querySelector('[data-project-count]')?.textContent === '1 of 3', 'the counts')
-    expect(card(garden)).toBeNull()
-    expect(card(home)!.querySelector('[data-project-next]')!.textContent).toBe('Plant the roses')
-    expect(card(home)!.querySelectorAll('[data-project-progress] > span')).toHaveLength(3)
+    await waitFor(() => !!row(home) && !!row(garden), 'the project tree')
+    expect(row(home)!.getAttribute('aria-level')).toBe('1')
+    expect(row(garden)!.getAttribute('aria-level')).toBe('2')
+    expect(document.querySelector('[data-browse-projects]')).toBeNull()
     await r.unmount()
   })
 
-  it('shows an area\'s open tasks, sub-projects included, and no progress bar (#3181)', async () => {
-    const home = await createProject({ name: 'Home' })
-    await updateProject(home, { flow_mode: 'area' })
-    const garden = await createProject({ name: 'Garden', parent_id: home })
-    await setTaskCompleted(await createTask({ title: 'Buy paint', project_id: home }), true)
-    await createTask({ title: 'Paint the fence', project_id: home })
-    await createTask({ title: 'Plant the roses', project_id: garden })
-    // A deferred task is not open yet, as in the sidebar.
-    await createTask({ title: 'Prune', project_id: home, start: '2099-01-01' })
-    const r = await open()
-    await waitFor(() => card(home)?.querySelector('[data-project-count]')?.textContent === '2 open tasks', 'the open count')
-    expect(card(home)!.querySelector('[data-project-progress]')).toBeNull()
-    await r.unmount()
-  })
-
-  it('shows a reusable list\'s open tasks and no progress bar', async () => {
-    const list = await createProject({ name: 'Groceries' })
-    await updateProject(list, { reusable: true })
-    await setTaskCompleted(await createTask({ title: 'Milk', project_id: list }), true)
-    await createTask({ title: 'Bread', project_id: list })
-    const r = await open()
-    await waitFor(() => card(list)?.querySelector('[data-project-count]')?.textContent === '1 open task', 'the open count')
-    expect(card(list)!.querySelector('[data-project-progress]')).toBeNull()
-    await r.unmount()
-  })
-
-  it('shows a feature tile only while its feature is on', async () => {
-    await storeWorkspaces([workspace({ notes: false, habits: false })])
-    await createProject({ name: 'Home' })
-    const r = await open()
-    // Until the workspace row is read every feature counts as on; then Notes goes and Calendar stays.
-    await waitFor(() => !document.querySelector('[data-feature-tile="notes"]'), 'no Notes tile')
-    expect(document.querySelector('[data-feature-tile="calendar"]')).not.toBeNull()
-    expect(document.querySelector('[data-new-project]')).not.toBeNull()
-    await r.unmount()
-  })
-
-  it('puts the feature tiles first, whatever the number of projects', async () => {
+  it('renders a searchable project list', async () => {
     const home = await createProject({ name: 'Home' })
     await createProject({ name: 'Work' })
     const r = await open()
-    await waitFor(() => !!card(home) && !!document.querySelector('[data-feature-tiles]'), 'the cards and the tiles')
-    const tiles = document.querySelector('[data-feature-tiles]')!
-    expect(tiles.compareDocumentPosition(card(home)!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await waitFor(() => !!row(home), 'the projects')
+    expect(document.querySelector('input[aria-label="Search projects"]')).not.toBeNull()
+    expect(document.body.textContent).toContain('Home')
+    expect(document.body.textContent).toContain('Work')
     await r.unmount()
   })
 
-  it('keeps the table from 768 px', async () => {
+  it('keeps the desktop table from 768 px', async () => {
     width = 1024
     navigate({ view: 'projects' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!document.querySelector('[data-testid="projects-page"]'), 'the projects page')
+    await waitFor(() => !!document.querySelector('[data-testid="projects-page"]'), 'the desktop Projects page')
     expect(document.querySelector('[data-phone-projects]')).toBeNull()
     await r.unmount()
   })

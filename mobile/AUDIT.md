@@ -18,10 +18,10 @@ Both shells only fire reminders the web app handed them while it ran.
 | --- | --- |
 | **Off by default.** The device switch defaults to off and sits in Settings → Notifications. A fresh install never fires a reminder and never asks for the permission. | `web/src/lib/shellPublish.ts:76` |
 | The hand-over covers 7 days, and happens only while a page runs. | `web/src/lib/shellPublish.ts:23,113` |
-| With the app closed, a hidden run loads the whole web app about hourly: a fixed 30 s on Android with no completion signal; on iOS only when the system allows it, never after a force quit. A reminder created on another device arrives after the next successful run, or not before it is due. | `mobile/android/.../HiddenRun.kt`, `mobile/ios/OpenTodo/BackgroundRefresh.swift` |
+| With the app closed, a hidden run loads the whole web app about hourly: a fixed 30 s on Android with no completion signal; on iOS only when the system allows it, never after a force quit. A reminder created on another device arrives after the next successful run, or not before it is due. | `mobile/android/.../HiddenRun.kt`, `mobile/ios/Listflow/BackgroundRefresh.swift` |
 | No push reaches a shell. The server sends web push (VAPID) and ntfy, Pushover, Gotify; a web view has no push manager. Android: fixed by `shell-push` (UnifiedPush). iPhone: see Open. | `internal/push`, `internal/channels` |
 | Android 14+: exact alarms are denied by default; the shell asks once, with no explanation. | `mobile/android/.../Bridge.kt:104` |
-| iOS: at most 64 pending notifications; Done, Snooze and Dismiss open the app (a local notification cannot change a task by itself). | `mobile/ios/OpenTodo/Reminders.swift:38`, `AppModel.swift:83` |
+| iOS: at most 64 pending notifications; Done, Snooze and Dismiss open the app (a local notification cannot change a task by itself). | `mobile/ios/Listflow/Reminders.swift:38`, `AppModel.swift:83` |
 | Notification text is the generic "Task reminder" unless the user opts in to titles. | `Reminders.kt:115`, `Reminders.swift:74` |
 
 ### Broken
@@ -31,11 +31,11 @@ Fixed by `shell-repairs`, apart from the share extension; each still needs its c
 | Finding | Where |
 | --- | --- |
 | **Downloads do nothing** in both shells: recovery key, two-factor codes, exports, attachments. | no `setDownloadListener`, no `WKDownloadDelegate` |
-| **iOS Face ID unlock** has no `NSFaceIDUsageDescription`. | `mobile/ios/OpenTodo/Info.plist` |
+| **iOS Face ID unlock** has no `NSFaceIDUsageDescription`. | `mobile/ios/Listflow/Info.plist` |
 | **Android Back** exits the app after the first exit and resume: the callback is disabled and never re-enabled. | `MainActivity.kt:134` |
 | **Haptics**: `navigator.vibrate` only. Android has no `VIBRATE` permission; iOS has no vibrate. | `web/src/app/motion.ts:314` |
-| iOS status bar icons ignore the app theme (`lightIcons` parsed, never applied). | `mobile/ios/OpenTodo/Bridge.swift:14` |
-| iOS share extension opens the app through a responder-chain `openURL:`, fragile on iOS 18. | `OpenTodoShare/ShareViewController.swift:90` |
+| iOS status bar icons ignore the app theme (`lightIcons` parsed, never applied). | `mobile/ios/Listflow/Bridge.swift:14` |
+| iOS share extension opens the app through a responder-chain `openURL:`, fragile on iOS 18. | `ListflowShare/ShareViewController.swift:90` |
 
 ### Startup and offline
 
@@ -97,7 +97,7 @@ After the trial (2026-11-25): the phone UI grew to the whole app in three steps,
 
 Open:
 
-- **Push to the iPhone app**: an iPhone only takes pushes signed with the app's key, so a self-hosted server needs a relay the project would run, or an app signed by whoever runs the server. Not planned. Android has it through `shell-push` ([#1344](https://github.com/OpenTodoApp/OpenTodo/issues/1344)).
+- **Push to the iPhone app**: an iPhone only takes pushes signed with the app's key, so a self-hosted server needs a relay the project would run, or an app signed by whoever runs the server. Not planned. Android has it through `shell-push` ([#1344](https://github.com/geekhuashan/listflow/issues/1344)).
 - The iOS store build opens offline from the web view's cache after one successful load (#1458); a first-ever launch with nothing cached still needs the network.
 - Still open after the third round: display options are a button in the phone bar, so a very long project name is cut at about 24 characters; windowed lists; universal links; lock-screen widgets.
 - The iOS share extension still opens the app through the responder chain (`ShareViewController.swift:90`).
@@ -142,7 +142,7 @@ Then rate 1 to 5: "feels made for this device" and "easy to use", and say in one
 
 Every open device run, owner review and on-phone check of the mobile changes, in one place, so one session with the phones closes them. Tick the task in its change when its row passes, and record the device here.
 
-What you need: the iPhone with the OpenTodo app from TestFlight (rows marked *app*; if TestFlight is not set up yet, `ios-distribution` 4.7 comes first) and Safari with the installed web app; an Android phone with the GitHub or Play build, and the other Android phone for the rows that ask for an older Android; a laptop signed in to the same account to make changes "elsewhere".
+What you need: the iPhone with the Listflow app from TestFlight (rows marked *app*; if TestFlight is not set up yet, `ios-distribution` 4.7 comes first) and Safari with the installed web app; an Android phone with the GitHub or Play build, and the other Android phone for the rows that ask for an older Android; a laptop signed in to the same account to make changes "elsewhere".
 
 ### iPhone
 
@@ -183,7 +183,7 @@ What you need: the iPhone with the OpenTodo app from TestFlight (rows marked *ap
 
 ### `native-chrome-android` 3.2: the frame (OnePlus 6)
 
-OnePlus 6 (`ONEPLUS A6003`), Android 11, gesture navigation, 384 dp wide, debug APK and server from the pull request's commits, four rounds on 2026-12-06 and 2026-12-07 (OpenTodoApp/OpenTodo#2609 comments 7464519825, 7471659036, 7478221076, 7479213998).
+OnePlus 6 (`ONEPLUS A6003`), Android 11, gesture navigation, 384 dp wide, debug APK and server from the pull request's commits, four rounds on 2026-12-06 and 2026-12-07 (geekhuashan/listflow#2609 comments 7464519825, 7471659036, 7478221076, 7479213998).
 
 | Row | Result · device |
 | --- | --- |
@@ -203,7 +203,7 @@ OnePlus 6 (`ONEPLUS A6003`), Android 11, gesture navigation, 384 dp wide, debug 
 
 ### `native-today-android` 3.1 and 3.2: the native Today (OnePlus 6)
 
-OnePlus 6 (`ONEPLUS A6003`), Android 11, gesture navigation, WebView 158. Two rounds: a debug APK at `bb288f8d` on 2026-12-07 (OpenTodoApp/OpenTodo#2645 comment 7486627678), then a release APK (minified, baseline profile, compiled `speed-profile`) at `1794035d` on 2026-12-08 (comment 7511683008). One Android phone: the second one's rows are in the owner's table below.
+OnePlus 6 (`ONEPLUS A6003`), Android 11, gesture navigation, WebView 158. Two rounds: a debug APK at `bb288f8d` on 2026-12-07 (geekhuashan/listflow#2645 comment 7486627678), then a release APK (minified, baseline profile, compiled `speed-profile`) at `1794035d` on 2026-12-08 (comment 7511683008). One Android phone: the second one's rows are in the owner's table below.
 
 | Row | Result · device |
 | --- | --- |
@@ -226,7 +226,7 @@ OnePlus 6 (`ONEPLUS A6003`), Android 11, gesture navigation, WebView 158. Two ro
 
 ### `native-lists-android` 3.1 and 3.2: the native lists (OnePlus 6)
 
-OnePlus 6 (`ONEPLUS A6003`), Android 11, WebView 158, release APK (minified, baseline profile, compiled `speed-profile`) at `f56fc13`, on 2026-12-08 (OpenTodoApp/OpenTodo#2695 comment 7518098387). The account is the seeded one, plus: an Inbox of 203 tasks; a List-layout project of 200 tasks in two sections, with 5 completed tasks and a note; a label on 28 tasks. Rows marked "fixed" were changed after this round, with a test for each; they are re-checked on the phone before the change is promoted.
+OnePlus 6 (`ONEPLUS A6003`), Android 11, WebView 158, release APK (minified, baseline profile, compiled `speed-profile`) at `f56fc13`, on 2026-12-08 (geekhuashan/listflow#2695 comment 7518098387). The account is the seeded one, plus: an Inbox of 203 tasks; a List-layout project of 200 tasks in two sections, with 5 completed tasks and a note; a label on 28 tasks. Rows marked "fixed" were changed after this round, with a test for each; they are re-checked on the phone before the change is promoted.
 
 | Row | Result · device |
 | --- | --- |
@@ -245,7 +245,7 @@ OnePlus 6 (`ONEPLUS A6003`), Android 11, WebView 158, release APK (minified, bas
 
 ### `native-quick-add` 3.1 and 3.2: the native quick add (OnePlus 6)
 
-OnePlus 6 (`ONEPLUS A6003`), Android 11, WebView 158, Gboard 18.6, gesture navigation, release APK (minified, baseline profile, compiled `speed-profile`) at `d7daf19e`, server from the same commit, on 2026-12-08 (OpenTodoApp/OpenTodo#2702 comment 7525061320). Rows marked "fixed" were changed after this round, with a test for each; they are re-checked on the phone before the change is promoted.
+OnePlus 6 (`ONEPLUS A6003`), Android 11, WebView 158, Gboard 18.6, gesture navigation, release APK (minified, baseline profile, compiled `speed-profile`) at `d7daf19e`, server from the same commit, on 2026-12-08 (geekhuashan/listflow#2702 comment 7525061320). Rows marked "fixed" were changed after this round, with a test for each; they are re-checked on the phone before the change is promoted.
 
 | Row | Result · device |
 | --- | --- |

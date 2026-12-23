@@ -16,8 +16,8 @@ About 30 minutes, from clone to pull request. The example fixes one sentence of 
 You need Go 1.27 or newer, Node 22 or newer and GNU make. Docker is optional.
 
 ```sh
-git clone https://github.com/<you>/OpenTodo.git   # your fork
-cd OpenTodo
+git clone https://github.com/<you>/Listflow.git   # your fork
+cd Listflow
 (cd web && npm ci)
 make dev
 ```
@@ -26,7 +26,7 @@ make dev
 
 ## 2. Pick an issue (5 minutes)
 
-Issues labelled [`good first issue`](https://github.com/OpenTodoApp/OpenTodo/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small and need no design. Comment on the one you take, so nobody else does.
+Issues labelled [`good first issue`](https://github.com/geekhuashan/listflow/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small and need no design. Comment on the one you take, so nobody else does.
 
 Copy fixes, a missing translation, a docs correction or a bug with clear steps need no OpenSpec change. A change of behaviour does: see [The OpenSpec workflow](openspec.md).
 

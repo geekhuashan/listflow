@@ -19,6 +19,8 @@ export interface PhoneTaskViewProps {
   readOnly?: boolean
   /** The list the task was opened from ("Today"); without one, Back alone. */
   backLabel: string
+  /** The project and section path shown in the task header. */
+  path?: ReactNode
   /** The facts the task has, in cards: when, then where and what. */
   schedule: FactModel[]
   details: FactModel[]
@@ -57,15 +59,19 @@ export function PhoneTaskView(p: PhoneTaskViewProps) {
   return (
     // The conversation's tab bar pins just under the bar: it reads the bar's height here, as on the desktop page.
     <div data-phone-screen="task" className="min-h-full bg-canvas [--panel-header-h:calc(3rem+max(0.25rem,var(--safe-top)))]">
-      {/* Back and the menu (phone-calm D2): the next and previous task are in the menu, or beside it when this device asks (phone-task-bar-arrows D1). */}
-      <PhoneHeader shown title=""
-        lead={(
-          <button type="button" onClick={p.onBack} aria-label={p.backLabel ? undefined : t('Back to the list')} data-page-back
-            className="flex min-h-11 min-w-11 items-center gap-0.5 rounded-control ps-1 pe-2 text-prose text-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
-            <Icon name="chevron-left" size="md" /><span className="max-w-[8rem] truncate">{p.backLabel}</span>
+      {/* Todoist-style breadcrumb and task actions. Previous and next stay beside the menu when enabled. */}
+      <PhoneHeader leadWide title={undefined}
+        lead={p.path ?? (
+          <button type="button" onClick={p.onBack} aria-label={t('Back to the list')} data-page-back data-task-close
+            className="touch-target inline-flex min-w-0 items-center gap-0.5 rounded-control pe-2 text-body text-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus">
+            <Icon name="chevron-left" size="md" />
+            <span className="max-w-[8rem] truncate">{p.backLabel}</span>
           </button>
         )}
-        trailing={<>{p.steps}{p.menu}</>} />
+        trailing={<>
+          {p.steps}
+          {p.menu}
+        </>} />
 
       <div className="flex flex-col gap-5 px-4 pb-8 pt-3">
         {p.notice}
@@ -85,12 +91,10 @@ export function PhoneTaskView(p: PhoneTaskViewProps) {
         {p.relations}
 
         <div ref={p.factsRef as RefObject<HTMLDivElement | null> | undefined} className="contents" data-facts>
-        {cards.map((c, i) => (
-          <FactCard key={c.id} label={c.label}>
-            {c.facts.map((f) => <FactRow key={f.id} fact={f} open={p.openFact === f.id} anchor={p.factAnchor} onOpen={p.onFact} />)}
-            {i === cards.length - 1 && add}
-          </FactCard>
-        ))}
+        <FactCard label={t('Task details')} flat>
+          {cards.flatMap((c) => c.facts).map((f) => <FactRow key={f.id} fact={f} open={p.openFact === f.id} anchor={p.factAnchor} onOpen={p.onFact} />)}
+          {add}
+        </FactCard>
         {p.extra}
         </div>
         {p.rest}

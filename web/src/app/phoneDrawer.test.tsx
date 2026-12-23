@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The phone drawer (OpenSpec change phone-v2, design D7): below 768 px, under a tab
-// bar with Today, Inbox and Upcoming, the drawer lists only the primary destinations
-// the bar lacks, then More, Favourites, Projects, Labels and Filters as 48 px rows in
+// bar with Inbox, Today, Upcoming and Browse, Search lives inside Browse,
+// then More, Favourites, Projects, Labels and Filters as 48 px rows in
 // one scroller, with the account footer pinned; choosing a destination closes it.
 import 'fake-indexeddb/auto'
 import { act } from 'react'
@@ -39,23 +39,23 @@ const menuButton = () => document.querySelector<HTMLButtonElement>('[data-phone-
 const primary = () => [...document.querySelectorAll('nav[data-sidebar-primary] [data-sidebar-item]')].map((b) => b.textContent ?? '')
 
 describe('the phone drawer at 390 px', () => {
-  // fewer-destinations D7: the drawer lists what the tab bar lacks, in every mode.
-  it('Anytime, Calendar and Views, and no Today, Inbox or Upcoming (the tab bar has them), in every mode', async () => {
+  // Multi-platform parity keeps the same primary destinations in the phone drawer as on desktop.
+  it('keeps the full primary navigation in the drawer across modes', async () => {
     for (const mode of ['companion', 'first'] as const) {
       await setMethodMode(mode)
       const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-      await waitFor(() => primary().length >= 3)
-      expect(primary().map((p) => p.split(',')[0])).toEqual(['Anytime', 'Calendar', 'Views'])
+      await waitFor(() => primary().length >= 5)
+      expect(primary().map((p) => p.split(',')[0])).toEqual(['Inbox', 'Today', 'Upcoming', 'Filters & Labels', 'Reporting'])
       await r.unmount()
     }
   })
 
-  it('Reordered destinations (sidebar-polish 3.2): the drawer lists what the tab bar lacks in the stored order', async () => {
+  it('Reordered destinations (sidebar-polish 3.2): the drawer lists the primary destinations in the stored order', async () => {
     const { applyOps } = await import('../lib/ops')
     await applyOps([{ id: 'o1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_order', value: 'today,inbox,views,upcoming,calendar', ts: Date.now() + 1000, device: 'laptop' }] as never)
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => primary().length >= 3 && primary()[0].startsWith('Views'))
-    expect(primary().map((p) => p.split(',')[0])).toEqual(['Views', 'Calendar', 'Anytime'])
+    await waitFor(() => primary().length >= 5 && primary()[0].startsWith('Today'))
+    expect(primary().map((p) => p.split(',')[0])).toEqual(['Today', 'Inbox', 'Upcoming', 'Filters & Labels', 'Reporting'])
     await r.unmount()
   })
 

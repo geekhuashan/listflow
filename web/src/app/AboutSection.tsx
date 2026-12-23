@@ -69,7 +69,7 @@ export function AboutSection({ user }: { user: User }) {
         <div className="flex flex-wrap gap-2 py-3.5" data-about-links>
           <Button size="sm" onClick={() => navigate({ view: 'help' })} data-about-help>{t('Open Help')}</Button>
           <ExternalLink href={DOCS_URL} label={t('Read the docs')} testId="docs" />
-          <ExternalLink href={WEBSITE_URL} label="open-todo.app" testId="website" />
+          <ExternalLink href={WEBSITE_URL} label="Listflow on GitHub" testId="website" />
           <Button size="sm" onClick={openFeedback} data-about-feedback>{t("Something isn't working")}</Button>
           <ExternalLink href={DISCORD_URL} label={t('Join on Discord')} testId="discord" />
           <ExternalLink href={X_URL} label={t('Follow on X')} testId="x" />
@@ -88,7 +88,7 @@ export function AboutSection({ user }: { user: User }) {
           <a href={SPONSORS_URL} target="_blank" rel="noopener noreferrer" data-welcome-sponsors
             className="flex items-center justify-center gap-2 rounded-control border border-default bg-surface px-4 py-2.5 text-body font-semibold text-default shadow-1 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
             <Icon name="heart" />
-            {t('Sponsor on GitHub')}
+            {t('View Listflow on GitHub')}
           </a>
         </div>
         <p className="pt-3 text-meta text-muted" data-about-thanks>{t('Thank you for keeping Listflow running.')}</p>

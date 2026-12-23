@@ -210,14 +210,11 @@ describe('the phone task page', () => {
     expect(document.querySelector('[data-tab-bar]')).toBeNull()
     expect(document.querySelector('[data-phone-bar]')).toBeNull()
     expect(screen('task')!.querySelector('[data-page-back]')!.textContent).toBe('Today')
-    // The bar holds Back and the menu (phone-calm D2); the second of four steps both ways from the menu.
-    expect(screen('task')!.querySelector('[data-phone-header] [data-task-next]')).toBeNull()
+    // Todoist keeps the previous and next task controls in the task menu on phones.
     await click(screen('task')!.querySelector('[data-phone-header] button[aria-label="Task actions"]')!)
     const next = await found(() => document.querySelector<HTMLButtonElement>('[role="menuitem"][data-task-next]'), 'Next task in the menu')
     expect(next.disabled).toBe(false)
-    expect(next.textContent).toContain('2 of 4')
     // The place shows once, and Attach and Add a link are left to the Add row (phone-ease D6, task-facts-set-only).
-    expect(document.querySelector('[role="menuitem"][data-task-prev]')!.textContent).not.toContain('2 of 4')
     const items = [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
     expect(items.some((l) => l.startsWith('Attach') || l.startsWith('Add a link'))).toBe(false)
     await click(next)
@@ -236,14 +233,11 @@ describe('the phone task page', () => {
     const toggle = await found(() => document.querySelector<HTMLButtonElement>('[role="menuitemcheckbox"][data-task-bar-arrows]'), 'Arrows in the bar')
     expect(toggle.getAttribute('aria-checked')).toBe('false')
     await click(toggle)
-    const next = await found(() => screen('task')!.querySelector<HTMLButtonElement>('[data-phone-header] [data-task-next]'), 'Next task in the bar')
+    await waitFor(() => !!screen('task')!.querySelector('[data-phone-header] [data-task-next]'), 'Next task in the bar')
     expect(screen('task')!.querySelector<HTMLButtonElement>('[data-phone-header] [data-task-prev]')!.disabled).toBe(false)
-    expect(next.getAttribute('aria-label')).toBe('Next task')
-    // The menu keeps the switch, with the place in the list, and no steps of its own.
     await click(menu())
     const on = await found(() => document.querySelector<HTMLButtonElement>('[role="menuitemcheckbox"][data-task-bar-arrows]'), 'the switch, on')
     expect(on.getAttribute('aria-checked')).toBe('true')
-    expect(on.textContent).toContain('2 of 4')
     expect(document.querySelector('[role="menuitem"][data-task-next]')).toBeNull()
     await click(on)
     await waitFor(() => !screen('task')!.querySelector('[data-phone-header] [data-task-next]'), 'the arrows back in the menu')
@@ -260,12 +254,12 @@ describe('the phone task page', () => {
     return [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
   }
 
-  it('draws what the task has as rows, Do, Reminder and Project always, and offers the rest in one Add details row (calm-mobile D3)', async () => {
+  it('draws Todoist-style task properties as one continuous list and keeps the remaining actions in Add details', async () => {
     const { r } = await open({ title: 'Renew passport', due: { date: addDaysISO(today, 1) }, priority: 2, estimate_minutes: 45 })
     await waitFor(() => !!part('estimate'), 'the facts')
     const rows = [...screen('task')!.querySelectorAll('[data-fact]')].map((el) => el.getAttribute('data-fact'))
-    // The desktop column's order; Reminder and Project are rows unset too, in a quiet tone.
-    expect(rows).toEqual(['due', 'reminders', 'priority', 'estimate', 'project'])
+    // Date, deadline, reminder, priority, location, labels and project stay visible as properties.
+    expect(rows).toEqual(['due', 'deadline', 'reminders', 'priority', 'estimate', 'location', 'labels', 'project'])
     expect(part('reminders')!.textContent).toContain('Add a reminder')
     for (const el of screen('task')!.querySelectorAll('[data-fact] > button')) expect(el.className).toContain('min-h-12')
     // One Add row ends the last card (task-facts-set-only): no chips, no "More properties".
@@ -274,15 +268,15 @@ describe('the phone task page', () => {
     expect(screen('task')!.querySelector('[data-fact-add] button')!.className).toContain('min-h-12')
     expect(screen('task')!.querySelector('[data-fact-add] button')!.textContent).toBe('Add details')
     const items = await addItems()
-    for (const name of ['Deadline', 'Repeat', 'Location', 'Labels', 'Choose files…', 'Add a link…']) expect(items.some((l) => l.startsWith(name)), name).toBe(true)
-    for (const name of ['Estimate', 'Reminder', 'Project', 'Do']) expect(items.some((l) => l.startsWith(name)), name).toBe(false)
+    for (const name of ['Repeat', 'Choose files…', 'Add a link…']) expect(items.some((l) => l.startsWith(name)), name).toBe(true)
+    for (const name of ['Estimate', 'Reminder', 'Project', 'Date']) expect(items.some((l) => l.startsWith(name)), name).toBe(false)
     await r.unmount()
   })
 
-  it('a task without a date has a quiet Do row, which opens the date sheet; Tomorrow sets the date', async () => {
+  it('a task without a date has a quiet Date row, which opens the date sheet; Tomorrow sets the date', async () => {
     const { id, r } = await open({ title: 'Renew passport' })
-    await waitFor(() => !!part('due'), 'the Do row')
-    expect(part('due')!.textContent).toContain('Set a date')
+    await waitFor(() => !!part('due'), 'the Date row')
+    expect(part('due')!.textContent).toContain('No Date')
     await click(part('due')!)
     await waitFor(() => !!document.querySelector('[data-phone-date]'), 'the date sheet')
     expect([...document.querySelectorAll('[data-date-choice]')].map((el) => el.getAttribute('data-date-choice')))
@@ -290,19 +284,19 @@ describe('the phone task page', () => {
       .toEqual(distinctChoices(quickChoices('due', today)).map((c) => c.id))
     await click(document.querySelector('[data-date-choice="tomorrow"]')!)
     await waitFor(async () => (await stored(id))?.due?.date === addDaysISO(today, 1), 'the date set')
-    await waitFor(() => !document.querySelector('[data-phone-date]') && !!part('due'), 'the sheet closed, the Do row shown')
+    await waitFor(() => !document.querySelector('[data-phone-date]') && !!part('due'), 'the sheet closed, the Date row shown')
     await r.unmount()
   })
 
-  it('Clear on Priority removes it, and Add details offers it again (calm-mobile)', async () => {
+  it('Clear on Priority leaves the visible property row ready to set again', async () => {
     const { id, r } = await open({ title: 'Renew passport', priority: 1 })
     await waitFor(() => !!part('priority'), 'the Priority row')
     await click(part('priority')!)
     const clear = await found(() => document.querySelector<HTMLElement>('[data-facet-clear]'), 'Clear')
     await click(clear)
     await waitFor(async () => (await stored(id))?.priority === 4, 'no priority')
-    await waitFor(() => !part('priority'), 'the Priority row gone')
-    expect((await addItems()).some((l) => l.startsWith('Priority'))).toBe(true)
+    await waitFor(() => !!part('priority') && part('priority')!.textContent?.includes('Set a priority'), 'the empty Priority row')
+    expect((await addItems()).some((l) => l.startsWith('Priority'))).toBe(false)
     await r.unmount()
   })
 

@@ -12,7 +12,7 @@ card: assistant-chat
 
 <picture><source srcset="images/assistant-chat-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/assistant-chat-light.webp" alt="The assistant panel on the right of the Inbox. The question What is due today? is answered with a list of four tasks, three of them overdue, and a token count under the answer."></picture>
 
-The assistant is a chat panel inside OpenTodo. Ask it "what is due today?", "move everything overdue to Friday", "break this task into steps" or "what did the team finish yesterday?". It reads your tasks to answer and **proposes** changes. Nothing changes until you review the proposal and apply it, and one step undoes it.
+The assistant is a chat panel inside Listflow. Ask it "what is due today?", "move everything overdue to Friday", "break this task into steps" or "what did the team finish yesterday?". It reads your tasks to answer and **proposes** changes. Nothing changes until you review the proposal and apply it, and one step undoes it.
 
 It is off until the server owner turns it on and chooses a model provider: Anthropic (Claude), OpenAI, Google Gemini or any server that speaks the OpenAI-compatible Chat Completions format, including a model on your own network. If the owner allows it, you can instead [use your own provider and key](assistant-settings.md#use-your-own-provider-and-key).
 

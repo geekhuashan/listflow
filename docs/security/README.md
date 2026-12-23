@@ -1,6 +1,6 @@
 ---
 title: Security
-summary: OpenTodo's threat model, how its security is verified, the scope for an independent review, and where review reports are published.
+summary: Listflow's threat model, how its security is verified, the scope for an independent review, and where review reports are published.
 audience: developer
 section: Internals
 specs: []
@@ -9,7 +9,7 @@ order: 39
 ---
 # Security
 
-These pages are for anyone who wants to check OpenTodo's security before trusting it with their data: self-hosters, organisations, reviewers and contributors.
+These pages are for anyone who wants to check Listflow's security before trusting it with their data: self-hosters, organisations, reviewers and contributors.
 
 | Page | What it covers |
 |---|---|

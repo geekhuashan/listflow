@@ -12,7 +12,7 @@ card: notifications
 
 <picture><source srcset="images/notifications-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/notifications-light.webp" alt="The notifications list open under the bell: Sam Rivera mentioned you on a task, and Sam Rivera assigned you a task."></picture>
 
-OpenTodo tells you about four things: a task someone assigned to you, a comment that mentions you, a task of yours that is ready to start, and reminders you set. Nothing from outside your server.
+Listflow tells you about four things: a task someone assigned to you, a comment that mentions you, a task of yours that is ready to start, and reminders you set. Nothing from outside your server.
 
 ## The bell
 
@@ -25,13 +25,13 @@ The bell at the bottom of the sidebar, there from your first notification, shows
 
 Select an entry to open the task. Opening it, or **Mark all as read**, marks it read. You don't get notified about your own actions.
 
-To hear about assignments with OpenTodo closed, see [Assignment notifications](assignment-notifications.md).
+To hear about assignments with Listflow closed, see [Assignment notifications](assignment-notifications.md).
 
 ## Reminders inside the app
 
-While OpenTodo is open, a reminder appears in the corner of the screen when it's due, with **Snooze** (10 minutes, 1 hour, tomorrow 09:00, **Until…**) and **Dismiss**. It needs no permission or connection. Press <kbd>Esc</kbd> to dismiss it.
+While Listflow is open, a reminder appears in the corner of the screen when it's due, with **Snooze** (10 minutes, 1 hour, tomorrow 09:00, **Until…**) and **Dismiss**. It needs no permission or connection. Press <kbd>Esc</kbd> to dismiss it.
 
-If the OpenTodo tab is in the background and your browser allows notifications for it, you get a system notification instead.
+If the Listflow tab is in the background and your browser allows notifications for it, you get a system notification instead.
 
 To hide them on one device, turn off **Reminders in the app** in **Settings → Notifications → Reminders** there; push still arrives.
 
@@ -39,7 +39,7 @@ How to add reminders is covered in [Recurring tasks and reminders](recurring-and
 
 ## Get reminders when the app is closed
 
-Push notifications deliver reminders even when OpenTodo isn't open, and each device decides for itself: open **Settings → Notifications → Push notifications** on the device, turn on **Enable notifications on this device**, allow notifications when the browser asks, then select **Send test notification**. Repeat it on each device. The full steps are in [Push notifications](push-notifications.md).
+Push notifications deliver reminders even when Listflow isn't open, and each device decides for itself: open **Settings → Notifications → Push notifications** on the device, turn on **Enable notifications on this device**, allow notifications when the browser asks, then select **Send test notification**. Repeat it on each device. The full steps are in [Push notifications](push-notifications.md).
 
 ### Check that it works
 

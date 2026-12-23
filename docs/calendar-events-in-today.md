@@ -30,7 +30,7 @@ The agenda sits between the quick add and your first task:
 - Events marked as *free* in their calendar are drawn as an outline only, as in Day and Week.
 - Events that have already ended today are dimmed.
 
-Click an event, or Tab to it and press Enter, to see its time, location and calendar. Events are read-only, as everywhere in OpenTodo; edit them in their own calendar app.
+Click an event, or Tab to it and press Enter, to see its time, location and calendar. Events are read-only, as everywhere in Listflow; edit them in their own calendar app.
 
 On a day without events, nothing is shown. Events of a calendar you disabled under **Settings → Integrations → Calendars → Feeds** never show. A calendar you unticked under the **Calendars** button of Day and Week stays hidden here in that workspace; **Show calendar events** in that menu, which hides every calendar on one device, doesn't change Today.
 

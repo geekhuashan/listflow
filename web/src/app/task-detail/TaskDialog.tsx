@@ -22,7 +22,7 @@ export default function TaskDialog({ children, onClose }: { children: ReactNode;
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
       onKeyDown={(e) => { if (panel.current) trapTab(e, panel.current); e.stopPropagation() }}>
       <div ref={panel} role="dialog" aria-modal="true" aria-label={t('Task details')} tabIndex={-1} data-overlay="dialog" data-task-dialog
-        className="dialog-card flex h-full max-h-[56rem] w-full max-w-4xl flex-col overflow-hidden surface-overlay outline-none">
+        className="dialog-card flex h-full max-h-[calc(100vh-8rem)] w-full max-w-[54rem] flex-col overflow-hidden rounded-xl surface-overlay outline-none">
         {children}
       </div>
     </div>

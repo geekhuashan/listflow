@@ -1,6 +1,6 @@
 ---
 title: Switch from Vikunja
-summary: Bring your Vikunja projects, sub-projects, Kanban buckets, tasks, labels, repeats, reminders, relations and attachments to OpenTodo with Vikunja's data export.
+summary: Bring your Vikunja projects, sub-projects, Kanban buckets, tasks, labels, repeats, reminders, relations and attachments to Listflow with Vikunja's data export.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -9,7 +9,7 @@ order: 110
 ---
 # Switch from Vikunja
 
-Vikunja can export all your data as one ZIP. OpenTodo reads that ZIP as it is: your projects, their Kanban buckets, tasks, labels, repeats, reminders, relations and attached files come with you.
+Vikunja can export all your data as one ZIP. Listflow reads that ZIP as it is: your projects, their Kanban buckets, tasks, labels, repeats, reminders, relations and attached files come with you.
 
 ## Export from Vikunja
 
@@ -17,7 +17,7 @@ Vikunja can export all your data as one ZIP. OpenTodo reads that ZIP as it is: y
 2. Enter your password and select **Request a copy of my Vikunja data**.
 3. When Vikunja says the export is ready (it also sends an email when the server can send mail), go back to the same page and select **Download a copy of my data**. Keep the ZIP as it is; do not unpack it.
 
-## Import into OpenTodo
+## Import into Listflow
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose the ZIP. The preview shows **Vikunja (export ZIP)**.

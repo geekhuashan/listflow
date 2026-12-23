@@ -8,7 +8,7 @@ order: 40
 ---
 # Single sign-on (OpenID Connect)
 
-OpenTodo can let people sign in with an identity provider you already run: Authentik, Keycloak, Authelia, Zitadel, Pocket ID, Kanidm, or a hosted login service. Any provider that supports OpenID Connect discovery and the authorization-code flow with PKCE works. Nothing is needed to run OpenTodo without it: the feature is off until you configure a provider.
+Listflow can let people sign in with an identity provider you already run: Authentik, Keycloak, Authelia, Zitadel, Pocket ID, Kanidm, or a hosted login service. Any provider that supports OpenID Connect discovery and the authorization-code flow with PKCE works. Nothing is needed to run Listflow without it: the feature is off until you configure a provider.
 
 What it does:
 
@@ -16,7 +16,7 @@ What it does:
 - Signs in the account linked to that identity. On the first sign-in, an identity whose provider says the email is **verified** is linked to the member account with that email, if that account's address was confirmed: through the emailed link of a sign-up or an email change, or by an earlier sign-on with the same verified address. The owner, admins, accounts with two-factor authentication or a passkey, and accounts whose address was never confirmed are never linked by email alone: they sign in as usual and link the provider in **Settings → Account → Security → Linked accounts**.
 - Optionally creates a `member` account for someone who has no account yet (**Allow new accounts via SSO**), or when open sign-up is on.
 - Optionally requires single sign-on for everyone except the owner (**SSO only**).
-- Optionally signs people out of the provider when they sign out of OpenTodo.
+- Optionally signs people out of the provider when they sign out of Listflow.
 
 Network: when, and only when, a provider is configured, the server contacts the issuer's discovery document (`<issuer>/.well-known/openid-configuration`) and the token and key endpoints it lists. Requests time out after 10 seconds, do not follow redirects and go directly to the issuer: the `HTTP_PROXY` and `HTTPS_PROXY` environment variables are not used. Nothing else is contacted.
 
@@ -50,16 +50,16 @@ Provider notes:
 
 - **Authentik**: Applications → Providers → OAuth2/OpenID Provider. The issuer is `https://auth.example.com/application/o/<application-slug>/`.
 - **Keycloak**: create a client with *Client authentication* on and *Standard flow* on. The issuer is `https://sso.example.com/realms/<realm>`. Users need *Email verified* set for linking.
-- **Authelia**: add a client under `identity_providers.oidc.clients` with `redirect_uris`, `scopes: [openid, email, profile]` and `require_pkce: true`. The issuer is your Authelia URL. From 4.39 Authelia sends the email and name only from its UserInfo endpoint; OpenTodo reads them from there when the identity token has none, so no claims policy is needed.
+- **Authelia**: add a client under `identity_providers.oidc.clients` with `redirect_uris`, `scopes: [openid, email, profile]` and `require_pkce: true`. The issuer is your Authelia URL. From 4.39 Authelia sends the email and name only from its UserInfo endpoint; Listflow reads them from there when the identity token has none, so no claims policy is needed.
 - **Zitadel / hosted services**: use a Web application with PKCE and the code flow; the issuer is shown on the application page.
 - **Synology SSO Server** (DSM 7.4): add an application under **Application List** with the redirect URI above. The issuer is the **Well-known URL** without `/.well-known/openid-configuration`. It sends no `email_verified`, so a first sign-in is refused until you choose one of the two ways in [Providers without email_verified](#providers-without-email_verified).
 
-## 3. Configure OpenTodo
+## 3. Configure Listflow
 
 Open **Settings → People → Single sign-on** as the owner:
 
 1. Enter the **Issuer URL**, **Client ID**, **Client secret** and a **Button label** (for example "Home SSO").
-2. Click **Test connection**. OpenTodo fetches the discovery document and shows the sign-in and token hosts. An issuer that is not https, unreachable, or reports a different issuer is refused and nothing changes.
+2. Click **Test connection**. Listflow fetches the discovery document and shows the sign-in and token hosts. An issuer that is not https, unreachable, or reports a different issuer is refused and nothing changes.
 3. Click **Save**. The sign-in screen now offers **Sign in with Home SSO**.
 4. Link your own account to check it: signed in as the owner, open **Settings → Account → Security → Linked accounts** and connect the provider. The owner account is never linked by email alone, so a provider account with your email cannot take it over.
 
@@ -91,7 +91,7 @@ Leave the switch off if the provider's picture addresses point to a host you do 
 
 ## Accounts and linking
 
-- An identity is recognised by its issuer and subject (`sub`), never by email once linked. Changing your email at the provider keeps you on the same OpenTodo account, and a changed email cannot take over another account.
+- An identity is recognised by its issuer and subject (`sub`), never by email once linked. Changing your email at the provider keeps you on the same Listflow account, and a changed email cannot take over another account.
 - A first-time identity with a verified email that matches a member account whose address was confirmed is linked to it. The owner, admins, accounts with two-factor authentication or a passkey, and accounts whose address nobody confirmed (sign-up or email change without outgoing email) are refused (`oidc_link_required`) and link only from Settings while signed in, so the provider can never stand in for their own second factor. An unverified or missing email is refused (`oidc_email_unverified`) and nothing is created, except that a provider sending no `email_verified` at all may create a new account when you allow it ([Providers without email_verified](#providers-without-email_verified)).
 - When nothing matches, a `member` account is created only if **Allow new accounts via SSO** is on or `OPENTODO_ALLOW_SIGNUP=true`. Otherwise the person sees "There is no account for this identity yet" and you can invite them.
 - Accounts created this way have no password. They can add a passkey in **Settings → Account → Security**.
@@ -101,10 +101,10 @@ Leave the switch off if the provider's picture addresses point to a host you do 
 
 ### Providers without email_verified
 
-Some providers, such as Synology SSO Server, send an email address but no `email_verified` claim. OpenTodo can't tell whether the address belongs to the person, so by default it refuses their first sign-in (`oidc_email_unverified`). There are two ways in:
+Some providers, such as Synology SSO Server, send an email address but no `email_verified` claim. Listflow can't tell whether the address belongs to the person, so by default it refuses their first sign-in (`oidc_email_unverified`). There are two ways in:
 
 - **Link by hand (works for everyone, nothing to switch on).** Create the person's account with a password, or invite them. They sign in with it once, then link the provider in **Settings → Account → Security → Linked accounts**. From then on the provider signs them in.
-- **Accept new accounts without a confirmed email.** Turn this on in **Settings → People → Single sign-on**, together with **Allow new accounts via SSO** (or open sign-up). A sign-in without any `email_verified` claim can then create a new account. It never links to an existing account, whoever has that address: such an account still links by hand. An explicit `email_verified: false` is still refused, and the new account's address doesn't count as confirmed: until the person confirms it, adding that address to a project or workspace sends a placeholder invitation the account never sees, an invite link made for that address doesn't accept it, and OpenTodo sends no email to that address (no digest, reminders by email, password resets or invitations) except the one that confirms it. To confirm it, the person chooses **Send a confirmation link** in **Settings → Account → Profile** (this needs outgoing email and a base URL) and opens the link; the address itself stays managed by the provider. Then add them to the project again: they get the invitation in their notifications, under Invitations and by email.
+- **Accept new accounts without a confirmed email.** Turn this on in **Settings → People → Single sign-on**, together with **Allow new accounts via SSO** (or open sign-up). A sign-in without any `email_verified` claim can then create a new account. It never links to an existing account, whoever has that address: such an account still links by hand. An explicit `email_verified: false` is still refused, and the new account's address doesn't count as confirmed: until the person confirms it, adding that address to a project or workspace sends a placeholder invitation the account never sees, an invite link made for that address doesn't accept it, and Listflow sends no email to that address (no digest, reminders by email, password resets or invitations) except the one that confirms it. To confirm it, the person chooses **Send a confirmation link** in **Settings → Account → Profile** (this needs outgoing email and a base URL) and opens the link; the address itself stays managed by the provider. Then add them to the project again: they get the invitation in their notifications, under Invitations and by email.
 
 > **Warning:** turn the switch on only for a provider you control, where people cannot set their own address (for example DSM accounts whose address only the NAS administrator can set). Anywhere people can type any address, someone could create an account under another person's address. An account created under someone else's address also keeps the real holder from signing up or signing in with it: delete that account in **Settings → People → Users and invitations**. While the switch is on, the panel shows a warning and the server logs one at every start.
 
@@ -124,7 +124,7 @@ The owner always keeps their password (and passkeys):
 
 ## Signing out
 
-Signing out of OpenTodo always ends the OpenTodo session only. With **Sign out of &lt;name&gt; too** on (and a provider that publishes an `end_session_endpoint`), people who signed in through the provider are then sent to the provider's sign-out page with an `id_token_hint`, and back to OpenTodo's sign-in screen afterwards. Register `https://todo.example.com/` as a post-logout redirect URI at the provider for that.
+Signing out of Listflow always ends the Listflow session only. With **Sign out of &lt;name&gt; too** on (and a provider that publishes an `end_session_endpoint`), people who signed in through the provider are then sent to the provider's sign-out page with an `id_token_hint`, and back to Listflow's sign-in screen afterwards. Register `https://todo.example.com/` as a post-logout redirect URI at the provider for that.
 
 ## In the Android and iPhone apps
 

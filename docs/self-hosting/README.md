@@ -21,7 +21,7 @@ Follow the eight steps in order. Each one is short and links to the page with th
 
 ## 1. Install
 
-One image, `ghcr.io/opentodoapp/opentodo` (linux/amd64 and linux/arm64), or one static binary from the [releases](https://github.com/OpenTodoApp/OpenTodo/releases) (Linux, macOS and Windows on amd64 and arm64, FreeBSD on amd64). Pick your platform:
+One image, `ghcr.io/opentodoapp/opentodo` (linux/amd64 and linux/arm64), or one static binary from the [releases](https://github.com/geekhuashan/listflow/releases) (Linux, macOS and Windows on amd64 and arm64, FreeBSD on amd64). Pick your platform:
 
 | Platform | Page |
 | --- | --- |
@@ -48,11 +48,11 @@ One image, `ghcr.io/opentodoapp/opentodo` (linux/amd64 and linux/arm64), or one 
 | Cloudron | [Running on Cloudron](cloudron.md) |
 | PikaPods (managed hosting) | [Running on PikaPods](pikapods.md) |
 
-The binary runs anywhere with `OPENTODO_DATA_DIR=/var/lib/opentodo ./opentodo`; see [Single binary](../../README.md#single-binary). Verify the image or the download before you run it: [Verifying the image and downloads](docker.md#verifying-the-image-and-downloads).
+The binary runs anywhere with `OPENTODO_DATA_DIR=/var/lib/opentodo ./opentodo`; see [From source](../../README.md#from-source). Verify the image or the download before you run it: [Verifying the image and downloads](docker.md#verifying-the-image-and-downloads).
 
-### With OpenTodoFamily
+### With ListflowFamily
 
-[OpenTodoFamily](https://github.com/OpenTodoApp/OpenTodoFamily) is a separate app for the people you live with, kept in a workspace of this server. No OpenTodo yet? Its Compose file starts both, with nothing to set: [Install OpenTodoFamily](https://github.com/OpenTodoApp/OpenTodoFamily/blob/main/docs/install.md). Already running OpenTodo? Start OpenTodoFamily beside it and, in its setup, choose **Scan the code from OpenTodo**: OpenTodo shows the code in **Settings → Account → Security → Connect an app**, with the address to copy where the camera can't read it ([Connect an app](../account-security.md#connect-an-app)).
+[ListflowFamily](https://github.com/geekhuashan/listflowFamily) is a separate app for the people you live with, kept in a workspace of this server. No Listflow yet? Its Compose file starts both, with nothing to set: [Install ListflowFamily](https://github.com/geekhuashan/listflowFamily/blob/main/docs/install.md). Already running Listflow? Start ListflowFamily beside it and, in its setup, choose **Scan the code from Listflow**: Listflow shows the code in **Settings → Account → Security → Connect an app**, with the address to copy where the camera can't read it ([Connect an app](../account-security.md#connect-an-app)).
 
 ### The binary as a service
 
@@ -68,7 +68,7 @@ sudo install -m 755 opentodo-linux-amd64 /usr/local/bin/opentodo
 
 ```ini
 [Unit]
-Description=OpenTodo
+Description=Listflow
 After=network-online.target
 Wants=network-online.target
 
@@ -105,14 +105,14 @@ Running a public demo, or a hosted service for many customers, is a different se
 
 ## 3. Reverse proxy and TLS
 
-OpenTodo speaks plain HTTP on port 8080; the proxy terminates TLS. Two settings matter:
+Listflow speaks plain HTTP on port 8080; the proxy terminates TLS. Two settings matter:
 
 - `OPENTODO_BASE_URL=https://todo.example.com`: `Secure` cookies, HSTS, passkeys, web push, emailed links and the origin check all depend on it.
 - `OPENTODO_TRUSTED_PROXIES`: only needed when the proxy is not on loopback or a private network, or behind Cloudflare (`cloudflare`).
 
 Live updates use a server-sent event stream (`/api/v1/sync/events`): don't buffer it, and keep idle timeouts above 25 s. Details and troubleshooting: [Behind a reverse proxy](docker.md#behind-a-reverse-proxy).
 
-The proxy must pass the app's files through unchanged: installed apps check them against the release's signed file list ([Signed app code](../security/signed-app.md)). Turn off anything that rewrites HTML or JavaScript for this host: Cloudflare's Rocket Loader, Auto Minify and Email Address Obfuscation, nginx `sub_filter`, injected analytics. Check a deployment with `go run github.com/OpenTodoApp/opentodo/cmd/websign@latest verify https://todo.example.com/`. The server sends the app's files gzip-compressed itself (with `no-transform`), so the proxy's own compression neither helps nor hurts. Rolling the server back to an older release leaves installed apps on the newer one; sync keeps working. [Signed updates](../signed-updates.md) explains what people see and what to do.
+The proxy must pass the app's files through unchanged: installed apps check them against the release's signed file list ([Signed app code](../security/signed-app.md)). Turn off anything that rewrites HTML or JavaScript for this host: Cloudflare's Rocket Loader, Auto Minify and Email Address Obfuscation, nginx `sub_filter`, injected analytics. Check a deployment with `go run github.com/ListflowApp/opentodo/cmd/websign@latest verify https://todo.example.com/`. The server sends the app's files gzip-compressed itself (with `no-transform`), so the proxy's own compression neither helps nor hurts. Rolling the server back to an older release leaves installed apps on the newer one; sync keeps working. [Signed updates](../signed-updates.md) explains what people see and what to do.
 
 **Caddy** (certificates are automatic):
 
@@ -235,7 +235,7 @@ What the server defends and what it does not: [Security](../security/README.md) 
 
 ## 8. Sizing
 
-The budgets of a 10,000-task account ([Performance budgets](../performance.md#the-server)). The CI server's limits are checked every night; the Raspberry Pi 4 column is the target for a real Pi, which was not measured for 1.0 and will be after it ([#990](https://github.com/OpenTodoApp/OpenTodo/issues/990)).
+The budgets of a 10,000-task account ([Performance budgets](../performance.md#the-server)). The CI server's limits are checked every night; the Raspberry Pi 4 column is the target for a real Pi, which was not measured for 1.0 and will be after it ([#990](https://github.com/geekhuashan/listflow/issues/990)).
 
 | | CI server | Raspberry Pi 4 (4 GB) |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// What each task list keeps in the phone list (OpenSpec change phone-lists, tasks 3.1
-// and 4.1 to 4.3): Today's briefing, habits, Earlier, Done today, Close the day and
+// What each task list keeps in the phone list (Todoist-style mobile parity): Today,
+// Earlier, Done today and calendar events, plus
 // events; the Inbox's Process; Upcoming's days, summaries and projections; Completed's
 // search, options and paging; a project's sections, note and sub-projects; the
 // filtered-empty and missing states; Log a win, the away notice and the time totals;
@@ -14,7 +14,6 @@ import { db, setMeta } from '../lib/db'
 import { addDaysISO, logicalToday } from '../lib/dates'
 import { removeItem } from '../lib/deviceStorage'
 import { projectFilterKey, saveQueryFilter } from '../lib/deviceFilters'
-import { setAway } from '../lib/awayActions'
 import { createLabel } from '../lib/labels'
 import { createPlace, getPlace, locationFromPlace } from '../lib/locations'
 import { resetLinkIndex } from '../lib/noteLinks'
@@ -23,16 +22,14 @@ import { markRoutinesSeen } from '../lib/rules/inbox'
 import { createRule } from '../lib/rules/store'
 import { createSampleTasks } from '../lib/sampleTasks'
 import { closeStartGuide, openStartGuide } from '../lib/startGuide'
-import { setCurrentUserId } from '../lib/sharing'
-import { logTime } from '../lib/timeEntries'
-import { createProject, createTask, setTaskCompleted, updateProject, updateTask } from '../lib/ops'
+import { createProject, createTask, setTaskCompleted, updateProject } from '../lib/ops'
 import { createSection } from '../lib/sections'
 import type { CalendarEvent, CalendarSubscription, RoutineInboxRun, User } from '../lib/types'
-import { setBriefingShown, setTodayEventsShown, setUpcomingEventsShown } from '../lib/userPrefs'
+import { setTodayEventsShown, setUpcomingEventsShown } from '../lib/userPrefs'
 import { click, minWidthPx, mockFetch, render, type, waitFor } from '../ui/test-utils'
 import { setUpcomingProjections } from '../app/calendar/projectionSwitches'
 import { hideBulkToast } from '../app/bulk/toastStore'
-import { navigate, routePath, type Route } from '../app/router'
+import { navigate, type Route } from '../app/router'
 import { Shell } from '../app/Shell'
 import { setDueWithUndo } from '../app/undoable'
 
@@ -71,61 +68,29 @@ async function open(route: Route) {
 }
 
 describe('Today in the phone list', () => {
-  it('shows the briefing under the title while it is on, and not once it is hidden', async () => {
+  it('starts with the title and flat task rows, without dashboard-only surfaces', async () => {
     await createTask({ title: 'Send the invoice', due: { date: addDaysISO(today, -2) } })
-    // More than a day's work: a fact the cards do not say.
-    await createTask({ title: 'Paint the hall', due: { date: today }, estimate_minutes: 900 })
-    const r = await open({ view: 'today' })
-    await waitFor(() => !!inList('[data-phone-head] [data-page-briefing] [data-briefing="today"]'), 'the briefing')
-    const briefing = inList('[data-page-briefing]')!
-    // The late task is the Late card's to say (phone-calm D4).
-    expect(briefing.querySelector('[data-briefing-lead]')!.textContent).toBe('One thing matters today.')
-    expect(briefing.querySelector('[data-briefing-fact="overfull"]')).not.toBeNull()
-    expect(briefing.querySelector('[data-briefing-fact="late"]')).toBeNull()
-    expect(before(inList('[data-page-title]')!, briefing)).toBe(true)
-    await setBriefingShown(false)
-    await waitFor(() => !!list() && !inList('[data-page-briefing]'), 'the briefing hidden')
-    await r.unmount()
-  })
-
-  it('shows no briefing when the late tasks were all it had to say', async () => {
-    await createTask({ title: 'Send the invoice', due: { date: addDaysISO(today, -2) } })
-    await createTask({ title: 'Write the notes', due: { date: today } })
-    const r = await open({ view: 'today' })
-    await waitFor(() => !!inList('[data-glance="late"]'), 'the Late card')
-    expect(inList('[data-page-briefing]')).toBeNull()
-    await r.unmount()
-  })
-
-  it('shows the habits due today as one row that opens Habits, not as task rows (calm-mobile)', async () => {
-    const stretch = await createTask({ title: 'Stretch', due: { date: today }, recurrence: 'every day' })
-    await updateTask(stretch, { habit: true })
-    const read = await createTask({ title: 'Read twenty pages of the book on the nightstand', due: { date: today }, recurrence: 'every day' })
-    await updateTask(read, { habit: true })
     const task = await createTask({ title: 'Write the notes', due: { date: today } })
     const r = await open({ view: 'today' })
-    await waitFor(() => !!inList('[data-habits-row]') && rowIds().includes(task), 'the habits row')
-    const row = inList('[data-habits-row]')!
-    // Its name is what it shows (label-content-name-mismatch): no aria-label of its own.
-    expect(row.hasAttribute('aria-label')).toBe(false)
-    expect(row.textContent).toBe('Habits0 of 2')
-    expect(row.querySelector('[data-strip-chip]')).toBeNull()
-    expect(rowIds()).toEqual([task])
-    expect(before(row, inList('[data-phone-row]')!)).toBe(true)
-    row.click()
-    await waitFor(() => location.pathname === routePath({ view: 'habits' }), 'the Habits screen')
+    await waitFor(() => rowIds().includes(task), 'the Today task rows')
+    expect(inList('[data-page-title]')?.textContent).toBe('Today')
+    expect(inList('[data-page-briefing]')).toBeNull()
+    expect(inList('[data-today-glance]')).toBeNull()
+    expect(inList('[data-phone-habits]')).toBeNull()
+    expect(inList('[data-close-day]')).toBeNull()
+    expect(inList('[data-phone-row]')?.className).not.toContain('rounded')
     await r.unmount()
   })
 
-  it('groups late tasks under Earlier with its actions, and folds Done today after Today', async () => {
+  it('groups late tasks under Overdue with its actions, and folds Done today after Today', async () => {
     const late = await createTask({ title: 'Send the invoice', due: { date: addDaysISO(today, -2) } })
     const now = await createTask({ title: 'Write the notes', due: { date: today } })
     const done = await createTask({ title: 'Call the bank', due: { date: today } })
     await setTaskCompleted(done, true)
     await setDoneTodayShown(true)
     const r = await open({ view: 'today' })
-    await waitFor(() => groupKeys().join() === 'earlier,today,done', 'Earlier, Today and Done today')
-    expect(headings()).toEqual(['Earlier', 'Today', 'Done today'])
+    await waitFor(() => groupKeys().join() === 'earlier,today,done', 'Overdue, Today and Done today')
+    expect(headings()).toEqual(['Overdue', 'Today', 'Done today'])
     expect(rowIds()).toEqual([late, now])
     const earlier = inList('[data-group="earlier"]')!
     expect(earlier.querySelector(`[data-phone-row="${late}"]`)).not.toBeNull()
@@ -140,13 +105,11 @@ describe('Today in the phone list', () => {
     await r.unmount()
   })
 
-  it('offers Close the day after the list', async () => {
+  it('does not append Close the day after the list', async () => {
     const now = await createTask({ title: 'Write the notes', due: { date: today } })
     const r = await open({ view: 'today' })
-    await waitFor(() => rowIds().includes(now) && !!inList('[data-close-day="open"]'), 'Close the day')
-    const close = inList('[data-close-day="open"]')!
-    expect(close.querySelector('button')!.textContent).toBe('Close the day')
-    expect(before(inList(`[data-phone-row="${now}"]`)!, close)).toBe(true)
+    await waitFor(() => rowIds().includes(now), 'the Today row')
+    expect(inList('[data-close-day]')).toBeNull()
     await r.unmount()
   })
 
@@ -168,12 +131,14 @@ describe('Today in the phone list', () => {
 })
 
 describe('the Inbox, Upcoming and Completed in the phone list', () => {
-  it('the Inbox offers Process in the bar, its count once in the head, and it opens the triage', async () => {
+  it('the Inbox keeps Process in its overflow menu, its count once in the head, and it opens the triage', async () => {
     for (const title of ['An idea', 'Another thought', 'A third']) await createTask({ title })
     const r = await open({ view: 'inbox' })
-    await waitFor(() => inList('[data-phone-header] [data-triage-start]')?.textContent === 'Process', 'Process')
-    await waitFor(() => !!document.body.textContent?.includes('3 to sort'), 'the count in the head')
-    await click(inList('[data-triage-start]')!)
+    await waitFor(() => rowIds().length === 3, 'the Inbox rows')
+    expect(document.body.textContent).not.toContain('3 to sort')
+    await click(inList('[data-phone-header] button[aria-label="Inbox menu"]')!)
+    await waitFor(() => !!document.querySelector('[data-phone-item="process"]'), 'Process')
+    await click(document.querySelector('[data-phone-item="process"]')!)
     await waitFor(() => location.pathname === '/triage', 'the triage')
     await r.unmount()
   })
@@ -182,9 +147,9 @@ describe('the Inbox, Upcoming and Completed in the phone list', () => {
     const idea = await createTask({ title: 'An idea' })
     await createTask({ title: 'Another thought' })
     const r = await open({ view: 'inbox' })
-    await waitFor(() => !!document.body.textContent?.includes('2 to sort'), 'the count in the head')
+    await waitFor(() => rowIds().length === 2, 'the Inbox rows')
+    expect(document.body.textContent).not.toContain('2 to sort')
     await setDueWithUndo(idea, { date: addDaysISO(today, 2) })
-    await waitFor(() => !!document.body.textContent?.includes('1 to sort'), 'one fewer to sort')
     await waitFor(() => inList(`[data-phone-row="${idea}"]`)?.hasAttribute('data-held') === true, 'the held row')
     expect(rowIds()).toHaveLength(2)
     navigate({ view: 'today' })
@@ -407,25 +372,13 @@ describe('the remaining parts of each list in the phone list', () => {
     await r.unmount()
   })
 
-  it('Today says "Away until" in its lead line while away, and its menu offers End now', async () => {
-    await createTask({ title: 'Write the notes', due: { date: today } })
-    await setAway({ from: today, to: addDaysISO(today, 2), scope: { all: true }, quiet: false })
+  it('keeps Today metadata to the date line', async () => {
+    await createTask({ title: 'Plan', due: { date: today }, estimate_minutes: 120 })
     const r = await open({ view: 'today' })
-    await waitFor(() => !!inList('[data-phone-head] [data-phone-summary]')?.textContent?.includes('Away until'), 'the away notice')
-    expect(inList('[data-phone-summary]')!.textContent).toMatch(/ · Away until \S+$/)
-    await click(inList('[data-phone-header] button[aria-label="More actions"]')!)
-    await waitFor(() => !!document.querySelector('[role="menu"] [data-away-end]'), 'End now in Today\'s menu')
-    expect(document.querySelector('[role="menu"] [data-away-item]')).not.toBeNull()
-    await r.unmount()
-  })
-
-  it('Today reads the planned and tracked totals in its lead line', async () => {
-    await setCurrentUserId(user.id)
-    const a = await createTask({ title: 'Plan', due: { date: today }, estimate_minutes: 120 })
-    await createTask({ title: 'Call', due: { date: today }, estimate_minutes: 60 })
-    await logTime(a, Date.now() - 2 * 60_000, Date.now())
-    const r = await open({ view: 'today' })
-    await waitFor(() => !!inList('[data-phone-head] [data-phone-summary]')?.textContent?.includes('3h planned · 2m tracked'), 'the totals')
+    await waitFor(() => !!inList('[data-phone-row]'), 'the Today row')
+    expect(inList('[data-phone-summary]')?.textContent).toBe(inList('[data-phone-head] [data-page-meta]')?.textContent)
+    expect(inList('[data-phone-summary]')?.textContent).not.toContain('planned')
+    expect(inList('[data-phone-summary]')?.textContent).not.toContain('Away')
     await r.unmount()
   })
 
@@ -575,7 +528,7 @@ describe('calendar events, Start with Today and the sample offer in the phone li
     await waitFor(() => rowIds().length === 3 && !inList('[data-empty-state]'), 'the sample tasks in the phone list')
     expect(allInList('[data-phone-row] [data-row-title]').map((el) => el.textContent)).toContain('Tick me off when you have read this')
     // The Inbox's one number counts the top-level tasks: the third's subtask is under it (count-top-level-tasks).
-    await waitFor(() => !!document.body.textContent?.includes('2 to sort'), 'the samples counted in the head')
+    expect(document.body.textContent).not.toContain('2 to sort')
     // Taking it finishes the setup.
     await waitFor(() => !offer(), 'the offer gone')
     closeStartGuide()

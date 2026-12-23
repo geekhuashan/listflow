@@ -276,6 +276,9 @@ export const DEFS: Record<string, Node> = {
       },
       "projects": {
         "type": "boolean"
+      },
+      "search": {
+        "type": "boolean"
       }
     },
     "required": [

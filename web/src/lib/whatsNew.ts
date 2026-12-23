@@ -38,7 +38,7 @@ export function newsVersionToRecord(serverVersion: string | null): string | null
 
 /** The changelog of one version on GitHub, opened in a new tab only when chosen. */
 export function releaseUrl(version: string): string {
-  return `https://github.com/OpenTodoApp/OpenTodo/releases/tag/v${version}`
+  return `https://github.com/geekhuashan/listflow/releases/tag/v${version}`
 }
 
 /** The dot, read live: it leaves as soon as this device records the version. */

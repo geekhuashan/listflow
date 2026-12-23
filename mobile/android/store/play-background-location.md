@@ -24,7 +24,7 @@ The reminder exists to interrupt the person at the right place when they are not
 
 Shown inline in **Settings → Notifications → Location reminders** when the user turns on "On this phone", with **Continue** and **Not now**:
 
-> OpenTodo checks your location only to notice when you arrive at or leave the places of your location reminders. Your location stays on this phone and is never sent to your server.
+> Listflow checks your location only to notice when you arrive at or leave the places of your location reminders. Your location stays on this phone and is never sent to your server.
 >
 > Next, Android asks for your location: allow it, then choose Allow all the time.
 

@@ -1,6 +1,6 @@
 ---
 title: Performance budgets
-summary: "How fast OpenTodo is with 10,000 tasks: the budgets for the app, phones and the server, the test account, how they are checked and the latest results."
+summary: "How fast Listflow is with 10,000 tasks: the budgets for the app, phones and the server, the test account, how they are checked and the latest results."
 audience: developer
 section: Internals
 specs: [performance-budgets]
@@ -9,7 +9,7 @@ order: 40
 ---
 # Performance budgets
 
-OpenTodo is meant to stay fast for people who arrive with years of history:
+Listflow is meant to stay fast for people who arrive with years of history:
 thousands of open tasks and tens of thousands done. These pages give the
 numbers it is held to with a 10,000-task account, on a computer, in a phone
 profile and on a small server, and how they are checked.
@@ -23,7 +23,7 @@ uses a phone's screen and touch input; it talks to a server on the same machine,
 so it does not emulate a mobile network, a phone's memory limits or its
 WebView. The Android, iPhone and Raspberry Pi 4 columns below are the targets
 for real devices, measured after 1.0
-([#990](https://github.com/OpenTodoApp/OpenTodo/issues/990)).
+([#990](https://github.com/geekhuashan/listflow/issues/990)).
 
 - [The test account](#the-test-account)
 - [Budgets](#budgets)
@@ -92,7 +92,7 @@ The settings:
   412 × 915 screen.
 - **Android, iPhone**: a 2022 mid-range Android phone in the Android app and an
   iPhone 12 in the iOS app, to be measured by hand. Not measured yet: real
-  devices come after 1.0 ([#990](https://github.com/OpenTodoApp/OpenTodo/issues/990)).
+  devices come after 1.0 ([#990](https://github.com/geekhuashan/listflow/issues/990)).
 - **Server**: the server binary on the CI runner; **Raspberry Pi 4** (4 GB,
   arm64 image), with four times the server's limits, to be measured by hand
   after 1.0 like the phones.
@@ -114,7 +114,7 @@ The settings:
 | `indexeddb` Storage the app uses on the device | MB | 80 | — | — | — |
 | `app-memory` Memory of the app's process | MB | — | — | 350 | 350 |
 
-**The desktop and phone time limits are relative to the runner**, as the server's are below. Each run first times a fixed browser reference workload on a blank page of the same browser and CPU throttling: 2,000 rows built, sorted, searched and through JSON, then drawn as a list and laid out (`scripts/perf/reference.mjs`). A limit in ms or s is multiplied by the reference's median over the setting's baseline (`browserReference` in `budgets.json`), and the absolute limit × 1.5 holds on any runner. Memory and storage stay absolute. A setting without a baseline keeps absolute limits. The same code read 216 to 296 ms for a phone completion on different nights ([#2326](https://github.com/OpenTodoApp/OpenTodo/issues/2326)).
+**The desktop and phone time limits are relative to the runner**, as the server's are below. Each run first times a fixed browser reference workload on a blank page of the same browser and CPU throttling: 2,000 rows built, sorted, searched and through JSON, then drawn as a list and laid out (`scripts/perf/reference.mjs`). A limit in ms or s is multiplied by the reference's median over the setting's baseline (`browserReference` in `budgets.json`), and the absolute limit × 1.5 holds on any runner. Memory and storage stay absolute. A setting without a baseline keeps absolute limits. The same code read 216 to 296 ms for a phone completion on different nights ([#2326](https://github.com/geekhuashan/listflow/issues/2326)).
 
 ### The server
 
@@ -132,7 +132,7 @@ The settings:
 | `server-mcp-search` The MCP `search_tasks` tool (95th percentile) | ms | 200 | 800 |
 | `server-db-size` The database file | MB | 150 | 150 |
 
-**The server's time limits are relative to the runner.** Each run also times a fixed reference workload, SQLite reads and JSON of 2,000 rows, with the same driver as the server (`internal/perf/reference_test.go`). A server limit in ms or s is multiplied by that run's reference time over its baseline (`reference` in `budgets.json`), so a runner twice as slow is allowed twice the time. The absolute limit × 1.5 holds on any runner. Memory and sizes stay absolute. `server-list-project` is 170 ms: its floor is SQLite's cost per row, and the same code read 95 to 161 ms on different runners ([#1656](https://github.com/OpenTodoApp/OpenTodo/issues/1656)).
+**The server's time limits are relative to the runner.** Each run also times a fixed reference workload, SQLite reads and JSON of 2,000 rows, with the same driver as the server (`internal/perf/reference_test.go`). A server limit in ms or s is multiplied by that run's reference time over its baseline (`reference` in `budgets.json`), so a runner twice as slow is allowed twice the time. The absolute limit × 1.5 holds on any runner. Memory and sizes stay absolute. `server-list-project` is 170 ms: its floor is SQLite's cost per row, and the same code read 95 to 161 ms on different runners ([#1656](https://github.com/geekhuashan/listflow/issues/1656)).
 
 ### With a year of note history
 
@@ -168,7 +168,7 @@ both as the app does it (its first copy leaves out superseded note history, see
 [Sync](sync.md#exchange)) and as an older client does (the whole log).
 If a phone misses its first-sync or storage budget after compaction, the answer
 is loading note bodies on demand, not a higher budget. The first complete run
-(2026-11-03, [#590](https://github.com/OpenTodoApp/OpenTodo/issues/590)) did not
+(2026-11-03, [#590](https://github.com/geekhuashan/listflow/issues/590)) did not
 need it: a new device's first sync took 21 s on the computer and 46 s in the
 phone profile and left 17 MB on the device, after compaction (2.65 GB to 238 MB
 in 50 s, no write waiting more than 35 ms) and with the first copy downloading
@@ -196,7 +196,7 @@ The search's suggestions (`kind:` while "ki" is typed) later cost the key that
 opened them a layout of the whole page, from the list setting its scroll position
 to the top it was already at: the phone profile's second key went from about
 55 ms to 135 ms, and the nightly failed at 152 ms
-([#1419](https://github.com/OpenTodoApp/OpenTodo/issues/1419)); a list drawn at
+([#1419](https://github.com/geekhuashan/listflow/issues/1419)); a list drawn at
 its top no longer sets it.
 
 `NOTES=1 make perf` runs it (`NOTES_SEED_FLAGS="--notes 50"` for a quick look).
@@ -246,7 +246,7 @@ runner ("first sync, desktop, 41 s, budget 30 s (33 s on this runner)").
 **On real devices, after 1.0.** The device budgets are to be measured on the
 reference phones and a Raspberry Pi 4 ([scripts/perf/device.md](../scripts/perf/device.md))
 and recorded in `docs/performance/results-<version>.md`. No release requires
-that record yet ([#990](https://github.com/OpenTodoApp/OpenTodo/issues/990));
+that record yet ([#990](https://github.com/geekhuashan/listflow/issues/990));
 when a release has one, `make release-prepare` checks its values against the
 budgets.
 
@@ -273,4 +273,4 @@ and Linux for the server's memory figures. The report is written to
 Reference-device results are to be recorded per release in `docs/performance/`.
 No release has a record yet, 1.0 included: its budgets were measured in CI only,
 and the first real-device record comes after 1.0
-([#990](https://github.com/OpenTodoApp/OpenTodo/issues/990)).
+([#990](https://github.com/geekhuashan/listflow/issues/990)).

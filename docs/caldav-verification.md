@@ -1,6 +1,6 @@
 ---
 title: CalDAV verification script
-summary: The steps a tester follows to verify a calendar app or a calendar server against OpenTodo, how to capture what it sent, and how to send the results.
+summary: The steps a tester follows to verify a calendar app or a calendar server against Listflow, how to capture what it sent, and how to send the results.
 audience: developer
 section: Integrations
 specs: [caldav-sync, calendar-sync]
@@ -32,71 +32,71 @@ A row names the client version, the platform and the date of the run, for exampl
 3. Turn on the client's own HTTP log, which records the request bodies: DAVx⁵ **Settings → Debugging → Verbose logging**; Thunderbird `calendar.debug.log` and `calendar.debug.log.verbose` in the Config Editor; vdirsyncer `-vdebug`. For Apple Reminders and other clients without one, put a recording proxy between the client and the server and save a HAR file. The server does not log bodies.
 4. Connect the client as [Client setup](caldav.md#client-setup) says and let it sync.
 
-Each block: do the steps in the client, check OpenTodo, then do the reverse in OpenTodo and check the client after its next sync. Write down what the client showed and what it sent.
+Each block: do the steps in the client, check Listflow, then do the reverse in Listflow and check the client after its next sync. Write down what the client showed and what it sent.
 
 ## 1. Due forms
 
 1. In the client, check that A shows tomorrow without a time and B tomorrow at 09:00.
 2. Create **F** due on a day without a time, and **G** due at 14:30.
-3. In OpenTodo, F has that date and no time, G that date and 14:30 (in the zone the client wrote, or the same moment in UTC).
-4. Reverse: in OpenTodo give A a time; the client shows it.
+3. In Listflow, F has that date and no time, G that date and 14:30 (in the zone the client wrote, or the same moment in UTC).
+4. Reverse: in Listflow give A a time; the client shows it.
 
 ## 2. Deadline
 
 1. In the client, look at C: the deadline is served as `DUE`, the due date as `DTSTART`. Note which the client shows and how.
-2. Change C's due (or end) date in the client. In OpenTodo, the deadline moved, the due date did not.
-3. Reverse: give A a deadline in OpenTodo; note what the client shows.
+2. Change C's due (or end) date in the client. In Listflow, the deadline moved, the due date did not.
+3. Reverse: give A a deadline in Listflow; note what the client shows.
 
 ## 3. Date shapes
 
-1. In the client, clear only the due date of G (keep a start date if the client has one). In OpenTodo, check against [Scheduled times and estimates](caldav.md#scheduled-times-and-estimates).
-2. Set a start date different from the due date, if the client can. In OpenTodo, the start is the due date and the due is the deadline.
-3. Clear every date of F. In OpenTodo, F has no due date.
+1. In the client, clear only the due date of G (keep a start date if the client has one). In Listflow, check against [Scheduled times and estimates](caldav.md#scheduled-times-and-estimates).
+2. Set a start date different from the due date, if the client can. In Listflow, the start is the due date and the due is the deadline.
+3. Clear every date of F. In Listflow, F has no due date.
 
 ## 4. Estimates
 
 1. In the client, look for B's 45-minute estimate (`ESTIMATED-DURATION`). Most clients keep it without showing it: write `kept (not shown)`.
-2. If the client can change it, change it; OpenTodo shows the new estimate.
+2. If the client can change it, change it; Listflow shows the new estimate.
 
 ## 5. Alarms both ways
 
 1. In the client, B shows an alarm 30 minutes before.
-2. Add an alarm to A, change B's to 15 minutes, and remove one if the client can. In OpenTodo, the reminders follow, never doubled.
-3. Reverse: add a reminder to C in OpenTodo; the client shows it.
+2. Add an alarm to A, change B's to 15 minutes, and remove one if the client can. In Listflow, the reminders follow, never doubled.
+3. Reverse: add a reminder to C in Listflow; the client shows it.
 
 ## 6. Recurrence completion
 
 1. In the client, complete D's current occurrence.
-2. In OpenTodo, D moved to its next date and Completed has one occurrence record. If the client sent the next occurrence as a new task, write that down (todoman does).
+2. In Listflow, D moved to its next date and Completed has one occurrence record. If the client sent the next occurrence as a new task, write that down (todoman does).
 
 ## 7. Single occurrence
 
 1. In the client, skip or move one later occurrence of D, if it can (Thunderbird can).
-2. In OpenTodo, that occurrence is skipped or moved and the series keeps its date ([One occurrence alone](caldav.md#one-occurrence-alone)).
+2. In Listflow, that occurrence is skipped or moved and the series keeps its date ([One occurrence alone](caldav.md#one-occurrence-alone)).
 
 ## 8. Moves
 
 1. In the client, move A from Home to Work.
-2. In OpenTodo, A is in Work, once, not in the Trash.
-3. Reverse: move B to Work in OpenTodo; the client shows it in Work with its alarm.
+2. In Listflow, A is in Work, once, not in the Trash.
+3. Reverse: move B to Work in Listflow; the client shows it in Work with its alarm.
 
 ## 9. Deletion
 
 1. In the client, delete F.
-2. In OpenTodo, F is in the Trash.
-3. Reverse: delete G in OpenTodo; it disappears from the client.
+2. In Listflow, F is in the Trash.
+3. Reverse: delete G in Listflow; it disappears from the client.
 
 ## 10. Incremental sync
 
-1. Rename C in OpenTodo and let the client sync. Only C changes in the client.
+1. Rename C in Listflow and let the client sync. Only C changes in the client.
 2. Note whether the client asked with a sync token (`sync-collection`) or by comparing ETags; the server log at `OPENTODO_LOG_LEVEL=debug` shows the method and path of each request.
 
 ## 11. Subtask hierarchy
 
 1. In the client, E1 shows under E and E2 under E1, if the client nests tasks.
-2. Create **H** with a subtask **H1** and a sub-subtask **H2** in the client. In OpenTodo, the same three levels appear in Work.
-3. Move E to Home in the client. In OpenTodo, note where E1 and E2 are.
-4. If the client cannot nest, write `not supported by <client>` and check that E1 and E2 are still subtasks in OpenTodo after the client saves them.
+2. Create **H** with a subtask **H1** and a sub-subtask **H2** in the client. In Listflow, the same three levels appear in Work.
+3. Move E to Home in the client. In Listflow, note where E1 and E2 are.
+4. If the client cannot nest, write `not supported by <client>` and check that E1 and E2 are still subtasks in Listflow after the client saves them.
 
 ## Capture the fixtures
 
@@ -114,9 +114,9 @@ The calendar sync table has five columns. Connect the server in **Settings → I
 
 1. **Connect**: the connection finds the calendars (discovery) and shows them.
 2. **Task to event**: B appears as an event from 09:00 to 09:45, A as an all-day event only with **Include tasks without a time** on.
-3. **Move or resize back**: move B's event to 11:00 and make it an hour long. In OpenTodo, B is due at 11:00 with a 60-minute estimate.
-4. **Delete back**: delete C's event. In OpenTodo, C stays open without a date.
-5. **Incremental sync**: rename A in OpenTodo; only its event changes. Note whether the server answered `sync-collection` or the check fell back to comparing ETags.
+3. **Move or resize back**: move B's event to 11:00 and make it an hour long. In Listflow, B is due at 11:00 with a 60-minute estimate.
+4. **Delete back**: delete C's event. In Listflow, C stays open without a date.
+5. **Incremental sync**: rename A in Listflow; only its event changes. Note whether the server answered `sync-collection` or the check fell back to comparing ETags.
 
 Keep the server's responses from a proxy's HAR file, sanitised, as replay fixtures under `internal/calsync/testdata/<server>-<date>/`.
 

@@ -97,12 +97,12 @@ export function sidebarView(i: SidebarInput): ShellSidebarView {
   const groups: ShellSidebarGroup[] = []
   if (i.more.length) groups.push({ id: 'more', title: t('More'), folded: !i.open.more, entries: i.more.map(destination) })
   const favs = i.favourites.map((f) => favouriteEntry(f, i)).filter((e): e is ShellSidebarEntry => e !== null)
-  if (favs.length) groups.push({ id: 'favourites', title: t('Favourites'), entries: favs })
-  groups.push({ id: 'projects', title: t('Projects'), folded: !i.open.projects, entries: projectEntries(i.tree, i.collapsed, i.projectCounts) })
-  if (i.labels.length) groups.push({ id: 'labels', title: t('Labels'), folded: !i.open.labels,
+  if (favs.length) groups.push({ id: 'favourites', title: t('Favorites'), entries: favs })
+  groups.push({ id: 'projects', title: t('My Projects'), folded: !i.open.projects, entries: projectEntries(i.tree, i.collapsed, i.projectCounts) })
+  if (i.labels.length) groups.push({ id: 'labels', title: t('Filters & Labels'), folded: !i.open.labels,
     entries: i.labels.slice(0, MAX_ENTRIES).map((l) => entry(`label:${l.id}`, routePath({ view: 'label', id: l.id } as Route), l.name,
       { icon: 'tag', hue: l.color ? hueHex(l.color) : undefined, count: i.labelCounts.get(l.id) })) })
-  if (i.views.length) groups.push({ id: 'filters', title: t('Views'), folded: !i.open.filters,
+  if (i.views.length) groups.push({ id: 'filters', title: t('Filters'), folded: !i.open.filters,
     entries: i.views.slice(0, MAX_ENTRIES).map((v) => { const c = i.viewCounts.get(v.id); return entry(`view:${v.id}`, routePath({ view: 'view', id: v.id } as Route), v.name,
       { icon: 'filter', hue: v.color ? hueHex(v.color) : undefined, count: c?.ok ? c.count : undefined }) }) })
   const all = [...destinations, ...groups.flatMap((g) => g.entries)]

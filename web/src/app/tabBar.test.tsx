@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
-// The phone tab bar (OpenSpec change ux-overhaul, app-shell "Phone navigation"):
-// Inbox, Today, Upcoming and Search below 768 px (precision-phone D3; the drawer opens
+// The phone tab bar (Todoist-style mobile parity):
+// Inbox, Today, Upcoming and Browse below 768 px. Search lives inside Browse.
+// The drawer opens
 // from the top bar's menu button), two taps to any primary view, hidden while a sheet
 // or the task page is open, 44 px tabs above the bottom safe area.
 import 'fake-indexeddb/auto'
@@ -43,16 +44,17 @@ const bar = () => document.querySelector('[data-tab-bar]')
 const tab = (id: string) => document.querySelector<HTMLButtonElement>(`[data-tab="${id}"]`)!
 
 describe('the tab bar', () => {
-  it('offers Inbox, Today, Upcoming and Browse with visible labels and highlights the current view', async () => {
+  it('offers Inbox, Today, Upcoming and Browse with visible labels and highlights Today', async () => {
+    navigate({ view: 'today' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => document.querySelectorAll('[data-tab]').length === 4, 'the tab bar')
     expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Inbox', 'Today', 'Upcoming', 'Browse'])
     for (const l of document.querySelectorAll('[data-tab-label]')) expect(l.className).toContain('text-')
-    expect(tab('inbox').getAttribute('aria-current')).toBe('page')
-    expect(tab('inbox').className).toContain('text-accent')
-    expect(tab('inbox').className).toContain('bg-accent-soft')
-    expect(tab('today').className).not.toContain('text-accent')
-    expect(tab('today').getAttribute('aria-current')).toBeNull()
+    expect(tab('today').getAttribute('aria-current')).toBe('page')
+    expect(tab('today').className).toContain('text-accent')
+    expect(tab('today').className).toContain('bg-accent-soft')
+    expect(tab('upcoming').className).not.toContain('text-accent')
+    expect(tab('upcoming').getAttribute('aria-current')).toBeNull()
     // 56 px, important: the touch rule that makes a button at least 44 px would replace it.
     for (const t of document.querySelectorAll('[data-tab]')) expect(t.className).toContain('min-h-14!')
     // On touch a tab and the add button show their own pressed colour (touch-pressed-states).
@@ -65,11 +67,11 @@ describe('the tab bar', () => {
     await r.unmount()
   })
 
-  it('follows the sidebar destination order, with Projects last', async () => {
+  it('keeps the Todoist-style order when the sidebar destination order changes', async () => {
     await applyOps([{ id: 'o1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_order', value: 'upcoming,today,inbox,calendar', ts: Date.now(), device: 'laptop' }] as never)
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => [...document.querySelectorAll('[data-tab]')].map((t) => t.getAttribute('data-tab')).join() === 'upcoming,today,inbox,projects', 'the reordered tabs')
-    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Upcoming', 'Today', 'Inbox', 'Browse'])
+    await waitFor(() => document.querySelectorAll('[data-tab]').length === 4, 'the fixed tabs')
+    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.getAttribute('data-tab'))).toEqual(['inbox', 'today', 'upcoming', 'projects'])
     await r.unmount()
   })
 
@@ -86,7 +88,7 @@ describe('the tab bar', () => {
     }
   })
 
-  it('Today opens Today without the drawer; the bar\'s menu button opens the sidebar as a drawer; Search on the page\'s bar opens the palette', async () => {
+  it('Today opens Today without the drawer; the bar\'s menu button opens the sidebar as a drawer; Search in Browse opens the palette', async () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!bar(), 'the tab bar')
     await click(tab('today'))
@@ -103,13 +105,10 @@ describe('the tab bar', () => {
     expect(document.querySelector('aside[data-sidebar]')!.className).toContain('translate-x-0')
     await click(document.querySelector<HTMLElement>('.bg-scrim')!)
     await waitFor(() => document.querySelector('aside[data-sidebar]')!.className.includes('-translate-x-full'), 'the drawer closed')
-    expect(tab('search')).toBeNull()
     await click(tab('projects'))
     await waitFor(() => location.pathname === '/projects' && tab('projects').getAttribute('aria-current') === 'page', 'Projects open')
-    await click(tab('today'))
-    const search = () => document.querySelector<HTMLButtonElement>('[data-phone-header] [data-bar-search]')
-    await waitFor(() => !!search(), 'Search on the page\'s bar')
-    await click(search()!)
+    await waitFor(() => !!document.querySelector('[data-browse-destination-row="search"]'), 'the Search Browse destination')
+    await click(document.querySelector<HTMLElement>('[data-browse-destination-row="search"]')!)
     await waitFor(() => !!document.querySelector('[data-testid="command-palette"]'))
     // A sheet is open: the bar and the add button are gone.
     expect(bar()).toBeNull()
@@ -392,7 +391,7 @@ describe('hosted in the native frame', () => {
   })
 
   it('leaves out its tab bar and add button, keeps the room the native bar takes, and answers its taps', async () => {
-    const chrome: { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean; projects?: boolean }[] = []
+    const chrome: { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean; projects?: boolean; search?: boolean }[] = []
     const offOut = setFrameOut({ chrome: (c) => void chrome.push(c), setting: () => {} })
     setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
@@ -409,9 +408,8 @@ describe('hosted in the native frame', () => {
     el.scrollTop = 80
     await act(async () => { el.dispatchEvent(new Event('scroll')) })
     // On a list the add button adds a task, so the frame may open its own sheet (native-quick-add D4);
-    // Search is in the page's header, so the frame's bar ends with Projects (calm-mobile D2).
-    expect(chrome[0]).toEqual({ shown: true, minimised: false, add: true, addTask: true, projects: true })
-    expect(chrome.at(-1)).toEqual({ shown: true, minimised: false, add: true, addTask: true, projects: true })
+    expect(chrome[0]).toEqual({ shown: true, minimised: false, add: true, addTask: true, projects: true, search: true })
+    expect(chrome.at(-1)).toEqual({ shown: true, minimised: false, add: true, addTask: true, projects: true, search: true })
     await act(async () => { frameActions()!.tab('today', false) })
     await waitFor(() => location.pathname === '/today', 'Today open')
     await act(async () => { frameActions()!.tab('projects', false) })

@@ -12,7 +12,7 @@ card: upcoming
 
 <picture><source srcset="images/sidebar-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/sidebar-light.webp" alt="The sidebar with the built-in views at the top, counts next to Inbox, Today, Assigned to me and Trash, then the Views, Projects and Labels groups."></picture>
 
-Views are built from the tasks on your device, so they work offline and update the moment something changes. OpenTodo comes with a handful, and you can save your own.
+Views are built from the tasks on your device, so they work offline and update the moment something changes. Listflow comes with a handful, and you can save your own.
 
 ## The built-in views
 

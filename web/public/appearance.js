@@ -114,7 +114,7 @@
       root.setAttribute('data-ot-theme', shown.id)
     }
     var lightBar = light ? light.bar : bar
-    var darkBar = dark ? dark.bar : '#15110c'
+    var darkBar = dark ? dark.bar : '#0e1217'
     var metas = document.querySelectorAll('meta[name="theme-color"]')
     for (var m = 0; m < metas.length; m++) metas[m].parentNode.removeChild(metas[m])
     var add = function (content, media) {

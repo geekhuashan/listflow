@@ -2,7 +2,7 @@
 // Markdown from docs/, so the text has one source. This drops the front matter and points
 // links at the Guide page that shows the file, or at the file on GitHub.
 
-const REPO = 'https://github.com/OpenTodoApp/opentodo/blob/main/docs/'
+const REPO = 'https://github.com/geekhuashan/listflow/blob/main/docs/'
 
 /** docs/ file → the Guide page that renders it (its docs entry id). */
 const PAGES: Record<string, string> = {

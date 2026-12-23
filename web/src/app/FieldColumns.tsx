@@ -11,7 +11,11 @@ import { TruncatedText } from '../ui'
 
 /** The grid columns: the task, then one column per field. */
 export function columnsTemplate(n: number): string {
-  return `minmax(14rem, 1fr) repeat(${n}, minmax(6rem, 9rem))`
+  // The task cell also contains its checkbox, time, row menu and metadata. A
+  // 14 rem minimum leaves the open button at zero width on a touch tablet once
+  // five field columns are visible. Keep enough room for the Todoist-style row
+  // target and let the table's own horizontal scroller handle the extra width.
+  return `minmax(18rem, 1fr) repeat(${n}, minmax(5rem, 8rem))`
 }
 
 export function FieldColumnsTable({ defs, children }: { defs: readonly FieldDef[]; children: ReactNode }) {
@@ -34,7 +38,7 @@ export function FieldColumnsRow({ task, defs, row }: { task: Task; defs: readonl
   const values = taskFields(task)
   return (
     <div role="row" className="grid items-start gap-2" style={{ gridTemplateColumns: columnsTemplate(defs.length) }} data-columns-row={task.id}>
-      <div role="cell" className="min-w-0"><ul>{row}</ul></div>
+      <div role="cell" className="min-w-0 w-full"><ul className="w-full min-w-0">{row}</ul></div>
       {defs.map((d) => {
         const v = values[d.id]
         const ok = matchesType(d, v)

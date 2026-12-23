@@ -9,7 +9,7 @@ order: 33
 ---
 # Calendar sync
 
-Connect the calendar account you already use and OpenTodo writes your dated tasks into one of its calendars as ordinary events. Move an event to another time there, make it longer, rename it or delete it, and the task follows. Change the task in OpenTodo and the event follows. Other calendars of the same account can be shown next to your tasks in the calendar views.
+Connect the calendar account you already use and Listflow writes your dated tasks into one of its calendars as ordinary events. Move an event to another time there, make it longer, rename it or delete it, and the task follows. Change the task in Listflow and the event follows. Other calendars of the same account can be shown next to your tasks in the calendar views.
 
 It works with every calendar service that speaks CalDAV with an app password (iCloud, Fastmail, Nextcloud, Synology Calendar, Radicale, Baïkal, mailbox.org and others) with Google Calendar, and with Outlook.com and Microsoft 365 (work or school) calendars: see [Connect Microsoft Outlook](#connect-microsoft-outlook).
 
@@ -17,7 +17,7 @@ The server owner turns calendar sync on under **Settings → Integrations → Ca
 
 ## What syncs
 
-| In OpenTodo | In your calendar |
+| In Listflow | In your calendar |
 | --- | --- |
 | An open task due at 09:00 with an estimate of 45 minutes | An event from 09:00 to 09:45, titled like the task, with the notes as its description and a link to the task |
 | A task due at a time without an estimate | A 30-minute event |
@@ -28,7 +28,7 @@ The server owner turns calendar sync on under **Settings → Integrations → Ca
 
 And back:
 
-| In your calendar | In OpenTodo |
+| In your calendar | In Listflow |
 | --- | --- |
 | Drag the event to another time or day | The task's due date and time change |
 | Make the event longer or shorter | The task's estimate changes |
@@ -40,9 +40,9 @@ And back:
 
 With **Include tasks without a time** off, an event you make all-day is removed from the calendar at the next check; the task keeps its date.
 
-Only events OpenTodo wrote change tasks. Your other events never become tasks; the ones in the calendar tasks are written into, and in the calendars you also show, appear next to your tasks in the calendar views. They are read-only unless you turn on [Edit events in OpenTodo](#edit-your-calendars-events).
+Only events Listflow wrote change tasks. Your other events never become tasks; the ones in the calendar tasks are written into, and in the calendars you also show, appear next to your tasks in the calendar views. They are read-only unless you turn on [Edit events in Listflow](#edit-your-calendars-events).
 
-Tasks are written from 30 days back to a year ahead, the same tasks as the [task feed](calendar-feeds.md): your own and those of projects shared with you, outside archived projects. A zoned task (due 09:00 Europe/Berlin) keeps its zone; a floating task keeps its wall-clock time and is written in your calendar's time zone (for Outlook, your mailbox's time zone), so every calendar app shows the same time. OpenTodo reads that time zone when you connect the calendar; after you change it at your provider, use **Sync now** so OpenTodo picks it up.
+Tasks are written from 30 days back to a year ahead, the same tasks as the [task feed](calendar-feeds.md): your own and those of projects shared with you, outside archived projects. A zoned task (due 09:00 Europe/Berlin) keeps its zone; a floating task keeps its wall-clock time and is written in your calendar's time zone (for Outlook, your mailbox's time zone), so every calendar app shows the same time. Listflow reads that time zone when you connect the calendar; after you change it at your provider, use **Sync now** so Listflow picks it up.
 
 ## Connect a CalDAV calendar
 
@@ -52,20 +52,20 @@ Tasks are written from 30 days back to a year ahead, the same tasks as the [task
    - **Nextcloud**: **Settings → Security → Devices & sessions** → **Create new app password**. Server `https://cloud.example.com/remote.php/dav`, username your Nextcloud user name.
    - **Synology, Radicale, Baïkal, mailbox.org and others**: the CalDAV address your server documents, or just its host name.
 2. Open **Settings → Integrations → Calendars → Sync** and choose **Connect CalDAV**.
-3. Enter the server (an address, a host name, or your email address: OpenTodo then asks the domain's `/.well-known/caldav`), the username and the app password, and choose **Find calendars**. The password is stored on your server, outside the database and its backups, and is never shown again.
+3. Enter the server (an address, a host name, or your email address: Listflow then asks the domain's `/.well-known/caldav`), the username and the app password, and choose **Find calendars**. The password is stored on your server, outside the database and its backups, and is never shown again.
 4. Choose the calendar to **write tasks into** and, if you like, other calendars to **also show in Day and Week**. Calendars that only hold to-dos are not offered; read-only calendars (holidays, shared calendars you cannot edit) can be shown but not written into.
 
-A calendar of its own for tasks ("OpenTodo") keeps them easy to hide or recolour in your calendar app; your main calendar works too.
+A calendar of its own for tasks ("Listflow") keeps them easy to hide or recolour in your calendar app; your main calendar works too.
 
 ## Choose which tasks sync
 
 A connection writes all your dated tasks by default. To keep work tasks out of a personal calendar, open the connection's **Calendars** and under **Tasks from** choose **Only these** or **All except these**, then the workspaces, projects and Inboxes. A workspace stands for all its projects and its Inbox; a project for itself and its sub-projects; an Inbox for the tasks without a project in that workspace. With two connections, one per workspace, each calendar gets its own tasks.
 
-At the next check after a change, the events OpenTodo wrote for tasks that left the choice are removed, and the tasks themselves stay as they are. Your own events are never removed. Changes you make in the calendar to an event of a task outside the choice are not applied to the task. Events never create tasks, so there is no question of where a new one would land.
+At the next check after a change, the events Listflow wrote for tasks that left the choice are removed, and the tasks themselves stay as they are. Your own events are never removed. Changes you make in the calendar to an event of a task outside the choice are not applied to the task. Events never create tasks, so there is no question of where a new one would land.
 
 ### A calendar per project
 
-To keep Work, Home and Trip in calendars of their own, open the connection's **Calendars**, choose **A calendar per project** under **Write to**, and pick a calendar for each project. A sub-project follows its parent unless it has a calendar of its own, and tasks without a matched project go to the calendar above. OpenTodo never creates calendars: make them in the calendar app first, then choose **Check now** so they show up. Moving a task to another project in OpenTodo moves its event at the next check. Moving an event to another calendar in the calendar app is read like deleting it from its calendar.
+To keep Work, Home and Trip in calendars of their own, open the connection's **Calendars**, choose **A calendar per project** under **Write to**, and pick a calendar for each project. A sub-project follows its parent unless it has a calendar of its own, and tasks without a matched project go to the calendar above. Listflow never creates calendars: make them in the calendar app first, then choose **Check now** so they show up. Moving a task to another project in Listflow moves its event at the next check. Moving an event to another calendar in the calendar app is read like deleting it from its calendar.
 
 ### Calendar colours
 
@@ -73,7 +73,7 @@ Calendars shown in Day and Week take their colour from the calendar service. To 
 
 ## Connect Google Calendar
 
-With a Google client set up by the server owner, choose **Connect Google**. Google asks you to sign in and to allow OpenTodo to see and edit your calendars, then sends you back to the panel to choose the calendars. Leave the calendar permission ticked: without it Google gives OpenTodo nothing to sync. You can remove the access at any time at myaccount.google.com/permissions; the connection then asks you to **Reconnect**.
+With a Google client set up by the server owner, choose **Connect Google**. Google asks you to sign in and to allow Listflow to see and edit your calendars, then sends you back to the panel to choose the calendars. Leave the calendar permission ticked: without it Google gives Listflow nothing to sync. You can remove the access at any time at myaccount.google.com/permissions; the connection then asks you to **Reconnect**.
 
 When Google does not connect, the panel names the cause and links to the matching part of [Fix a failed Google connection](#fix-a-failed-google-connection).
 
@@ -81,10 +81,10 @@ When Google does not connect, the panel names the cause and links to the matchin
 
 Google only lets a server use its calendar API with an OAuth client that belongs to whoever runs the server, so each server owner creates their own, once. It takes about ten minutes and a Google account. The steps follow the Google Cloud console as of November 2026, where the OAuth settings are grouped under **Google Auth Platform** (older guides call the same pages **APIs & Services → OAuth consent screen** and **Credentials**).
 
-1. **Create a project.** Open console.cloud.google.com, choose the project picker at the top of the page, then **New project**. Name it (for example "OpenTodo") and choose **Create**. Make sure the new project is selected in the picker for every step below.
-2. **Enable the CalDAV API.** Open **APIs & Services → Library**, search for **CalDAV API** and choose **Enable**. It must be the **CalDAV API**: the **Google Calendar API** is a different API and is not the one OpenTodo uses.
+1. **Create a project.** Open console.cloud.google.com, choose the project picker at the top of the page, then **New project**. Name it (for example "Listflow") and choose **Create**. Make sure the new project is selected in the picker for every step below.
+2. **Enable the CalDAV API.** Open **APIs & Services → Library**, search for **CalDAV API** and choose **Enable**. It must be the **CalDAV API**: the **Google Calendar API** is a different API and is not the one Listflow uses.
 3. **Start Google Auth Platform.** Open **Google Auth Platform** (in the menu, or search for it at the top). When it says that Google Auth Platform is not configured yet, choose **Get started** and fill in its pages:
-   - **App information**: an **App name** people will see when they connect (for example "OpenTodo") and a **User support email**. **Next**.
+   - **App information**: an **App name** people will see when they connect (for example "Listflow") and a **User support email**. **Next**.
    - **Audience**: **External** (choose **Internal** only if everyone who connects is in your own Google Workspace organisation). **Next**.
    - **Contact information**: your email address. **Next**.
    - **Finish**: agree to the Google API Services User Data Policy, **Continue**, then **Create**.
@@ -93,7 +93,7 @@ Google only lets a server use its calendar API with an OAuth client that belongs
 6. **Publish for lasting access.** In Testing, Google ends each person's access after 7 days and they have to reconnect. For access that lasts, open **Audience** and, under **Publishing status**, choose **Publish app** and confirm. A published app that has not been verified by Google shows "Google hasn't verified this app" when people connect (they choose **Advanced**, then **Go to** the app) and is limited to 100 people; Google's verification removes both, and is optional for a server that only you and people you know use.
 7. **Create the OAuth client.** Open **Clients → Create client**. **Application type**: **Web application**; **Name**: anything (only you see it). Under **Authorized redirect URIs**, choose **Add URI** and paste the address shown in **Settings → Integrations → Calendars → Sync → Google client**, which is `https://<your server>/api/v1/calendar-sync/google/callback`. It must match exactly: the same `https` or `http`, the same host name and port, no slash at the end. Leave **Authorized JavaScript origins** empty. Choose **Create**.
 8. **Copy the client ID and secret.** Google shows the **Client ID** and the **Client secret** once, in the dialog that follows **Create**; copy both, or choose **Download JSON**. Google does not show the secret again: if you lose it, open the client, add a new secret and delete the old one.
-9. **Paste them into OpenTodo.** In **Settings → Integrations → Calendars → Sync**, choose **Set up** next to **Google client** and paste the client ID and the client secret. The secret is stored in `<data>/secrets/calendar-sync.json`, never in the database, and is never shown again. **Connect Google** now appears for everyone on the server.
+9. **Paste them into Listflow.** In **Settings → Integrations → Calendars → Sync**, choose **Set up** next to **Google client** and paste the client ID and the client secret. The secret is stored in `<data>/secrets/calendar-sync.json`, never in the database, and is never shown again. **Connect Google** now appears for everyone on the server.
 
 Instead of the panel, you can set `OPENTODO_GOOGLE_CLIENT_ID` and `OPENTODO_GOOGLE_CLIENT_SECRET` (or `OPENTODO_GOOGLE_CLIENT_SECRET_FILE`, a file that holds it). Both are optional; when set, they replace the panel's values, which then cannot be changed there.
 
@@ -101,11 +101,11 @@ Instead of the panel, you can set `OPENTODO_GOOGLE_CLIENT_ID` and `OPENTODO_GOOG
 
 #### Error 400: redirect_uri_mismatch
 
-Google shows this on its own page when the address OpenTodo sends it back to is not in the client's **Authorized redirect URIs**. Copy the address from **Settings → Integrations → Calendars → Sync → Google client** and add it to the client exactly as shown (**Google Auth Platform → Clients**, the client, **Authorized redirect URIs**), then **Save**. Google can take a few minutes to apply it. If the address shown starts with `http://` or names an internal host while people open OpenTodo at an `https://` address, see [Wrong address behind a proxy](#wrong-address-behind-a-proxy).
+Google shows this on its own page when the address Listflow sends it back to is not in the client's **Authorized redirect URIs**. Copy the address from **Settings → Integrations → Calendars → Sync → Google client** and add it to the client exactly as shown (**Google Auth Platform → Clients**, the client, **Authorized redirect URIs**), then **Save**. Google can take a few minutes to apply it. If the address shown starts with `http://` or names an internal host while people open Listflow at an `https://` address, see [Wrong address behind a proxy](#wrong-address-behind-a-proxy).
 
 #### Wrong address behind a proxy
 
-Behind a reverse proxy, OpenTodo cannot always tell the address people open it at, and would send Google an internal or `http://` address. The panel then refuses to start and says that Google would return to another address. Set `OPENTODO_BASE_URL` to the address people open OpenTodo at (for example `https://todo.example.com`) and restart the server; the redirect address in the panel follows it. Register that address with Google as in step 7, and open OpenTodo at it when you connect.
+Behind a reverse proxy, Listflow cannot always tell the address people open it at, and would send Google an internal or `http://` address. The panel then refuses to start and says that Google would return to another address. Set `OPENTODO_BASE_URL` to the address people open Listflow at (for example `https://todo.example.com`) and restart the server; the redirect address in the panel follows it. Register that address with Google as in step 7, and open Listflow at it when you connect.
 
 #### Access blocked or app not verified
 
@@ -115,11 +115,11 @@ Behind a reverse proxy, OpenTodo cannot always tell the address people open it a
 
 #### Calendar permission not ticked
 
-Google's consent page lets you untick each permission. Without the calendar permission OpenTodo has nothing to sync, so the panel says so and connects nothing. Choose **Connect Google** again and leave the calendar permission ticked.
+Google's consent page lets you untick each permission. Without the calendar permission Listflow has nothing to sync, so the panel says so and connects nothing. Choose **Connect Google** again and leave the calendar permission ticked.
 
 #### The CalDAV API is not enabled
 
-Google accepted the sign-in but its CalDAV service refused OpenTodo: the CalDAV API is not enabled in the server owner's project, or it was enabled in another project than the client's. The server owner enables it (step 2) in the same project as the OAuth client; after a few minutes, connect again.
+Google accepted the sign-in but its CalDAV service refused Listflow: the CalDAV API is not enabled in the server owner's project, or it was enabled in another project than the client's. The server owner enables it (step 2) in the same project as the OAuth client; after a few minutes, connect again.
 
 #### Google refused the client
 
@@ -131,11 +131,11 @@ While the app is in **Testing**, Google ends each person's access 7 days after t
 
 ## Connect Microsoft Outlook
 
-Outlook.com, Hotmail and Live accounts and Microsoft 365 work or school accounts connect through Microsoft Graph. With a Microsoft client set up by the server owner, choose **Connect Microsoft**. Microsoft asks you to pick an account and to allow OpenTodo to read your profile, read and write your calendars and read your mailbox settings (for your time zone), then sends you back to the panel to choose the calendars.
+Outlook.com, Hotmail and Live accounts and Microsoft 365 work or school accounts connect through Microsoft Graph. With a Microsoft client set up by the server owner, choose **Connect Microsoft**. Microsoft asks you to pick an account and to allow Listflow to read your profile, read and write your calendars and read your mailbox settings (for your time zone), then sends you back to the panel to choose the calendars.
 
-- **A work or school account** may need your organisation's approval first. The panel then says that your organisation's administrator must approve OpenTodo: ask your IT department to grant admin consent to the app, then connect again.
+- **A work or school account** may need your organisation's approval first. The panel then says that your organisation's administrator must approve Listflow: ask your IT department to grant admin consent to the app, then connect again.
 - **Times** follow your Outlook time zone (**Settings → Account → Language and region** in Outlook on the web). Floating tasks and all-day tasks are written in it. When Microsoft does not say which zone your mailbox uses, times are written in UTC and the card says so.
-- **Your own events** are never changed: OpenTodo marks the events it writes with a hidden property, and only those follow tasks.
+- **Your own events** are never changed: Listflow marks the events it writes with a hidden property, and only those follow tasks.
 - **Removing the access**: at account.microsoft.com → **Privacy → Apps and services** (personal accounts) or myaccount.microsoft.com → **Apps** (work or school). The connection then asks you to **Reconnect**.
 
 ### Set up the Microsoft client (server owner)
@@ -143,12 +143,12 @@ Outlook.com, Hotmail and Live accounts and Microsoft 365 work or school accounts
 Microsoft only lets a server use Microsoft Graph with an app registration that belongs to whoever runs the server, so each server owner creates their own, once. A Microsoft account (a free personal one works) is enough.
 
 1. Sign in at entra.microsoft.com (or portal.azure.com → **Microsoft Entra ID**) and open **App registrations → New registration**.
-2. Name it (for example "OpenTodo") and choose who can connect:
+2. Name it (for example "Listflow") and choose who can connect:
    - **Accounts in any organizational directory and personal Microsoft accounts**, for everyone: keep the tenant `common`.
    - **Personal Microsoft accounts only**: set the tenant to `consumers`.
    - **Accounts in any organizational directory**: set the tenant to `organizations`.
    - **Accounts in this organizational directory only**: set the tenant to your directory's tenant ID (a GUID) or its domain, such as `contoso.onmicrosoft.com`.
-3. Under **Redirect URI**, choose the platform **Web** and enter the address shown in **Settings → Integrations → Calendars → Sync → Microsoft client**, which is `https://<your server>/api/v1/calendar-sync/microsoft/callback`. It must be the address people open OpenTodo at; set `OPENTODO_BASE_URL` when the server runs behind a proxy.
+3. Under **Redirect URI**, choose the platform **Web** and enter the address shown in **Settings → Integrations → Calendars → Sync → Microsoft client**, which is `https://<your server>/api/v1/calendar-sync/microsoft/callback`. It must be the address people open Listflow at; set `OPENTODO_BASE_URL` when the server runs behind a proxy.
 4. **API permissions → Add a permission → Microsoft Graph → Delegated permissions**: add `offline_access`, `User.Read`, `Calendars.ReadWrite` and `MailboxSettings.Read`. In an organisation that does not let people consent to apps themselves, an administrator chooses **Grant admin consent**.
 5. **Certificates & secrets → Client secrets → New client secret**. Note its **expiry date**: Microsoft ends a client secret after at most 24 months.
 6. Copy the **Application (client) ID** from **Overview** and the secret's **Value** (not its ID) into **Microsoft client** in the panel, with the tenant from step 2. The secret is stored in `<data>/secrets/calendar-sync.json`, never in the database, and is never shown again.
@@ -161,7 +161,7 @@ National clouds (Microsoft 365 GCC High, DoD, operated by 21Vianet), certificate
 
 ## Edit your calendar's events
 
-Turn on **Edit events in OpenTodo** in a connection's **Calendars** dialog to change its events where you see them in Day and Week:
+Turn on **Edit events in Listflow** in a connection's **Calendars** dialog to change its events where you see them in Day and Week:
 
 - **Move** an event to another time or day, or onto the day's all-day row; **resize** it by its upper or lower edge.
 - **Rename** it, change its date and times, or **delete** it from its popover. Every change shows a toast with **Undo**; a delete waits 8 seconds before it is sent, so Undo cancels it.
@@ -172,10 +172,10 @@ The change is written to your calendar at once, with the event's own time zone: 
 These events stay read-only, and their popover says why:
 
 - **Repeating events** (the series and each of its occurrences), for now.
-- **Events with guests**, so OpenTodo never sends invitations or updates to other people.
+- **Events with guests**, so Listflow never sends invitations or updates to other people.
 - **Events someone else organised**, even without guests.
 - Events of **calendars you cannot edit** (a calendar shared with you to read, a holidays calendar), and of [subscribed calendars](other-calendars.md).
-- Events OpenTodo wrote for tasks: they behave as tasks.
+- Events Listflow wrote for tasks: they behave as tasks.
 
 Right after an upgrade, an event becomes editable once the next check has read its calendar.
 
@@ -189,7 +189,7 @@ Right after an upgrade, an event becomes editable once the next check has read i
 
 ## When changes travel
 
-The server checks each connected calendar every 5 minutes, and about 20 seconds after you change a task's date, time, length, title or notes. **Sync now** on the connection card runs a check at once and also finds calendars you added to the account. Changes made in OpenTodo on a device that is offline travel once the device syncs.
+The server checks each connected calendar every 5 minutes, and about 20 seconds after you change a task's date, time, length, title or notes. **Sync now** on the connection card runs a check at once and also finds calendars you added to the account. Changes made in Listflow on a device that is offline travel once the device syncs.
 
 Each check reads the calendar first and writes to it second. When the same task was changed on both sides since the last check, **the newer change wins**: the event's last-modified time against the task's last change. A task that wins is written over the event; an event that wins changes the task. Changes of the task made on a device that syncs later still win over the calendar's by their own time, and the next check writes them to the calendar.
 
@@ -213,9 +213,9 @@ The server cannot read an encrypted account's titles and notes. With encryption 
 
 - Up to 3 calendar accounts per person; one calendar to write into and up to 10 shown per account.
 - Up to 200 events written or removed per check; the rest follows about 20 seconds later.
-- No answer from a calendar server is read past 4 MB, so a large calendar is read in pieces. A calendar's events (about two months back to thirteen months ahead) are asked for in one request; when the answer would be larger, the server asks for each half of that time instead, down to single days, and reads a day that is still too large event by event in batches of up to 50. When the list of changes is too large (the first sync of a calendar with years of history, for example), only the events OpenTodo wrote are read back, and the next checks read only what changed since. Only a single event over 4 MB stops the sync, with "The calendar server sent more than 4 MB at once". There is no setting for the limit.
+- No answer from a calendar server is read past 4 MB, so a large calendar is read in pieces. A calendar's events (about two months back to thirteen months ahead) are asked for in one request; when the answer would be larger, the server asks for each half of that time instead, down to single days, and reads a day that is still too large event by event in batches of up to 50. When the list of changes is too large (the first sync of a calendar with years of history, for example), only the events Listflow wrote are read back, and the next checks read only what changed since. Only a single event over 4 MB stops the sync, with "The calendar server sent more than 4 MB at once". There is no setting for the limit.
 - Repeating tasks are written as their next occurrence, not as a series. Alarms, attendees and invitations are not written.
-- Up to 600 event changes an hour per person from OpenTodo; titles up to 500 characters.
+- Up to 600 event changes an hour per person from Listflow; titles up to 500 characters.
 - Moving an event of a task you may only view in a shared project is undone: the next check writes the task's time back (for a multi-day task, its start and due dates).
 - Calendar sync is refused on a public demo instance.
 
@@ -234,4 +234,4 @@ Calendar sync is tested against an in-process CalDAV server and recorded Google 
 
 ## What the server contacts
 
-Only the calendar servers people typed, under the same private-network rule as webhooks (a server on your own network needs **Allow private network targets** in **Settings → Integrations → Webhooks**), Google's sign-in and CalDAV addresses when a Google client is set up and someone connects Google, and Microsoft's sign-in (`login.microsoftonline.com`) and Microsoft Graph (`graph.microsoft.com`) when a Microsoft client is set up and someone connects Microsoft. Requests to Microsoft never follow redirects. Nothing is contacted while the owner switch is off. See also [Calendar apps (CalDAV)](caldav.md) for the other direction: OpenTodo as a CalDAV server for to-do apps.
+Only the calendar servers people typed, under the same private-network rule as webhooks (a server on your own network needs **Allow private network targets** in **Settings → Integrations → Webhooks**), Google's sign-in and CalDAV addresses when a Google client is set up and someone connects Google, and Microsoft's sign-in (`login.microsoftonline.com`) and Microsoft Graph (`graph.microsoft.com`) when a Microsoft client is set up and someone connects Microsoft. Requests to Microsoft never follow redirects. Nothing is contacted while the owner switch is off. See also [Calendar apps (CalDAV)](caldav.md) for the other direction: Listflow as a CalDAV server for to-do apps.

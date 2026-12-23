@@ -119,8 +119,8 @@ describe('SidebarGroup header', () => {
   })
 })
 
-// sidebar-v2 D1: the header row is a slot; search and the rail live in the primitive.
-// sidebar-room D1, D3: Add task sits after search at the row's end, and the rail stacks the three in that order.
+// sidebar-v2 D1: the header row is a slot; Search and the rail live in the primitive.
+// sidebar-room D1, D3: Add task is the first capture action, while the rail stacks Search above Add task.
 describe('SidebarHeader', () => {
   it('the rail shows the mark, named "OpenTodo", then Search and Add task under it', async () => {
     const r = await render(<SidebarHeader left={<span>OpenTodo</span>} rail={<svg data-rail-mark />} railLabel="OpenTodo" collapsed
@@ -135,12 +135,12 @@ describe('SidebarHeader', () => {
     await r.unmount()
   })
 
-  it('Add task sits after Search at the row\'s end, named Add task with q', async () => {
+  it('Add task sits before Search in the expanded capture actions, named Add task with q', async () => {
     let added = 0
     const r = await render(<SidebarHeader left={<button type="button" data-workspace>Home</button>} rail={null} railLabel="OpenTodo"
       onAdd={() => added++} addLabel="Add task" addShortcut="q" onSearch={() => {}} searchLabel="Search and commands" />)
     const buttons = [...r.container.querySelectorAll('button')]
-    expect(buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Home', 'Search and commands', 'Add task'])
+    expect(buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Home', 'Add task', 'Search and commands'])
     const add = r.container.querySelector<HTMLButtonElement>('[data-add-task-button]')!
     expect(add.getAttribute('aria-keyshortcuts')).toBe('q')
     add.click()

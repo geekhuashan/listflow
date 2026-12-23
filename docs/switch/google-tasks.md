@@ -1,6 +1,6 @@
 ---
 title: Switch from Google Tasks
-summary: Bring your Google Tasks lists, subtasks, notes, due dates and links to OpenTodo from a Google Takeout export.
+summary: Bring your Google Tasks lists, subtasks, notes, due dates and links to Listflow from a Google Takeout export.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -17,7 +17,7 @@ Your lists, subtasks, notes, due dates, completed tasks and links come with you.
 2. Tick only **Tasks**, then **Next step** and **Create export**.
 3. When Google's email arrives, download the archive and unpack it. Inside `Takeout/Tasks/` is `Tasks.json`.
 
-## Import into OpenTodo
+## Import into Listflow
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose `Tasks.json`. The preview shows **Google Tasks (Takeout JSON)**.

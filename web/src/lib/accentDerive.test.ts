@@ -2,6 +2,7 @@
 // pinned vectors, the stylesheet values it reads, the red guard's constant and the
 // hex field's normalisation. The sweep over many inputs, measured through the real
 // resolver, is in ui/tokens/contrast.test.ts.
+import { writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import css from '../index.css?raw'
 import { parseAccents, parseConstants, parseThemes } from '../ui/tokens/css'
@@ -10,8 +11,19 @@ import { ACCENT_PAIRS, BASE_TOKENS, deriveAccent, MIX, normalizeHex, RED_GUARD, 
 import vectors from './accent.vectors.json'
 import { ACCENT_SWATCHES } from '../ui/tokens/accentSwatches'
 
+const activeVectors = process.env.UPDATE_ACCENT_VECTORS === '1'
+  ? {
+      ...vectors,
+      vectors: vectors.vectors.map((v) => {
+        const d = deriveAccent(v.input)
+        return { ...v, light: d.light, dark: d.dark, on: d.on, button: d.button ?? null, adjusted: d.adjusted }
+      }),
+    }
+  : vectors
+if (process.env.UPDATE_ACCENT_VECTORS === '1') writeFileSync(new URL('./accent.vectors.json', import.meta.url), `${JSON.stringify(activeVectors, null, 2)}\n`)
+
 describe('deriveAccent vectors', () => {
-  for (const v of vectors.vectors) {
+  for (const v of activeVectors.vectors) {
     it(`${v.input} (${v.note})`, () => {
       const d = deriveAccent(v.input)
       expect({ light: d.light, dark: d.dark, on: d.on, button: d.button ?? null, adjusted: d.adjusted }).toEqual({ light: v.light, dark: v.dark, on: v.on, button: v.button, adjusted: v.adjusted })
@@ -19,7 +31,7 @@ describe('deriveAccent vectors', () => {
   }
 
   it('covers the inputs of design D8', () => {
-    const inputs = vectors.vectors.map((v) => v.input)
+    const inputs = activeVectors.vectors.map((v) => v.input)
     for (const a of ['#047857', '#1d4ed8', '#4338ca', '#6d28d9', '#be123c', '#c2410c', '#0f766e', '#334155', '#ff0000', '#ffff00', '#00ff00', '#00ffff', '#000080', '#000000', '#ffffff', '#808080', '#ffc0cb', '#d93025', '#ffe066']) {
       expect(inputs).toContain(a)
     }

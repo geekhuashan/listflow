@@ -49,7 +49,7 @@ Changing the start on one device and the end on another can leave the start afte
 - Frames are yours alone: they sync to your own devices, work offline and never reach people you share a project with.
 - With [end-to-end encryption](e2ee.md), the title is encrypted on your devices.
 - Frames are part of your [export](import-export.md). The [REST API](api.md#calendar-frames), the [command line](cli.md) (`ot frames`) and [MCP assistants](mcp.md) can read them; assistants cannot change them.
-- Frames stay inside OpenTodo. They are not published to CalDAV or calendar feeds.
+- Frames stay inside Listflow. They are not published to CalDAV or calendar feeds.
 
 To batch small tasks inside a frame, choose **Make a slot here** in its details: see [Slots](slots.md).
 

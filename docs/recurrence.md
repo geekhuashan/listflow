@@ -124,7 +124,7 @@ in Someday clears its due date and so ends the repetition.
 
 ### Rules older devices read
 
-OpenTodo 1.0 does not know week intervals on weekdays. So whatever writes a
+Listflow 1.0 does not know week intervals on weekdays. So whatever writes a
 rule (quick add, the Repeat field, the API, an assistant, CalDAV, an import or
 the vault) stores the form 1.0 reads when one gives the same dates: on a task
 due on Saturday, `every 2 weeks on saturday` is stored as `every 2 weeks`, which

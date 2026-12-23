@@ -30,7 +30,7 @@ function BackStep({ label, onClick, mark, attrs }: { label: string; onClick: () 
   const [ref, cut] = useCut<HTMLSpanElement>()
   return (
     <button type="button" className={`inline-flex min-w-0 items-center gap-1.5 ${crumbClass}`} onClick={onClick} aria-label={cut ? label : undefined} data-crumb-back {...attrs}>
-      <Icon name="arrow-left" size="sm" className="shrink-0" aria-hidden />
+      <Icon name="chevron-left" size="sm" className="shrink-0" aria-hidden />
       <span ref={ref} className={`inline-flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap ${cut ? 'invisible' : ''}`}>{mark}{label}</span>
     </button>
   )
@@ -112,9 +112,9 @@ export function TaskPath({ origin, project, parents, current, onOpen, compact = 
   })
 
   const nearest = shown.at(-1)
-  const step = nearest ? { label: nearest.title || t('Untitled'), onClick: () => onOpen(nearest.id), attrs: { 'data-crumb': 'parent', 'data-parent-id': nearest.id } }
-    : project ? { ...project, attrs: { 'data-crumb': 'project' } }
-    : origin ? { ...origin, attrs: { 'data-crumb': 'origin' } } : null
+  const step = nearest ? { label: nearest.title || t('Untitled'), onClick: () => onOpen(nearest.id), attrs: { 'data-crumb': 'parent', 'data-parent-id': nearest.id, 'data-page-back': '' } }
+    : project ? { ...project, attrs: { 'data-crumb': 'project', 'data-page-back': '' } }
+    : origin ? { ...origin, attrs: { 'data-crumb': 'origin', 'data-page-back': '' } } : null
   const shownBits = !nearestOnly ? bits : back && step ? [{ key: 'back', node: <BackStep {...step} /> }, ...(heading ? bits.slice(-1) : [])] : bits.slice(-2, -1)
 
   return (

@@ -1,6 +1,6 @@
 ---
 title: Switch from Tududi
-summary: Bring your Tududi areas, projects, tasks, subtasks, tags, notes and repeats to OpenTodo by uploading a copy of its database.
+summary: Bring your Tududi areas, projects, tasks, subtasks, tags, notes and repeats to Listflow by uploading a copy of its database.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -9,7 +9,7 @@ order: 140
 ---
 # Switch from Tududi
 
-Tududi keeps everything in one SQLite database file, and OpenTodo can read a copy of it. Your areas, projects, tasks, subtasks, tags, project notes and repeats come with you.
+Tududi keeps everything in one SQLite database file, and Listflow can read a copy of it. Your areas, projects, tasks, subtasks, tags, project notes and repeats come with you.
 
 ## Export from Tududi
 
@@ -19,7 +19,7 @@ Tududi has no export button; you copy its database file. Whoever runs your Tudud
 2. Copy the database file out of Tududi's data folder. With the Docker image it is `production.sqlite3` in the volume mounted at `/app/db` (`docker cp tududi:/app/db/production.sqlite3 .` works too). Without Docker it is the file `DB_FILE` points to, `backend/db/production.sqlite3` by default.
 3. Start Tududi again. You can compress the file into a ZIP to upload it faster.
 
-## Import into OpenTodo
+## Import into Listflow
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose `production.sqlite3` (or the ZIP). The preview shows **Tududi (database)**.
@@ -46,6 +46,6 @@ The full mapping is in [Import formats](../import.md#tududi-tududi-db).
 ## What does not
 
 - Notes without a project are named in the preview but not imported; copy them into a project's notes.
-- Tags on projects (OpenTodo projects have no labels; the tasks keep theirs).
+- Tags on projects (Listflow projects have no labels; the tasks keep theirs).
 - Repeats every 2 or more weeks on chosen weekdays become "every N weeks" with a warning; other combinations the [rule grammar](../recurrence.md) cannot say are dropped with a warning.
 - Attachments (their files are not in the database), task relations, habits' streaks, goals and people.

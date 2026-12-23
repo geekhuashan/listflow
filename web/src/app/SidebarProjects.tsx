@@ -174,7 +174,7 @@ export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collap
   }
 
   return (
-    <SidebarGroup title={t('Projects')} collapsible open={open} onToggle={onToggle} count={projects.length} collapsed={collapsed} actions={(<>
+    <SidebarGroup title={t('My Projects')} label={t('Projects')} groupId="Projects" collapsible open={open} onToggle={onToggle} count={projects.length} collapsed={collapsed} actions={(<>
       <SidebarGroupAction active={route.view === 'projects'} onClick={() => navigateFromSidebar({ view: 'projects' })} aria-label={t('All projects')}>{t('All')}</SidebarGroupAction>
       <SidebarGroupAction ref={find.findOpener} onClick={() => (finding ? find.closeFind() : find.openFind())} aria-label={t('Find in the sidebar')} aria-pressed={finding} active={finding}><Icon name="search" size="xs" /></SidebarGroupAction>
       <ProjectsGroupMenu projects={projects} sortable={tree.roots.filter((n) => movable(n.id)).length > 1} onNew={startAdding} />

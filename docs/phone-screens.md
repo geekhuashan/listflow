@@ -1,6 +1,6 @@
 ---
 title: Phone screens
-summary: On a screen narrower than 768 px OpenTodo shows screens made for a phone; what they are and what they do.
+summary: On a screen narrower than 768 px Listflow shows screens made for a phone; what they are and what they do.
 audience: user
 section: Guides
 specs: [phone-ui]
@@ -11,7 +11,7 @@ order: 153
 
 <picture><source srcset="images/mobile-today-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/mobile-today-light.webp" alt="Today on a phone: the title with the date and the briefing, a card with the next timed task, cards with the tasks done today as a ring and the late ones, then the tasks under Earlier and Today; the tab bar with the Inbox count and the add button at the bottom."></picture>
 
-On a phone OpenTodo shows screens designed for a phone, in the apps and in the browser alike. They cover every **task list** (the Inbox, Today, Upcoming, Anytime, Someday, Assigned to me, Completed, a label, a location and a project as a list) and the **task page**. Every other screen keeps its content and gets the same bar, title and task rows.
+On a phone Listflow shows screens designed for a phone, in the apps and in the browser alike. They cover every **task list** (the Inbox, Today, Upcoming, Anytime, Someday, Assigned to me, Completed, a label, a location and a project as a list) and the **task page**. Every other screen keeps its content and gets the same bar, title and task rows.
 
 Every screen narrower than 768 px shows them, and a wider one the screens of a computer.
 

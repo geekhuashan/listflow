@@ -1,6 +1,6 @@
 ---
 title: Keyboard shortcuts
-summary: Every shortcut in OpenTodo, from quick add to the calendar, plus the optional Vim keybindings.
+summary: Every shortcut in Listflow, from quick add to the calendar, plus the optional Vim keybindings.
 audience: user
 section: Guides
 specs: [web-app, keyboard-shortcuts]

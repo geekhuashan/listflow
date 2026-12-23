@@ -40,7 +40,7 @@ See [Offline and sync](offline-and-sync.md) for what each status means.
 
 - Check the email address and that Caps Lock is off. Passwords are at least 10 characters.
 - After several failed attempts, the server makes you wait a little before trying again.
-- **Forgot your password?** OpenTodo doesn't send reset emails. Ask the owner or an admin of your server for a reset link. If you are the owner, see [recovering owner access](self-hosting/docker.md#recovering-owner-access).
+- **Forgot your password?** Listflow doesn't send reset emails. Ask the owner or an admin of your server for a reset link. If you are the owner, see [recovering owner access](self-hosting/docker.md#recovering-owner-access).
 - **Lost your two-factor phone?** Use one of your recovery codes instead of the code. Without them, the server owner can reset your two-factor authentication.
 
 ## The demo says my sandbox expired

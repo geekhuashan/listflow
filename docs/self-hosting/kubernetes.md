@@ -6,9 +6,9 @@ specs: [self-hosting]
 screens: []
 order: 32
 ---
-# Running OpenTodo on Kubernetes
+# Running Listflow on Kubernetes
 
-OpenTodo is one container with one volume. The Helm chart runs it as a single pod with a PersistentVolumeClaim on `/data`, a Service on port 8080 and, if you want one, an Ingress or a Gateway API `HTTPRoute`. You need Kubernetes 1.23 or later, Helm 3.8 or later, and a StorageClass that provides `ReadWriteOnce` volumes (most clusters have a default one).
+Listflow is one container with one volume. The Helm chart runs it as a single pod with a PersistentVolumeClaim on `/data`, a Service on port 8080 and, if you want one, an Ingress or a Gateway API `HTTPRoute`. You need Kubernetes 1.23 or later, Helm 3.8 or later, and a StorageClass that provides `ReadWriteOnce` volumes (most clusters have a default one).
 
 ## Install
 
@@ -23,11 +23,11 @@ The chart is also listed on [Artifact Hub](https://artifacthub.io/packages/helm/
 
 To install the chart of an unreleased commit, use a clone of the repository: `helm install opentodo ./deploy/helm/opentodo --namespace opentodo --create-namespace`.
 
-The chart's version is the OpenTodo release it installs: chart `0.7.0` runs `ghcr.io/opentodoapp/opentodo:0.7.0`. Pick a version with `--version`.
+The chart's version is the Listflow release it installs: chart `0.7.0` runs `ghcr.io/opentodoapp/opentodo:0.7.0`. Pick a version with `--version`.
 
 ## First visit
 
-Without an Ingress, open OpenTodo through a port-forward:
+Without an Ingress, open Listflow through a port-forward:
 
 ```bash
 kubectl --namespace opentodo port-forward svc/opentodo 8080:8080
@@ -51,7 +51,7 @@ Put your settings in a values file and pass it with `-f my-values.yaml` on insta
 | `env.OPENTODO_BASE_URL` | empty | The https address people open, for example `https://todo.example.com`. Leave it empty on plain http. With an Ingress that has `tls`, an empty value becomes `https://<ingress.host>`. |
 | `env.OPENTODO_ALLOW_SIGNUP` | `"false"` | `"true"` lets anyone who can reach the server create an account. |
 | `env.OPENTODO_TRUSTED_PROXIES` | empty | The ingress controller's hop is trusted without it. Set it when more proxies sit in front of the controller, for example `cloudflare`. |
-| `env.*` | | Any other variable from the [configuration table](https://github.com/OpenTodoApp/OpenTodo#configuration), as a string. |
+| `env.*` | | Any other variable from the [configuration table](https://github.com/geekhuashan/listflow#configuration), as a string. |
 | `extraEnv` | `[]` | More variables in Kubernetes form, for example a password from your own Secret with `valueFrom.secretKeyRef`. |
 | `setupToken.generate` | `true` | Generates the setup token into a Secret, kept across upgrades. |
 | `setupToken.existingSecret` | empty | Use your own Secret instead (key `setupToken.secretKey`, default `setup-token`). Use this with Argo CD or Flux: they cannot read the old Secret, so a generated token would change on every sync. |
@@ -81,7 +81,7 @@ ingress:
         - todo.example.com
 ```
 
-The chart then sets `OPENTODO_BASE_URL` to `https://todo.example.com`. If TLS ends somewhere else (a cloud load balancer, a tunnel), leave `tls` empty and set `env.OPENTODO_BASE_URL` to the https address yourself. Never set an `https://` address while you open OpenTodo over plain http: the session cookie becomes secure-only and sign-in fails. More on proxies and forwarded addresses in [Running with Docker](docker.md#behind-a-reverse-proxy).
+The chart then sets `OPENTODO_BASE_URL` to `https://todo.example.com`. If TLS ends somewhere else (a cloud load balancer, a tunnel), leave `tls` empty and set `env.OPENTODO_BASE_URL` to the https address yourself. Never set an `https://` address while you open Listflow over plain http: the session cookie becomes secure-only and sign-in fails. More on proxies and forwarded addresses in [Running with Docker](docker.md#behind-a-reverse-proxy).
 
 ## Gateway API
 
@@ -104,7 +104,7 @@ TLS ends at the Gateway's listener, so the chart cannot tell whether it serves h
 
 ## One pod, by design
 
-OpenTodo keeps its data in SQLite, which has one writer. The chart therefore always runs exactly one replica and updates with the `Recreate` strategy: the old pod stops before the new one starts, so an upgrade has a few seconds of downtime. Do not scale the Deployment. Over https, the app keeps working offline meanwhile and syncs when the server is back.
+Listflow keeps its data in SQLite, which has one writer. The chart therefore always runs exactly one replica and updates with the `Recreate` strategy: the old pod stops before the new one starts, so an upgrade has a few seconds of downtime. Do not scale the Deployment. Over https, the app keeps working offline meanwhile and syncs when the server is back.
 
 ## Security
 
@@ -112,7 +112,7 @@ The pod runs as user and group 65532, with `fsGroup: 65532` so the volume is wri
 
 ## Updates and backups
 
-Each OpenTodo release publishes a chart of the same version. To update:
+Each Listflow release publishes a chart of the same version. To update:
 
 ```bash
 helm upgrade opentodo oci://ghcr.io/opentodoapp/charts/opentodo \
@@ -121,7 +121,7 @@ helm upgrade opentodo oci://ghcr.io/opentodoapp/charts/opentodo \
 
 The image tag follows the chart, so a pod only changes when you upgrade: nothing moves under you. Migrations run when the new pod starts. There are no down-migrations, so back up first. `helm rollback` returns to the previous chart, but not to the previous database.
 
-Everything OpenTodo stores is on the PersistentVolumeClaim (`opentodo` unless you set `existingClaim`). The image has no shell, so `kubectl exec` and `kubectl cp` do not work. Back up with scheduled backups in OpenTodo's **Settings → Server → Backups**, ideally to S3 or WebDAV, outside the cluster (see [Backups](../backups.md)), or with snapshots of the volume if your storage supports them.
+Everything Listflow stores is on the PersistentVolumeClaim (`opentodo` unless you set `existingClaim`). The image has no shell, so `kubectl exec` and `kubectl cp` do not work. Back up with scheduled backups in Listflow's **Settings → Server → Backups**, ideally to S3 or WebDAV, outside the cluster (see [Backups](../backups.md)), or with snapshots of the volume if your storage supports them.
 
 `helm uninstall` keeps the PersistentVolumeClaim and your data. Delete it with `kubectl --namespace opentodo delete pvc opentodo` when you mean it.
 
@@ -129,4 +129,4 @@ Everything OpenTodo stores is on the PersistentVolumeClaim (`opentodo` unless yo
 
 - **The pod stays Pending**: the claim found no volume. Check `kubectl --namespace opentodo get pvc` and set `persistence.storageClass` if the cluster has no default StorageClass.
 - **The pod restarts with "permission denied" or "readonly database"**: the storage ignores `fsGroup` (some NFS and hostPath provisioners do). Give the volume's directory to user 65532 on the storage side.
-- **Sign-in does not stick**: `OPENTODO_BASE_URL` is https but you open OpenTodo over plain http. Clear it, or open the https address.
+- **Sign-in does not stick**: `OPENTODO_BASE_URL` is https but you open Listflow over plain http. Clear it, or open the https address.

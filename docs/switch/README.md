@@ -1,6 +1,6 @@
 ---
 title: Switch from another app
-summary: Every task app OpenTodo imports from, what comes with you and what stays behind, and when each import was last checked against a real export.
+summary: Every task app Listflow imports from, what comes with you and what stays behind, and when each import was last checked against a real export.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -45,4 +45,4 @@ Each app has a guide with its export steps. **Last verified** is the day the imp
 
 ## Other apps
 
-Taskwarrior, Donetick, Sunsama, Akiflow, Morgen, Motion and other apps have no import of their own. Export a CSV or JSON from them and import it with the generic formats: the [CSV columns](../import.md#csv-csv) cover every field OpenTodo has, and the [JSON shapes](../import.md#json-generic) read most task lists.
+Taskwarrior, Donetick, Sunsama, Akiflow, Morgen, Motion and other apps have no import of their own. Export a CSV or JSON from them and import it with the generic formats: the [CSV columns](../import.md#csv-csv) cover every field Listflow has, and the [JSON shapes](../import.md#json-generic) read most task lists.

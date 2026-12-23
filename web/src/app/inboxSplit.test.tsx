@@ -129,12 +129,13 @@ describe('Inbox split', () => {
     await r.unmount()
   })
 
-  it('says how much is left to sort, and Process is the primary action with P', async () => {
+  it('says how much is left to sort, keeps Process in the page menu, and still opens with P', async () => {
     const { r } = await inbox()
     expect(document.querySelector('header')!.textContent).toContain('2 to sort')
-    const process = document.querySelector<HTMLButtonElement>('[data-triage-start]')!
-    expect(process.className).toContain('primary')
-    expect(process.textContent).toContain('Process')
+    const menu = document.querySelector<HTMLButtonElement>('header button[aria-label="Inbox menu"]')!
+    await click(menu)
+    await waitFor(() => !!document.querySelector('[data-phone-item="process"]'), 'Process in the menu')
+    expect(document.querySelector('[data-phone-item="process"]')?.textContent).toContain('Process')
     await key(document.body, 'p')
     await waitFor(() => location.pathname === '/triage', 'the triage page')
     await r.unmount()

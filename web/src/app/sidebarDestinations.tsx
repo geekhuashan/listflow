@@ -72,8 +72,9 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   const more = moreEntries.map((m) => ({ ...m, node: item(m.route, m.label, m.icon, undefined, m.badge, m.tip) }))
   const primaryExtra = all ? [] : more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
   const rest = all ? [] : more.filter((m) => !primaryExtra.includes(m))
-  // The phone drawer lists only what the tab bar lacks (phone-v2 D7): Anytime, Calendar and Views.
-  const primary = orderedPrimary([...primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on) && (!all || COMBINED_VIEWS.has(d.route.view))).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view, route: d.route, label: d.label, icon: d.icon, count: d.count })),
+  // The phone drawer lists what the fixed Todoist-style bar lacks. Inbox stays in
+  // the drawer because the bar now uses Browse in its fourth slot.
+  const primary = orderedPrimary([...primaryDestinations(calendarMode, counts, all).filter((d) => routeOn(d.route, on) && (!all || COMBINED_VIEWS.has(d.route.view))).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view, route: d.route, label: d.label, icon: d.icon, count: d.count })),
     ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view, route: m.route, label: m.label, icon: m.icon }))], prefsRow?.sidebar_order ?? '', drawer)
   return { item, primary, rest }
 }
@@ -88,7 +89,7 @@ function UnreadBadge({ n, label }: { n: number; label: string }) {
 }
 
 // Each More destination once, as data: an item in the inline group, or a menu item.
-export type MoreEntry = { id: Promotable | 'ask' | 'review' | 'stats' | 'places' | 'rules' | 'features'; route: Route; label: string; icon: IconName; badge?: ReactNode; note?: string; tip?: string }
+export type MoreEntry = { id: Promotable | 'anytime' | 'calendar' | 'views' | 'ask' | 'review' | 'stats' | 'places' | 'rules' | 'features'; route: Route; label: string; icon: IconName; badge?: ReactNode; note?: string; tip?: string }
 
 /** Whether a destination's route is on in the current workspace (workspace-feature-switches D4). */
 const routeOn = (r: Route, on: (id: FeatureId | null | undefined) => boolean) => on(ROUTE_FEATURES[r.view])
@@ -100,6 +101,9 @@ const routeOn = (r: Route, on: (id: FeatureId | null | undefined) => boolean) =>
 export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; reviewText: string; unreadBadge: ReactNode; unreadTotal: number; ask: boolean; on?: (id: FeatureId | null | undefined) => boolean }): MoreEntry[] {
   const on = o.on ?? (() => true)
   const all: MoreEntry[] = [
+    { id: 'anytime', route: { view: 'anytime' }, label: t('Anytime'), icon: 'coffee' },
+    { id: 'calendar', route: { view: readCalendarMode() } as Route, label: t('Calendar'), icon: 'calendar-range' },
+    { id: 'views', route: { view: 'views' }, label: t('Views'), icon: 'rows-3' },
     // Waiting, Someday and Assigned to me are built-in views on the Views page (fewer-destinations D2).
     { id: 'completed', route: { view: 'completed' }, label: t('Completed'), icon: 'circle-check-big' },
     { id: 'review', route: { view: 'review' }, label: t('Review'), icon: 'clipboard-check', badge: o.reviewDot, note: o.reviewText, tip: o.reviewText },
@@ -148,33 +152,32 @@ function reviewMarker(review: Review | null | undefined, method: MethodMode, tod
 type PrimaryRow = { id: string; node: ReactNode; view: Route['view']; route: Route; label: string; icon: IconName; count?: number }
 
 /**
- * The primary destinations as drawn (sidebar-polish D3): the fixed six and the promoted
- * ones follow the user's order; the phone drawer then leaves out what the tab bar holds.
+ * The primary destinations as drawn (sidebar-polish D3): the fixed destinations and the
+ * promoted ones follow the user's order across both desktop sidebar and phone drawer so
+ * every platform keeps the same navigation structure.
  */
-function orderedPrimary(rows: PrimaryRow[], order: string, drawer: boolean): PrimaryRow[] {
+function orderedPrimary(rows: PrimaryRow[], order: string, _drawer: boolean): PrimaryRow[] {
   const byId = new Map(rows.map((d) => [d.id, d]))
-  const ordered = orderDestinations(rows.map((d) => d.id as DestinationId), order).map((id) => byId.get(id)!)
-  return ordered.filter((d) => !(drawer && TAB_BAR_VIEWS.has(d.view)))
+  return orderDestinations(rows.map((d) => d.id as DestinationId), order).map((id) => byId.get(id)!)
 }
 
 /** The pages under Views (fewer-destinations D2, D3): the overview, New view and the built-in views mark Views current. */
 const VIEWS_PAGES = new Set<Route['view']>(['views', 'filter', 'waiting', 'someday', 'assigned'])
 
-/** The destinations the phone tab bar already holds; the drawer leaves them out (phone-v2 D7). */
-const TAB_BAR_VIEWS = new Set<Route['view']>(['inbox', 'today', 'upcoming'])
-
 /**
  * The primary destinations (app-shell "Sidebar structure", fewer-destinations D7), in
  * every "How you work" mode: Inbox, Today, Upcoming, Anytime, Calendar and Views.
  */
-function primaryDestinations(calendarMode: Route['view'], counts: { inbox?: number; today?: number }): { id: string; route: Route; label: string; icon: IconName; count?: number }[] {
+function primaryDestinations(calendarMode: Route['view'], counts: { inbox?: number; today?: number }, all = false): { id: string; route: Route; label: string; icon: IconName; count?: number }[] {
+  if (all) return [
+    { id: 'today', route: { view: 'today' }, label: t('Today'), icon: 'calendar-check', count: counts.today },
+    { id: 'upcoming', route: { view: 'upcoming' }, label: t('Upcoming'), icon: 'calendar-days' },
+    { id: 'calendar', route: { view: calendarMode } as Route, label: t('Calendar'), icon: 'calendar-range' },
+  ]
   return [
     { id: 'inbox', route: { view: 'inbox' }, label: t('Inbox'), icon: 'inbox', count: counts.inbox },
     { id: 'today', route: { view: 'today' }, label: t('Today'), icon: 'calendar-check', count: counts.today },
     { id: 'upcoming', route: { view: 'upcoming' }, label: t('Upcoming'), icon: 'calendar-days' },
-    { id: 'anytime', route: { view: 'anytime' }, label: t('Anytime'), icon: 'coffee' },
-    { id: 'calendar', route: { view: calendarMode } as Route, label: t('Calendar'), icon: 'calendar-range' },
-    { id: 'views', route: { view: 'views' }, label: t('Views'), icon: 'rows-3' },
   ]
 }
 
@@ -193,7 +196,7 @@ export function MoreMenu({ entries, active, collapsed, hints, extra }: {
       <Menu kind="menu" label={t('More')} namedByContent={!collapsed} title={t('More')} align="start" width="sm:w-64" triggerProps={{ 'aria-current': active ? 'true' : undefined }}
         triggerClassName={collapsed
           ? `flex min-h-8 w-full items-center justify-center rounded-control py-1 ${active ? 'bg-selected text-strong' : 'text-faint hover:bg-hover hover:text-default'}`
-          : `mt-2 flex min-h-6 w-full items-center gap-1 rounded-chip px-2 text-start ${SIDEBAR_HEADING} hover:text-muted focus-visible:text-muted ${active ? 'text-strong' : ''}`}
+          : `mt-2 flex min-h-6 w-full items-center gap-1 rounded-chip px-2 text-start ${SIDEBAR_HEADING} uppercase tracking-wide hover:text-muted focus-visible:text-muted ${active ? 'text-strong' : ''}`}
         trigger={collapsed ? <span aria-hidden="true"><Icon name="ellipsis" /></span> : <>
           <span aria-hidden="true"><Icon name="chevron-right" size="xs" /></span>
           <span className="min-w-0 flex-1 truncate">{t('More')}</span>

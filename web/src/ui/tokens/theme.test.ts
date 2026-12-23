@@ -12,7 +12,7 @@ describe('theme blocks', () => {
   const { light, darkMedia, darkAttr, lightTokens, darkTokens } = parseThemes(css)
 
   it('data-theme="dark" resolves the dark surface', () => {
-    expect(darkAttr.surface).toBe('oklch(0.215 0.014 65)')
+    expect(darkAttr.surface).toBe('oklch(0.215 0.014 260)')
     expect(toHex(resolveToken(lightTokens, 'surface'))).toBe('#ffffff')
   })
 

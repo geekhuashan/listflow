@@ -158,7 +158,7 @@
           "type": "boolean"
         },
         "tabs": {
-          "description": "The tab bar's destinations in the person's order (native-chrome-android D4). Search is not one: it always comes last.",
+          "description": "The tab bar's destinations in the person's order (native-chrome-android D4). Search is opened from Browse.",
           "type": "array",
           "items": { "$ref": "#/$defs/ShellTab" },
           "maxItems": 3
@@ -252,14 +252,15 @@
       "x-since": 1
     },
     "ShellChrome": {
-      "description": "The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell \"Phone navigation\"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only.",
+      "description": "The `chrome` event: what the frame's tab bar shows, by the web app's rules. The current Listflow mobile bar is Inbox, Today, Upcoming and Browse. Sent on change only.",
       "type": "object",
       "properties": {
         "shown": { "type": "boolean" },
         "minimised": { "type": "boolean" },
         "add": { "type": "boolean" },
         "addTask": { "description": "The add button adds a task here (not a note): a frame with a native quick-add sheet opens it (native-quick-add D4).", "type": "boolean" },
-        "projects": { "description": "The bar ends with Projects, and Search is in the page's own header (calm-mobile D2). An older web app says nothing: its bar ends with Search.", "type": "boolean" }
+        "projects": { "description": "The fixed mobile bar includes Browse as its last destination.", "type": "boolean" },
+        "search": { "description": "The fixed mobile bar includes Browse, which contains Search.", "type": "boolean" }
       },
       "required": ["shown", "minimised", "add"],
       "additionalProperties": false,

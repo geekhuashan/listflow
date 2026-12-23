@@ -789,7 +789,7 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
       ...(groupByKey === 'label' && g.key !== 'none' ? { named: true as const } : {}),
     })), ...later(), ...archivedSections(p, order)]
   }
-  if (p.buckets && p.sectionCount > 0 && groupByKey !== 'none') {
+  if (p.buckets && (p.view === 'project' || p.sectionCount > 0) && groupByKey !== 'none') {
     // Project list with sections: "No section" first, then each section by position.
     // Deferred and parked tasks stay in their own section, under its folded Later (later-in-section D1);
     // the timeline keeps them in one Later group at the end (D4).
@@ -799,7 +799,9 @@ function listGroupsInner(p: GroupInput): ListGroup[] {
     for (const g of p.buckets) {
       if (g.section?.archived_at) continue
       const laterRoots = laterOf?.get(g.key)
-      if (!g.section && !g.roots.length && !laterRoots) continue
+      // Todoist keeps the project's "No section" area available even when it is
+      // empty, so a project can always receive a task there from the list.
+      if (!g.section && !g.roots.length && !laterRoots && p.view !== 'project') continue
       out.push({
         key: `section:${g.key}`,
         heading: g.section ? g.section.name : t('No section'),

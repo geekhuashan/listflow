@@ -72,16 +72,16 @@ export const SETTINGS_COPY = {
       unconfirmed: msg('This address is not confirmed yet.'),
     },
   },
-  // The day-to-day settings of How you work, in their own card under the method choice.
+  // The day-to-day task settings, in their own card under the workflow choice.
   'your-day': { title: msg('Your day'), icon: 'sun' },
   'how-you-work': {
-    title: msg('How you work'),
-    icon: 'compass',
-    description: msg('How much of the Open Loops method the app shows. Synced; never changes a task.'),
+    title: msg('Task workflow'),
+    icon: 'list-checks',
+    description: msg('Choose how much guidance appears while you plan and review tasks.'),
     options: {
-      lists: { label: msg('Simple lists'), description: msg('Just your tasks and lists, nothing else.') },
-      companion: { label: msg('Lists with method hints'), description: msg("Same sidebar, plus a hint on each screen's purpose.") },
-      first: { label: msg('Full Open Loops method'), description: msg('Method hints, plus the Monthly look in the review.') },
+      lists: { label: msg('Simple'), description: msg('Tasks and lists with a focused interface.') },
+      companion: { label: msg('Guided'), description: msg('Tasks and lists with helpful planning hints.') },
+      first: { label: msg('Advanced'), description: msg('Full planning tools with review guidance.') },
     },
     rows: {
       guide: { label: msg('Setup'), description: msg('Welcome, how you work, a start and your features.') },
@@ -142,7 +142,7 @@ export const SETTINGS_COPY = {
     rows: {
       device: { label: msg('Sign out here'), description: msg('Clears your tasks from this device after uploading unsynced changes.') },
       everywhere: { label: msg('Sign out everywhere'), description: msg('Every device, plus your API tokens and app passwords.') },
-      connect: { label: msg('Connect an app'), description: msg('Apps such as OpenTodoFamily find this server from a code.') },
+      connect: { label: msg('Connect an app'), description: msg('Listflow apps can find this server from a code.') },
     },
   },
   password: {
@@ -264,7 +264,7 @@ export const SETTINGS_COPY = {
     icon: 'panel-left-open',
     description: {
       standard: msg('Pick which More destinations sit next to Inbox, Today, Upcoming and Calendar.'),
-      arranged: msg('The full Open Loops method arranges the sidebar; these choices apply in the other modes.'),
+      arranged: msg('Advanced workflow arranges the sidebar; these choices apply in the other modes.'),
     },
     learnMore: 'settings/appearance',
     rows: {

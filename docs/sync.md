@@ -9,7 +9,7 @@ order: 20
 ---
 # Sync protocol
 
-OpenTodo syncs with a field-level, last-writer-wins operation log. It is a state-based CRDT (a map of LWW registers), which gives three properties:
+Listflow syncs with a field-level, last-writer-wins operation log. It is a state-based CRDT (a map of LWW registers), which gives three properties:
 
 - **Convergence**: replicas that have seen the same ops hold the same state, in any order.
 - **Idempotency**: applying an op twice changes nothing.

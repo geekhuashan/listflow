@@ -27,11 +27,12 @@ const HELP_SCREENS: Partial<Record<Route['view'], string>> = {
  * task-list-presentation "Nothing between the header and the list"): title, meta, actions,
  * Help. On a phone the actions are the bar's slots and the rest joins its menu (phone-v2 D1).
  */
-export function ListHeader({ route, title, label, meta, subtitle, briefing, briefBriefing = false, actions, phone, agenda, upcomingEvents }: {
+export function ListHeader({ route, title, label, meta, phoneMeta, subtitle, briefing, briefBriefing = false, actions, phone, phoneMenuItems, agenda, upcomingEvents, secondary }: {
   route: ListRoute
   title: string
   label?: Label
   meta: ReactNode
+  phoneMeta?: ReactNode
   subtitle: ReactNode
   /** A day page's briefing, read before the list is shown (today-no-shift). */
   briefing: Briefing | null
@@ -39,12 +40,15 @@ export function ListHeader({ route, title, label, meta, subtitle, briefing, brie
   briefBriefing?: boolean
   actions: ReactNode
   phone: { slots: ReactNode; items: PhoneItem[] } | null
+  phoneMenuItems?: PhoneItem[]
   /** Today's calendar events option (today-agenda D2): undefined when not offered, else whether it is on. */
   agenda?: boolean
   /** Upcoming's calendar events option: undefined when not offered, else whether it is on. */
   upcomingEvents?: boolean
+  /** A full-width secondary row inside the page header, such as Upcoming's date strip. */
+  secondary?: ReactNode
 }) {
-  const { menu, overflow } = useListMenu(route, { items: phone?.items ?? [], label, agenda, upcomingEvents })
+  const { menu, overflow } = useListMenu(route, { items: phone?.items ?? phoneMenuItems ?? [], label, agenda, upcomingEvents })
   // The line written in Close the day (close-the-day D7) leads Today until the day is closed again (fewer-destinations D5).
   const review = useReviewRow()
   const today = useToday()
@@ -53,11 +57,14 @@ export function ListHeader({ route, title, label, meta, subtitle, briefing, brie
   // Print… ends every list's menu (print-lists); the Inbox and a label have their own menu.
   return (
     <>
-      <PageHeader title={route.view === 'someday' || route.view === 'assigned' ? <ViewsCrumb name={title} /> : title} help={HELP_SCREENS[route.view] ?? 'inbox'} actions={phone ? phone.slots : actions} barActions={!!phone}
+      <PageHeader title={route.view === 'someday' || route.view === 'assigned' ? <ViewsCrumb name={title} /> : title}
+        icon={route.view === 'inbox' ? 'inbox' : route.view === 'today' ? 'calendar-check' : route.view === 'upcoming' ? 'calendar-days' : undefined}
+        help={HELP_SCREENS[route.view] ?? 'inbox'} actions={phone ? phone.slots : actions} barActions={!!phone}
         overflow={overflow}
         leading={label && <span className="h-3 w-3 rounded-full bg-hue-solid" data-hue={hueFor(label.color)} />}
-        meta={meta} subtitle={subtitle} menu={menu} kind={route.view === 'today' || route.view === 'upcoming' ? 'day' : 'tool'}
-        briefing={note ? <>{lead}{lead && ' '}<span data-yesterday-line><span className="text-muted">{t('Yesterday’s line')}</span> <span className="user-text">“{note}”</span></span></> : lead} />
+        meta={meta} phoneMeta={phoneMeta} subtitle={subtitle} menu={menu} kind={route.view === 'today' || route.view === 'upcoming' ? 'day' : 'tool'}
+        briefing={note ? <>{lead}{lead && ' '}<span data-yesterday-line><span className="text-muted">{t('Yesterday’s line')}</span> <span className="user-text">“{note}”</span></span></> : lead}
+        children={secondary} />
       {route.view === 'today' && <AwayHost />}
     </>
   )

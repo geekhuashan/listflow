@@ -19,7 +19,7 @@ Open a project's menu and choose **Save as template…**. You get a file with th
 
 ## Start a project from the library
 
-Select **+** next to **Projects** in the sidebar, then **From a template…** (or **New project from a template** in the command palette). The dialog opens on the template library that comes with OpenTodo: trip planning, moving house, a weekly review and more, grouped by category, in your language where a translation exists. It works offline.
+Select **+** next to **Projects** in the sidebar, then **From a template…** (or **New project from a template** in the command palette). The dialog opens on the template library that comes with Listflow: trip planning, moving house, a weekly review and more, grouped by category, in your language where a translation exists. It works offline.
 
 Type to search titles, summaries, labels and tasks; <kbd>↓</kbd> moves to the templates and <kbd>Enter</kbd> opens one. You see its description, how to use it, how to make it yours, and a preview of every section and task with when it falls ("day 3", "week 2"). Nothing is created yet. Choose a **Start on** day (today unless you change it) and an optional parent project, and select **Create**. <kbd>Esc</kbd> goes back to the library, and again closes the dialog.
 
@@ -29,11 +29,11 @@ In the same dialog, **Upload a file…** takes a template file you saved or down
 
 ## Templates from the website
 
-The downloads on [open-todo.app/templates](https://open-todo.app/templates) are template files. Open them with **Upload a file…** to get fresh copies counted from your start day.
+The downloads on [github.com/geekhuashan/listflow/templates](https://github.com/geekhuashan/listflow/templates) are template files. Open them with **Upload a file…** to get fresh copies counted from your start day.
 
 ## Contribute a template
 
-The library lives in the `templates/` folder of the [OpenTodo repository](https://github.com/OpenTodoApp/OpenTodo/tree/main/templates): one folder per template, written by hand in a short YAML format, with optional translations. Propose a new one with a pull request; [the format and the bar for the library](https://github.com/OpenTodoApp/OpenTodo/blob/main/templates/README.md) are on GitHub. Templates are shared under CC BY 4.0.
+The library lives in the `templates/` folder of the [Listflow repository](https://github.com/geekhuashan/listflow/tree/main/templates): one folder per template, written by hand in a short YAML format, with optional translations. Propose a new one with a pull request; [the format and the bar for the library](https://github.com/geekhuashan/listflow/blob/main/templates/README.md) are on GitHub. Templates are shared under CC BY 4.0.
 
 ## From a template or Import?
 

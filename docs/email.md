@@ -1,6 +1,6 @@
 ---
 title: Email to task
-summary: Point OpenTodo at an IMAP mailbox so people can turn emails into tasks; provider notes and protection.
+summary: Point Listflow at an IMAP mailbox so people can turn emails into tasks; provider notes and protection.
 audience: admin
 specs: [email-capture]
 screens: []
@@ -8,17 +8,17 @@ order: 50
 ---
 # Email to task
 
-Forward or send an email to your personal OpenTodo address and it becomes a task in your Inbox. It works from any mail client on any device, including ones where OpenTodo is not installed.
+Forward or send an email to your personal Listflow address and it becomes a task in your Inbox. It works from any mail client on any device, including ones where Listflow is not installed.
 
-The feature is **optional and off by default**. The server operator turns it on by giving OpenTodo one mailbox to read; nothing listens for mail, no port is opened and no DNS change is needed.
+The feature is **optional and off by default**. The server operator turns it on by giving Listflow one mailbox to read; nothing listens for mail, no port is opened and no DNS change is needed.
 
 ## How it works
 
-1. The operator creates (or reuses) one mailbox at any provider that supports **plus addressing** (`todo+anything@example.com` lands in `todo@example.com`) or a catch-all domain, and gives OpenTodo its IMAP login.
+1. The operator creates (or reuses) one mailbox at any provider that supports **plus addressing** (`todo+anything@example.com` lands in `todo@example.com`) or a catch-all domain, and gives Listflow its IMAP login.
 2. Each user opens **Settings → Capture → Email to task**, turns it on and gets a secret address such as `todo+k3f9w2…@example.com`. Opening the page creates nothing; read-only and assistant tokens cannot see or create the address.
-3. Mail sent to that address is delivered into the shared mailbox. OpenTodo checks the mailbox every minute over IMAP (TLS only), finds the secret in the recipient (`Delivered-To`, `X-Original-To`, `To`, then `Cc`) and creates the task in that user's account.
-4. The message is then marked read and moved to `OpenTodo/Processed` (or deleted, if the operator prefers). Messages that match no user are moved or deleted the same way, so the mailbox does not fill up.
-   Removing a message from the inbox needs the IMAP `MOVE` or `UIDPLUS` extension (almost every current server has both). On a server with neither, OpenTodo never sends a plain `EXPUNGE`, which would also remove messages another mail client marked for deletion: it copies the message to the folder (when moving) and leaves the original in the inbox flagged as read and deleted. OpenTodo does not handle it again; the mail server or your mail client removes it on its next expunge (often called "compact" or "empty deleted messages").
+3. Mail sent to that address is delivered into the shared mailbox. Listflow checks the mailbox every minute over IMAP (TLS only), finds the secret in the recipient (`Delivered-To`, `X-Original-To`, `To`, then `Cc`) and creates the task in that user's account.
+4. The message is then marked read and moved to `Listflow/Processed` (or deleted, if the operator prefers). Messages that match no user are moved or deleted the same way, so the mailbox does not fill up.
+   Removing a message from the inbox needs the IMAP `MOVE` or `UIDPLUS` extension (almost every current server has both). On a server with neither, Listflow never sends a plain `EXPUNGE`, which would also remove messages another mail client marked for deletion: it copies the message to the folder (when moving) and leaves the original in the inbox flagged as read and deleted. Listflow does not handle it again; the mail server or your mail client removes it on its next expunge (often called "compact" or "empty deleted messages").
 
 The task is an ordinary change in the operation log (device `server`), so every device receives it on its next sync, and offline devices converge like with any other edit.
 
@@ -42,7 +42,7 @@ Character sets: every one browsers read is decoded, in subjects (`=?UTF-8?B?…?
 - **Messages over 10 MB** are discarded without being downloaded.
 - **Each message creates one task at most.** The Message-ID is remembered per account for 90 days, and the task id is derived from it, so a second poll, a restart in the middle of a batch or a message delivered twice never makes a duplicate.
 - **Deactivated accounts** get no tasks; their mail is discarded.
-- **Privacy:** OpenTodo keeps no copy of the message beyond the task and the Message-ID. Subjects, bodies and sender addresses are never logged at the default log level; the per-poll log line only counts outcomes (`created=2 unknown_secret=1`). The mailbox credentials stay in the server's memory and are never returned by any API or included in exports.
+- **Privacy:** Listflow keeps no copy of the message beyond the task and the Message-ID. Subjects, bodies and sender addresses are never logged at the default log level; the per-poll log line only counts outcomes (`created=2 unknown_secret=1`). The mailbox credentials stay in the server's memory and are never returned by any API or included in exports.
 - **Network:** the only outbound connection is to the IMAP server you configure. Credentials are sent only after TLS is established (implicit TLS on port 993, STARTTLS on any other port; a server without STARTTLS is refused).
 
 Creating, rotating and changing the address are recorded in the audit log as `email_inbox.created`, `email_inbox.rotated` and `email_inbox.updated` (never the secret or the allowlist addresses).
@@ -60,14 +60,14 @@ Set all four required variables, or none. Setting only some stops the server at 
 | `OPENTODO_EMAIL_IMAP_PASSWORD_FILE` | unset | File holding the password (Docker / Coolify secrets). Use instead of the variable above |
 | `OPENTODO_EMAIL_IMAP_MAILBOX` | `INBOX` | Folder to read |
 | `OPENTODO_EMAIL_POLL_SECONDS` | `60` | Seconds between checks, 15–86400 |
-| `OPENTODO_EMAIL_PROCESSED` | `move:OpenTodo/Processed` | What happens to handled mail: `move:<folder>` (created if missing; `/` is translated to the server's folder separator) or `delete` |
+| `OPENTODO_EMAIL_PROCESSED` | `move:Listflow/Processed` | What happens to handled mail: `move:<folder>` (created if missing; `/` is translated to the server's folder separator) or `delete` |
 
-Use a **dedicated mailbox** (or at least a dedicated folder filled by a server-side rule): OpenTodo processes every unread message in the folder it reads.
+Use a **dedicated mailbox** (or at least a dedicated folder filled by a server-side rule): Listflow processes every unread message in the folder it reads.
 
 ### Provider notes
 
 - **Fastmail, Proton (Bridge), mailbox.org, Posteo, iCloud+ custom domains, Gmail / Google Workspace, Outlook.com / Microsoft 365**: plus addressing works out of the box. Create an app password for IMAP (Gmail and Microsoft require 2-step verification first; Microsoft 365 tenants may have basic-auth IMAP disabled, in which case use another provider: OAuth sign-in is not supported).
-- **Your own domain with a catch-all**: point the catch-all at the mailbox; `todo+secret@yourdomain` is delivered even if the provider ignores plus addressing. OpenTodo looks at `Delivered-To` and `X-Original-To` first, which keep the original recipient.
+- **Your own domain with a catch-all**: point the catch-all at the mailbox; `todo+secret@yourdomain` is delivered even if the provider ignores plus addressing. Listflow looks at `Delivered-To` and `X-Original-To` first, which keep the original recipient.
 - **Self-hosted Dovecot / Stalwart / Maddy**: enable the `+` recipient delimiter (Postfix `recipient_delimiter = +`).
 - Some providers lowercase the local part; secrets are lowercase and matched case-insensitively, so that is harmless.
 
@@ -97,7 +97,7 @@ Add the variables in the resource's **Environment Variables** tab. For the passw
 ### Troubleshooting
 
 - `email poll failed … login failed`: wrong user or password, or the provider requires an app password.
-- `… offers no STARTTLS on this port`: use port 993, or enable STARTTLS on the server. OpenTodo never sends the password unencrypted.
+- `… offers no STARTTLS on this port`: use port 993, or enable STARTTLS on the server. Listflow never sends the password unencrypted.
 - `email poll unroutable=1`: the message reached the mailbox but no recipient carried a `+secret` for `OPENTODO_EMAIL_ADDRESS`. Check that the provider keeps plus addressing and that the address matches.
 - `unknown_secret`: the address was rotated, mistyped, or belongs to no account. `disabled` / `not_allowed` / `rate_limited` are the user's switch, allowlist and hourly cap.
 - When the mail server is down, the app keeps working; one warning is logged per interval and polling resumes on its own.

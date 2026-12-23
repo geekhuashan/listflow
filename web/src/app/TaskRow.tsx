@@ -220,6 +220,8 @@ interface MetaValues {
   sample?: boolean
   breadcrumb?: string | null
   date: string | null
+  /** The due time is kept as a semantic hook when the detailed row puts it under the title. */
+  time?: string | null
   dateTone: Tone
   /** The date slot holds the time sector of a task without a do-on date (time-sectors D4): its read-out name. */
   sectorLabel?: string | null
@@ -368,7 +370,7 @@ function DetailedMeta({ m, priority, projectMark, labels }: { m: MetaValues; pri
   const facts = [
     (m.date || m.hint) && (
       <span key="date" data-row-cell="date" className="inline-flex min-w-0 items-center gap-1">
-        {m.date && <DateText m={m} />}
+        {m.date && <span data-row-time={m.time ? '' : undefined}><DateText m={m} /></span>}
         {m.hint && <ToneText tone="faint" data-zone-hint="" label={t('fixed to {zone}', { zone: m.zone })}>{m.hint}</ToneText>}
       </span>
     ),
@@ -834,8 +836,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const deadlineInColumn = column && !due?.time && !slotInColumn && !partInColumn && !!deadline && !deadlineDates
   const comments = useCommentCount(task.id)
   const attachments = useAttachmentCount(task.id)
-  // End-to-end encryption (OpenSpec e2ee): content the server still holds in
-  // plaintext is marked until an unlocked device has re-written it.
+  // End-to-end encryption (OpenSpec e2ee): plaintext content is marked until an unlocked device rewrites it.
   const enc = useEncryption()
   // One shared membership map for every row, not a live query per row (large-list-performance).
   const shared = useSharedProject(task.project_id, enc.enabled)
@@ -867,6 +868,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     sample: isSample(task),
     breadcrumb,
     date: hides('date') ? null : sector ? sector.text : span ? formatSpan(span) : rowDateText(due, dueDay, partInColumn ? null : part, implied, timeInColumn),
+    time: hides('date') ? null : due?.time ?? null,
     dateTone: dueDay ? ladderTone(dueDay, logicalToday()) : sector?.carried ? 'faint' : 'muted',
     sectorLabel: sector?.label ?? null,
     hint, zone: task.due?.tz ?? '', repeatLabel: repeatLabelOf(task),

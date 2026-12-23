@@ -179,7 +179,7 @@ describe('the All projects start view on launch', () => {
     await setStartView('projects')
     const r = await launch()
     await waitFor(() => location.pathname === '/projects', 'the Projects page opens')
-    await waitFor(() => document.querySelector('[data-phone-head] [data-page-title]')?.textContent === 'Projects', 'the phone header names it')
+    await waitFor(() => document.querySelector('[data-phone-head] [data-page-title]')?.textContent === 'Browse', 'the phone header names it')
     await waitFor(() => document.body.textContent?.includes('Groceries') ?? false, 'the project is listed')
     await r.unmount()
   })

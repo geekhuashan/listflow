@@ -4,6 +4,7 @@
 import { type CSSProperties, Fragment, isValidElement, Suspense, type ReactElement, type ReactNode, use, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../../lib/lazy'
 import { t, useLanguageVersion } from '../../lib/i18n'
+import { addDaysISO, formatDateParts, weekday } from '../../lib/dates'
 import { BLOCKED_OPEN_KEY, flatRow, SUB_PROJECTS, subProjectLead, type ListGroup, type ListRow as Row } from '../../lib/listGroups'
 import type { DropAt } from '../listDrop'
 import { memberName } from '../../lib/sharing'
@@ -21,7 +22,7 @@ import { requestQuickAddSheet } from '../QuickAddSheet'
 import { groupKey } from '../collapsedGroups'
 import { groupFold, summaryOpenKey } from './groupFold'
 import { FieldColumnsRow, FieldColumnsTable } from '../FieldColumns'
-import { SectionHeader, SectionQuickAdd } from '../Sections'
+import { AddSection, SectionHeader, SectionQuickAdd } from '../Sections'
 import { SubProjectsGroup } from '../SubProjects'
 import { taskDrop } from '../taskDrop'
 import { departures$, ghostMemory, isGhost, listCommitted, markGhost, registerList, withGhosts } from '../motion'
@@ -401,6 +402,8 @@ export function useRowRenderer(c: RowContext): RenderRow {
 }
 
 export interface GroupedListProps {
+  /** The logical current day, used for Todoist's mobile Upcoming headings. */
+  today?: string
   todayDropTarget?: (group: ListGroup) => boolean
   activeTodayDrop?: string | null
   contextualDrag?: boolean
@@ -436,6 +439,10 @@ export interface GroupedListProps {
   siblingPos?: ReadonlyMap<string, { pos: number; size: number }>
   /** Whether the person may edit tasks of a project: its sub-project row takes a dropped task (subproject-inline D5). */
   canEdit?: (projectId: string) => boolean
+  /** Upcoming's per-day Add task row, matching the native day sections. */
+  dayAddDate?: string | null
+  onOpenDayAdd?: (date: string) => void
+  renderDayAdd?: (date: string) => ReactNode
 }
 
 /** Rows drawn in the first frame of a list, and added in each later idle moment. */
@@ -667,8 +674,12 @@ function RowList({ children, extra }: { children: ReactNode[]; extra?: Record<st
 function SectionGroup({ g, later, first, last, rowList, project, ...p }: Omit<GroupedListProps, 'project'> & { g: ListGroup; later?: ListGroup; first: boolean; last: boolean; rowList: RowList; project: Project | null }) {
   const key = g.section?.id ?? ''
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
+  const add = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (!desktop && project && requestQuickAddSheet({ projectId: project.id, sectionId: g.section?.id ?? null, sectionName: g.heading ?? t('No section'), trigger: e.currentTarget })) return
+    p.setAddingTo(key)
+  }
   return (
-    <section role={p.fieldColumns ? 'rowgroup' : undefined} className="mb-3 rounded-control data-drop-active:ring-2 data-drop-active:ring-accent" data-drop-target={sectionTarget(key)}>
+    <section role={p.fieldColumns ? 'rowgroup' : undefined} className="mb-3 rounded-control data-drop-active:ring-2 data-drop-active:ring-accent" data-drop-target={sectionTarget(key)} data-phone-section>
       <SectionHeader
         section={g.section ?? null}
         count={g.count ?? 0}
@@ -678,10 +689,7 @@ function SectionGroup({ g, later, first, last, rowList, project, ...p }: Omit<Gr
         last={last}
         collapsed={g.sectionCollapsed}
         onToggleCollapse={() => p.onToggleSection(key)}
-        onAdd={(e) => {
-          if (!desktop && project && requestQuickAddSheet({ projectId: project.id, sectionId: g.section?.id ?? null, sectionName: g.heading ?? t('No section'), trigger: e.currentTarget })) return
-          p.setAddingTo(key)
-        }}
+        onAdd={add}
         completed={p.doneBySection.get(key)?.length ?? 0}
         revealed={p.revealed.has(g.key)}
         onReveal={() => p.onReveal(g.key)}
@@ -691,11 +699,16 @@ function SectionGroup({ g, later, first, last, rowList, project, ...p }: Omit<Gr
       )}
       {/* Named by its section, so a screen reader says which list of how many tasks it entered (accessibility-aa). */}
       {rowList(renderListRows(g.rows, p.renderRow), { 'aria-label': g.heading ?? t('No section') })}
+      {p.editable && <button type="button" className="flex min-h-8 w-full items-center gap-2 rounded-control px-2 text-body text-muted hover:bg-hover hover:text-default" onClick={add} data-section-add-task>
+        <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-current text-accent" aria-hidden="true">+</span>
+        <span>{t('Add task')}</span>
+      </button>}
       {g.count === 0 && p.revealed.has(g.key) && rowList(
         renderListRows((p.doneBySection.get(key) ?? []).map((task) => flatRow(task)), p.renderRow),
         { 'data-revealed-completed': '' },
       )}
       {later && <SectionLater g={later} rowList={rowList} renderRow={p.renderRow} onToggle={() => p.toggleCollapsed(later.openKey!)} />}
+      {project && <div data-section-add-section><AddSection projectId={project.id} layout="list" /></div>}
     </section>
   )
 }
@@ -725,13 +738,28 @@ function inTable(table: boolean, header: ReactNode): ReactNode {
 }
 
 /** A date, project, Later or Blocked group; collapsible per device. */
-function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, renderRow, earlierActions, projects, fieldColumns, eventsFor, summarised, todayDropTarget, activeTodayDrop, contextualDrag, editable }: GroupedListProps & { g: ListGroup; rowList: RowList }) {
+function HeadedGroup({ g, rowList, view, today, collapsedGroups, toggleCollapsed, renderRow, earlierActions, projects, fieldColumns, eventsFor, summarised, todayDropTarget, activeTodayDrop, contextualDrag, editable, dayAddDate, onOpenDayAdd, renderDayAdd }: GroupedListProps & { g: ListGroup; rowList: RowList }) {
   const events = view === 'upcoming' ? eventsFor?.(g.key) ?? null : null
-  if (g.rows.length === 0 && g.folded === undefined && !g.projected?.length && !events) return null
+  const emptyDay = view === 'upcoming' && !!g.dropDay
+  if (g.rows.length === 0 && g.folded === undefined && !g.projected?.length && !events && !emptyDay) return null
   const project = g.project ? projects.find((pr) => pr.id === g.project) : undefined
   // Today's Earlier group (page-rhythm D5): folded above five tasks until this device chooses;
   // Upcoming's Start with Today shares the choice (upcoming-start-with-today D2).
   const earlier = (view === 'today' || view === 'upcoming') && g.key === 'earlier'
+  // Todoist calls tasks carried over from an earlier date Overdue in Today. Keep the
+  // internal group key stable so device collapse state and existing list logic survive.
+  const heading = earlier ? t('Overdue') : g.heading
+  const upcomingHeading = view === 'upcoming' && g.dropDay
+    ? [formatDateParts(g.dropDay, { month: 'short', day: 'numeric' }),
+        g.dropDay === today ? t('Today') : g.dropDay === addDaysISO(today ?? g.dropDay, 1) ? t('Tomorrow') : null,
+        weekday(g.dropDay)].filter(Boolean).join(' ‧ ')
+    : null
+  const phoneHeading = upcomingHeading ? (
+    <>
+      <span data-desktop-group-heading>{upcomingHeading}</span>
+      <span data-phone-group-heading>{upcomingHeading}</span>
+    </>
+  ) : heading
   // A summarised later day (sidebar-brand-and-row-grid D8) is closed until this device opens it.
   const summary = !earlier && !!summarised?.has(g.key)
   // The heading's fold, as a native list folds it too (groupFold).
@@ -747,11 +775,11 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
       data-drop-target={todayDropTarget?.(g) ? `today-group:${g.key}` : undefined}
       data-task-drop={g.dropDay ? `day:${g.dropDay}` : undefined}>
       {g.folded !== undefined ? inTable(fieldColumns, barDrop(editable && g.dropProject ? taskDrop.project(g.dropProject) : undefined, (
-        <ListGroupHeader title={g.heading ?? ''} count={g.count} detail={g.folded ? g.detail : undefined} collapsed={g.folded} onToggle={() => toggleCollapsed(g.openKey ?? BLOCKED_OPEN_KEY)}
+        <ListGroupHeader title={heading ?? ''} count={g.count} detail={g.folded ? g.detail : undefined} collapsed={g.folded} onToggle={() => toggleCollapsed(g.openKey ?? BLOCKED_OPEN_KEY)}
           actions={view === 'today' && g.key === 'done' ? <LogWinAction /> : undefined}
           actionsAlwaysVisible={g.key === 'done'} />
-      ))) : g.heading && inTable(fieldColumns, barDrop(g.dropPart && `part:${g.dropPart}`, (
-        <ListGroupHeader title={g.heading} count={g.note || (events && liveRows(g.rows) === 0) ? undefined : liveRows(g.rows)} note={activeTodayDrop === g.key ? t('Move to {project}', { project: g.heading }) : g.note} kind={g.named ? 'named' : 'generated'}
+      ))) : heading && inTable(fieldColumns, barDrop(g.dropPart && `part:${g.dropPart}`, (
+        <ListGroupHeader title={phoneHeading} count={g.note || (events && liveRows(g.rows) === 0) ? undefined : liveRows(g.rows)} note={activeTodayDrop === g.key ? t('Move to {project}', { project: heading }) : g.note} kind={g.named ? 'named' : 'generated'}
           icon={project?.icon} countLabel={view === 'completed' ? completedCount : undefined}
           collapsed={collapsed} onToggle={toggle} detail={closedDay ? <SummaryTitles rows={g.rows} /> : undefined}
           actions={earlier ? earlierActions?.(g.rows.filter((r) => !isGhost(r.task)).map((r) => r.task.id)) : undefined} actionsAlwaysVisible={earlier} />
@@ -765,9 +793,27 @@ function HeadedGroup({ g, rowList, view, collapsedGroups, toggleCollapsed, rende
       {g.hint && g.folded === false && <p className="mb-1 px-1 text-meta text-muted" data-group-hint>{g.hint}</p>}
       {g.folded && g.soon?.length ? <WaitingSoonList soon={g.soon} onOpenGroup={() => toggleCollapsed(g.openKey ?? BLOCKED_OPEN_KEY)} /> : null}
       {!(g.heading && g.folded === undefined && collapsed) && events}
-      {!(g.heading && g.folded === undefined && collapsed) && rowList(renderListRows(g.rows, renderRow), g.heading ? { 'aria-label': g.heading } : undefined)}
+      {!(heading && g.folded === undefined && collapsed) && rowList(renderListRows(g.rows, renderRow), heading ? { 'aria-label': heading } : undefined)}
+      {view === 'today' && !collapsed && (
+        <div className="mt-1 px-1" data-phone-today-add>
+          <button type="button" className="group inline-flex items-center gap-2 rounded-control px-1.5 py-1 text-prose text-muted hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus" onClick={() => requestQuickAddSheet()}>
+            <span className="flex size-5 items-center justify-center rounded-full border border-current text-accent" aria-hidden="true">+</span>
+            <span>{t('Add task')}</span>
+          </button>
+        </div>
+      )}
       {/* Upcoming's projected occurrences after the day's tasks, outside its count (series-occurrences D4). */}
       {!(g.heading && collapsed) && (g.projected?.length || g.projectedNote) ? <Suspense fallback={null}><ProjectedGroupRows g={g} projects={projects} /></Suspense> : null}
+      {view === 'upcoming' && g.dropDay && !collapsed && (
+        <div className="mt-1 px-1" data-upcoming-add={g.dropDay}>
+          {renderDayAdd && dayAddDate === g.dropDay
+            ? renderDayAdd(g.dropDay)
+            : <button type="button" className="group inline-flex items-center gap-2 rounded-control px-1.5 py-1 text-prose text-muted hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus" onClick={() => onOpenDayAdd?.(g.dropDay!)}>
+              <span className="flex size-5 items-center justify-center rounded-full border border-current text-accent" aria-hidden="true">+</span>
+              <span>{t('Add task')}</span>
+            </button>}
+        </div>
+      )}
     </section>
   )
 }

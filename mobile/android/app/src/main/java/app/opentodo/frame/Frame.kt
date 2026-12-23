@@ -289,8 +289,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         covered = false
         ch.on("covered") { d -> covered = d?.optBoolean("covered") == true; showToday() }
         ch.on("frame-setting") { d -> d?.let { prefs.nativeScreens = it.optBoolean("on"); update() } }
-        // A web app that says nothing of `projects` is from before calm-mobile: its bar ends with Search.
-        ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; ui.projects = it.projects == true; showChrome() } }
+        // The current web app reports both fixed mobile destinations explicitly.
+        ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; ui.projects = it.projects == true; ui.search = it.search == true; showChrome() } }
         ch.on("navigated") { d -> read(d) { ShellNavigated.fromJson(it) }?.let(::navigated) }
         // A locked or signed-out account leaves no picture of its pages behind (D5).
         ch.on("locked") { forgetPictures(); cold.forget(); endColdStart(); coldList = null; quickAdd.forget(); showToday() }
@@ -392,6 +392,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
                 todayLayer.setContent { ProvideKit(coldTheme) { current?.let { c -> key(c) { ListScreen(c, TAB_BAR_ROOM_DP.dp) } } } }
                 todayLayer.visibility = View.VISIBLE
                 chrome = ShellChrome(shown = true, minimised = false, add = true)
+                ui.projects = true
+                ui.search = true
                 last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS }
                 showChrome()
                 return true
@@ -407,6 +409,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         // On the main looper, not the page: nothing about the page can keep the picture up longer.
         main.postDelayed(coldMax, COLD_MAX_MS)
         chrome = ShellChrome(shown = true, minimised = false, add = true)
+        ui.projects = true
+        ui.search = true
         last?.let { ui.inbox = it.inbox; ui.today = it.today; ui.tabs = it.tabs ?: FrameUi.DEFAULT_TABS }
         showChrome()
         return true

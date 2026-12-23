@@ -41,23 +41,21 @@ export function WelcomeNote({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** Buy Me a Coffee in its brand yellow: a plain link, nothing is loaded from the site. */
+/** Project support link: a plain link, nothing is loaded from the site. */
 export function CoffeeButton({ className = '' }: { className?: string }) {
-  return (
-    <a href={COFFEE_URL} target="_blank" rel="noopener noreferrer" data-welcome-coffee
-      className={`flex items-center justify-center gap-2 rounded-control bg-coffee px-4 py-2.5 text-body font-semibold text-on-coffee shadow-1 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className}`}>
-      <Icon name="coffee" />
-      {t('Buy me a coffee')}
-    </a>
-  )
+  return <a href={COFFEE_URL} target="_blank" rel="noopener noreferrer" data-welcome-coffee
+    className={`flex items-center justify-center gap-2 rounded-control border border-default bg-surface px-4 py-2.5 text-body font-semibold text-default shadow-1 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className}`}>
+    <Icon name="heart" />
+    {t('Support Listflow on GitHub')}
+  </a>
 }
 
-/** GitHub Sponsors, quieter than the coffee button that comes first (sponsors-beside-coffee). */
+/** A second project link kept for the welcome note's existing layout. */
 export function SponsorLink({ className = '' }: { className?: string }) {
   return (
     <p className={`text-center text-meta ${className}`}>
       <a href={SPONSORS_URL} target="_blank" rel="noopener noreferrer" data-welcome-sponsors className="text-muted underline underline-offset-2 hover:text-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-        {t('Or sponsor on GitHub')}
+        {t('View Listflow on GitHub')}
       </a>
     </p>
   )

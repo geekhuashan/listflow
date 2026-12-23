@@ -29,7 +29,7 @@ The [assistant](assistant.md) is off until the server owner turns it on here. Me
 | Google Gemini | Any Gemini model id | A Gemini API key | Google's OpenAI-compatible endpoint on `generativelanguage.googleapis.com` |
 | Compatible endpoint | The model name your server serves | Optional | Ollama, LM Studio, OpenRouter, Mistral and others; enter the base URL, for example `http://192.168.1.20:11434/v1` |
 
-The model must support tool use. **Test connection** reports an endpoint that rejects tool definitions as `no_tool_support`. Some models, such as GPT-6 Luna, use tools in Chat Completions only without reasoning: when OpenAI, Gemini or a compatible endpoint refuses a request for that reason, OpenTodo sends it once more with `reasoning_effort: "none"`. When a model refuses `max_tokens`, OpenTodo sends the limit as `max_completion_tokens`. Azure OpenAI is a compatible endpoint: base URL `https://<resource>.openai.azure.com/openai/v1`, the deployment name as the model. A model on your own network is set up as a compatible endpoint; see [A local model](assistant-owner-options.md#a-local-model).
+The model must support tool use. **Test connection** reports an endpoint that rejects tool definitions as `no_tool_support`. Some models, such as GPT-6 Luna, use tools in Chat Completions only without reasoning: when OpenAI, Gemini or a compatible endpoint refuses a request for that reason, Listflow sends it once more with `reasoning_effort: "none"`. When a model refuses `max_tokens`, Listflow sends the limit as `max_completion_tokens`. Azure OpenAI is a compatible endpoint: base URL `https://<resource>.openai.azure.com/openai/v1`, the deployment name as the model. A model on your own network is set up as a compatible endpoint; see [A local model](assistant-owner-options.md#a-local-model).
 
 ## When Test connection fails
 
@@ -37,11 +37,11 @@ The result names the problem with a code; the provider's own error text is never
 
 | Code | What to check |
 | --- | --- |
-| `provider_auth` | The key. Google Gemini reports a wrong key as HTTP 400, which OpenTodo reads as a rejected key too. |
-| `provider_not_found` | The provider's own 404, not OpenTodo's: check the model id and, for a compatible endpoint, the base URL, which usually ends in `/v1`. |
+| `provider_auth` | The key. Google Gemini reports a wrong key as HTTP 400, which Listflow reads as a rejected key too. |
+| `provider_not_found` | The provider's own 404, not Listflow's: check the model id and, for a compatible endpoint, the base URL, which usually ends in `/v1`. |
 | `no_tool_support` | Choose a model that supports tool use. |
 
-A compatible base URL pasted with `/chat/completions` at the end is shortened to its base when you test or save it; OpenTodo adds that path itself. If the test says the request never reached the provider, see [Behind a reverse proxy](self-hosting/docker.md#method-not-allowed-or-unknown-api-route-from-a-test-or-save).
+A compatible base URL pasted with `/chat/completions` at the end is shortened to its base when you test or save it; Listflow adds that path itself. If the test says the request never reached the provider, see [Behind a reverse proxy](self-hosting/docker.md#method-not-allowed-or-unknown-api-route-from-a-test-or-save).
 
 Changing the provider asks everyone to accept the disclosure again. Where keys are stored, and the switches for members' own keys and the monthly allowance, are in [Assistant owner options](assistant-owner-options.md#other-settings).
 

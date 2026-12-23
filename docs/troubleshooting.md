@@ -12,7 +12,7 @@ card: signin
 
 <picture><source srcset="images/sync-status-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/sync-status-light.webp" alt="The end of the sidebar reading Offline with the changes waiting, beside an hourglass."></picture>
 
-Most problems have a quick fix. Start with the section that matches what you see; each links to the full steps. If nothing helps, whoever runs your server can look at its logs, or you can [open an issue](https://github.com/OpenTodoApp/OpenTodo/issues) on GitHub.
+Most problems have a quick fix. Start with the section that matches what you see; each links to the full steps. If nothing helps, whoever runs your server can look at its logs, or you can [open an issue](https://github.com/geekhuashan/listflow/issues) on GitHub.
 
 ## A task seems to be missing
 
@@ -24,7 +24,7 @@ Look for a duration filter chip in the list's header, then in **Completed**, the
 
 ## I can't sign in
 
-Check the email address and that Caps Lock is off. OpenTodo doesn't send reset emails: ask the owner or an admin of your server. [Forgotten passwords, two-factor phones and the owner account](troubleshooting-sync.md#i-cant-sign-in).
+Check the email address and that Caps Lock is off. Listflow doesn't send reset emails: ask the owner or an admin of your server. [Forgotten passwords, two-factor phones and the owner account](troubleshooting-sync.md#i-cant-sign-in).
 
 ## The demo says my sandbox expired
 
@@ -60,25 +60,25 @@ If a part of the app fails to display, you see a message with a **Reload** butto
 
 ## Frequently asked questions
 
-### Does OpenTodo work without internet?
+### Does Listflow work without internet?
 
 Yes. Each device keeps a full copy of your tasks, and changes are sent when you're back online. See [Offline and sync](offline-and-sync.md).
 
 ### Where are my tasks stored?
 
-On your devices and on the OpenTodo server you use. Nothing goes to anyone else: the app has no tracking and no analytics, and it only talks to your own server.
+On your devices and on the Listflow server you use. Nothing goes to anyone else: the app has no tracking and no analytics, and it only talks to your own server.
 
 ### Is there an app in the app stores?
 
 For phones, the [Android](android-app.md) and [iPhone](ios-app.md) apps. Elsewhere, install the web app from your server's address ([how](install-app.md)).
 
-### Can I use OpenTodo on my own, without a server?
+### Can I use Listflow on my own, without a server?
 
-OpenTodo needs a server to sign in and sync, but it can be small: a single container on a Raspberry Pi or a cheap virtual server is enough. To try it first, use the [demo](https://demo.open-todo.app). See [Running with Docker](self-hosting/docker.md).
+Listflow needs a server to sign in and sync, but it can be small: a single container on a Raspberry Pi or a cheap virtual server is enough. To try it first, use the [demo](https://demo.github.com/geekhuashan/listflow). See [Running with Docker](self-hosting/docker.md).
 
 ### Can I move my tasks from another task app?
 
-Usually, yes. OpenTodo imports CSV files and the JSON exports of other task apps. See [Import and export](import-export.md).
+Usually, yes. Listflow imports CSV files and the JSON exports of other task apps. See [Import and export](import-export.md).
 
 ### Can several people use one server?
 
@@ -86,4 +86,4 @@ Yes. The owner invites people, each person has their own account and private tas
 
 ### What does it cost?
 
-Nothing. OpenTodo is free software under the AGPL-3.0 licence. There's no subscription and no paid tier.
+Nothing. Listflow is free software under the AGPL-3.0 licence. There's no subscription and no paid tier.

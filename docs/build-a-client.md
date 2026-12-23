@@ -1,15 +1,15 @@
 ---
-title: Build your own OpenTodo client
-summary: "Build a third-party OpenTodo client: REST only, push-only sync or full offline, covering tokens, idempotency, device ids, the outbox and rate limits."
+title: Build your own Listflow client
+summary: "Build a third-party Listflow client: REST only, push-only sync or full offline, covering tokens, idempotency, device ids, the outbox and rate limits."
 audience: developer
 section: Integrations
 specs: []
 screens: []
 order: 30
 ---
-# Build your own OpenTodo client
+# Build your own Listflow client
 
-A third-party client talks to one OpenTodo server, the user's own or one they were invited to, over the same `/api/v1` HTTP API the official apps use. There are three practical sizes:
+A third-party client talks to one Listflow server, the user's own or one they were invited to, over the same `/api/v1` HTTP API the official apps use. There are three practical sizes:
 
 | Path | What it can do | Must persist | Protocols | Choose it when | Reference |
 | --- | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ A client that only has an email and password can mint a token itself, exactly as
 
 If the account has a second factor, step 1 answers `{"mfaRequired":true,"challenge":"…"}` with no cookie; post the challenge and a code to `POST /api/v1/auth/mfa` first ([two-factor authentication](api.md#two-factor-authentication)). A token created in Settings skips the whole session.
 
-Do not reuse the official app's sign-in: `POST /api/v1/app/token` and the `app` scope exist for the OpenTodo app itself ([app sign-in](api.md#app-sign-in)).
+Do not reuse the official app's sign-in: `POST /api/v1/app/token` and the `app` scope exist for the Listflow app itself ([app sign-in](api.md#app-sign-in)).
 
 ### 3. Choose the scope
 
@@ -56,7 +56,7 @@ Do not reuse the official app's sign-in: `POST /api/v1/app/token` and the `app` 
 | `full` | A normal client that writes | Cannot call the credential routes (tokens, passkeys, second factor, user administration, secret-holding settings) |
 | `admin` | An operator script | Adds the credential and administration routes; should not be shipped to end users |
 | `agent` | An AI assistant | Writes only through the agent content routes and MCP, and only while both assistant switches are on |
-| `app` | The official OpenTodo app | Minted by the official sign-in exchange; acts as `full` |
+| `app` | The official Listflow app | Minted by the official sign-in exchange; acts as `full` |
 
 A token may also be limited to a list of workspaces; every route over the whole account, sync included, then answers 403 `token_restricted` ([token scopes](api.md#token-scopes)). A client that needs to create tasks and projects should ask for `full`.
 
@@ -343,4 +343,4 @@ The answer is not a request body for `POST /api/v1/tasks`. `fields.labels` is `[
 - [Shared contracts](contracts.md) — every Go/TypeScript pair and its fixture.
 - [Stability and compatibility](stability.md).
 - Working code: [`internal/cli`](../internal/cli) (REST), [`obsidian/src`](../obsidian/src) (push-only), [`internal/vault`](../internal/vault) (full sync).
-- OpenAPI: `GET /api/v1/openapi.json`, [`docs/openapi.json`](openapi.json); the generator proposal and implementation are [#1420](https://github.com/OpenTodoApp/OpenTodo/pull/1420) and [#1423](https://github.com/OpenTodoApp/OpenTodo/pull/1423), with the issue at [#1416](https://github.com/OpenTodoApp/OpenTodo/issues/1416).
+- OpenAPI: `GET /api/v1/openapi.json`, [`docs/openapi.json`](openapi.json); the generator proposal and implementation are [#1420](https://github.com/geekhuashan/listflow/pull/1420) and [#1423](https://github.com/geekhuashan/listflow/pull/1423), with the issue at [#1416](https://github.com/geekhuashan/listflow/issues/1416).

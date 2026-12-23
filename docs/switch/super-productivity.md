@@ -1,6 +1,6 @@
 ---
 title: Switch from Super Productivity
-summary: Bring your Super Productivity projects, tags, tasks, subtasks, repeats and tracked time to OpenTodo with its backup file.
+summary: Bring your Super Productivity projects, tags, tasks, subtasks, repeats and tracked time to Listflow with its backup file.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -9,14 +9,14 @@ order: 130
 ---
 # Switch from Super Productivity
 
-Super Productivity can save all your data as one backup file. OpenTodo reads it: your projects, tags, tasks and subtasks, archived tasks, repeats and the time you tracked come with you.
+Super Productivity can save all your data as one backup file. Listflow reads it: your projects, tags, tasks and subtasks, archived tasks, repeats and the time you tracked come with you.
 
 ## Export from Super Productivity
 
 1. In Super Productivity (desktop, web or mobile), open **Settings → Sync & Backup**.
 2. Under **Import/Export**, select **Export data**. The app saves a JSON file such as `sp-backup_2026-11-03.json`.
 
-## Import into OpenTodo
+## Import into Listflow
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose the JSON file. The preview shows **Super Productivity (backup JSON)**.

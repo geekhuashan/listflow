@@ -13,7 +13,10 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
-| 2026-12-21 | Listflow's default workspace uses a warm canvas and coral primary action, with Todoist-style navigation and task hierarchy. Emerald remains an appearance option. The Listflow mark and internal OpenTodo-compatible identifiers stay in place. | `todogarden-todoist-workspace` |
+| 2026-12-22 | Todoist-style navigation keeps Inbox, Today, Upcoming, Filters & Labels and Reporting visible on the desktop sidebar, moves Completed and less frequent destinations into More, and uses Browse on phones as a hub for Inbox, Today, Upcoming, Filters & Labels and My Projects. Existing route ids and device fold state stay stable behind the new visible labels. | `todoist-mobile-parity` |
+| 2026-12-22 | Phone task lists follow Todoist's mobile hierarchy: Today and Upcoming lead with a compact title and date, task rows sit directly on the canvas with hairlines, and the bottom navigation is Today, Upcoming, Search and Browse. Dashboard cards and floating capsule navigation are not used in the task-list path. | `todoist-mobile-parity` |
+| 2026-12-22 | Upcoming follows Todoist's main task-list route on desktop and phone. Calendar Day, Week, Month, Quarter and Plan remain separate destinations, so the calendar capability stays available without replacing the primary Upcoming list. | `todoist-mobile-parity` |
+| 2026-12-21 | Listflow's default workspace uses a warm canvas and coral primary action, with Todoist-style navigation and task hierarchy. Emerald remains an appearance option. The Listflow mark and internal Listflow-compatible identifiers stay in place. | `todogarden-todoist-workspace` |
 | 2026-12-19 | Notes are a home, then pages (Atlante): the list opens on Today, tasks from notes and pinned cards; a note is a page with one toolbar (Insert at its end) and a margin. The docked note beside the list was dropped; the prototype's "Collections" are called Projects, the app's own word. | `notes-atlas` |
 | 2026-12-20 | A list of rows keeps to a 64 rem column, left-aligned, once its surface is 100 rem or wider; a centred column and a second pane on the right were rejected. Board, timeline and Columns keep the surface. | `wide-screen-list`, #3260 |
 | 2026-12-20 | The desktop When editor offers the day's slots as a short list under the calendar in Do on (at most four); chips above the calendar were rejected. | `schedule-slots-desktop`, #3171 |
@@ -35,7 +38,7 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 | 2026-12-15 | Settings → Features is one list of setting rows, each feature once, grouped Planning, Work, Notes and habits. "Plan" was rejected as a group name because it clashes with the Plan screen. | `features-one-list`, #3016 |
 | 2026-12-15 | Habits is one row: on turns on the workspace's switch too (for someone who may), off turns off only the person's own preference. | `features-one-list`, #3016 |
 | 2026-12-15 | Tiles with one line stay in the start guide's Add more and the footer sheet; Settings keeps rows. | `features-one-list`, #3016 |
-| 2026-12-15 | What else OpenTodo can do is reached from a `blocks` icon button with a count beside the bell in the sidebar footer. A "7 more features" row among the destinations was rejected: that area is for places, not nudges. | `start-guide-discovery`, #3017 |
+| 2026-12-15 | What else Listflow can do is reached from a `blocks` icon button with a count beside the bell in the sidebar footer. A "7 more features" row among the destinations was rejected: that area is for places, not nudges. | `start-guide-discovery`, #3017 |
 | 2026-12-15 | The start guide runs task, then Add more (tiles with one line each), then How you work. Suggestions (a habit, a repeat) are offered once per account. | `start-guide-discovery`, #3017 |
 | 2026-12-15 | A new account starts with the core; the other features are switched on when wanted. | `simple-core`, #2981 |
 | Earlier | A button that only dismisses says Close, never Done. | #801 |

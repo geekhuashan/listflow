@@ -9,7 +9,7 @@ order: 10
 ---
 # Quick add syntax
 
-Type one line in the quick-add box (press `q` in any task view, or click **Add task**, the + after Search at the top of the sidebar) and OpenTodo picks out the due date and time, project, labels, priority and estimate:
+Type one line in the quick-add box (press `q` in any task view, or click **Add task**, the + after Search at the top of the sidebar) and Listflow picks out the due date and time, project, labels, priority and estimate:
 
 ```
 Meeting with Sarah next Wed at 3pm #work @call p1 +30m
@@ -23,7 +23,7 @@ On a phone, a section's **+** and a board column's **Add a task** open the Add t
 
 ## Preview chips
 
-As you type, each thing OpenTodo recognises shows up as a chip under the input and is tinted in the line itself (underlined in high contrast), and the title preview (`→ Meeting with Sarah`) shows what will be saved. Nothing is hidden: if there is no chip, the text stays in the title. The same line works in the list, the phone's add sheet and the [command bar](#in-the-command-bar)'s Add mode, and gives the same task everywhere. The command bar lists what it understood as one row per field, with the token that sets each one; the phone's sheet shows plain chips, a date button that opens a small calendar, and buttons (priority, label, estimate, project) that start a token for you. Beside a list's add field, the priority, project and label buttons do the same: each starts its token and lists the choices under the button. A priority or project the line already sets has its words selected, and the label button always starts another label. To pick a day rather than type it, open the calendar: the calendar button beside a list's add field (it opens under the button and stays open while you type in the box; a click or Tab away from the box closes it), the **When** row in the command bar, or the date button on the phone. The picked day goes into the line as words (`tomorrow 17:00`, `Fri 28 Nov`), replacing any date already there, so it works exactly like a typed one.
+As you type, each thing Listflow recognises shows up as a chip under the input and is tinted in the line itself (underlined in high contrast), and the title preview (`→ Meeting with Sarah`) shows what will be saved. Nothing is hidden: if there is no chip, the text stays in the title. The same line works in the list, the phone's add sheet and the [command bar](#in-the-command-bar)'s Add mode, and gives the same task everywhere. The command bar lists what it understood as one row per field, with the token that sets each one; the phone's sheet shows plain chips, a date button that opens a small calendar, and buttons (priority, label, estimate, project) that start a token for you. Beside a list's add field, the priority, project and label buttons do the same: each starts its token and lists the choices under the button. A priority or project the line already sets has its words selected, and the label button always starts another label. To pick a day rather than type it, open the calendar: the calendar button beside a list's add field (it opens under the button and stays open while you type in the box; a click or Tab away from the box closes it), the **When** row in the command bar, or the date button on the phone. The picked day goes into the line as words (`tomorrow 17:00`, `Fri 28 Nov`), replacing any date already there, so it works exactly like a typed one.
 
 | To… | Do this |
 | --- | --- |
@@ -201,7 +201,7 @@ From 768 px wide, the quick add stays under the page's title while the list scro
 
 ## Paste a list
 
-Copy a list from a chat, a note or meeting minutes and paste it into an empty quick add. When the text has two or more lines, OpenTodo asks first: *Add 7 tasks, one per line?*, with the first five lines as they will be titled and how many more follow.
+Copy a list from a chat, a note or meeting minutes and paste it into an empty quick add. When the text has two or more lines, Listflow asks first: *Add 7 tasks, one per line?*, with the first five lines as they will be titled and how many more follow.
 
 - **Add 7 tasks** (or <kbd>Enter</kbd>) creates one task per line, in the pasted order.
 - **Paste as one line** puts the lines into the box joined by spaces, as before.
@@ -220,7 +220,7 @@ into Today creates *Call Anna*, due tomorrow at 10:00, and *Send invoice*, due t
 
 All the tasks of one paste are saved together, offline too, and a note says *7 tasks added* with **Undo**, which removes them all in one step. In the Inbox, the note also counts the lines that went elsewhere because they set a date or a project. If one line cannot be saved (in an [encrypted account](e2ee.md), a title too long to encrypt), none of them is, and the question says why.
 
-A paste into a box that already holds text goes in as text: OpenTodo assumes you are in the middle of a line. Up to 100 lines are added at once; for a longer list the question says so and offers [Import](import-export.md) and **Paste as one line**. Pasting works the same in a section's add row, the command bar's Add mode, the phone's add sheet, the [share screen](capture.md) and a calendar day's add dialog. To paste several subtasks, see [Break a task into subtasks](notes-and-subtasks.md#break-a-task-into-subtasks).
+A paste into a box that already holds text goes in as text: Listflow assumes you are in the middle of a line. Up to 100 lines are added at once; for a longer list the question says so and offers [Import](import-export.md) and **Paste as one line**. Pasting works the same in a section's add row, the command bar's Add mode, the phone's add sheet, the [share screen](capture.md) and a calendar day's add dialog. To paste several subtasks, see [Break a task into subtasks](notes-and-subtasks.md#break-a-task-into-subtasks).
 
 ## Paste a file
 
@@ -252,7 +252,7 @@ Spoken forms of the tokens are turned into their typed forms first, in the activ
 
 Trigger words per language: *hashtag* (all), *project / Projekt / projet / progetto / proyecto / projeto* (only before an existing project's name), *label / Etikett / étiquette / etichetta / etiqueta*, and *priority / Priorität / priorité / priorità / prioridad / prioridade* followed by one to four. Numbers are only converted next to a time, priority or duration cue, so "buy two apples" stays as it is.
 
-The recognition language follows your first quick-add language, so the interface language when you picked one (with your browser's region, for example `en-GB`), and can be changed in Settings. If the browser cannot recognise that language, OpenTodo says so once and listens in the browser's default language.
+The recognition language follows your first quick-add language, so the interface language when you picked one (with your browser's region, for example `en-GB`), and can be changed in Settings. If the browser cannot recognise that language, Listflow says so once and listens in the browser's default language.
 
 If the microphone is blocked, a message explains how to allow it in the browser's site settings and the button stays there to retry. In the [Android app](android-app.md#voice-input) the phone asks the first time, and a refusal is changed in the app's settings. When nothing is said, listening just stops. When recognition is unavailable (for example offline, in a browser that needs its vendor's service), quick add says "Voice capture is unavailable right now" and typing works as usual. Text already in the box is never cleared.
 
@@ -260,13 +260,13 @@ If the microphone is blocked, a message explains how to allow it in the browser'
 
 Before voice capture can be switched on, Settings shows this statement and waits for you to confirm:
 
-- Speech is recognised by your browser, not by OpenTodo.
+- Speech is recognised by your browser, not by Listflow.
 - Depending on the browser, your audio may be sent to the browser vendor's speech service (for example Google for Chrome, Apple for Safari) and handled under their privacy policy.
-- OpenTodo asks the browser to recognise speech on this device when it offers that choice.
-- Your OpenTodo server never receives audio or transcripts. Only the task you save with Enter is stored and synced, like a typed one.
+- Listflow asks the browser to recognise speech on this device when it offers that choice.
+- Your Listflow server never receives audio or transcripts. Only the task you save with Enter is stored and synced, like a typed one.
 - The microphone is used only while you dictate; the browser asks for permission the first time.
 
-OpenTodo's code never records, stores or sends audio: the Web Speech API hands it text. On-device recognition is requested whenever the browser reports it available for the language (Chromium's `processLocally`); OpenTodo never asks the browser to download a speech model. The browser asks for microphone permission on your first dictation, not when you switch the setting on.
+Listflow's code never records, stores or sends audio: the Web Speech API hands it text. On-device recognition is requested whenever the browser reports it available for the language (Chromium's `processLocally`); Listflow never asks the browser to download a speech model. The browser asks for microphone permission on your first dictation, not when you switch the setting on.
 
 ## Repeat and remind
 

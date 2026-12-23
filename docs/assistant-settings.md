@@ -32,7 +32,7 @@ A compatible endpoint (a model server address) is never offered here: only the s
 
 If the owner later stops allowing members' own keys, your choice is kept but not used: the server's assistant answers (after you accept its disclosure) until the owner allows it again. **Forget my provider and key** deletes both.
 
-If you saved a key in an earlier version of OpenTodo, it still works with the server's assistant; **Remove my key** deletes it.
+If you saved a key in an earlier version of Listflow, it still works with the server's assistant; **Remove my key** deletes it.
 
 Answers on your own key are paid by you; how they count is explained under [Costs and limits](assistant-privacy.md#costs-and-limits).
 

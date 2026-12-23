@@ -162,6 +162,7 @@ export type TabBarDestination = (typeof TAB_BAR_DESTINATIONS)[number]
  * "Primary destination order"). Anything else in the stored order is ignored, and a
  * destination missing from it follows in the default order. Search stays outside this.
  */
+/** @internal */
 export function tabBarDestinations(row: Partial<UserPrefs> | null | undefined): TabBarDestination[] {
   return orderDestinations(TAB_BAR_DESTINATIONS, row?.sidebar_order)
 }

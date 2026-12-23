@@ -1,6 +1,6 @@
 ---
 title: Accessibility
-summary: "OpenTodo's accessibility statement: WCAG 2.2 Level AA, what is covered and how it is tested, the result for every criterion and screen, and how to report a barrier."
+summary: "Listflow's accessibility statement: WCAG 2.2 Level AA, what is covered and how it is tested, the result for every criterion and screen, and how to report a barrier."
 audience: user
 section: Reference
 specs: [accessibility]
@@ -9,15 +9,15 @@ order: 85
 ---
 # Accessibility
 
-OpenTodo is used every day, often for hours, by people who use a keyboard only, a screen reader, a switch, voice control, a magnifier or large text. It should work for all of them. This page says how far it does today, honestly, and how it is kept that way.
+Listflow is used every day, often for hours, by people who use a keyboard only, a screen reader, a switch, voice control, a magnifier or large text. It should work for all of them. This page says how far it does today, honestly, and how it is kept that way.
 
 ## Conformance status
 
 **Standard:** [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/), Level AA.
 
-**Status:** <!-- accessibility:claim -->**Partially conforms**<!-- /accessibility:claim -->. Every screen passes the automated checks below on every change, and no failure is known. OpenTodo 1.0 claims partial conformance: the keyboard-only and 200% zoom passes of the [audit record](accessibility/audit-1.0.0.md) are done on every core screen, and no screen-reader pass (NVDA, VoiceOver, TalkBack) is recorded yet. Screen-reader passes are recorded when someone runs them and do not hold a release back; the record has the steps, and you can contribute one through [issue #9](https://github.com/OpenTodoApp/OpenTodo/issues/9).
+**Status:** <!-- accessibility:claim -->**Partially conforms**<!-- /accessibility:claim -->. Every screen passes the automated checks below on every change, and no failure is known. Listflow 1.0 claims partial conformance: the keyboard-only and 200% zoom passes of the [audit record](accessibility/audit-1.0.0.md) are done on every core screen, and no screen-reader pass (NVDA, VoiceOver, TalkBack) is recorded yet. Screen-reader passes are recorded when someone runs them and do not hold a release back; the record has the steps, and you can contribute one through [issue #9](https://github.com/geekhuashan/listflow/issues/9).
 
-**Applies to:** OpenTodo 0.23 and later (the web app on every server, and the app inside the Android and iOS shells), as of 3 November 2026.
+**Applies to:** Listflow 0.23 and later (the web app on every server, and the app inside the Android and iOS shells), as of 3 November 2026.
 
 ## What is covered
 
@@ -44,7 +44,7 @@ Not covered: what people write themselves (an image without a description in a n
 | Criterion | Level | Result | How it is known |
 |---|---|---|---|
 | 1.1.1 Non-text content | A | Supports | axe on every screen; icons are named or hidden, images have descriptions |
-| 1.2.1 to 1.2.5 Time-based media | A, AA | Not applicable | OpenTodo has no audio or video content |
+| 1.2.1 to 1.2.5 Time-based media | A, AA | Not applicable | Listflow has no audio or video content |
 | 1.3.1 Info and relationships | A | Supports | axe; lists, headings, landmarks and form labels in every screen; screen-reader pass pending |
 | 1.3.2 Meaningful sequence | A | Supports | reading order follows the layout; screen-reader pass pending |
 | 1.3.3 Sensory characteristics | A | Supports | instructions name controls, never only a shape or a place |
@@ -226,4 +226,4 @@ None known. A failure found later is listed here with the criterion, the screen,
 
 ## Report a barrier
 
-If something in OpenTodo stops you or slows you down, please [open an issue](https://github.com/OpenTodoApp/OpenTodo/issues/new?labels=accessibility) with the label `accessibility`, or use any of the ways in [Feedback and support](feedback-and-support.md). Say what you tried, with which browser, assistive technology and device. Every accessibility report gets an answer within 10 business days, and a barrier on a screen used every day is fixed before anything else.
+If something in Listflow stops you or slows you down, please [open an issue](https://github.com/geekhuashan/listflow/issues/new?labels=accessibility) with the label `accessibility`, or use any of the ways in [Feedback and support](feedback-and-support.md). Say what you tried, with which browser, assistive technology and device. Every accessibility report gets an answer within 10 business days, and a barrier on a screen used every day is fixed before anything else.

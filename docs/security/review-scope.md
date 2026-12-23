@@ -1,6 +1,6 @@
 ---
 title: Independent review scope
-summary: The engagement brief for an independent security review of OpenTodo, with the pinned commit, the method, the scope items and how findings are recorded.
+summary: The engagement brief for an independent security review of Listflow, with the pinned commit, the method, the scope items and how findings are recorded.
 audience: developer
 section: Internals
 specs: []
@@ -9,9 +9,9 @@ order: 42
 ---
 # Independent review scope
 
-This is the brief for an independent security review of OpenTodo. It is ready to hand to a reviewer, or to a funder that arranges reviews: OSTIF, the Sovereign Tech Fund, NLnet or the Open Technology Fund's Red Team Lab.
+This is the brief for an independent security review of Listflow. It is ready to hand to a reviewer, or to a funder that arranges reviews: OSTIF, the Sovereign Tech Fund, NLnet or the Open Technology Fund's Red Team Lab.
 
-The review is optional for 1.0 and depends on funding. Until a review report is published here, OpenTodo claims none.
+The review is optional for 1.0 and depends on funding. Until a review report is published here, Listflow claims none.
 
 ## Reviewer independence
 
@@ -28,7 +28,7 @@ The review covers one commit, named in full in the engagement letter and in the 
    - the binaries with `make web server`;
    - or the image with `docker build -t opentodo:review .`;
    - or the published release, verified with `cosign verify` and `gh attestation verify` ([verify the image and downloads](../self-hosting/docker.md#verifying-the-image-and-downloads)).
-5. Send the reviewer the hash, this page and the [threat model](threat-model.md) as they are at that commit (`https://github.com/OpenTodoApp/OpenTodo/blob/<hash>/docs/security/threat-model.md`).
+5. Send the reviewer the hash, this page and the [threat model](threat-model.md) as they are at that commit (`https://github.com/geekhuashan/listflow/blob/<hash>/docs/security/threat-model.md`).
 
 Fixes land on `main` as usual. The reviewer retests Critical and High findings on the commit that contains each fix, and the record names it.
 
@@ -40,7 +40,7 @@ Fixes land on `main` as usual. The reviewer retests Critical and High findings o
   - **Host mode** (`OPENTODO_HOST_URL` and the operator listener): at least two tenants, for isolation testing.
   
   The reviewer may also run a plain self-hosted instance (`./bin/opentodo`; the first visit creates the owner) with end-to-end encryption, CalDAV, MCP and the assistant turned on.
-- No testing against the public demo at `demo.open-todo.app`, or any instance the project does not provide for the review.
+- No testing against the public demo at `demo.github.com/geekhuashan/listflow`, or any instance the project does not provide for the review.
 
 ## Scope
 
@@ -71,7 +71,7 @@ Each item names the section of the threat model that describes its controls and 
 
 - Operators' infrastructure, and the hosting of the public demo.
 - The website repository.
-- Third-party services reached by configuration (calendar, mail and AI providers), beyond how OpenTodo talks to them.
+- Third-party services reached by configuration (calendar, mail and AI providers), beyond how Listflow talks to them.
 - The `ot` CLI, the browser extension and the Obsidian plugin, unless the funder extends the scope. Their server-facing behaviour is covered through the routes they use.
 
 ## Deliverables and how findings are recorded
@@ -113,4 +113,4 @@ The same gate refuses a release when the newest review is more than 24 months ol
 
 ## Contact
 
-Use GitHub's private vulnerability reporting on [OpenTodoApp/OpenTodo](https://github.com/OpenTodoApp/OpenTodo/security/advisories/new), or the email address in [SECURITY.md](../../SECURITY.md).
+Use GitHub's private vulnerability reporting on [geekhuashan/listflow](https://github.com/geekhuashan/listflow/security/advisories/new), or the email address in [SECURITY.md](../../SECURITY.md).

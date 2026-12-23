@@ -85,6 +85,17 @@ for (const width of widths) for (const theme of themes) {
       // Let data that loads after the ready condition (calendar blocks, counts) arrive.
       await p.waitForLoadState('networkidle').catch(() => {})
       await p.waitForTimeout(300)
+      // The preview account contains an already-due reminder so reminder behavior is
+      // visible during manual testing. Close that test card before taking a layout
+      // screenshot so it does not cover the screen being reviewed.
+      for (let i = 0; i < 4; i++) {
+        const card = p.getByRole('alertdialog').first()
+        if (!(await card.count())) break
+        const dismiss = card.getByRole('button', { name: 'Dismiss' }).first()
+        if (!(await dismiss.count())) break
+        await dismiss.click()
+        await p.waitForTimeout(80)
+      }
       await p.screenshot({ path: file, fullPage: !!process.env.FULL })
       console.log(file)
     } catch (e) {

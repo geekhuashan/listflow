@@ -9,7 +9,7 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ShellCounts, ShellFindQuery, ShellFrame, ShellListView, ShellNavigate, ShellQuickAdd, ShellQuickAddLine, ShellShortcut, ShellSidebarView, ShellTabPress, ShellTaskIntent, ShellUndo } from '../generated/bridge'
 import { lazy } from '../lib/lazy'
-import { appearanceNow, effectiveSide, onAppearanceApplied, tabBarDestinations } from '../lib/appearance'
+import { appearanceNow, effectiveSide, onAppearanceApplied } from '../lib/appearance'
 import { useUpdateReason } from '../lib/appUpdate'
 import { encryptionSnapshot, useEncryption } from '../lib/e2ee'
 import { useLiveTasks } from '../lib/liveTasks'
@@ -27,7 +27,7 @@ import { useOverlayDepth } from '../ui'
 import { logWinRequest } from './signals'
 import { syncNow } from '../lib/sync'
 import { LIST_READY } from '../lib/perfMarks'
-import { useProjects, useUserPrefsRow } from '../lib/localData'
+import { useProjects } from '../lib/localData'
 import { shell } from '../lib/shell'
 import { openShellChannel, resetShellChannel, type ShellChannel } from '../lib/shellChannel'
 import { shellTitlesEnabled } from '../lib/shellPublish'
@@ -40,6 +40,8 @@ import { useToday } from './useViews'
 import { launchOpens, launchPending, launchRoute } from './startView'
 import { runShortcut } from './shortcuts/dispatch'
 
+const FRAME_TABS: ShellCounts['tabs'] = ['inbox', 'today', 'upcoming']
+
 /** The `counts` view, live: null until the tasks are loaded. Re-read each minute for the next timed task. */
 export function useShellCounts(): ShellCounts | null {
   const live = useLiveTasks()
@@ -47,7 +49,8 @@ export function useShellCounts(): ShellCounts | null {
   const today = useToday()
   const enc = useEncryption()
   const locked = enc.enabled && !enc.unlocked
-  const order = tabBarDestinations(useUserPrefsRow()).join()
+  // The mobile frame follows the fixed Todoist-style navigation. Sidebar preferences
+  // still control the full Browse drawer, but never reorder the four primary tabs.
   const [titles, setTitles] = useState(false)
   useEffect(() => {
     let on = true
@@ -60,8 +63,8 @@ export function useShellCounts(): ShellCounts | null {
     return () => clearInterval(id)
   }, [])
   return useMemo(
-    () => (live === undefined ? null : shellCounts(tab, live, today, new Date(minute), { locked, titles: titles && !enc.enabled, tabs: order.split(',') as ShellCounts['tabs'], encrypted: enc.enabled })),
-    [live, tab, today, minute, locked, titles, enc.enabled, order],
+    () => (live === undefined ? null : shellCounts(tab, live, today, new Date(minute), { locked, titles: titles && !enc.enabled, tabs: FRAME_TABS, encrypted: enc.enabled })),
+    [live, tab, today, minute, locked, titles, enc.enabled],
   )
 }
 

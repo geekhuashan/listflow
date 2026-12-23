@@ -9,7 +9,7 @@ order: 5
 ---
 # Stability and compatibility
 
-From 1.0 on, OpenTodo keeps its promises to the scripts, apps and assistants you connect to it. Within a major version (1.x) nothing you rely on is removed or changed incompatibly: things are only added. This page says what is covered, what may change, how a change that is not additive would be introduced, and how upgrades work.
+From 1.0 on, Listflow keeps its promises to the scripts, apps and assistants you connect to it. Within a major version (1.x) nothing you rely on is removed or changed incompatibly: things are only added. This page says what is covered, what may change, how a change that is not additive would be introduced, and how upgrades work.
 
 ## The v1 surface
 

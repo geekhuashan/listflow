@@ -193,7 +193,7 @@ function TemplateFileForm({ projects, onBack, onClose }: { projects: Project[]; 
         <IconButton icon="chevron-left" size="sm" label={t('Back to the library')} onClick={onBack} data-template-back />
         <h3 className="text-h3 font-semibold text-strong">{t('Upload a file')}</h3>
       </div>
-      <p className="text-body text-muted">{t('Pick a template file: one you saved, or a download from open-todo.app. It becomes a new project with fresh ids; nothing in the file is changed.')}</p>
+      <p className="text-body text-muted">{t('Pick a template file: one you saved, or a download from Listflow. It becomes a new project with fresh ids; nothing in the file is changed.')}</p>
       <label className="block text-body">
         <span className="mb-1 block text-muted">{t('Template file')}</span>
         <input type="file" accept=".json,application/json" className="block w-full text-body" data-testid="template-file"

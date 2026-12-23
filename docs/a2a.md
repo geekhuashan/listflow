@@ -9,7 +9,7 @@ order: 41
 ---
 # Delegate tasks to an A2A agent
 
-An [agent account](mcp.md#agent-accounts) can be a front for a remote AI agent. When you assign a task to that account, OpenTodo sends the task to the remote agent over the [Agent2Agent (A2A) protocol](https://a2a-protocol.org), v1.0 over HTTP+JSON. The remote agent works on it, and what it reports comes back as comments on the task. OpenTodo only sends and reads: nothing completes a task on its own. You stay in charge of when a task is done.
+An [agent account](mcp.md#agent-accounts) can be a front for a remote AI agent. When you assign a task to that account, Listflow sends the task to the remote agent over the [Agent2Agent (A2A) protocol](https://a2a-protocol.org), v1.0 over HTTP+JSON. The remote agent works on it, and what it reports comes back as comments on the task. Listflow only sends and reads: nothing completes a task on its own. You stay in charge of when a task is done.
 
 Delegation is **off by default**. Nothing leaves the server until the server owner turns it on.
 
@@ -21,14 +21,14 @@ Delegation is **off by default**. Nothing leaves the server until the server own
 
 Create the agent account first ([agent accounts](mcp.md#agent-accounts)). Then, in **Settings → AI → Agent accounts**, choose **Manage** on the agent, open **Hand tasks to another service**, and fill in:
 
-- **Agent card address**: the HTTPS address of the remote agent's card, usually `https://agent.example/.well-known/agent-card.json`. OpenTodo fetches the card once to check it is an A2A 1.0 agent and to find its endpoint. Redirects to other hosts, and addresses on private networks, are refused.
-- **Remote agent token**: the credential the remote agent expects. OpenTodo stores it in `secrets/a2a.json` in the data directory. It is write-only: the settings never show it again, the API never returns it, and it never appears in logs or exports. To change it, type a new one and choose **Save token**.
+- **Agent card address**: the HTTPS address of the remote agent's card, usually `https://agent.example/.well-known/agent-card.json`. Listflow fetches the card once to check it is an A2A 1.0 agent and to find its endpoint. Redirects to other hosts, and addresses on private networks, are refused.
+- **Remote agent token**: the credential the remote agent expects. Listflow stores it in `secrets/a2a.json` in the data directory. It is write-only: the settings never show it again, the API never returns it, and it never appears in logs or exports. To change it, type a new one and choose **Save token**.
 
 The status line shows the endpoint, the number of open delegations, the time of the last reply and the last error. **Send tasks to this agent** pauses or resumes one connection without losing its card or token. **Disconnect** removes the connection, cancels its open delegations and deletes the stored token.
 
 ## 3. What is sent
 
-When a task is assigned to a connected agent account, OpenTodo queues one delegation for it. Reassigning the task to the same agent queues nothing new, and an agent's own assignments are never sent back to it.
+When a task is assigned to a connected agent account, Listflow queues one delegation for it. Reassigning the task to the same agent queues nothing new, and an agent's own assignments are never sent back to it.
 
 The request carries:
 
@@ -44,7 +44,7 @@ Open delegations are limited to 50 per server and 10 per agent account. A delega
 
 ## 4. What comes back
 
-OpenTodo polls the remote agent with growing gaps between polls, up to a fixed interval. Each state the agent reports becomes one comment on the task, written once and authored by the agent account:
+Listflow polls the remote agent with growing gaps between polls, up to a fixed interval. Each state the agent reports becomes one comment on the task, written once and authored by the agent account:
 
 | Agent reports | Comment |
 |---|---|
@@ -88,6 +88,6 @@ The audit log records when a connection is added, changed or removed (`agent_con
 
 ## Limits of this version
 
-- Only outbound delegation. OpenTodo does not accept delegations from other agents.
+- Only outbound delegation. Listflow does not accept delegations from other agents.
 - Only encrypted projects are excluded; everything else in an agent's shared projects can be sent.
-- Files from the agent are not copied into OpenTodo.
+- Files from the agent are not copied into Listflow.

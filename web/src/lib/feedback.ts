@@ -2,12 +2,12 @@
 // two doors open a page or a mail message the person sends from their own program. This module is
 // the text and the links only; the dialog and its clipboard fallback are in app/FeedbackDialog.tsx.
 
-export const ISSUE_NEW_URL = 'https://github.com/OpenTodoApp/OpenTodo/issues/new'
+export const ISSUE_NEW_URL = 'https://github.com/geekhuashan/listflow/issues/new'
 /**
  * The project's published feedback mailbox (design D4), named by the maintainer on
  * 2026-11-11. The dialog offers Send by email with it, next to Open on GitHub.
  */
-export const FEEDBACK_EMAIL = 'info@open-todo.app'
+export const FEEDBACK_EMAIL = ''
 /** A link longer than this may be cut by a browser or mail program: the body is copied instead (D3). */
 export const URL_LIMIT = 1800
 const TITLE_LIMIT = 80

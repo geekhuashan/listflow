@@ -5,16 +5,12 @@
 // are built once. The bar takes the title when the large one has scrolled away. A
 // page places its header inside its own 16 px gutter, so the bar bleeds to the edges
 // and the title starts 4 px inside the gutter, at the same place on every screen.
-import { use, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { t } from '../../lib/i18n'
 import { Icon, IconButton, PageActions, type PageHeaderProps } from '../../ui'
-import { BarProgressContext, openPhoneSearch, useOwnBar } from '../chrome'
-import { Ring } from './TodayGlance'
+import { useOwnBar } from '../chrome'
 import { useRoute } from '../../app/router'
 import { PhoneHeader } from './PhoneHeader'
-
-/** The screens of the tab bar, whose bar offers Search. */
-const TAB_SCREENS = new Set(['today', 'upcoming', 'inbox', 'projects'])
 
 /** What scrolls `el`: the nearest ancestor that scrolls, or null for the window. */
 export function scrollParent(el: HTMLElement): HTMLElement | null {
@@ -25,7 +21,7 @@ export function scrollParent(el: HTMLElement): HTMLElement | null {
   return null
 }
 
-export function PhonePageHeader({ title, meta, subtitle, leading, actions, barActions = false, overflow, menu, help, briefing, children, back, titleInBody = false, onMenu }: PageHeaderProps & {
+export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, icon, actions, barActions = false, overflow, menu, help, briefing, children, breadcrumb, back, titleInBody = false, onMenu }: PageHeaderProps & {
   /** Opens the drawer. */
   onMenu: () => void
 }) {
@@ -42,37 +38,33 @@ export function PhonePageHeader({ title, meta, subtitle, leading, actions, barAc
     return () => io.disconnect()
   }, [])
   // A bare count ("7", "2/6") under a large title says nothing a phone needs: the list shows it (header-diet).
-  const given: ReactNode = meta ?? subtitle
+  const given: ReactNode = phoneMeta ?? meta ?? subtitle
   const lead: ReactNode = (typeof given === 'number' || (typeof given === 'string' && /^[\d\s/]+$/.test(given))) ? null : given
-  const progress = use(BarProgressContext)
-  // Search sits top-left on the bar of the tab bar's screens, beside the menu (calm-mobile).
   const view = useRoute().view
-  const search = !back && TAB_SCREENS.has(view)
+  const day = view === 'today' || view === 'upcoming'
+  const showOverflow = !day && view !== 'inbox'
+  const showHelp = !['inbox', 'today', 'upcoming', 'project', 'label', 'place', 'anytime', 'someday', 'assigned', 'completed'].includes(view)
   return (
     <>
       <PhoneHeader bleed title={typeof title === 'string' ? title : undefined} shown={titled}
-        progress={progress && progress.total > 0 ? (
-          <span className="inline-flex items-center gap-1 text-meta text-muted tabular-nums" data-bar-progress>
-            <Ring value={progress.done} total={progress.total} small />{progress.done}/{progress.total}
-          </span>
-        ) : undefined}
         lead={back
           ? <a href={back.href ?? '#'} aria-label={back.label} data-page-back className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-default focus-visible:outline-2 focus-visible:outline-focus"
               onClick={(e) => { e.preventDefault(); back.onClick() }}><Icon name="arrow-left" size="md" /></a>
-          : <>
+          : <div className="flex min-w-0 items-center">
               <IconButton icon="menu" label={t('Open menu')} onClick={onMenu} className="touch-target" />
-              {search && <IconButton icon="search" label={t('Search')} onClick={openPhoneSearch} aria-haspopup="dialog" className="touch-target" data-bar-search />}
-            </>}
-        trailing={<PageActions actions={barActions ? actions : undefined} overflow={overflow} menu={menu} help={help} helpInMenu />} />
-      <div className={titleInBody ? 'sr-only' : 'px-1 pb-4 pt-1'} data-phone-head data-day-head={view === 'today' || view === 'upcoming' || undefined}>
+              {breadcrumb && <div className="todoist-phone-project-breadcrumb" data-phone-project-breadcrumb aria-label={t('Project path')}>{breadcrumb}</div>}
+            </div>}
+        trailing={<PageActions actions={barActions ? actions : undefined} overflow={showOverflow ? overflow : undefined} menu={menu} help={showHelp ? help : undefined} helpInMenu />} />
+      <div className={titleInBody ? 'sr-only' : `px-0 ${day ? 'pb-1 pt-4' : 'pb-4 pt-4'}`} data-phone-head data-day-head={day || undefined}>
         <div ref={head} className="flex min-w-0 items-center gap-2">
           {leading}
+          {icon && <span className="flex h-5 w-5 shrink-0 items-center justify-center text-accent" aria-hidden="true" data-page-header-icon><Icon name={icon} size="md" /></span>}
           {typeof title === 'string'
             ? <h1 tabIndex={-1} className="min-w-0 break-words hyphens-auto text-display text-strong outline-none" data-page-title>{title}</h1>
             : <h1 tabIndex={-1} className="flex min-w-0 items-center break-words hyphens-auto text-display text-strong outline-none" data-page-title>{title}</h1>}
         </div>
         {lead && <div className="mt-0.5 text-prose text-muted" data-page-meta data-phone-summary>{lead}</div>}
-        {briefing && <div className="mt-2 text-prose text-muted" data-page-briefing>{briefing}</div>}
+        {briefing && !day && <div className="mt-2 text-prose text-muted" data-page-briefing>{briefing}</div>}
         {/* Actions a page did not fit for the bar's two slots stay in the page as a wrapping row, so nothing is pushed sideways. */}
         {actions && !barActions && <div className="mt-2 flex flex-wrap items-center gap-1" data-page-actions>{actions}</div>}
         {children && <div className="mt-2 flex flex-wrap items-center gap-2" data-page-secondary>{children}</div>}

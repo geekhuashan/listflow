@@ -255,27 +255,27 @@ export function ProjectsTable({ rows, summaries, memberships, dimmed, folded, fo
                     <HealthCell summary={s} narrow />
                   </div>
                 </td>
-                <td className={`${cellOf('health')} px-2`}><HealthCell summary={s} narrow={narrow} /></td>
-                <td className={`${cellOf('progress')} px-2`}>
+                <td data-project-column="health" className={`${cellOf('health')} px-2`}><HealthCell summary={s} narrow={narrow} /></td>
+                <td data-project-column="progress" className={`${cellOf('progress')} px-2`}>
                   {s?.progress != null && <span className="inline-flex items-center gap-1.5 text-body tabular-nums text-default">
                     <ProgressRing value={s.progress} /><ReadAs label={t('{n}% done', { n: Math.round(s.progress * 100) })}>{`${Math.round(s.progress * 100)}%`}</ReadAs>
                   </span>}
                   {s?.area && <span className="text-body text-muted" data-area="">{t('Area')}</span>}
                 </td>
-                <td className={`${cellOf('open')} px-2 text-body tabular-nums text-default`}>
+                <td data-project-column="open" className={`${cellOf('open')} px-2 text-body tabular-nums text-default`}>
                   <ReadAs label={t('{n, plural, one {# open task} other {# open tasks}}', { n: s?.open ?? 0 })}>{s?.open ? String(s.open) : ''}</ReadAs>
                 </td>
-                <td className={`${cellOf('next-due')} px-2`}>
+                <td data-project-column="next-due" className={`${cellOf('next-due')} px-2`}>
                   {due && <ToneText tone={s!.nextDueLate ? 'danger' : 'default'} icon="calendar-days" className="text-body" data-next-due={s!.nextDueLate ? 'late' : ''}>{due.label}</ToneText>}
                 </td>
-                <td className={`${cellOf('people')} px-2`}>
+                <td data-project-column="people" className={`${cellOf('people')} px-2`}>
                   {members.length > 0 && <span className="flex items-center -space-x-1.5" role="img" aria-label={members.map((m) => m.name || m.email).join(', ')}>
                     {members.slice(0, 3).map((m) => <Avatar key={m.userId} id={m.userId} name={m.name || m.email} size="sm" className="ring-2 ring-surface"
                       src={m.avatarVersion ? avatarUrl(m.userId, m.avatarVersion) : undefined} />)}
                     {members.length > 3 && <span className="ps-2.5 text-meta tabular-nums text-faint">{`+${members.length - 3}`}</span>}
                   </span>}
                 </td>
-                <td className={`${cellOf('updated')} px-2 text-meta text-muted`}>
+                <td data-project-column="updated" className={`${cellOf('updated')} px-2 text-meta text-muted`}>
                   {s?.updated ? updatedLabel(s.updated, now, today, (iso) => dt.formatDate(iso, 'compact')) : ''}
                 </td>
                 <td className="pe-1 text-end">

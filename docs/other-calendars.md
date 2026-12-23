@@ -46,6 +46,6 @@ Events are cached on each device, so they show offline as of the last refresh, w
 
 - Up to 10 calendars per person.
 - A calendar may be up to 32 MB; events from 30 days back to a year ahead are kept, up to 5,000. Larger: [calendar sync](calendar-sync.md).
-- Repeating events are expanded on the server. A repeat rule OpenTodo doesn't understand shows its first occurrence only, and the calendar's row gets a warning. A calendar too slow to expand keeps the occurrences found so far, with a warning.
+- Repeating events are expanded on the server. A repeat rule Listflow doesn't understand shows its first occurrence only, and the calendar's row gets a warning. A calendar too slow to expand keeps the occurrences found so far, with a warning.
 - **Refresh now**, adding a calendar and changing its address count toward 12 fetches per person per hour.
 - Calendars on a private network (your NAS, a home server) are refused unless the server owner allows private network targets for [webhooks](webhooks.md#private-network-protection).

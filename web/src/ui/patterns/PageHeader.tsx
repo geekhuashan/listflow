@@ -65,11 +65,13 @@ export function frameKind(width: PageWidth, frame?: PageFrame): PageFrame {
   return width === 'full' ? 'layout' : frame ?? 'standalone'
 }
 
-export interface PageHeaderProps {
+export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   /** The page title; a string renders in the page title size, a node (an inline rename field) is placed as is. */
   title: ReactNode
   /** The lead line under the title (page-rhythm D1): a date and totals, members and role, a count, a read-only note. */
   meta?: ReactNode
+  /** A compact lead line for phone screens when the desktop lead contains extra totals. */
+  phoneMeta?: ReactNode
   /** Below 768 px, the line under the title in the shell's bar (the board's current column); defaults to the lead line. */
   subtitle?: ReactNode
   /** Before the title: a project prefix, colour marker or icon. */
@@ -96,6 +98,8 @@ export interface PageHeaderProps {
   sticky?: boolean
   /** A second row, for a segmented control or tabs; counts against the interface budget. */
   children?: ReactNode
+  /** A small desktop-only path above the page title, used by project pages. */
+  breadcrumb?: ReactNode
   icon?: IconName
   testId?: string
   /** The head (precision-shell D1): `day` (Today, Upcoming) puts the title at the display step under a top row; `tool` (default) is one compact row. */
@@ -139,7 +143,7 @@ export function PageHeader(props: PageHeaderProps) {
   return draw && props.level !== 2 ? draw(props) : <OwnPageHeader {...props} />
 }
 
-function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = false, overflow, menu, help, back, level = 1, sticky = true, children, icon, testId, titleRef, titleTabIndex, kind = 'tool', briefing }: PageHeaderProps) {
+function OwnPageHeader({ title, subtitle, meta, phoneMeta, leading, actions, barActions = false, overflow, menu, help, back, level = 1, sticky = true, children, breadcrumb, icon, testId, titleRef, titleTabIndex, kind = 'tool', briefing, ...rest }: PageHeaderProps) {
   const H = level === 1 ? 'h1' : 'h2'
   // The shell's phone bar shows this page's title and actions below 768 px (app-shell
   // "No desktop top bar"); the header's own row exists only above it, so the actions
@@ -176,13 +180,14 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   // The lead line: beside a day page's title at the prose step, beside a tool page's title at the metadata step;
   // there it takes the room that is left (basis 0), so a narrow head wraps its actions under the title, never sideways.
   // A lead holding a button (the calendar's "2 blocks behind · Re-plan") is never cut: it keeps its width and the tools wrap instead.
-  const lead = (ownRow || phoneDay) && meta && (day ? <div className="min-w-0 text-prose text-muted" data-page-lead data-page-meta>{meta}</div> : <LeadLine>{meta}</LeadLine>)
+  const lead = (ownRow || phoneDay) && (phoneDay ? (phoneMeta ?? meta) : meta) && (day ? <div className="min-w-0 text-prose text-muted" data-page-lead data-page-meta>{phoneDay ? (phoneMeta ?? meta) : meta}</div> : <LeadLine>{meta}</LeadLine>)
   // At most the row's width: actions longer than a line (the calendar's range, view switch and
   // menus in German or French at 768 px) wrap inside it instead of pushing the page sideways.
   const toolsEnd = <div className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1" data-page-actions><PageActions actions={actions} overflow={overflow} menu={menu} help={help} helpInMenu={narrow} /></div>
   return (
-    <header ref={room} data-page-header data-page-head={day ? 'day' : 'tool'} data-page-narrow={narrow || undefined} data-testid={testId}
+    <header {...rest} ref={room} data-page-header data-page-head={day ? 'day' : 'tool'} data-page-narrow={narrow || undefined} data-testid={testId}
       className={`${sticky && !phoneDay ? 'sticky top-0 z-raised -mx-page-gutter bg-canvas px-page-gutter md:bg-surface' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (day ? 'mb-page-gap pb-1' : 'mb-page-gap border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? 'pt-page-top' : '') : 'pt-5'}`}>
+      {breadcrumb && <div data-page-breadcrumb>{breadcrumb}</div>}
       {/* The phone's day head scrolls with the list; the bar above it stays (precision-phone D1). */}
       {phoneDay && <>
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>
@@ -197,12 +202,12 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
       {ownRow && day && <>
         <div className="flex min-h-page-row min-w-0 flex-wrap items-center gap-x-3 gap-y-1" data-page-header-row>
           {backLink}
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-            {icon && <span className="flex h-6 w-6 shrink-0 items-center justify-center self-center text-muted" aria-hidden="true"><Icon name={icon} size="md" /></span>}
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-heading>
+            {icon && <span className="flex h-6 w-6 shrink-0 items-center justify-center self-center text-muted" aria-hidden="true" data-page-header-icon><Icon name={icon} size="md" /></span>}
             {leading}
             {heading}
-            {lead}
           </div>
+          {lead}
           {toolsEnd}
         </div>
         {briefing && <div className="mt-2 max-w-[72ch] text-prose text-muted" data-page-briefing>{briefing}</div>}

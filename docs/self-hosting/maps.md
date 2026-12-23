@@ -8,11 +8,11 @@ order: 46
 ---
 # Maps
 
-Task locations can show a map and search addresses ([Locations](../locations-and-places.md)). Maps are **on by default** and are the one outbound destination OpenTodo uses without being configured: **OpenFreeMap** for the map tiles and **Photon** for address search, both built on OpenStreetMap data.
+Task locations can show a map and search addresses ([Locations](../locations-and-places.md)). Maps are **on by default** and are the one outbound destination Listflow uses without being configured: **OpenFreeMap** for the map tiles and **Photon** for address search, both built on OpenStreetMap data.
 
 ## What reaches the provider
 
-Browsers never contact the provider. They ask your server, which fetches from the provider with the user agent `OpenTodo/<version> (+https://open-todo.app)` and without cookies, tokens or the viewer's address. The provider sees:
+Browsers never contact the provider. They ask your server, which fetches from the provider with the user agent `Listflow/<version> (+https://github.com/geekhuashan/listflow)` and without cookies, tokens or the viewer's address. The provider sees:
 
 - the tiles, fonts and icons of the areas being viewed;
 - the text typed into the address search, with a point about a kilometre wide that its results should be near (the device's position when the user has already allowed it, otherwise their first saved location), and the point picked for a reverse search.
@@ -41,6 +41,6 @@ An invalid value stops the server at startup with a message naming the variable.
 
 ## Run your own providers
 
-Photon runs as one container next to OpenTodo ([komoot/photon](https://github.com/komoot/photon)); point `OPENTODO_MAPS_GEOCODER_URL` at it, private network addresses included. For tiles, any vector style with its sources works, such as your own OpenFreeMap or Protomaps instance. Please credit OpenStreetMap: the map shows the provider's attribution.
+Photon runs as one container next to Listflow ([komoot/photon](https://github.com/komoot/photon)); point `OPENTODO_MAPS_GEOCODER_URL` at it, private network addresses included. For tiles, any vector style with its sources works, such as your own OpenFreeMap or Protomaps instance. Please credit OpenStreetMap: the map shows the provider's attribution.
 
 On the local network, the server reaches only the two hosts you typed (the style's host and the search host). The tile, font and sprite addresses inside a local style must therefore be on the same host as the style; addresses on other local hosts, and redirects to them, are refused like a webhook to a private address, so a provider cannot point your server at the rest of your network. Link-local and cloud metadata addresses are always refused. On a [hosted service](host-mode.md) the map proxy reaches only public addresses.

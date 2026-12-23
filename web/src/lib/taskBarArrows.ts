@@ -1,5 +1,5 @@
 // The previous and next task in a phone task page's bar (OpenSpec change phone-task-bar-arrows, D1):
-// off by default, so the bar holds Back and the menu alone (phone-calm D2); a choice of this device.
+// off by default, so the phone bar keeps Todoist's back and menu actions; a choice of this device.
 import { setMeta } from './db'
 import { useMeta } from './localData'
 

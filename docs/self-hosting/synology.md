@@ -1,16 +1,16 @@
 ---
 title: Running on Synology
-summary: Run OpenTodo on a Synology NAS with Container Manager (DSM 7.2 and later), the data folder and its owner, https with DSM's reverse proxy and Let's Encrypt, updates and backups.
+summary: Run Listflow on a Synology NAS with Container Manager (DSM 7.2 and later), the data folder and its owner, https with DSM's reverse proxy and Let's Encrypt, updates and backups.
 audience: admin
 specs: [self-hosting]
 screens: []
 order: 37
 ---
-# Running OpenTodo on Synology
+# Running Listflow on Synology
 
-OpenTodo is one container with one data folder and no required settings. On a Synology NAS it runs in **Container Manager** (DSM 7.2 and later, on the models where Package Center offers it) as a **Project**, which is a Docker Compose file. The image is built for x86-64 and ARM64.
+Listflow is one container with one data folder and no required settings. On a Synology NAS it runs in **Container Manager** (DSM 7.2 and later, on the models where Package Center offers it) as a **Project**, which is a Docker Compose file. The image is built for x86-64 and ARM64.
 
-OpenTodo is not in Package Center: Package Center installs packages (`.spk` files built for DSM, including those from SynoCommunity), not containers, so OpenTodo is installed as a Container Manager project.
+Listflow is not in Package Center: Package Center installs packages (`.spk` files built for DSM, including those from SynoCommunity), not containers, so Listflow is installed as a Container Manager project.
 
 ## Install
 
@@ -56,16 +56,16 @@ Change them in the project's YAML (**Project → opentodo → YAML Configuration
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `OPENTODO_BASE_URL` | empty | Leave empty when you open OpenTodo by the NAS's address. Behind the reverse proxy, set the https address people open, for example `https://todo.example.com`. |
+| `OPENTODO_BASE_URL` | empty | Leave empty when you open Listflow by the NAS's address. Behind the reverse proxy, set the https address people open, for example `https://todo.example.com`. |
 | `OPENTODO_SETUP_TOKEN` | empty | Optional, 16+ characters. When set, creating the owner account asks for it, so a stranger cannot claim the server first. |
 | `OPENTODO_ALLOW_SIGNUP` | `false` | `true` lets anyone who can reach the server create an account. |
-| `OPENTODO_TRUSTED_PROXIES` | empty | Leave it empty behind DSM's reverse proxy (OpenTodo trusts proxies on loopback and private addresses). Set `cloudflare` if Cloudflare's proxy sits in front. |
+| `OPENTODO_TRUSTED_PROXIES` | empty | Leave it empty behind DSM's reverse proxy (Listflow trusts proxies on loopback and private addresses). Set `cloudflare` if Cloudflare's proxy sits in front. |
 
-Other `OPENTODO_*` variables are in the [configuration table](https://github.com/OpenTodoApp/OpenTodo#configuration).
+Other `OPENTODO_*` variables are in the [configuration table](https://github.com/geekhuashan/listflow#configuration).
 
 ## The data folder and its owner
 
-The image runs as user 65532 by default, but the binary runs as any user that can write `/data`. A folder created in File Station belongs to your DSM account, so the project runs OpenTodo as that account (`user: "<uid>:<gid>"`), and its files stay yours: you can browse, copy and back them up like any other folder.
+The image runs as user 65532 by default, but the binary runs as any user that can write `/data`. A folder created in File Station belongs to your DSM account, so the project runs Listflow as that account (`user: "<uid>:<gid>"`), and its files stay yours: you can browse, copy and back them up like any other folder.
 
 To see your ids without SSH, use the Task Scheduler:
 
@@ -89,7 +89,7 @@ On `http://<your-nas-address>:8080` tasks, projects, sync, sharing and attachmen
 3. **Control Panel → Security → Certificate → Add → Add a new certificate → Get a certificate from Let's Encrypt**, with `todo.example.com` as the domain name. Then **Settings** on the same page, and choose that certificate for the reverse proxy entry `todo.example.com`.
 4. Set `OPENTODO_BASE_URL: "https://todo.example.com"` in the project's YAML and rebuild it.
 
-Do not set an `https://` address while you open OpenTodo over plain http: the session cookie becomes secure-only and sign-in fails. Live updates stream through DSM's proxy without extra settings; to test them, see [Live updates through the proxy](docker.md#live-updates-through-the-proxy). Tailscale (in Package Center) is another way to get https without opening ports. More in [Running with Docker](docker.md#behind-a-reverse-proxy).
+Do not set an `https://` address while you open Listflow over plain http: the session cookie becomes secure-only and sign-in fails. Live updates stream through DSM's proxy without extra settings; to test them, see [Live updates through the proxy](docker.md#live-updates-through-the-proxy). Tailscale (in Package Center) is another way to get https without opening ports. More in [Running with Docker](docker.md#behind-a-reverse-proxy).
 
 ## Updates
 
@@ -99,4 +99,4 @@ To stay on one release line, use `ghcr.io/opentodoapp/opentodo:1.25` (or one ver
 
 ## Backups
 
-Everything OpenTodo stores (the database, attachments and its own backups) is in `/volume1/docker/opentodo/data`. Back up the `docker/opentodo` folder with **Hyper Backup**, or take snapshots of the `docker` shared folder with **Snapshot Replication** (Btrfs volumes). For a copy that is consistent while OpenTodo runs, turn on scheduled backups in OpenTodo's **Settings → Server → Backups**: they are written to `data/backups` (which Hyper Backup then picks up) or to S3 or WebDAV. See [Backups](../backups.md).
+Everything Listflow stores (the database, attachments and its own backups) is in `/volume1/docker/opentodo/data`. Back up the `docker/opentodo` folder with **Hyper Backup**, or take snapshots of the `docker` shared folder with **Snapshot Replication** (Btrfs volumes). For a copy that is consistent while Listflow runs, turn on scheduled backups in Listflow's **Settings → Server → Backups**: they are written to `data/backups` (which Hyper Backup then picks up) or to S3 or WebDAV. See [Backups](../backups.md).

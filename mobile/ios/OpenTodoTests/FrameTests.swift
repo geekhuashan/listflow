@@ -108,13 +108,13 @@ final class FrameBarTests: XCTestCase {
         XCTAssertNil(FrameUi.tabOf("/search"))
     }
 
-    func testThePersonsOrderWithProjectsLast() {
+    func testTheFixedTodoistStyleOrder() {
         XCTAssertEqual(FrameUi.order(nil), [.inbox, .today, .upcoming, .projects])
-        XCTAssertEqual(FrameUi.order([]), [.inbox, .today, .upcoming, .projects])
-        XCTAssertEqual(FrameUi.order([.today, .upcoming, .inbox]), [.today, .upcoming, .inbox, .projects])
-        XCTAssertEqual(FrameUi.order([.search, .projects, .upcoming, .upcoming]), [.upcoming, .projects])
-        // A web app from before calm-mobile has no Search of its own: the bar keeps it last.
-        XCTAssertEqual(FrameUi.order(nil, projects: false), [.inbox, .today, .upcoming, .search])
+        XCTAssertEqual(FrameUi.order([.inbox, .today, .upcoming]), [.inbox, .today, .upcoming, .projects])
+        XCTAssertEqual(FrameUi.order([.upcoming, .today, .inbox]), [.inbox, .today, .upcoming, .projects])
+        // Older hosted web versions still use the compatibility fallback.
+        XCTAssertEqual(FrameUi.order([.upcoming, .today, .inbox], projects: true, search: false), [.upcoming, .today, .inbox, .projects])
+        XCTAssertEqual(FrameUi.order(nil, projects: false, search: false), [.inbox, .today, .upcoming, .search])
     }
 
     func testCountsShowOnTheListsNotOnTheOneOpen() {

@@ -13,7 +13,7 @@ import { createLabel } from '../lib/labels'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import { saveViewMode } from '../lib/sections'
 import type { User } from '../lib/types'
-import { render, waitFor, minWidthPx } from '../ui/test-utils'
+import { click, render, waitFor, minWidthPx } from '../ui/test-utils'
 import { resetPanel } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
@@ -117,7 +117,7 @@ describe('scroll regions', () => {
       navigate(route)
       await waitFor(() => r.container.querySelectorAll('[data-task-id]').length > 0)
       const row = r.container.querySelector<HTMLElement>('[data-task-id] button.min-w-0')!
-      row.click()
+      await click(row)
       await waitFor(() => !!document.querySelector('[data-detail-for]'))
       const found = scrollers(document.body)
       expect(found.length, `${route.view}: ${found.map((e) => e.className).join(' | ')}`).toBeLessThanOrEqual(MAX_SCROLLERS)
@@ -350,7 +350,7 @@ describe('on a phone (390 px)', () => {
   // bare count, a row of create buttons, an empty Archived tab and a table header sat between the bar and the first name.
   it('Projects, Labels and Views have the bar and their content: no bare count, no button row, no empty tab, no table header (header-diet)', async () => {
     await seed()
-    for (const [route, name] of [[{ view: 'projects' }, 'Projects'], [{ view: 'labels' }, 'Labels'], [{ view: 'views' }, 'Views']] as const) {
+    for (const [route, name] of [[{ view: 'projects' }, 'Browse'], [{ view: 'labels' }, 'Labels'], [{ view: 'views' }, 'Views']] as const) {
       navigate(route)
       const r = await render(<Shell user={user} onLogout={() => {}} />)
       await waitFor(() => document.querySelector('[data-phone-head] [data-page-title]')?.textContent === name, name)
@@ -382,23 +382,29 @@ describe('on a phone (390 px)', () => {
         const contentOrder = [...r.container.querySelectorAll('[data-task-id], [data-todoist-inline-add]')]
         expect(contentOrder.at(-1)).toBe(r.container.querySelector('[data-todoist-inline-add]'))
       } else {
-        expect(rows.map((e) => e.outerHTML.slice(0, 120)), route.view).toEqual([rows[0].outerHTML.slice(0, 120)])
-        expect(rows[0].querySelector('textarea[aria-label="Add a task"]'), route.view).toBeTruthy()
+        if (route.view === 'project') {
+          // The phone project screen uses the floating add button. The narrow desktop
+          // list keeps its existing tail editor after the project rows.
+          expect(rows, route.view).toEqual([])
+          expect(r.container.querySelector('[data-todoist-inline-add] textarea[aria-label="Add task"]')).not.toBeNull()
+        } else {
+          expect(rows.map((e) => e.outerHTML.slice(0, 120)), route.view).toEqual([rows[0].outerHTML.slice(0, 120)])
+          expect(rows[0].querySelector('textarea[aria-label="Add a task"]'), route.view).toBeTruthy()
+        }
       }
       await r.unmount()
     }
   })
 
-  it('the bar holds Process the Inbox; its overflow lists Select tasks, and Today\'s lists Display mode', async () => {
+  it('the Inbox overflow lists Process and Select tasks, and Today\'s lists Display mode', async () => {
     await seed()
     navigate({ view: 'inbox' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!document.querySelector('[data-phone-header] [data-triage-start]'))
-    expect(document.querySelectorAll('[data-triage-start]')).toHaveLength(1)
     const more = () => document.querySelector<HTMLButtonElement>('[data-phone-header] [data-inbox-menu], [data-phone-header] button[aria-label="More actions"]')
     await waitFor(() => !!more())
     more()!.click()
     await waitFor(() => !!document.querySelector('[data-phone-item="select"]'))
+    expect(document.querySelector('[data-phone-item="process"]')).not.toBeNull()
     await r.unmount()
     navigate({ view: 'today' })
     const today = await render(<Shell user={user} onLogout={() => {}} />)
@@ -459,7 +465,7 @@ describe('on a phone (390 px)', () => {
     // The floating tab bar's room and the add button's gap are the scroller's own padding (phone-modern-look D1).
     expect((content as HTMLElement).style.paddingBottom).toContain('var(--add-room)')
     const css = (await import('../index.css?raw')).default
-    expect(css).toMatch(/--add-room:\s*1rem/)
+    expect(css).toMatch(/--add-room:\s*4\.5rem/)
     // A page that fills the column and scrolls inside itself takes the room back and ends its scroller with it (phone-fab-scroll-room).
     expect(css).toContain('#content[data-add-room] > .page-fill { height: calc(100% + var(--add-room)); margin-bottom: calc(-1 * var(--add-room)); }')
     expect(css).toContain('#content[data-add-room] .add-room-end { padding-bottom: var(--add-room); }')

@@ -6,7 +6,7 @@ import { createStore } from '../lib/store'
 
 export const SIDEBAR_MIN_REM = 15
 export const SIDEBAR_MAX_REM = 22.5
-export const SIDEBAR_DEFAULT_REM = 16
+export const SIDEBAR_DEFAULT_REM = 17.5
 /** The icon rail while collapsed. */
 export const SIDEBAR_COLLAPSED_REM = 3.5
 

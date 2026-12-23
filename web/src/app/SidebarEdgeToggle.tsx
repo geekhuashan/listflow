@@ -8,8 +8,8 @@ import { keysOf } from '../lib/shortcuts'
 import { t } from '../lib/i18n'
 
 /** Centred on the boundary beside the expanded sidebar; beside the rail 6 px further out, so it keeps 10 px from the workspace picture (D2). */
-const COLUMN = '-inset-e-3'
-const RAIL = '-inset-e-4.5'
+const COLUMN = '-inset-e-5.5'
+const RAIL = '-inset-e-7'
 /**
  * On touch (D3): the circle keeps its 24 px (index.css lifts the 44 px minimum every touch
  * button gets), and its target is 44 px tall and as wide as the room allows: clear of Search
@@ -31,8 +31,10 @@ export function SidebarEdgeToggle({ collapsed, onToggle, controls }: {
   return (
     <Tooltip label={label} shortcut={keysOf('global.sidebar')} side="right">
       <button type="button" aria-label={label} aria-expanded={!collapsed} aria-controls={controls} onClick={onToggle} data-sidebar-edge
-        className={`absolute top-[calc(max(0.75rem,var(--safe-top))+0.25rem)] hidden size-6 items-center justify-center rounded-full border border-default bg-surface text-muted shadow-1 outline-none hover:text-strong focus-visible:ring-2 focus-visible:ring-focus lg:flex ${collapsed ? `${RAIL} ${TOUCH_RAIL}` : `${COLUMN} ${TOUCH_COLUMN}`} ${TOUCH}`}>
-        <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} size="xs" />
+        className={`absolute top-[calc(max(0.75rem,var(--safe-top))+0.25rem)] hidden size-11 items-center justify-center rounded-full text-muted outline-none hover:text-strong focus-visible:ring-2 focus-visible:ring-focus lg:flex ${collapsed ? `${RAIL} ${TOUCH_RAIL}` : `${COLUMN} ${TOUCH_COLUMN}`} ${TOUCH}`}>
+        <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-full border border-default bg-surface shadow-1">
+          <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} size="xs" />
+        </span>
       </button>
     </Tooltip>
   )

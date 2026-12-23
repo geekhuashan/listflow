@@ -25,6 +25,6 @@ describe('recording and links', () => {
   })
 
   it('links to the GitHub release of the version', () => {
-    expect(releaseUrl('0.20.0')).toBe('https://github.com/OpenTodoApp/OpenTodo/releases/tag/v0.20.0')
+    expect(releaseUrl('0.20.0')).toBe('https://github.com/geekhuashan/listflow/releases/tag/v0.20.0')
   })
 })

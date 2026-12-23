@@ -72,7 +72,7 @@ export function useTaskFacts(props: PropertiesProps) {
   const due = text('due')
   const partWord = dayPartWord(dayPartOf(task))
   const schedule: Fact[] = [
-    { id: 'due', label: t('Do'), icon: 'sun', value: due && partWord ? `${due} · ${partWord}` : due ?? partWord, empty: t('Set a date'), tone: tone('due') },
+    { id: 'due', label: t('Date'), icon: 'sun', value: due && partWord ? `${due} · ${partWord}` : due ?? partWord, empty: t('Set a date'), tone: tone('due') },
     // The time sector (time-sectors D6): offered while unset only with the switch on; a value always shows.
     { id: 'sector', label: t('Time sector'), icon: 'calendar-range', value: text('sector'), empty: t('Set a time sector'), onlySet: !sectorsOn || !!task.recurrence },
     { id: 'when', label: t('Start'), icon: 'calendar-range', value: text('when'), empty: t('Set a start') },

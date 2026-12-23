@@ -11,13 +11,13 @@ order: 24
 
 A theme sets the colours of the whole interface, the way a theme does in a code editor, and optionally its corner radii and typeface. You choose one theme for when the app is light and one for when it is dark, in **Settings → Appearance → Theme and density**, under **Theme**. With the mode **System** both lists show, **Light** and **Dark**, and the app switches between your two themes when your device switches between light and dark. The choice follows your account to every device, also offline, and applies at once.
 
-Besides the two OpenTodo themes, **OpenTodo Light** and **OpenTodo Dark** (the defaults), the app ships fourteen themes from well-known editor palettes: the [catalogue](#catalogue). A theme chosen on a newer version shows as **Made with a newer version of OpenTodo** on an older one, which then shows the OpenTodo theme for that side and keeps your choice for when it is updated.
+Besides the two Listflow themes, **Listflow Light** and **Listflow Dark** (the defaults), the app ships fourteen themes from well-known editor palettes: the [catalogue](#catalogue). A theme chosen on a newer version shows as **Made with a newer version of Listflow** on an older one, which then shows the Listflow theme for that side and keeps your choice for when it is updated.
 
 ## Catalogue
 
 <picture><source srcset="images/theme-catalogue-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/theme-catalogue-light.webp" alt="The Theme row with a Light and a Dark list of theme cards, each with a strip of its colours and its author; Solarized Light is chosen, About this theme is under the Light list, and the button Also use Solarized Dark at night is below."></picture>
 
-Each list shows the OpenTodo theme first, then the palettes of its kind by name; a palette that is only published dark (Nord, Dracula) is only in the **Dark** list. Each card credits the palette's author. Choosing a theme applies it at once, also offline: the themes are part of the app, and the catalogue loads with Settings, never with the first screen.
+Each list shows the Listflow theme first, then the palettes of its kind by name; a palette that is only published dark (Nord, Dracula) is only in the **Dark** list. Each card credits the palette's author. Choosing a theme applies it at once, also offline: the themes are part of the app, and the catalogue loads with Settings, never with the first screen.
 
 | Light | Dark | Palette by |
 | --- | --- | --- |
@@ -32,13 +32,13 @@ Each list shows the OpenTodo theme first, then the palettes of its kind by name;
 
 With the mode **System**, choosing a theme of a light and dark pair while the other side has a theme of another family offers its counterpart: **Also use Solarized Dark at night** (or **Also use … by day**) sets the other side too, and the cross dismisses the offer without changing anything.
 
-A palette is mapped onto OpenTodo's colours by one written mapping ([`MAPPING.md`](https://github.com/OpenTodoApp/OpenTodo/blob/main/web/src/lib/theme/builtin/MAPPING.md)): its background, panel, text and comment colours go to the surfaces and text tones, its accent to the accent, its green, yellow, red and blue to the status colours, and its accent colours to the label colours by nearest hue (a label colour the palette has none for uses OpenTodo's hue at the palette's lightness). The palettes set colours only: the typeface, corners and text size stay OpenTodo's, so switching never moves the layout. Every theme passes the [contrast](#contrast) check: where a published colour is too faint for its place (for example a palette's comment colour used for secondary text), the theme uses the same hue at the nearest lightness that passes and keeps the published value in its file (`notes.adapted`); its details then say **Some colours were adapted for contrast**.
+A palette is mapped onto Listflow's colours by one written mapping ([`MAPPING.md`](https://github.com/geekhuashan/listflow/blob/main/web/src/lib/theme/builtin/MAPPING.md)): its background, panel, text and comment colours go to the surfaces and text tones, its accent to the accent, its green, yellow, red and blue to the status colours, and its accent colours to the label colours by nearest hue (a label colour the palette has none for uses Listflow's hue at the palette's lightness). The palettes set colours only: the typeface, corners and text size stay Listflow's, so switching never moves the layout. Every theme passes the [contrast](#contrast) check: where a published colour is too faint for its place (for example a palette's comment colour used for secondary text), the theme uses the same hue at the nearest lightness that passes and keeps the published value in its file (`notes.adapted`); its details then say **Some colours were adapted for contrast**.
 
 **About this theme**, under a list whose chosen theme is a palette, shows its author, licence, copyright line and project address (as text, nothing is loaded from it) and **Licence**, which opens the full notices served by your own server.
 
 ### Credits
 
-Every palette is under the MIT licence; the full notices ship with the app ([`CREDITS.md`](https://github.com/OpenTodoApp/OpenTodo/blob/main/web/src/lib/theme/builtin/CREDITS.md)). The names are used only to credit the palettes: **OpenTodo is not affiliated with these projects.**
+Every palette is under the MIT licence; the full notices ship with the app ([`CREDITS.md`](https://github.com/geekhuashan/listflow/blob/main/web/src/lib/theme/builtin/CREDITS.md)). The names are used only to credit the palettes: **Listflow is not affiliated with these projects.**
 
 | Palette | Project | Copyright |
 | --- | --- | --- |
@@ -58,9 +58,9 @@ Not shipped: GitHub's Primer palette (the names are GitHub's marks), Monokai (no
 You can make up to 20 themes of your own. They are in **Your themes**, below the **Light** and **Dark** lists, and each one also appears in the list of its kind, where you choose it like any other theme. Your themes sync to all your devices, never to anyone else's, and they work offline: a theme you make or change on a plane is there at once and reaches your other devices when you are back online.
 
 - **Customise**, in the menu beside any theme card (the button with three dots), opens the editor on a copy that looks exactly like that theme, named "*Theme* (custom)", with you as the author. Its notes credit the original ("Based on Nord by Sven Greb (MIT)"), and it keeps the original's licence until you change it.
-- **New theme** starts from the OpenTodo theme of the side you are looking at, with every colour derived from four base colours.
+- **New theme** starts from the Listflow theme of the side you are looking at, with every colour derived from four base colours.
 - **Import** reads a theme file or a VS Code colour theme ([below](#theme-files)), and **Download a template** saves a starter file to fill in with a text editor.
-- The menu of one of your themes also offers **Use for light** or **Use for dark**, **Edit**, **Duplicate**, **Export** and **Delete**. Deleting a theme that a side uses puts that side back on its OpenTodo theme in the same change, and **Undo** in the notice brings both back.
+- The menu of one of your themes also offers **Use for light** or **Use for dark**, **Edit**, **Duplicate**, **Export** and **Delete**. Deleting a theme that a side uses puts that side back on its Listflow theme in the same change, and **Undo** in the notice brings both back.
 
 At 20 themes, **New theme**, **Customise**, **Duplicate** and **Import** are unavailable (**Download a template** still works) and say *You have 20 themes; delete one to add another.* Themes made on two devices while both were offline are all kept, even past 20.
 
@@ -72,7 +72,7 @@ The editor is a page of its own: **Settings → Appearance → Theme and density
 
 - **Contrast** lists every pair of colours below AA, with both colours' names, the measured and required ratio and a sample. **Fix** on a pair keeps the colour's hue and moves only its lightness, to the nearest value at which every pair that colour is in passes. When no lightness can (a grey surface halfway between dark and light text), it moves the other colour of the pair instead and says so. **Fix all** fixes every pair as one change. A screen reader hears the number of failing pairs when it changes, and the result of each fix ("Muted text now 4.6 to 1 on Canvas").
 - **Base colours** are the canvas, surface, text and accent, and **Status colours** four optional ones (success, warning, danger, info) that are **Derived** until you set them. Each is one line: its swatch, its name with **Derived** or **Set**, and its hex value, which you can type over (<kbd>Enter</kbd> or leaving the field applies it; a value that is not a colour says so and changes nothing). A colour in a pair below AA says how many under its name, for example *2 pairs below AA*. A set status colour has **Reset**. The colours sit two to a line when there is room. The swatch opens a colour picker with swatches, a hex field, and sliders for lightness, chroma and hue. The sliders work with the arrow keys (one step), Page Up and Page Down (ten steps), and Home and End, and they are read out in words. A colour a screen cannot show keeps its lightness and hue with less chroma, and the picker says *Adjusted to a displayable colour*. Changing a base colour changes every derived colour at once. Colours you set stay as you set them.
-- **Shape and type**: the corners as **Square**, **Default**, **Round** or **Custom** (five values from 0 to 20 px), and the font (**OpenTodo Inter**, **System**, **Serif**, **Monospace**, or **Installed font** with its name). An installed font is used only on devices that have it, others show the system font, and it is never downloaded. Then come the list text size (13, 14 or 15 px) and the **Task title weight** (**Regular**, **Medium**, **Semibold** or **Bold**): how heavy task titles are in every list, on cards and in Today, so a title stands out from its date, project and labels.
+- **Shape and type**: the corners as **Square**, **Default**, **Round** or **Custom** (five values from 0 to 20 px), and the font (**Listflow Inter**, **System**, **Serif**, **Monospace**, or **Installed font** with its name). An installed font is used only on devices that have it, others show the system font, and it is never downloaded. Then come the list text size (13, 14 or 15 px) and the **Task title weight** (**Regular**, **Medium**, **Semibold** or **Bold**): how heavy task titles are in every list, on cards and in Today, so a title stands out from its date, project and labels.
 - **Advanced** is folded, with how many colours are set and how many have warnings beside it; it opens by itself while a colour has a warning. It lists every colour of the theme in its group (surfaces, text, lines, accent, status, priorities, labels, other). Each one shows whether it is **Derived** or **Set**, its value, its worst pair ("4.2:1 on Canvas"), **Undo** for its last change and **Reset**, which makes it derived again. Each group counts its set colours and its warnings. The filter finds colours by their name in your language, their English name or their id (`muted`).
 - **About this theme**: its kind (**Light** or **Dark**), the author, the licence and notes.
 
@@ -84,11 +84,11 @@ Every change is kept as a draft on this device until you **Save**, so a reload o
 
 **Export** (in a theme's menu or the editor's) saves the theme as `name.opentodo-theme.json`, made on your device. **Import a theme file**, or dropping a file onto **Your themes**, reads a file of up to 64 KB on your device. A valid theme opens in the editor as an unsaved draft, renamed "Name (2)" when you already have one by that name, and saving it adds it to your themes. An invalid file says what is wrong and where, for example *Line 12: canvas is not a colour.*, and nothing is saved or synced. Only a saved theme ever leaves your device, as part of your synced data. A theme file may hold notes (lines and line ends after `//`, and `/* … */`) and trailing commas.
 
-**Download a template** (under **Your themes**) saves a starter file, `name-template.opentodo-theme.jsonc`, made on your device from the theme you are using (or, in the editor's menu, from the theme you are editing). It holds every key of the format with a short note in your language, the base and status colours, and every colour of the [token list](#tokens). The colours the theme does not set are lines that start with `//` and show the colour they have now: remove the `//` to set one yourself, change any value, then **Import → Theme file**. The file starts with `$schema`, the address of the format's [JSON Schema](themes/opentodo-theme.schema.json), so an editor such as VS Code checks the file and completes keys as you type; OpenTodo never opens that address. Imported unchanged, a template looks exactly like the theme it was made from.
+**Download a template** (under **Your themes**) saves a starter file, `name-template.opentodo-theme.jsonc`, made on your device from the theme you are using (or, in the editor's menu, from the theme you are editing). It holds every key of the format with a short note in your language, the base and status colours, and every colour of the [token list](#tokens). The colours the theme does not set are lines that start with `//` and show the colour they have now: remove the `//` to set one yourself, change any value, then **Import → Theme file**. The file starts with `$schema`, the address of the format's [JSON Schema](themes/opentodo-theme.schema.json), so an editor such as VS Code checks the file and completes keys as you type; Listflow never opens that address. Imported unchanged, a template looks exactly like the theme it was made from.
 
 ```jsonc
 {
-  "$schema": "https://raw.githubusercontent.com/OpenTodoApp/OpenTodo/main/docs/themes/opentodo-theme.schema.json",
+  "$schema": "https://raw.githubusercontent.com/geekhuashan/listflow/main/docs/themes/opentodo-theme.schema.json",
   "opentodoTheme": 1, // The format version. Keep 1.
   "kind": "light", // light or dark: a theme is one side.
   "seeds": {
@@ -103,9 +103,9 @@ Every change is kept as a draft on this device until you **Save**, so a reload o
 
 ### Importing a VS Code colour theme
 
-**Import a VS Code theme** reads a VS Code colour theme file (`.json`, comments and trailing commas allowed, up to 1 MB) on your device. Its kind (`light` or `dark`; `hcLight` and `hcDark` count as light and dark, with a note that OpenTodo's own high-contrast setting may suit you better) and its workbench `colors` are mapped onto the theme as below; the first key the file has wins. Translucent colours are blended over the colour they sit on, and every colour the file does not give is derived. Syntax colours (`tokenColors`, `semanticTokenColors`) are ignored. A file named in `include` is not read: the importer reads one file and never fetches another.
+**Import a VS Code theme** reads a VS Code colour theme file (`.json`, comments and trailing commas allowed, up to 1 MB) on your device. Its kind (`light` or `dark`; `hcLight` and `hcDark` count as light and dark, with a note that Listflow's own high-contrast setting may suit you better) and its workbench `colors` are mapped onto the theme as below; the first key the file has wins. Translucent colours are blended over the colour they sit on, and every colour the file does not give is derived. Syntax colours (`tokenColors`, `semanticTokenColors`) are ignored. A file named in `include` is not read: the importer reads one file and never fetches another.
 
-| OpenTodo | VS Code keys, first present wins |
+| Listflow | VS Code keys, first present wins |
 | --- | --- |
 | Base colour canvas | `sideBar.background`, `activityBar.background`, `editor.background` |
 | Base colour surface | `editor.background` |
@@ -125,7 +125,7 @@ Before the editor opens, a report shows what was taken from the file (with its V
 
 ### Theme links and the library
 
-The [theme library](https://open-todo.app/themes/) on open-todo.app collects themes made by the community. A theme there comes into your app in one of three ways:
+The [theme library](https://github.com/geekhuashan/listflow/themes/) on github.com/geekhuashan/listflow collects themes made by the community. A theme there comes into your app in one of three ways:
 
 - **Open in *your server***. **Browse themes** (under **Your themes**) opens the library and tells it your server's address, so each theme offers to open there. The link opens **Settings → Appearance** on your server with the theme.
 - **Copy theme**, then **Paste theme** under **Your themes**, or press <kbd>⌘</kbd>+<kbd>V</kbd> (<kbd>Ctrl</kbd>+<kbd>V</kbd>) anywhere on **Appearance** outside a text field. This is the way in for the iPhone and Android apps.
@@ -141,19 +141,19 @@ For tools: a theme link is any `https` address with `#t=1.<payload>`, where the 
 
 The owner of your server can choose a **default theme** for each side and offer **server themes** to everyone (**Settings → Server → Branding**, see [Branding](self-hosting/branding.md#themes)):
 
-- While you have not chosen a theme for a side, you see the server's default for it. The list then starts with **Default (Server default: *name*)**, and the server's default is marked **Server default**. Your own choice always wins, and choosing **Default** again follows the server's default from then on. Choosing **OpenTodo Light** or **OpenTodo Dark** while the server has a default keeps OpenTodo's theme even when the owner changes the default later.
+- While you have not chosen a theme for a side, you see the server's default for it. The list then starts with **Default (Server default: *name*)**, and the server's default is marked **Server default**. Your own choice always wins, and choosing **Default** again follows the server's default from then on. Choosing **Listflow Light** or **Listflow Dark** while the server has a default keeps Listflow's theme even when the owner changes the default later.
 - Server themes appear in the list of their kind after the built-in ones, marked **From this server**. You can choose one, and its menu offers **Customise** (a copy of your own, as for any theme) and **Export**; only the owner can change or remove it. If the owner removes a theme you chose, that side shows its default again, and your choice comes back if the theme does.
-- Your device remembers the server's default and themes, so they work offline and the first frame is already in your theme. It reads them again when they change, at the next start or when the app comes back to the front. A device that has never read them uses OpenTodo's themes until it does.
+- Your device remembers the server's default and themes, so they work offline and the first frame is already in your theme. It reads them again when they change, at the next start or when the app comes back to the front. A device that has never read them uses Listflow's themes until it does.
 
-The sign-in, invitation and password-reset screens, emails, the splash screen and the app's icons always keep OpenTodo's neutral look.
+The sign-in, invitation and password-reset screens, emails, the splash screen and the app's icons always keep Listflow's neutral look.
 
 ## Themes and the accent
 
-The accent (**Emerald** to **Graphite**, or your [own colour](custom-accent.md)) colours the OpenTodo themes. Another theme brings its own accent: while it is shown, the accent row says **From the theme**, and your accent comes back when you choose an OpenTodo theme again. High contrast (on the [display](display-mode.md)) always wins over a theme's colours; the theme's corners and type stay.
+The accent (**Emerald** to **Graphite**, or your [own colour](custom-accent.md)) colours the Listflow themes. Another theme brings its own accent: while it is shown, the accent row says **From the theme**, and your accent comes back when you choose an Listflow theme again. High contrast (on the [display](display-mode.md)) always wins over a theme's colours; the theme's corners and type stay.
 
 ## What a theme is
 
-A theme is a small JSON file (`.opentodo-theme.json`). It names a few **seeds**, and every colour it does not set is derived from them on your device, so a theme of four colours is complete, and stays complete when OpenTodo adds a colour later. The format is published as a JSON Schema, [`docs/themes/opentodo-theme.schema.json`](themes/opentodo-theme.schema.json); the two OpenTodo themes are the reference documents (`web/src/lib/theme/builtin/opentodo-light.json` and `opentodo-dark.json`, generated from the stylesheet), and the catalogue's documents sit next to them (`nord.json`, `solarized-light.json` and the others).
+A theme is a small JSON file (`.opentodo-theme.json`). It names a few **seeds**, and every colour it does not set is derived from them on your device, so a theme of four colours is complete, and stays complete when Listflow adds a colour later. The format is published as a JSON Schema, [`docs/themes/opentodo-theme.schema.json`](themes/opentodo-theme.schema.json); the two Listflow themes are the reference documents (`web/src/lib/theme/builtin/opentodo-light.json` and `opentodo-dark.json`, generated from the stylesheet), and the catalogue's documents sit next to them (`nord.json`, `solarized-light.json` and the others).
 
 ```json
 {
@@ -177,7 +177,7 @@ A theme is a small JSON file (`.opentodo-theme.json`). It names a few **seeds**,
 
 | Key | Required | Value |
 | --- | --- | --- |
-| `$schema` | no | The address of the JSON Schema, for editors that check the file; up to 300 characters of text, never opened by OpenTodo. Dropped on import. |
+| `$schema` | no | The address of the JSON Schema, for editors that check the file; up to 300 characters of text, never opened by Listflow. Dropped on import. |
 | `opentodoTheme` | yes | The format version, `1`. Adding a token never changes it; a newer format is not applied by an older app. |
 | `id` | yes | 1 to 64 characters of `a-z`, `0-9` and `-`. |
 | `name` | yes | 1 to 60 characters, shown on the theme's card. |
@@ -188,11 +188,11 @@ A theme is a small JSON file (`.opentodo-theme.json`). It names a few **seeds**,
 | `tokens` | no | Explicit values for any token of the list below. A name this app does not know is kept and ignored. |
 | `bar` | no | The browser and phone bar colour. By default the accent of a light theme and the canvas of a dark one. |
 | `notes` | no | `adapted`, the published colour each adjusted token replaced, and `text`, up to 500 characters. |
-| `shape.radius` | no | Corner radii in whole pixels, 0 to 20: `chip`, `control`, `card`, `surface`, `popover`. A step left out keeps OpenTodo's proportion to the nearest given step. |
+| `shape.radius` | no | Corner radii in whole pixels, 0 to 20: `chip`, `control`, `card`, `surface`, `popover`. A step left out keeps Listflow's proportion to the nearest given step. |
 | `type.family` | no | `inter` (the bundled typeface, the default), `system`, `serif`, `mono`, or `{ "local": "Font name" }` for a font installed on the device (letters, digits, spaces and hyphens). Never a font from another host. |
 | `type.list` | no | The list text size in pixels: `13` (the default), `14` or `15`. It scales with the browser's font size. |
-| `titleWeight` | no | How heavy task titles are: `400` (the default), `500`, `600` or `700`. A version of OpenTodo from before this key keeps it and shows regular titles. |
-| `groupTint` | no | How strongly a project's or section's colour tints its group header: the percent of the colour on the surface, a whole number from `5` to `50` (`30` for clearly coloured headers). Without it, headers keep OpenTodo's soft tint. Task rows are unchanged, and high contrast keeps its own colours. A version of OpenTodo from before this key keeps it and shows the default tint. |
+| `titleWeight` | no | How heavy task titles are: `400` (the default), `500`, `600` or `700`. A version of Listflow from before this key keeps it and shows regular titles. |
+| `groupTint` | no | How strongly a project's or section's colour tints its group header: the percent of the colour on the surface, a whole number from `5` to `50` (`30` for clearly coloured headers). Without it, headers keep Listflow's soft tint. Task rows are unchanged, and high contrast keeps its own colours. A version of Listflow from before this key keeps it and shows the default tint. |
 
 A colour is `#rrggbb` or `oklch(L C H)` with L from 0 to 1, C from 0 to 0.4 and H from 0 to 360, inside the sRGB gamut. Only `scrim` may be translucent (`#rrggbbaa` or `oklch(L C H / a)`). Nothing else is accepted, so a theme can never carry CSS, a `url()` or a reference to another value. A file is at most 16 KB. The app and the server accept and refuse exactly the same files.
 
@@ -213,7 +213,7 @@ Projects, labels and views keep their stored colour and draw it through the them
 
 ## How missing colours are derived
 
-Every token a theme does not set starts from OpenTodo's own value for the theme's kind, carried onto the theme's seeds: it keeps its lightness distance from the seed it belongs to (`raised` from `surface`, `muted` from `text`, a status colour's soft step from `surface`), a near-grey seed keeps OpenTodo's cool slate tint, and a coloured seed gives its own hue. The accent's hover, soft and focus steps, the label colours' soft and text steps and the chart ramp mix as the stylesheet mixes them. Then each colour moves only its lightness, keeping its hue, to the nearest value at which every contrast pair it takes part in passes. A colour that already passes does not move, so OpenTodo's own seeds give exactly OpenTodo's colours. Text on the accent is white or the theme's darkest colour, whichever needs the smaller change, and an accent close to the red of errors turns away from it as a [custom accent](custom-accent.md#away-from-the-red-of-errors) does.
+Every token a theme does not set starts from Listflow's own value for the theme's kind, carried onto the theme's seeds: it keeps its lightness distance from the seed it belongs to (`raised` from `surface`, `muted` from `text`, a status colour's soft step from `surface`), a near-grey seed keeps Listflow's cool slate tint, and a coloured seed gives its own hue. The accent's hover, soft and focus steps, the label colours' soft and text steps and the chart ramp mix as the stylesheet mixes them. Then each colour moves only its lightness, keeping its hue, to the nearest value at which every contrast pair it takes part in passes. A colour that already passes does not move, so Listflow's own seeds give exactly Listflow's colours. Text on the accent is white or the theme's darkest colour, whichever needs the smaller change, and an accent close to the red of errors turns away from it as a [custom accent](custom-accent.md#away-from-the-red-of-errors) does.
 
 A value written in `tokens` is never moved, even when it fails a pair: the theme's author decides. The derivation is deterministic, so every device shows the same colours for the same file and app version.
 

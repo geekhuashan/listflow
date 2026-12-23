@@ -9,8 +9,9 @@ import { HelpContent } from './HelpContent'
 import { t, msg, translatedList } from '../../lib/i18n'
 import { useResetOnChange } from '../../lib/useResetOnChange'
 import { composing } from '../../lib/composeKey'
+import { DOCS_URL } from '../../lib/website'
 
-const SITE = 'https://open-todo.app/docs/'
+const SITE = `${DOCS_URL}/`
 
 /**
  * The task-shaped entries of the Help landing (documentation "Help inside the app"):

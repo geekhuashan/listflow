@@ -1,6 +1,6 @@
 ---
 title: The Android app
-summary: "The OpenTodo app for Android: connect it to your server, reminders without a push service, sharing, widgets and fingerprint unlock."
+summary: "The Listflow app for Android: connect it to your server, reminders without a push service, sharing, widgets and fingerprint unlock."
 audience: user
 section: Reference
 specs: [android-widget-theme, android-widget-menu]
@@ -9,15 +9,15 @@ order: 22
 ---
 # The Android app
 
-The OpenTodo app for Android opens your own OpenTodo server, like the [installed web app](install-phone.md), and adds what only a phone app can do: reminders on time without a push service, sharing files from other apps, home-screen widgets and fingerprint unlock. It needs Android 8.0 or later with Android System WebView 111 or later, and an OpenTodo server; it talks to nothing else. The app shows your server through the phone's system WebView; on a phone whose WebView is older and cannot be updated (some devices without Google Play services), the app says so, and a browser with its own engine, such as Firefox, works instead.
+The Listflow app for Android opens your own Listflow server, like the [installed web app](install-phone.md), and adds what only a phone app can do: reminders on time without a push service, sharing files from other apps, home-screen widgets and fingerprint unlock. It needs Android 8.0 or later with Android System WebView 111 or later, and an Listflow server; it talks to nothing else. The app shows your server through the phone's system WebView; on a phone whose WebView is older and cannot be updated (some devices without Google Play services), the app says so, and a browser with its own engine, such as Firefox, works instead.
 
 ## Install the app
 
 The app comes from Google Play or GitHub, and soon from F-Droid. Pick the one you already use:
 
-- **Google Play**: search for **OpenTodo** in the Play Store, or open [play.google.com/store/apps/details?id=app.opentodo](https://play.google.com/store/apps/details?id=app.opentodo). Play updates it by itself.
-- **F-Droid** (coming: the app is waiting for its first F-Droid build): search for **OpenTodo** in the F-Droid app, or open [f-droid.org/packages/app.opentodo](https://f-droid.org/packages/app.opentodo/). F-Droid builds every version from the source code and publishes it only when its build matches the project's (see [below](#check-what-you-installed)), so a new version appears there a few days after the release.
-- **GitHub**: download `opentodo-android-<version>.apk` from the [latest release](https://github.com/OpenTodoApp/OpenTodo/releases/latest) and open it on the phone (Android asks you to allow installing from your browser or file manager once). You update it the same way; tools such as Obtainium can follow the releases for you.
+- **Google Play**: search for **Listflow** in the Play Store, or open [play.google.com/store/apps/details?id=app.opentodo](https://play.google.com/store/apps/details?id=app.opentodo). Play updates it by itself.
+- **F-Droid** (coming: the app is waiting for its first F-Droid build): search for **Listflow** in the F-Droid app, or open [f-droid.org/packages/app.opentodo](https://f-droid.org/packages/app.opentodo/). F-Droid builds every version from the source code and publishes it only when its build matches the project's (see [below](#check-what-you-installed)), so a new version appears there a few days after the release.
+- **GitHub**: download `opentodo-android-<version>.apk` from the [latest release](https://github.com/geekhuashan/listflow/releases/latest) and open it on the phone (Android asks you to allow installing from your browser or file manager once). You update it the same way; tools such as Obtainium can follow the releases for you.
 
 Release candidates (`-rc` versions) are only on GitHub, never in the stores.
 
@@ -35,7 +35,7 @@ The APK from GitHub and F-Droid is signed with the project's release certificate
 ff2eacdf7e79712e44fdd9d2e3110891e712c170ea516bd3fbbecc291072befa
 ```
 
-The app from Google Play is signed by Google Play's app signing key for OpenTodo, whose SHA-256 fingerprint is:
+The app from Google Play is signed by Google Play's app signing key for Listflow, whose SHA-256 fingerprint is:
 
 ```
 e2669a539e03370b3bcae306fecf0633ac37592d83bd60c880ca50aeccc83932
@@ -50,7 +50,7 @@ apksigner verify --print-certs opentodo-android-0.20.0.apk
 
 The app from Google Play gives the `e2669a53…` digest instead. Pulled from the phone it comes as several APKs; check `base.apk`.
 
-Any other fingerprint means the APK was not signed for the OpenTodo project: don't install it.
+Any other fingerprint means the APK was not signed for the Listflow project: don't install it.
 
 The build is also **reproducible**: building a release's tag from the source gives the same APK apart from the signature, so you can check that the APK is exactly the published code. With a clone of the repository, JDK 17 and the Android SDK:
 
@@ -67,13 +67,13 @@ The script builds the tag in a temporary directory and compares. A mismatch name
 On first start the app asks for your server's address, the one you open in the browser (for example `todo.example.com`). It checks the address and says what is wrong when it can't connect:
 
 - **No connection**: the first start needs the network; the screen tries again when it's back.
-- **Not an OpenTodo server**: the address answers, but not like OpenTodo. Check for typos.
+- **Not an Listflow server**: the address answers, but not like Listflow. Check for typos.
 - **Behind a login page**: the server sits behind a login wall (see [below](#behind-a-login-page-pangolin-authelia-and-others)). Tap **Sign in here**, sign in to the wall, and the app connects by itself.
 - **Certificate not trusted**: the phone doesn't trust the server's certificate. If your server uses its own certificate authority, install it in Android's security settings; the app trusts certificates you installed there.
 - **Asks for a client certificate**: a proxy in front of the server requires a client certificate (mutual TLS). Android's certificate picker opens; choose your certificate and the app connects (see [below](#client-certificates-mutual-tls)).
 - **Address refused**: the app needs `https://`. Plain `http://` works only for addresses on your own network (such as `192.168.1.4:8080` or `nas.local`), after a warning.
 
-An address on your own network also shows **This address only works on your home network**, with a link to [reaching OpenTodo from outside your home](self-hosting/home-assistant-addon.md#reach-opentodo-from-outside-your-home). It is only a notice: the app still connects.
+An address on your own network also shows **This address only works on your home network**, with a link to [reaching Listflow from outside your home](self-hosting/home-assistant-addon.md#reach-opentodo-from-outside-your-home). It is only a notice: the app still connects.
 
 Then sign in as usual. After that first successful open the app keeps a copy of itself on the phone and opens it offline, with the server switched off, the phone in flight mode, or away from home when the server only answers on your home network (the app waits three seconds for it). That includes a server at a plain http address on your own network.
 
@@ -91,15 +91,15 @@ If your server sits behind a login wall, such as Pangolin (with Pocket ID or its
 
 - **First start**: when the check meets the wall, the screen says the server is behind a login page. Tap **Sign in here**, sign in on the wall's page, and the app connects as soon as you're through. If the screen instead says the address answers with a web page, the wall may show its page directly; **Sign in here** works the same way.
 - **Later**: when the wall asks again (its session expired), its sign-in page opens inside the app. A bar above it names the site you are signing in on, since the app has no address bar; the **×** in the bar, or back, returns to your server. If a sign-in can't continue in the app (for example a page left open for a long time), the app says so and offers **Sign in here** to start again.
-- **Single sign-on**: OpenTodo's own **Sign in with …** button (see [Single sign-on](self-hosting/sso.md)) opens the provider's page in a Custom Tab of your browser, asks you to confirm with **Continue**, and brings you back to the app signed in, so providers that refuse sign-in inside apps, such as Google, work too. Close the tab to cancel. With a server older than this, the provider's page opens inside the app instead.
+- **Single sign-on**: Listflow's own **Sign in with …** button (see [Single sign-on](self-hosting/sso.md)) opens the provider's page in a Custom Tab of your browser, asks you to confirm with **Continue**, and brings you back to the app signed in, so providers that refuse sign-in inside apps, such as Google, work too. Close the tab to cancel. With a server older than this, the provider's page opens inside the app instead.
 
 Only pages the sign-in leads through stay in the app; a link to another site on a sign-in page (a privacy policy, a help page) opens in your browser, like every other link. The wall's session cookie is kept, so you sign in again only when the wall's session ends. Give the wall a long session (a "remember me" option, or a longer session lifetime) so that happens rarely: while the session has expired, the app's hourly background refresh of reminders and widgets doesn't get through and simply waits until you next open the app.
 
-**Walls whose provider refuses apps.** A login wall's sign-in page stays inside the app, and some identity providers refuse to sign in inside an app's web view; Google, for example, shows "Error 403: disallowed_useragent". The app can't work around this for a wall (OpenTodo's own single sign-on uses the browser instead, above). Sign in to OpenTodo with a password or a passkey instead (set a password in **Settings → Account → Security** if your account is SSO-only), or use a provider that allows it in front of the wall, or let the wall bypass the app's paths (next section).
+**Walls whose provider refuses apps.** A login wall's sign-in page stays inside the app, and some identity providers refuse to sign in inside an app's web view; Google, for example, shows "Error 403: disallowed_useragent". The app can't work around this for a wall (Listflow's own single sign-on uses the browser instead, above). Sign in to Listflow with a password or a passkey instead (set a password in **Settings → Account → Security** if your account is SSO-only), or use a provider that allows it in front of the wall, or let the wall bypass the app's paths (next section).
 
 ### Bypassing the wall instead
 
-If you'd rather the app not meet the wall at all, let it bypass these paths for your OpenTodo resource; OpenTodo still asks for its own sign-in (password, passkeys, two-factor) on every one of them:
+If you'd rather the app not meet the wall at all, let it bypass these paths for your Listflow resource; Listflow still asks for its own sign-in (password, passkeys, two-factor) on every one of them:
 
 | Path | Used by |
 | --- | --- |
@@ -115,7 +115,7 @@ The page itself (`/` and the app's files under `/assets/`) still goes through th
 
 Reminders arrive as notifications with the task's name, without setting anything up. Android asks to allow notifications when your first reminder is there, not when the app starts; answer no and the switch in **Settings → Notifications** (**Notifications through the app**) goes off, where you can turn it on again and turn task names off. The app schedules the next seven days of reminders on the phone itself and refreshes them about once an hour, so a reminder you add on your computer reaches the phone too.
 
-On Android 14 and later a new app may not set exact alarms. The app then says once that reminders can be a few minutes late, with **Allow**, which opens Android's **Alarms & reminders** page for OpenTodo; the same notice stays in **Settings → Notifications** until you allow it. Details in [Notifications](push-notifications.md#in-the-android-app).
+On Android 14 and later a new app may not set exact alarms. The app then says once that reminders can be a few minutes late, with **Allow**, which opens Android's **Alarms & reminders** page for Listflow; the same notice stays in **Settings → Notifications** until you allow it. Details in [Notifications](push-notifications.md#in-the-android-app).
 
 A reminder's notification offers **Done**, **Snooze 10 min** and **Dismiss**. **Done** completes the task without opening the app, the same as ticking it off (a repeating task moves to its next date), and works offline: the change goes out with the next sync.
 
@@ -123,14 +123,14 @@ A reminder's notification offers **Done**, **Snooze 10 min** and **Dismiss**. **
 
 A reminder marked **Urgent** (in its menu in the task panel, on any device) rings as an alarm: at its time the screen turns on over the lock screen with the task's name (or **Reminder** for an encrypted account, with task names off, or on a lock screen set to hide sensitive content), and the phone's alarm sound plays at the alarm volume, also with the ringer silent, until you tap **Done**, **Snooze 10 min** or **Dismiss**. Swiping the notification away or opening the notifications only silences it. While you use the phone it rings as a notification at the top of the screen with the same buttons.
 
-When you turn **Urgent** on in the app the first time, Android's **Alarms & reminders** page opens if exact alarms are not allowed, and on Android 14 and later then its **Full-screen notifications** page, each only once. Without exact alarms the alarm can ring a few minutes late; without full-screen notifications it rings as a notification instead of filling the screen. Change either later in Android's settings for OpenTodo. Do Not Disturb treats it as an alarm: it rings when your Do Not Disturb settings let alarms through, as they do unless you turned that off, and stays silent under **Total silence**. The **Urgent reminders** category in Android's notification settings for OpenTodo turns them off or lets them override Do Not Disturb. Urgent alarms are set again after a restart once you unlock the phone, so one due before that first unlock does not ring; signing out removes the ones set for later, and **Change server** also silences one that is ringing.
+When you turn **Urgent** on in the app the first time, Android's **Alarms & reminders** page opens if exact alarms are not allowed, and on Android 14 and later then its **Full-screen notifications** page, each only once. Without exact alarms the alarm can ring a few minutes late; without full-screen notifications it rings as a notification instead of filling the screen. Change either later in Android's settings for Listflow. Do Not Disturb treats it as an alarm: it rings when your Do Not Disturb settings let alarms through, as they do unless you turned that off, and stays silent under **Total silence**. The **Urgent reminders** category in Android's notification settings for Listflow turns them off or lets them override Do Not Disturb. Urgent alarms are set again after a restart once you unlock the phone, so one due before that first unlock does not ring; signing out removes the ones set for later, and **Change server** also silences one that is ringing.
 
 ### On time through UnifiedPush
 
 A reminder set on another device shortly before it is due can miss the hourly refresh. With a [UnifiedPush](https://unifiedpush.org) app such as ntfy on the phone, your server pushes each reminder to the app the moment it is due, the way it pushes to a browser, without Google services.
 
 1. Install a UnifiedPush app, such as ntfy, and set it up.
-2. In OpenTodo, open **Settings → Notifications** and turn on **Deliver instantly through UnifiedPush**.
+2. In Listflow, open **Settings → Notifications** and turn on **Deliver instantly through UnifiedPush**.
 3. Choose your UnifiedPush app when the phone asks.
 
 It is off until you turn it on. The row appears only while [push notifications](push-notifications.md) are on on your server, and without a UnifiedPush app it says **Needs a UnifiedPush app such as ntfy**. The reminders scheduled on the phone keep working either way, and a reminder that arrives both ways alerts once. Turning it off, turning **Notifications through the app** off, or signing out removes the phone from your server and from the UnifiedPush app.
@@ -154,7 +154,7 @@ The UnifiedPush app and its server see an encrypted message, its size and its ti
 
 ## Taking a photo
 
-**Attach → Choose files…** on a task or a note, and every other place that takes an image, offers the camera next to your files. The photo you take is added as if you had picked it. The phone's camera app takes it, so OpenTodo asks for no camera permission. An import or a theme opens your files only.
+**Attach → Choose files…** on a task or a note, and every other place that takes an image, offers the camera next to your files. The photo you take is added as if you had picked it. The phone's camera app takes it, so Listflow asks for no camera permission. An import or a theme opens your files only.
 
 ## Saving files
 
@@ -195,7 +195,7 @@ The app runs in split screen and freeform windows of any size. Resizing the wind
 
 ## Focus in the notifications
 
-While a [Focus](focus.md#outside-the-app) session runs or is paused, a quiet notification shows the task, the phase (**Work · 2 of 4**, **Short break**, **Paused**) and a clock that Android keeps running by itself. A tap opens the Focus screen; **Pause** and **Resume** open the app and pause or resume the session there, so its time entry stops and starts as on the screen. At the planned end the notification gives way to **Session done** or **Break over**, on time when the app may set exact alarms and up to a few minutes late otherwise. With **Start breaks automatically** on, the break starts once you next open the app. The task's name follows the task names switch in **Settings → Notifications**, and an encrypted account shows **Focus session**. Turn the notification off with the **Focus** category in Android's notification settings for OpenTodo. Signing out and **Change server** remove it.
+While a [Focus](focus.md#outside-the-app) session runs or is paused, a quiet notification shows the task, the phase (**Work · 2 of 4**, **Short break**, **Paused**) and a clock that Android keeps running by itself. A tap opens the Focus screen; **Pause** and **Resume** open the app and pause or resume the session there, so its time entry stops and starts as on the screen. At the planned end the notification gives way to **Session done** or **Break over**, on time when the app may set exact alarms and up to a few minutes late otherwise. With **Start breaks automatically** on, the break starts once you next open the app. The task's name follows the task names switch in **Settings → Notifications**, and an encrypted account shows **Focus session**. Turn the notification off with the **Focus** category in Android's notification settings for Listflow. Signing out and **Change server** remove it.
 
 ## Haptic feedback
 
@@ -213,7 +213,7 @@ The app appears in Android's share menu for links, text, photos and files, also 
 
 ## Widgets
 
-Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from OpenTodo; each can be resized. Each widget follows the phone's light or dark theme; to keep one always light or always dark, choose **Theme** in that widget's settings. The **⋯** at the top of a list widget refreshes it, opens its settings or opens it in the app.
+Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Calendar**, **Completed** and **Quick add**. Long-press the home screen, choose **Widgets** and drag one from Listflow; each can be resized. Each widget follows the phone's light or dark theme; to keep one always light or always dark, choose **Theme** in that widget's settings. The **⋯** at the top of a list widget refreshes it, opens its settings or opens it in the app.
 
 **Today** lists your tasks for [Today](today-and-upcoming.md) in a list that scrolls: overdue ones under **Earlier** with their date, the rest under **Today**, each with its time and project when it has them. Tap a task to open it, the circle beside it to complete it, and **+** to open quick add. A completed task leaves the widget at once; the app records the completion in the background, as if you had ticked it in the app (a repeating task moves to its next date), and syncs it when the phone is online. Without a connection the completion waits on the phone like any other change. If the completion could not be recorded (an older server, the app could not start in the background, or your session or a [login wall's](#behind-a-login-page-pangolin-authelia-and-others) session has expired), it is not applied and the task comes back after half an hour; open the app, sign in again if it asks, and tick it there. The header shows a ring that closes as you complete today's tasks, with the number left inside, how many are done and when the list was last updated.
 
@@ -235,7 +235,7 @@ The widgets follow the phone's light or dark mode, and show what the app last sa
 
 ## Quick add in the notifications
 
-To add tasks from any app, turn on **Settings → Capture → Quick add → Quick add notification → On this phone**. It is off until you turn it on, and it is set per phone. On Android 13 and later, the app asks to send notifications the first time; if you refuse, the switch stays off until you allow notifications for OpenTodo in Android's settings. If you turn off the **Quick add** channel there, the switch reads off too.
+To add tasks from any app, turn on **Settings → Capture → Quick add → Quick add notification → On this phone**. It is off until you turn it on, and it is set per phone. On Android 13 and later, the app asks to send notifications the first time; if you refuse, the switch stays off until you allow notifications for Listflow in Android's settings. If you turn off the **Quick add** channel there, the switch reads off too.
 
 A silent notification then stays in the notification shade, on its own **Quick add** channel:
 
@@ -252,7 +252,7 @@ The phone's status and navigation bars take the colour of your [theme](themes.md
 
 ## Voice input
 
-Dictate in quick add with your server's speech service (**Settings → Capture → Voice capture**, once the owner has connected one). Android's web view has no speech recognition of its own, so the app does not offer "This browser". The first time, Android asks for the microphone. Allow it; there is no address bar to look at. If you refused, allow **Microphone** for OpenTodo in the phone's app settings and try again. The app keeps no recording.
+Dictate in quick add with your server's speech service (**Settings → Capture → Voice capture**, once the owner has connected one). Android's web view has no speech recognition of its own, so the app does not offer "This browser". The first time, Android asks for the microphone. Allow it; there is no address bar to look at. If you refused, allow **Microphone** for Listflow in the phone's app settings and try again. The app keeps no recording.
 
 ## Fingerprint unlock
 

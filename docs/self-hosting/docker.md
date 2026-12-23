@@ -6,13 +6,13 @@ specs: [self-hosting, user-administration, audit-log, invitations]
 screens: []
 order: 10
 ---
-# Running OpenTodo with Docker
+# Running Listflow with Docker
 
 ## Docker Compose
 
 ```bash
-git clone https://github.com/OpenTodoApp/OpenTodo.git
-cd OpenTodo
+git clone https://github.com/geekhuashan/listflow.git
+cd Listflow
 cp .env.example .env        # optional
 docker compose up -d
 ```
@@ -63,7 +63,7 @@ docker run -d --name opentodo \
 
 ## Behind a reverse proxy
 
-OpenTodo speaks plain HTTP on 8080 and expects the proxy to terminate TLS. For step-by-step recipes (Tailscale, Cloudflare Tunnel, NGINX Proxy Manager) see [Reach OpenTodo from outside your home](home-assistant-addon.md#reach-opentodo-from-outside-your-home); the settings are the same with Docker (`OPENTODO_BASE_URL`, `OPENTODO_TRUSTED_PROXIES`). **Give it its own origin, a subdomain or a port:** it can't be served below a path such as `https://example.com/todo/`, and a base URL with a path stops startup with a message saying so. Set `OPENTODO_BASE_URL` to the public https URL so cookies are marked `Secure`, responses carry `Strict-Transport-Security` (one year, no `includeSubDomains`, no preload), the origin check matches and links point at the public address. With a base URL, a browser request must also be addressed to its host: a page under another name that happens to resolve to your server is treated as cross-site. **After moving to a new domain, update `OPENTODO_BASE_URL` too**: until you do, signing in and other requests from the new address are refused with "cross-site request rejected", the sign-in screen names the address the server is set up for, and the log has one warning per refused host (`refused a browser request for a host that is not OPENTODO_BASE_URL's` with `host=` and `base_url=`). Redirect the old domain to the new one at your proxy or DNS provider. Emailed links (password resets, sign-up confirmations, invitations) are only ever built from it, so without it [outgoing email](outgoing-email.md#set-the-base-url-first) sends none of them. Without a base URL, the links the app shows you (invite and reset links to copy, the CalDAV address, calendar feeds, public links) use the address of your own request, and cookies are still marked `Secure` whenever the request arrived over https.
+Listflow speaks plain HTTP on 8080 and expects the proxy to terminate TLS. For step-by-step recipes (Tailscale, Cloudflare Tunnel, NGINX Proxy Manager) see [Reach Listflow from outside your home](home-assistant-addon.md#reach-opentodo-from-outside-your-home); the settings are the same with Docker (`OPENTODO_BASE_URL`, `OPENTODO_TRUSTED_PROXIES`). **Give it its own origin, a subdomain or a port:** it can't be served below a path such as `https://example.com/todo/`, and a base URL with a path stops startup with a message saying so. Set `OPENTODO_BASE_URL` to the public https URL so cookies are marked `Secure`, responses carry `Strict-Transport-Security` (one year, no `includeSubDomains`, no preload), the origin check matches and links point at the public address. With a base URL, a browser request must also be addressed to its host: a page under another name that happens to resolve to your server is treated as cross-site. **After moving to a new domain, update `OPENTODO_BASE_URL` too**: until you do, signing in and other requests from the new address are refused with "cross-site request rejected", the sign-in screen names the address the server is set up for, and the log has one warning per refused host (`refused a browser request for a host that is not OPENTODO_BASE_URL's` with `host=` and `base_url=`). Redirect the old domain to the new one at your proxy or DNS provider. Emailed links (password resets, sign-up confirmations, invitations) are only ever built from it, so without it [outgoing email](outgoing-email.md#set-the-base-url-first) sends none of them. Without a base URL, the links the app shows you (invite and reset links to copy, the CalDAV address, calendar feeds, public links) use the address of your own request, and cookies are still marked `Secure` whenever the request arrived over https.
 
 **Which proxies are believed.** `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Proto` and Cloudflare's `CF-Connecting-IP` count only when the connection comes from a trusted proxy. By default those are loopback, private and link-local addresses (`127.0.0.0/8`, `::1`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`, `169.254.0.0/16`, `fe80::/10`), which covers a proxy on the same machine or a container network (Traefik, Caddy, nginx, Coolify, Dokploy, Kubernetes ingress). From any other address the headers are ignored and the connection's address is the client, so a client that reaches the container directly cannot choose its own address. From a trusted proxy the client is the nearest untrusted `X-Forwarded-For` hop, read from the right: the address your proxy appended (Traefik, Caddy, and nginx with `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` append it). Make sure your proxy appends to or replaces the header rather than passing the client's through. Rate limits, the audit log, the demo sandbox limit and the [setup code](#the-setup-code) all use this address; IPv6 clients share a limit per `/64`.
 
@@ -96,15 +96,15 @@ The [command line](../cli.md) and other clients signed in with an API token keep
 
 ### Email to task
 
-[Email to task](../email.md) needs no port, proxy rule or DNS record: OpenTodo makes one outbound IMAP connection (TLS, port 993 by default) to the mailbox you configure with `OPENTODO_EMAIL_*`. If your host restricts outbound traffic, allow that one host and port. Keep the password in a Docker secret and point `OPENTODO_EMAIL_IMAP_PASSWORD_FILE` at it (example in the guide).
+[Email to task](../email.md) needs no port, proxy rule or DNS record: Listflow makes one outbound IMAP connection (TLS, port 993 by default) to the mailbox you configure with `OPENTODO_EMAIL_*`. If your host restricts outbound traffic, allow that one host and port. Keep the password in a Docker secret and point `OPENTODO_EMAIL_IMAP_PASSWORD_FILE` at it (example in the guide).
 
 ### Behind a login wall (Pangolin, Authelia, Authentik, Cloudflare Access, oauth2-proxy)
 
-OpenTodo has its own sign-in (password, passkeys, two-factor, [single sign-on](sso.md)), so a login wall in front of it is optional. If you keep one, browsers and the installed web app pass it like any other site, and the [Android app](../android-app.md#behind-a-login-page-pangolin-authelia-and-others) signs in to it inside the app. Give the wall a long session, or let it bypass the paths the app fetches without a page (`/healthz`, `/api/*`, the service worker and manifest files); the Android guide lists them. Calendar apps, AI assistants and calendar feeds can't pass a login page at all: bypass `/dav/`, `/.well-known/caldav`, `/mcp` and `/feeds/*` if you use them.
+Listflow has its own sign-in (password, passkeys, two-factor, [single sign-on](sso.md)), so a login wall in front of it is optional. If you keep one, browsers and the installed web app pass it like any other site, and the [Android app](../android-app.md#behind-a-login-page-pangolin-authelia-and-others) signs in to it inside the app. Give the wall a long session, or let it bypass the paths the app fetches without a page (`/healthz`, `/api/*`, the service worker and manifest files); the Android guide lists them. Calendar apps, AI assistants and calendar feeds can't pass a login page at all: bypass `/dav/`, `/.well-known/caldav`, `/mcp` and `/feeds/*` if you use them.
 
 ### Proxies that answer `/healthz` themselves (Pomerium, Cloud Run)
 
-Some proxies and platforms keep `/healthz` for themselves: Pomerium answers it with a plain `OK` before the request reaches OpenTodo, and Google Cloud Run's front end answers paths ending in `z` with its own 404. The same health answer is also served at `/api/v1/health`, which they pass through. Point an external uptime monitor there; the mobile apps (from 1.0.1) check a server at `/api/v1/health` first and only then at `/healthz`. The container's own health check (`/opentodo healthcheck`) talks to the server directly and is not affected.
+Some proxies and platforms keep `/healthz` for themselves: Pomerium answers it with a plain `OK` before the request reaches Listflow, and Google Cloud Run's front end answers paths ending in `z` with its own 404. The same health answer is also served at `/api/v1/health`, which they pass through. Point an external uptime monitor there; the mobile apps (from 1.0.1) check a server at `/api/v1/health` first and only then at `/healthz`. The container's own health check (`/opentodo healthcheck`) talks to the server directly and is not affected.
 
 ### Calendar apps (CalDAV) through the proxy
 
@@ -136,7 +136,7 @@ Each open tab keeps one long-lived request open, `GET /api/v1/sync/events`, a se
 
 Things to keep in mind:
 
-- **Buffering.** If a proxy buffers whole responses (older nginx configs with `proxy_buffering on` and no respect for `X-Accel-Buffering`, or some CDN "optimisation" layers), the stream never opens. For nginx add `proxy_buffering off;` to the `location` that proxies OpenTodo, or at least `proxy_http_version 1.1;` and leave `X-Accel-Buffering` enabled.
+- **Buffering.** If a proxy buffers whole responses (older nginx configs with `proxy_buffering on` and no respect for `X-Accel-Buffering`, or some CDN "optimisation" layers), the stream never opens. For nginx add `proxy_buffering off;` to the `location` that proxies Listflow, or at least `proxy_http_version 1.1;` and leave `X-Accel-Buffering` enabled.
 - **Idle timeouts.** Any read/response timeout on the proxy shorter than 25 s will cut the stream (the client reconnects, but it is wasteful). The defaults of Caddy, Traefik and nginx (`proxy_read_timeout 60s`) are fine.
 - **HTTP/2 is recommended.** Browsers allow only six HTTP/1.1 connections per origin, and every open tab holds one for the stream. Terminate TLS at the proxy with HTTP/2 (the default for Caddy and Traefik with https) and the streams are multiplexed over one connection. On plain HTTP/1.1 keep the number of open tabs small.
 
@@ -148,13 +148,13 @@ Troubleshooting "live updates disconnected" (**Settings → Data** says **Live u
 
 ### "Method not allowed" or "unknown API route" from a test or save
 
-A 405 `method_not_allowed` ("GET is not allowed on /api/v1/…; use POST") means the request reached OpenTodo with another method than the app sent. Almost always a redirect in front of it did that: a 301 or 302 turns a `POST` into a `GET`. Proxy `/api/` without redirects, or use 307 or 308, which keep the method. A 404 "unknown API route" names the method and path the server received; a trailing slash or a rewritten path shows up there.
+A 405 `method_not_allowed` ("GET is not allowed on /api/v1/…; use POST") means the request reached Listflow with another method than the app sent. Almost always a redirect in front of it did that: a 301 or 302 turns a `POST` into a `GET`. Proxy `/api/` without redirects, or use 307 or 308, which keep the method. A 404 "unknown API route" names the method and path the server received; a trailing slash or a rewritten path shows up there.
 
 ## Reminders and web push
 
 Reminders are shown in the app on every device and, for devices that enable notifications in **Settings → Notifications**, sent as web push so a closed app still notifies. Nothing needs configuring: on first use the server generates a VAPID key pair at `<data>/push_vapid.pem` (mode 0600). Keep it with the database: it is included in backup archives and restored with them, and existing subscriptions only work with the key they were created for.
 
-Push is the only outbound traffic that is on by default (webhooks, backups to S3 or WebDAV, single sign-on and email to task contact only what you configure; see [Privacy](../../README.md#privacy)). A push goes to the push service the user's own browser chose when it subscribed (Google, Mozilla, Apple…), carries an encrypted payload the push service cannot read, and by default contains only ids (the device opts in to task titles). Browsers require https for push, so set `OPENTODO_BASE_URL` to your public https URL (it is also sent as the VAPID contact). To forbid outbound traffic set `OPENTODO_PUSH=off`: the push routes answer 404, no push is sent, and reminders are still shown in the app.
+Push is the only outbound traffic that is on by default (webhooks, backups to S3 or WebDAV, single sign-on and email to task contact only what you configure; see [Privacy](../../README.md#privacy-and-backups)). A push goes to the push service the user's own browser chose when it subscribed (Google, Mozilla, Apple…), carries an encrypted payload the push service cannot read, and by default contains only ids (the device opts in to task titles). Browsers require https for push, so set `OPENTODO_BASE_URL` to your public https URL (it is also sent as the VAPID contact). To forbid outbound traffic set `OPENTODO_PUSH=off`: the push routes answer 404, no push is sent, and reminders are still shown in the app.
 
 ## AI assistants (MCP)
 
@@ -276,7 +276,7 @@ The command needs only the data volume: shell access to the host is the proof of
 
 What the server itself defends, and what it leaves to the host, is in the [threat model](../security/threat-model.md).
 
-A container shares the host's kernel, so kernel flaws reachable from the network affect OpenTodo however it is installed. OpenTodo turns Multipath TCP off on its listeners, which keeps the kernel's MPTCP code out of reach for [CVE-2026-98432](https://www.openwall.com/lists/oss-security/2026/10/30/1), a use-after-free in TCP connection handling. That is a mitigation, not the fix: update the host kernel through your distribution as soon as a patched one is available.
+A container shares the host's kernel, so kernel flaws reachable from the network affect Listflow however it is installed. Listflow turns Multipath TCP off on its listeners, which keeps the kernel's MPTCP code out of reach for [CVE-2026-98432](https://www.openwall.com/lists/oss-security/2026/10/30/1), a use-after-free in TCP connection handling. That is a mitigation, not the fix: update the host kernel through your distribution as soon as a patched one is available.
 
 ## Updating
 
@@ -288,9 +288,9 @@ Any version from 0.1.0 on upgrades directly to the latest one, with no version i
 
 **Upgrading to 0.19:** a database created by an earlier version is rewritten once, at a quiet moment, so the file can shrink after old note versions are removed. It needs free disk space of the database's size plus 10 % and takes about as long as a backup; writes wait meanwhile. See [Database size and compaction](../backups.md#database-size-and-compaction).
 
-### The move to OpenTodoApp
+### The move to ListflowApp
 
-The project moved from the GitHub account `pixari` to the organization [OpenTodoApp](https://github.com/OpenTodoApp) after 0.14.2. The image is now **`ghcr.io/opentodoapp/opentodo`** (the Helm chart `oci://ghcr.io/opentodoapp/charts/opentodo`), with the same tags: `stable`, `<major>.<minor>`, `<version>` and `latest`. GitHub redirects the old repository addresses; the container registry does not.
+The project moved from the GitHub account `pixari` to the organization [ListflowApp](https://github.com/ListflowApp) after 0.14.2. The image is now **`ghcr.io/opentodoapp/opentodo`** (the Helm chart `oci://ghcr.io/opentodoapp/charts/opentodo`), with the same tags: `stable`, `<major>.<minor>`, `<version>` and `latest`. GitHub redirects the old repository addresses; the container registry does not.
 
 The old name `ghcr.io/pixari/opentodo` (and `oci://ghcr.io/pixari/charts/opentodo`) got every image and chart, with the same digests and signed, **through 0.16.0**. It is no longer updated, so switch if you still use it: replace `ghcr.io/pixari/opentodo` with `ghcr.io/opentodoapp/opentodo` in your `docker-compose.yml`, `docker run` command, Quadlet file or platform template, then pull as usual. Nothing else changes: same tags, same data volume, same configuration. Releases up to 0.14.2 were published under the old name only; 0.14.2 was copied to the new one with the same digest, so a pin such as `ghcr.io/pixari/opentodo:0.14.2@sha256:…` can move to the new name unchanged.
 
@@ -303,10 +303,10 @@ From 0.7.0, releases are signed and carry their build record. The image is signe
 ```bash
 cosign verify ghcr.io/opentodoapp/opentodo:<version> \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity-regexp '^https://github\.com/(?i:OpenTodoApp/OpenTodo|pixari/OpenTodo)/\.github/workflows/ci\.yml@refs/(tags/v|heads/main)'
+  --certificate-identity-regexp '^https://github\.com/(?i:geekhuashan/listflow|pixari/Listflow)/\.github/workflows/ci\.yml@refs/(tags/v|heads/main)'
 ```
 
-Releases up to 0.14.2 were built before [the move to OpenTodoApp](#the-move-to-opentodoapp) and their signatures name `pixari/OpenTodo`; the expression accepts both. The same command works on `ghcr.io/pixari/opentodo:<version>` for the releases published there.
+Releases up to 0.14.2 were built before [the move to ListflowApp](#the-move-to-opentodoapp) and their signatures name `pixari/Listflow`; the expression accepts both. The same command works on `ghcr.io/pixari/opentodo:<version>` for the releases published there.
 
 The image also carries a software bill of materials (SBOM) and SLSA build provenance. To read them:
 
@@ -318,7 +318,7 @@ docker buildx imagetools inspect ghcr.io/opentodoapp/opentodo:<version> --format
 Every file on a GitHub release (server and `ot` binaries, the extension and agent skill zips, the site bundle) has a build provenance attestation. Verify a download with the GitHub CLI, and compare it with `SHA256SUMS`:
 
 ```bash
-gh attestation verify opentodo-linux-amd64 --repo OpenTodoApp/OpenTodo
+gh attestation verify opentodo-linux-amd64 --repo geekhuashan/listflow
 sha256sum --check --ignore-missing SHA256SUMS
 ```
 

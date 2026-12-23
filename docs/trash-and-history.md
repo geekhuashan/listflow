@@ -12,7 +12,7 @@ card: trash
 
 <picture><source srcset="images/trash-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/trash-light.webp" alt="The Trash with a deleted project and two deleted tasks."></picture>
 
-Deleting something in OpenTodo doesn't make it vanish. It goes to the Trash first, and every change to a task is kept in its history, so a slip of the finger is easy to undo.
+Deleting something in Listflow doesn't make it vanish. It goes to the Trash first, and every change to a task is kept in its history, so a slip of the finger is easy to undo.
 
 ## Restore something from the Trash
 
@@ -56,7 +56,7 @@ The **Activity** tab of a task shows who created it, completed it, moved it or c
 
 ## Archived projects
 
-Archiving is different from deleting: an archived project disappears from the sidebar, but it isn't in the Trash and isn't deleted after 30 days. OpenTodo offers to archive a project when you complete its last task, and archives projects without open tasks for 30 days. See [Archived projects](archived-projects.md).
+Archiving is different from deleting: an archived project disappears from the sidebar, but it isn't in the Trash and isn't deleted after 30 days. Listflow offers to archive a project when you complete its last task, and archives projects without open tasks for 30 days. See [Archived projects](archived-projects.md).
 
 ### Bring back an archived project
 

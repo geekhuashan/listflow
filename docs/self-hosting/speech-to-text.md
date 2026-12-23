@@ -1,6 +1,6 @@
 ---
 title: Speech to text
-summary: Dictation that stays on your network - running Speaches or whisper.cpp next to OpenTodo, connecting it in Settings or with OPENTODO_STT_*, and what passes through the server.
+summary: Dictation that stays on your network - running Speaches or whisper.cpp next to Listflow, connecting it in Settings or with OPENTODO_STT_*, and what passes through the server.
 audience: admin
 specs: [voice-capture]
 screens: []
@@ -8,9 +8,9 @@ order: 47
 ---
 # Speech to text
 
-Voice capture uses the browser's own speech recognition by default, and some browsers send that audio to their vendor. If you run a speech-to-text service yourself, people can choose **This server's speech service** instead. Each spoken phrase then goes from their browser to your OpenTodo server, on to your service, and back as text. Nothing leaves your network.
+Voice capture uses the browser's own speech recognition by default, and some browsers send that audio to their vendor. If you run a speech-to-text service yourself, people can choose **This server's speech service** instead. Each spoken phrase then goes from their browser to your Listflow server, on to your service, and back as text. Nothing leaves your network.
 
-OpenTodo speaks the OpenAI-compatible `POST /v1/audio/transcriptions` request, so any service that implements it works:
+Listflow speaks the OpenAI-compatible `POST /v1/audio/transcriptions` request, so any service that implements it works:
 
 - [Speaches](https://speaches.ai) (formerly faster-whisper-server) runs in one container, on CPU or GPU, under the MIT licence;
 - whisper.cpp's server is lighter, a single binary run with `--inference-path /v1/audio/transcriptions`;
@@ -18,7 +18,7 @@ OpenTodo speaks the OpenAI-compatible `POST /v1/audio/transcriptions` request, s
 
 ## Run Speaches with Docker Compose
 
-Add a service next to OpenTodo in your `docker-compose.yml`:
+Add a service next to Listflow in your `docker-compose.yml`:
 
 ```yaml
 services:
@@ -35,7 +35,7 @@ Download a model once with `docker compose exec speaches curl -X POST http://loc
 
 ## Connect it
 
-In **Settings → Server → Speech to text**, enter the address (`http://speaches:8000` from the same compose project), the model, and a key only if the service needs one. Press **Test**: OpenTodo sends one second of silence and shows the answer, or the step that failed. The service is on a private network, so also turn on **Allow private network targets** in **Settings → Integrations → Webhooks**. Otherwise OpenTodo refuses to reach it.
+In **Settings → Server → Speech to text**, enter the address (`http://speaches:8000` from the same compose project), the model, and a key only if the service needs one. Press **Test**: Listflow sends one second of silence and shows the answer, or the step that failed. The service is on a private network, so also turn on **Allow private network targets** in **Settings → Integrations → Webhooks**. Otherwise Listflow refuses to reach it.
 
 You can also set it with optional variables. A field set by a variable is read-only in Settings and names it:
 

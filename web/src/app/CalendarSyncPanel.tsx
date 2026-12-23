@@ -241,7 +241,7 @@ export function CalendarSyncView(p: CalendarSyncViewProps) {
   const choosing = list.find((c) => c.id === chooseId) ?? null
   const full = list.length >= p.maxConnections
   return (
-    <SettingsSection {...cardCopy('calendar-sync')} testId="calendar-sync-panel">
+    <SettingsSection {...cardCopy('calendar-sync')} headingId="calendar-sync-heading" testId="calendar-sync-panel">
       {!p.connected && <Notice>{noticeCopy('calendar-sync', 'offline')}</Notice>}
       <OwnerRows p={p} disabled={disabled} on={on} onGoogle={() => setGoogleOpen(true)} onMicrosoft={() => setMicrosoftOpen(true)} />
       {p.notice && <Notice>{p.notice.text}{p.notice.help && <>{' '}<LearnMore screen={p.notice.help} /></>}</Notice>}

@@ -8,7 +8,7 @@
 // (builtin-view-options: bundle budget).
 import { createContext, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
-import { Button, IconButton, Popover } from '../../ui'
+import { Button, DESKTOP_HEADER_QUERY, Popover, useMediaQuery } from '../../ui'
 import type { FieldDef, GroupBy, RowProperty, SortBy, SortDir, ViewLayout } from '../../lib/types'
 import { msg, t, translatedMap } from '../../lib/i18n'
 import type { ListGroupBy } from '../../lib/listDisplay'
@@ -123,6 +123,7 @@ export function DisplayPopover({ lead, trigger, children }: {
   children?: ReactNode
 }) {
   const inMenu = useContext(DisplayInMenuContext)
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const [open, setOpen] = useState(false)
   const anchor = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -140,8 +141,8 @@ export function DisplayPopover({ lead, trigger, children }: {
     <>
       {!inMenu && trigger && <Button ref={anchor} variant="ghost" size="sm" aria-haspopup="dialog" aria-expanded={open}
         data-display-trigger className={`touch-target ${open ? 'bg-selected text-default' : ''}`} onClick={() => setOpen(!open)}>{trigger}</Button>}
-      {!inMenu && !trigger && <IconButton ref={anchor} icon="sliders-horizontal" size="sm" label={t('Display options')} aria-haspopup="dialog" aria-expanded={open}
-        data-display-trigger className={open ? 'bg-selected text-default' : ''} onClick={() => setOpen(!open)} />}
+      {!inMenu && !trigger && <Button ref={anchor} icon={desktop ? 'sliders-horizontal' : 'list'} iconEnd={desktop ? 'chevron-down' : undefined} variant="ghost" size="sm" aria-label={t('Display options')} aria-haspopup="dialog" aria-expanded={open}
+        data-display-trigger className={`touch-target ${open ? 'bg-selected text-default' : ''}`} onClick={() => setOpen(!open)}>{desktop ? t('Display') : undefined}</Button>}
       <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} label={t('Display options')} width="sm:w-[22rem]" className="p-0">
         {lead && <div className={`space-y-2 p-3 text-meta ${children ? 'border-b border-soft' : ''}`} data-display-lead>{lead}</div>}
         {children}

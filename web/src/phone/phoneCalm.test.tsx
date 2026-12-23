@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
-// The phone made calmer (OpenSpec change phone-calm), through the whole shell: what a
-// task could have in one Add row with Attach in it (task-facts-set-only), the display options in the menu,
-// and the Done today card opening its group.
+// The phone list parity checks through the whole shell: task details, display options,
+// and the flat Todoist-style Today hierarchy.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
@@ -13,7 +12,6 @@ import { resetPanel } from '../app/panel'
 import { navigate } from '../app/router'
 import { Shell } from '../app/Shell'
 import { resetTaskTrail } from '../app/taskTrail'
-import { setDoneTodayShown } from '../lib/closedListPrefs'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 const original = window.matchMedia
@@ -70,23 +68,18 @@ describe('Today (D3, D6)', () => {
     await r.unmount()
   })
 
-  it('the Done today card opens the Done today group once a task was done, where Today shows it', async () => {
+  it('Today starts with the title and rows, without dashboard cards or close-day chrome', async () => {
     const done = await createTask({ title: 'Call Anna', due: { date: today } })
     await createTask({ title: 'Write the notes', due: { date: today } })
     await setTaskCompleted(done, true)
     navigate({ view: 'today' })
-    let r = await shell()
-    // Without the Done today group (a setting, off by default) the card is not a button.
-    await found(() => document.querySelector('div[data-glance="done"]'), 'the card')
-    expect(document.querySelector('button[data-glance="done"]')).toBeNull()
-    await r.unmount()
-    await setDoneTodayShown(true)
-    r = await shell()
-    const card = await found(() => document.querySelector<HTMLElement>('button[data-glance="done"]'), 'the Done today card as a button')
-    expect(document.querySelector(`[data-group="done"] [data-phone-row="${done}"]`)).toBeNull()
-    Element.prototype.scrollIntoView ??= () => {}
-    await click(card)
-    await found(() => document.querySelector(`[data-group="done"] [data-phone-row="${done}"]`), 'the done task in its open group')
+    const r = await shell()
+    await found(() => document.querySelector('[data-phone-row]'), 'the Today rows')
+    expect(document.querySelector('[data-today-glance]')).toBeNull()
+    expect(document.querySelector('[data-phone-habits]')).toBeNull()
+    expect(document.querySelector('[data-close-day]')).toBeNull()
+    expect(document.querySelector('[data-page-briefing]')).toBeNull()
+    expect(document.querySelector('[data-page-title]')?.textContent).toBe('Today')
     await r.unmount()
   })
 })

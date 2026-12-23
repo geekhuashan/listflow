@@ -1,6 +1,6 @@
 # Export compliance
 
-`ITSAppUsesNonExemptEncryption` is `NO` in `OpenTodo/Info.plist` (set in `project.yml`), so App Store Connect asks no encryption questions per build and TestFlight builds become available without a manual answer. This file is the reasoning, so it can be checked again when the app changes (OpenSpec change `ios-distribution`, D7).
+`ITSAppUsesNonExemptEncryption` is `NO` in `Listflow/Info.plist` (set in `project.yml`), so App Store Connect asks no encryption questions per build and TestFlight builds become available without a manual answer. This file is the reasoning, so it can be checked again when the app changes (OpenSpec change `ios-distribution`, D7).
 
 **What encrypts in the app, and whose code it is:**
 

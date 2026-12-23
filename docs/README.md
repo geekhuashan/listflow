@@ -1,26 +1,26 @@
 ---
 layout: index
-title: OpenTodo docs
-summary: How to use OpenTodo day to day, run your own server, and connect it to other tools.
+title: Listflow docs
+summary: How to use Listflow day to day, run your own server, and connect it to other tools.
 ---
-# OpenTodo documentation
+# Listflow documentation
 
 Start with the [README](../README.md) for the feature overview and the quick start. Settings are in the [configuration reference](self-hosting/configuration.md).
 
-## Using OpenTodo
+## Using Listflow
 
-The same guides are published, with screenshots and search, at [open-todo.app/docs](https://open-todo.app/docs/). Each guide is short and opens with a screenshot; the indented pages go deeper into one topic of the guide above them.
+The same guides are published, with screenshots and search, at [github.com/geekhuashan/listflow/docs](https://github.com/geekhuashan/listflow/docs/). Each guide is short and opens with a screenshot; the indented pages go deeper into one topic of the guide above them.
 
 | Guide | What it covers |
 | --- | --- |
 | [Getting started](getting-started.md) | From the demo or your first sign-in to adding, scheduling and completing your first task, in about five minutes. |
 | &nbsp;&nbsp;↳ [Your first task](your-first-task.md) | The card the Inbox shows on your first visit, adding a task, giving it a date as you type, completing it, and getting the app on your phone. |
-| [Open Loops](method/overview.md) | OpenTodo's own method for everything on your mind, inspired by GTD: five moves, seven principles, and how prominent the app makes it. |
+| [Open Loops](method/overview.md) | Listflow's own method for everything on your mind, inspired by GTD: five moves, seven principles, and how prominent the app makes it. |
 | &nbsp;&nbsp;↳ [Catch](method/catch.md), [Clarify](method/clarify.md), [Place](method/place.md), [Do](method/do.md), [Review](method/review.md) | The five moves, one page each, with the screen and keys that serve them. |
 | &nbsp;&nbsp;↳ [Places](method/places.md), [Rhythms](method/rhythms.md), [Horizons](method/horizons.md) | Where a task can live, today's focus, weekly review and Monthly look, and next steps, projects and areas. |
 | &nbsp;&nbsp;↳ [Set up in ten minutes](method/set-up.md), [Coming from GTD](method/coming-from-gtd.md) | Turn the method on and start; the GTD words you know and where they live here. |
-| [Installing the app](install-app.md) | Put OpenTodo on your home screen or desktop so it opens in its own window and works offline, on iPhone, Android, Windows, macOS and Linux. |
-| &nbsp;&nbsp;↳ [Install on your phone](install-phone.md) | Add OpenTodo to the home screen of an iPhone, iPad or Android phone, step by step, so it opens full screen and can show reminders. |
+| [Installing the app](install-app.md) | Put Listflow on your home screen or desktop so it opens in its own window and works offline, on iPhone, Android, Windows, macOS and Linux. |
+| &nbsp;&nbsp;↳ [Install on your phone](install-phone.md) | Add Listflow to the home screen of an iPhone, iPad or Android phone, step by step, so it opens full screen and can show reminders. |
 | [Tasks and projects](tasks-and-projects.md) | Add and edit tasks, write notes, break work into subtasks, set priorities and organise everything into projects and sub-projects. |
 | &nbsp;&nbsp;↳ [The task panel](task-panel.md) | Everything in a task's panel: the title and its menu, the notes, the property chips and the Add menu, what a viewer can do, and how to close it. |
 | &nbsp;&nbsp;↳ [Dates and times](dates-and-times.md) | How due dates and times work, every way to type or pick them, and fixing a time to a time zone for something that happens at one moment worldwide. |
@@ -74,7 +74,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | &nbsp;&nbsp;↳ [Roles and assignments](roles-and-assignments.md) | What viewers, editors, admins and the owner can do in a shared project, leaving or handing over a project, and assigning tasks to members. |
 | &nbsp;&nbsp;↳ [Comments and activity](comments-and-activity.md) | Talk a task through in its comment thread with @mentions, replies and formatting, and follow what others changed in the Updates feed and a project's activity. |
 | &nbsp;&nbsp;↳ [Public links](public-links.md) | Share a project's list with anyone who has the link, no account needed: view-only or with ticking, named, with an optional expiry, and revoked in one click. |
-| [Use AI with OpenTodo](ai-and-agents.md) | Three ways to bring an AI assistant to your tasks: the assistant in the app, an assistant you already use over MCP, or a coding agent with the ot command. Which to pick and what each can touch. |
+| [Use AI with Listflow](ai-and-agents.md) | Three ways to bring an AI assistant to your tasks: the assistant in the app, an assistant you already use over MCP, or a coding agent with the ot command. Which to pick and what each can touch. |
 | &nbsp;&nbsp;↳ [What AI assistants can and can't do](ai-limits.md) | The rules shared by the in-app assistant, MCP and the ot command: who switches them on, what they can reach, how changes are recorded and limited, and prompt injection. |
 | [AI assistant](assistant.md) | Plan and change your tasks by talking, with a model provider your server owner chooses. Every change is proposed for review and can be undone. |
 | &nbsp;&nbsp;↳ [Ask, review and undo](assistant-ask.md) | Open the assistant, ask a question, review the changes it proposes, apply the ones you want and undo them in one step. |
@@ -89,16 +89,16 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | &nbsp;&nbsp;↳ [Push notifications](push-notifications.md) | Turn on reminders for when the app is closed, device by device, what iPhone and iPad need, what a push message contains, and what to do when nothing arrives. |
 | &nbsp;&nbsp;↳ [Check that push works](push-delivery-check.md) | The Delivery check under Settings → Notifications, each step it lists, and what every result of a test notification means. |
 | &nbsp;&nbsp;↳ [App icon badge](app-icon-badge.md) | The number of today's open tasks on the installed app's icon, where it works, why iPhone and iPad need notifications, and how it updates while the app is closed. |
-| [Offline and sync](offline-and-sync.md) | How OpenTodo keeps working without a connection, what the sync status means, and what happens when two devices change the same task. |
-| [Keyboard shortcuts](keyboard.md) | Every shortcut in OpenTodo, from quick add to the calendar, plus the optional Vim keybindings. |
+| [Offline and sync](offline-and-sync.md) | How Listflow keeps working without a connection, what the sync status means, and what happens when two devices change the same task. |
+| [Keyboard shortcuts](keyboard.md) | Every shortcut in Listflow, from quick add to the calendar, plus the optional Vim keybindings. |
 | [Account security](account-security.md) | Sign in with a passkey, add two-factor authentication, change your password and check where your account is signed in. |
 | &nbsp;&nbsp;↳ [Two-factor authentication](two-factor.md) | Add a six-digit code from an authenticator app to your sign-in, remember a browser for 30 days, and keep recovery codes for when you lose your phone. |
-| [Import and export](import-export.md) | Download everything you have as one file, and bring tasks in from a spreadsheet, another OpenTodo server or other task apps. |
+| [Import and export](import-export.md) | Download everything you have as one file, and bring tasks in from a spreadsheet, another Listflow server or other task apps. |
 | &nbsp;&nbsp;↳ [Import step by step](import-steps.md) | Choosing a file, checking the preview, the options for projects, time zones and sections, duplicates, undoing an import, and the limits. |
 | &nbsp;&nbsp;↳ [Project templates](templates.md) | Save a project as a template file, start a fresh project from one with the dates counted from your start day, and how that differs from Import. |
 | [Trash and history](trash-and-history.md) | Restore deleted tasks and projects from the Trash, see every change made to a task, and bring back an earlier value. |
 | &nbsp;&nbsp;↳ [Task history](task-history.md) | Every change to a task is kept: see who changed what and from where, restore one value or a whole version, and follow the activity of a task. |
-| &nbsp;&nbsp;↳ [Archived projects](archived-projects.md) | Archiving hides a finished project without deleting it. When OpenTodo offers to archive, automatic archiving after 30 days, and how to bring a project back. |
+| &nbsp;&nbsp;↳ [Archived projects](archived-projects.md) | Archiving hides a finished project without deleting it. When Listflow offers to archive, automatic archiving after 30 days, and how to bring a project back. |
 | [Settings](settings.md) | A tour of Settings, what each section does, which choices belong to one device and which follow your account. |
 | &nbsp;&nbsp;↳ [Settings: You](settings-you.md) | The Account and Appearance sections of Settings, your profile, session, password, two-factor authentication, passkeys, encryption, and the mode, theme, density and sidebar. |
 | &nbsp;&nbsp;↳ [Your own accent colour](custom-accent.md) | A custom accent from a swatch or a hex code, kept readable in light and dark and away from the red of errors. |
@@ -119,11 +119,11 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | [Recurring task rules](recurrence.md) | Rule grammar, how next dates are computed, completing, skipping and detaching |
 | [Reminders reference](reminders.md) | Relative and absolute reminders, snooze, web push and its privacy |
 | [Capturing pages](capture.md) | Share sheet, bookmarklet and browser extension |
-| [Obsidian plugin](obsidian.md) | Send lines from any note to OpenTodo with a link back to the note, and sync a folder of task files: connect, send, offline, encrypted accounts |
+| [Obsidian plugin](obsidian.md) | Send lines from any note to Listflow with a link back to the note, and sync a folder of task files: connect, send, offline, encrypted accounts |
 | [Import formats](import.md) | Own export, CSV and other apps' JSON exports; duplicates and undo |
 | [End-to-end encryption](e2ee.md) | What is encrypted, the threat model, devices, recovery and limits |
 | [Accessibility](accessibility.md) | The conformance statement: WCAG 2.2 AA, how every screen is tested, the result per criterion and screen, and how to report a barrier |
-| [Feedback and support](feedback-and-support.md) | Where to report a problem or suggest an idea, where to talk to other people who use OpenTodo, how to star it on GitHub, and how to buy the maintainer a coffee. |
+| [Feedback and support](feedback-and-support.md) | Where to report a problem or suggest an idea, where to talk to other people who use Listflow, how to star it on GitHub, and how to buy the maintainer a coffee. |
 
 ## Self-hosting and operations
 
@@ -139,7 +139,7 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | [Running on Dokploy](self-hosting/dokploy.md) | Templates or a templates base URL, the setup token, http and https domains, updates and backups |
 | [Running on Easypanel](self-hosting/easypanel.md) | App service or template, the setup token, the https domain, updates and backups |
 | [Running on Portainer](self-hosting/portainer.md) | App Templates, settings, the volume, https and reverse proxies, updates and backups |
-| [Running on Runtipi](self-hosting/runtipi.md) | Adding OpenTodo's app store, settings, the data folder, https, updates and backups |
+| [Running on Runtipi](self-hosting/runtipi.md) | Adding Listflow's app store, settings, the data folder, https, updates and backups |
 | [Running as a Home Assistant add-on](self-hosting/home-assistant-addon.md) | Home Assistant OS and Supervised: the add-on repository, options, https, updates and backups; Container installs use Docker |
 | [Running on TrueNAS](self-hosting/truenas.md) | Install via YAML or the Apps catalogue, settings, dataset permissions, https, updates and backups |
 | [Running on Umbrel](self-hosting/umbrel.md) | The App Store package, the first account, Umbrel login and the routes it lets through, settings, updates |
@@ -155,11 +155,11 @@ The same guides are published, with screenshots and search, at [open-todo.app/do
 | [Public demo instance](self-hosting/demo.md) | `OPENTODO_DEMO=true`: a private sandbox per visitor, limits, expiry and the nightly reset, what is switched off, Docker and Coolify |
 | [Outgoing email](self-hosting/outgoing-email.md) | Optional SMTP for password resets, verified sign-up and invitations; Settings or `OPENTODO_SMTP_*`, providers, troubleshooting |
 | [Speech to text](self-hosting/speech-to-text.md) | Dictation on your own network with Speaches or whisper.cpp; Settings or `OPENTODO_STT_*`, what passes through the server |
-| [Branding](self-hosting/branding.md) | Your own name and logo in the tab, the installed app's icon, the sign-in screen and the sidebar; what stays OpenTodo's |
+| [Branding](self-hosting/branding.md) | Your own name and logo in the tab, the installed app's icon, the sign-in screen and the sidebar; what stays Listflow's |
 | [Single sign-on](self-hosting/sso.md) | Connecting an OpenID Connect provider, linking, SSO-only mode, break-glass |
 | [Host mode](self-hosting/host-mode.md) | For a hosted service: many tenants in one process by host name, limits, the operator interface |
 | [Backups](backups.md) | Scheduled backups to disk, S3 or WebDAV, encryption, restore, archive format |
-| [Email to task](email.md) | Pointing OpenTodo at an IMAP mailbox, provider notes, protection |
+| [Email to task](email.md) | Pointing Listflow at an IMAP mailbox, provider notes, protection |
 | [Calendar apps (CalDAV)](caldav.md) | Enabling CalDAV, app passwords, client setup, what maps to what |
 | [CalDAV verification script](caldav-verification.md) | The steps that verify a calendar app or server, capturing fixtures, sending results |
 
@@ -190,9 +190,9 @@ The full list of environment variables is in the [configuration reference](self-
 | [Architecture](architecture.md) | Data flow, server packages, tables, client modules, build |
 | [Sync protocol](sync.md) | Operations, schema, winner rule, exchange, sharing scopes, live updates, purge |
 | [Shared contracts](contracts.md) | The logic in both Go and TypeScript, its shared fixtures and the tests that read them |
-| [Performance budgets](performance.md) | How fast OpenTodo is held to be with 10,000 tasks on a computer, a phone and a small server, and how it is checked |
+| [Performance budgets](performance.md) | How fast Listflow is held to be with 10,000 tasks on a computer, a phone and a small server, and how it is checked |
 | [Assistant eval](assistant-eval.md) | Recorded scenarios that check how a real model uses the assistant's tools: running them by hand, the report, cost |
-| [Translating OpenTodo](translating.md) | How app text is written for translation, catalogs, checks, adding a language, glossary |
+| [Translating Listflow](translating.md) | How app text is written for translation, catalogs, checks, adding a language, glossary |
 
 ## Project
 

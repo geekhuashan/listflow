@@ -1,6 +1,6 @@
 ---
 title: Security limits
-summary: "What OpenTodo does not protect, in one place: what the operator sees, what is unencrypted at rest, backups, host mode, the demo and scale."
+summary: "What Listflow does not protect, in one place: what the operator sees, what is unencrypted at rest, backups, host mode, the demo and scale."
 audience: developer
 section: Internals
 specs: []
@@ -9,7 +9,7 @@ order: 43
 ---
 # Security limits
 
-This page lists, in one place, what OpenTodo does **not** protect, so nobody has to infer it from the controls. The [threat model](threat-model.md) explains each point in context, with the mechanisms and tests behind the parts that are protected.
+This page lists, in one place, what Listflow does **not** protect, so nobody has to infer it from the controls. The [threat model](threat-model.md) explains each point in context, with the mechanisms and tests behind the parts that are protected.
 
 ## The server operator, without end-to-end encryption
 
@@ -44,7 +44,7 @@ Encryption hides **content fields** from the server: titles, descriptions, notes
 - **The shape of activity:** how many items there are, when each was edited, from how many devices, and the approximate length of each text (ciphertext length follows plaintext length).
 - **Shared projects.** They are never encrypted.
 - **Plaintext from before encryption was turned on,** until **Purge plaintext history**, and in backups made before the purge.
-- **Older versions.** The server can serve an older ciphertext of the same field, and the app cannot tell, until a later release writes every value in the `v2` format that binds it to its time ([#969](https://github.com/OpenTodoApp/OpenTodo/issues/969)). A key record older than the one a device uses is noticed when the server serves it unchanged, for example after a restore from a backup.
+- **Older versions.** The server can serve an older ciphertext of the same field, and the app cannot tell, until a later release writes every value in the `v2` format that binds it to its time ([#969](https://github.com/geekhuashan/listflow/issues/969)). A key record older than the one a device uses is noticed when the server serves it unchanged, for example after a restore from a backup.
 - **The device relay.** While a device is opted in to answer for AI assistants and is unlocked, the server can ask it to decrypt or encrypt values within its caps.
 - **The code.** A malicious server can serve tampered JavaScript that captures the passphrase. Installed apps check every update against the release's signed file list, but **report-only mode is on**: an update that fails is recorded in Settings → About and still installed. Once refusal is on, in a browser a malicious server can still replace the update check itself, and a first visit is never checked. [Signed app code](signed-app.md) explains what is covered.
 
@@ -80,7 +80,7 @@ In [host mode](../self-hosting/host-mode.md), tenants are isolated by data:
 - tenants cannot reach the operator's private network;
 - tenants cannot change operator-owned settings.
 
-They are **not** isolated by resources. All tenants share one process, its CPU, memory and file descriptors. The per-tenant limits bound storage, writes, requests per client address, imports and members, but not CPU time or memory, so a heavy tenant slows the others. Isolation is planned after 1.0 ([#968](https://github.com/OpenTodoApp/OpenTodo/issues/968)).
+They are **not** isolated by resources. All tenants share one process, its CPU, memory and file descriptors. The per-tenant limits bound storage, writes, requests per client address, imports and members, but not CPU time or memory, so a heavy tenant slows the others. Isolation is planned after 1.0 ([#968](https://github.com/geekhuashan/listflow/issues/968)).
 
 The operator can read every tenant's data, as above.
 
@@ -97,7 +97,7 @@ Routes that make outbound requests or touch credentials, settings, members or bu
 
 ## Scale
 
-OpenTodo is held to [performance budgets](../performance.md) with a 10,000-task account, and a 50,000-task account is measured nightly without a budget. Beyond that, nothing is promised.
+Listflow is held to [performance budgets](../performance.md) with a 10,000-task account, and a 50,000-task account is measured nightly without a budget. Beyond that, nothing is promised.
 
 The server is one process with one SQLite writer, sized for a household, a team or a small organisation, not for thousands of concurrent writers. Rate limits and AI agent limits are counted in memory and written to the database within a second, so a restart keeps them and a crash forgets at most the last second. In host mode the host's per-client request limit stays in memory.
 

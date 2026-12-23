@@ -33,7 +33,7 @@ Everything but reminders:
 
 - Never for your own changes.
 - Not while your [away period](away.md) pauses reminders.
-- With OpenTodo open in front, you see it in the [bell](notifications.md#the-bell) instead.
+- With Listflow open in front, you see it in the [bell](notifications.md#the-bell) instead.
 - At most one about the same task, or the same task page, every five minutes, however often it's ticked and unticked.
 - They are best effort: one that can't be delivered right away is not sent later.
 

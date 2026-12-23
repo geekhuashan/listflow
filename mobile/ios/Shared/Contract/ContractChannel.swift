@@ -146,7 +146,7 @@ public struct ShellCounts: Codable, Equatable, Sendable, ContractValidating {
     public var today: Int
     public var nextTimedToday: ShellNextTimed?
     public var locked: Bool
-    /// The tab bar's destinations in the person's order (native-chrome-android D4). Search is not one: it always comes last.
+    /// The tab bar's destinations in the person's order (native-chrome-android D4). Search is opened from Browse.
     public var tabs: [ShellTab]?
     /// The account is end-to-end encrypted (native-chrome-android D5): a shell keeps no picture of its pages for a cold start, as it may start locked.
     public var encrypted: Bool?
@@ -294,22 +294,25 @@ public struct ShellNavigate: Codable, Equatable, Sendable, ContractValidating {
     }
 }
 
-/// The `chrome` event: what the frame's tab bar shows, by the web app's own rules (app-shell "Phone navigation"): the bar at all (`shown`: not on the task page or under a sheet), minimised by the page's scrolling, and the add button (`add`: where the page offers quick add). Sent on change only.
+/// The `chrome` event: what the frame's tab bar shows, by the web app's rules. The current Listflow mobile bar is Inbox, Today, Upcoming and Browse. Sent on change only.
 public struct ShellChrome: Codable, Equatable, Sendable, ContractValidating {
     public var shown: Bool
     public var minimised: Bool
     public var add: Bool
     /// The add button adds a task here (not a note): a frame with a native quick-add sheet opens it (native-quick-add D4).
     public var addTask: Bool?
-    /// The bar ends with Projects, and Search is in the page's own header (calm-mobile D2). An older web app says nothing: its bar ends with Search.
+    /// The fixed mobile bar includes Browse as its last destination.
     public var projects: Bool?
+    /// The fixed mobile bar includes Browse, which contains Search.
+    public var search: Bool?
 
-    public init(shown: Bool, minimised: Bool, add: Bool, addTask: Bool? = nil, projects: Bool? = nil) {
+    public init(shown: Bool, minimised: Bool, add: Bool, addTask: Bool? = nil, projects: Bool? = nil, search: Bool? = nil) {
         self.shown = shown
         self.minimised = minimised
         self.add = add
         self.addTask = addTask
         self.projects = projects
+        self.search = search
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.

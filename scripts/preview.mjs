@@ -23,7 +23,10 @@ if (keep) {
 }
 process.on('SIGINT', () => process.exit(0))
 process.on('SIGTERM', () => process.exit(0))
-const server = await startServer({ port, dataDir: keep, output: 'stderr' })
+// The preview owns a fresh throwaway database, so its seed account must be able
+// to register even when the host shell or a checked-in environment defaults
+// sign-up to closed.
+const server = await startServer({ port, dataDir: keep, output: 'stderr', env: { OPENTODO_ALLOW_SIGNUP: 'true' } })
 const { base, dataDir } = server
 server.proc.on('exit', (code) => { if (code) { console.error(`the server exited with ${code}`); process.exit(1) } })
 

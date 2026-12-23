@@ -13,8 +13,9 @@ final class FrameUi: ObservableObject {
     @Published var today = 0
     /// The tab whose list is open, if any.
     @Published var current: ShellTab?
-    /// The bar ends with Projects (calm-mobile D2): false only for a web app whose `chrome` does not say so.
+    /// The current mobile bar follows Todoist's default phone destinations. Search lives inside Browse.
     @Published var projects = true
+    @Published var search = true
 
     static let defaultTabs: [ShellTab] = [.inbox, .today, .upcoming]
 
@@ -33,9 +34,10 @@ final class FrameUi: ObservableObject {
         }
     }
 
-    /// The bar's destinations: the person's order of the lists, then Projects (calm-mobile D2); on a
-    /// web app from before it, Search in its place, as that web app has no Search of its own.
-    static func order(_ tabs: [ShellTab]?, projects: Bool = true) -> [ShellTab] {
+    /// The current Listflow bar is fixed to Inbox, Today, Upcoming and Browse.
+    /// The fallback keeps older hosted web versions usable when they omit the new fields.
+    static func order(_ tabs: [ShellTab]?, projects: Bool = true, search: Bool = true) -> [ShellTab] {
+        if projects && search { return [.inbox, .today, .upcoming, .projects] }
         var seen = Set<ShellTab>()
         let lists = (tabs ?? []).filter { $0 != .search && $0 != .projects && seen.insert($0).inserted }
         return (lists.isEmpty ? defaultTabs : lists) + [projects ? .projects : .search]
@@ -75,7 +77,7 @@ struct FrameTabBar: View {
 
     var body: some View {
         let minimised = ui.minimised && !reduceMotion
-        let tabs = FrameUi.order(ui.tabs, projects: ui.projects)
+        let tabs = FrameUi.order(ui.tabs, projects: ui.projects, search: ui.search)
         ZStack(alignment: .top) {
             HStack(spacing: FrameBar.gap) {
                 ForEach(tabs, id: \.self) { tab in
@@ -226,11 +228,11 @@ struct FrameTabletRail: View {
     var body: some View {
         VStack(spacing: 4) {
             RailButton(icon: "FrameMenu", name: String(localized: "Open menu"), id: "frame-rail-menu", tint: kit.color("muted"), action: onMenu)
-            if ui.projects {
+            if ui.search && ui.projects {
                 RailButton(icon: "FrameSearch", name: String(localized: "Search"), id: "frame-rail-search", tint: kit.color("muted")) { onTap(.search) }
             }
             Divider().frame(width: 24).padding(.vertical, 2)
-            ForEach(FrameUi.order(ui.tabs, projects: ui.projects), id: \.self) { tab in
+            ForEach(FrameUi.order(ui.tabs, projects: ui.projects, search: ui.search), id: \.self) { tab in
                 let active = tab == ui.current
                 let count = FrameUi.count(of: tab, current: ui.current, inbox: ui.inbox, today: ui.today)
                 RailButton(icon: FrameTabBar.icon(tab), name: FrameTabBar.spokenName(tab, count: count), id: "frame-rail-\(tab.rawValue)",

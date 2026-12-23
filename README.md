@@ -30,7 +30,7 @@
 
 Listflow is a customized, self-hosted to-do application with a Todoist-inspired interface and an offline-first data model. You run it on your own machine, NAS or VPS and keep control of the server, database and backups.
 
-The current codebase is based on the OpenTodo project and keeps its storage and API compatibility where that is required for existing deployments and clients. The public product name, repository, visual identity and mobile distribution are Listflow.
+The current codebase keeps storage and API compatibility where that is required for existing deployments and clients. The public product name, repository, visual identity and mobile distribution are Listflow.
 
 ## Current downloads
 
@@ -40,7 +40,7 @@ The latest Android test build is available from [GitHub Releases](https://github
 - **iPhone and iPad** · The iOS source is included in [mobile/ios](mobile/ios). A signed IPA and App Store distribution will be added after the native build and signing setup are ready.
 - **Web app** · Open your Listflow server in a browser and install it as a PWA.
 
-The Android package keeps the existing application id <code>app.opentodo</code> so upgrades and server compatibility continue to work. The visible application name is Listflow.
+The Android package keeps its existing compatibility identifier so upgrades and server compatibility continue to work. The visible application name is Listflow.
 
 ## Features
 
@@ -71,7 +71,7 @@ docker compose up -d --build
 
 Open <http://localhost:8080>. The first visit creates the owner account. For a public server, set <code>OPENTODO_BASE_URL</code> to the exact HTTPS address users will open and protect first-time setup with <code>OPENTODO_SETUP_CODE=required</code> or <code>OPENTODO_SETUP_TOKEN</code>.
 
-The default Docker data volume is <code>opentodo-data</code>. It is an internal compatibility name and is intentionally retained so existing Listflow deployments can be upgraded without moving their data.
+The default Docker data volume keeps its legacy compatibility name so existing Listflow deployments can be upgraded without moving their data.
 
 ### Plain Docker
 
@@ -132,7 +132,7 @@ See [REST API](docs/api.md), [AI and agents](docs/ai-and-agents.md), [MCP](docs/
 
 The Android and iOS shells connect to the same Listflow server as the web app. They support sign-in, offline changes, reminders, sharing, quick add and device capabilities exposed by the current client.
 
-The Android APK in the latest Release is a locally built test package. It uses the compatibility application id <code>app.opentodo</code> and is not a Google Play package. Install it only when you trust the release and server you are connecting to.
+The Android APK in the latest Release is a locally built test package. It is not a Google Play package. Install it only when you trust the release and server you are connecting to.
 
 ### Widgets
 
@@ -162,6 +162,7 @@ The self-hosted application stores task data on your server. You choose the serv
 ## Documentation
 
 - [Documentation index](docs/README.md)
+- [Stability and compatibility](docs/stability.md)
 - [Self-hosting handbook](docs/self-hosting/README.md)
 - [Docker deployment](docs/self-hosting/docker.md)
 - [Calendar sync](docs/calendar-sync.md)

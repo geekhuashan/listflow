@@ -1,6 +1,6 @@
 ---
 title: Add an importer
-summary: Teach OpenTodo another app's export - the profile, its detection signature, the sanitiser, fixtures and goldens, the switch guide and the migration matrix row.
+summary: Teach Listflow another app's export - the profile, its detection signature, the sanitiser, fixtures and goldens, the switch guide and the migration matrix row.
 audience: developer
 section: Contributing
 specs: [data-import]

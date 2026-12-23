@@ -74,6 +74,22 @@ export function groupsWithEventDays(groups: readonly ListGroup[], eventDates: re
   return [...lead, ...days]
 }
 
+/** Todoist keeps the day rhythm visible between the first and last Upcoming date, including empty days with Add task. */
+export function groupsWithDateSlots(groups: readonly ListGroup[], today: string, through: string | null, resolved: ResolvedDateTime): ListGroup[] {
+  if (!through || through < today) return groups as ListGroup[]
+  const byDate = new Map<string, ListGroup>()
+  const lead: ListGroup[] = []
+  for (const group of groups) {
+    if (group.dropDay) byDate.set(group.dropDay, group)
+    else lead.push(group)
+  }
+  const days: ListGroup[] = []
+  for (let date = today; date <= through; date = addDaysISO(date, 1)) {
+    days.push(byDate.get(date) ?? { key: date, heading: formatDateHeading(date, today, resolved), rows: [], dropDay: date })
+  }
+  return [...lead, ...days]
+}
+
 export interface UpcomingAgendaState {
   /** Undefined when the item is not offered; else whether the account turned it on. */
   toggle: boolean | undefined
@@ -143,10 +159,11 @@ export function useUpcomingList(active: boolean, taskGroups: readonly ListGroup[
   fetchedAt?: number
 } {
   const cal = useUpcomingAgenda(active, today, through, zone)
-  const groups = useMemo(
-    () => (cal.toggle ? groupsWithEventDays(taskGroups, [...cal.days.keys()], today, resolved) : taskGroups as ListGroup[]),
-    [cal.toggle, cal.days, taskGroups, today, resolved],
-  )
+  const groups = useMemo(() => {
+    const withEvents = cal.toggle ? groupsWithEventDays(taskGroups, [...cal.days.keys()], today, resolved) : taskGroups as ListGroup[]
+    const lastDate = withEvents.reduce<string | null>((last, group) => group.dropDay && (!last || group.dropDay > last) ? group.dropDay : last, through)
+    return groupsWithDateSlots(withEvents, today, lastDate, resolved)
+  }, [cal.toggle, cal.days, taskGroups, today, through, resolved])
   const eventsFor = useMemo(() => {
     if (!cal.toggle) return undefined
     const { days, subMap } = cal

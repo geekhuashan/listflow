@@ -10,8 +10,9 @@ import { keysOf } from '../../lib/shortcuts'
 import { logicalToday } from '../../lib/dates'
 import { useUserPrefsRow } from '../../lib/localData'
 import type { AccountRole, Label, Place, Project, Task } from '../../lib/types'
-import { Button, DESKTOP_HEADER_QUERY, EmptyState as EmptyStatePattern, type EmptyStateAction, type EmptyStateLink, Icon, type IconName, type IllustrationName, IconButton, MenuGroup, MenuItem, Switch, Tooltip, useMediaQuery, useNarrow, type ActionGroup, type ActionItem, Kbd } from '../../ui'
-import { TodayAskAction, useTodayAsk } from '../assistant/AskEntry'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState as EmptyStatePattern, type EmptyStateAction, type EmptyStateLink, Icon, type IconName, type IllustrationName, IconButton, MenuGroup, MenuItem, Switch, useMediaQuery, useNarrow, type ActionGroup, type ActionItem, Kbd } from '../../ui'
+import { useTodayAsk } from '../assistant/AskEntry'
+import { openAssistant } from '../../lib/assistantStatus'
 import { AssigneePicker } from '../AssigneePicker'
 import { DEFAULT_DISPLAY_OPTIONS } from '../display/displayOptions'
 import { DisplayInMenuContext, requestDisplayOptions } from '../views/DisplayPanel'
@@ -66,7 +67,7 @@ const ZOOM_ICON: Record<Zoom, IconName> = { day: 'calendar-days', week: 'calenda
  * nothing sits between the quick add and the first task. Touch screens have no
  * hover: the Select button shows every checkbox (bulk-edit D3).
  */
-export function ListPageActions({ route, userRole, rowCount, selectMode, onSelectMode, filterKey, duration, onDuration, extra, queryFilter }: {
+export function ListPageActions({ route, rowCount, selectMode, onSelectMode, filterKey, duration, onDuration, extra, queryFilter }: {
   /** A project's header keeps Share and the display options visible: Select tasks and Filter… are items of its menu (header-diet). */
   route: ListRoute
   /** The page's own last action: a project's or label's display options (list-display-options). */
@@ -83,17 +84,6 @@ export function ListPageActions({ route, userRole, rowCount, selectMode, onSelec
 }) {
   return (
     <>
-      {route.view === 'today' && <TodayAskAction role={userRole} />}
-      {route.view === 'today' && <TodayNoteAction />}
-      {route.view === 'inbox' && rowCount > 0 && (
-        // Process the Inbox one task at a time (inbox-triage): the page's primary action, P (inbox-split D3).
-        <Tooltip label={t('Process the Inbox one task at a time')} shortcut={keysOf('inbox.process')}>
-          <Button variant="primary" size="sm" icon="inbox" onClick={() => navigate({ view: 'triage' })} data-triage-start aria-keyshortcuts="p">
-            {/* A phone with a large text size keeps the icon, so the page title still fits beside it. */}
-            <span className="max-[21rem]:sr-only">{t('Process')}</span>
-          </Button>
-        </Tooltip>
-      )}
       {route.view !== 'completed' && route.view !== 'project' && rowCount > 0 && (
         <Button variant="ghost" size="sm" className="hidden px-2 py-1 text-body pointer-coarse:inline-flex" aria-pressed={selectMode} onClick={onSelectMode} data-select-mode>
           {selectMode ? t('Close') : t('Select')}
@@ -144,6 +134,8 @@ export function usePhoneListActions({ route, userRole, rowCount, onSelectMode, f
     const target = { kind: route.view }
     items.push({ id: 'display', label: t('Show on a display'), icon: 'monitor', onSelect: () => navigate({ view: 'display', target, options: { ...DEFAULT_DISPLAY_OPTIONS } }) })
   }
+  if (route.view === 'inbox' && process) items.push({ id: 'process', label: t('Process the Inbox'), icon: 'inbox', onSelect: () => navigate({ view: 'triage' }) })
+  if (ask) items.push({ id: 'assistant', label: t('Ask the assistant'), icon: 'message-circle', onSelect: () => openAssistant() })
   if (displayInMenu && phone) items.push({ id: 'display-options', label: t('Display options'), icon: 'sliders-horizontal', onSelect: requestDisplayOptions })
   // Filter… opens the Filter sheet (Custom…, Edit quick filters…); the quick filters the person shows stay one tap away (quick-filters D7).
   const quick = useShownQuickFilters()
@@ -155,13 +147,6 @@ export function usePhoneListActions({ route, userRole, rowCount, onSelectMode, f
   }
   const slots = (
     <>
-      {ask && <TodayAskAction role={userRole} />}
-      {process && (
-        <Button variant="secondary" size="sm" icon="inbox" onClick={() => navigate({ view: 'triage' })} data-triage-start>
-          {/* A phone with a large text size keeps the icon, so the title fits: measured in the bar, whose rem follows the text size. */}
-          <span className="@max-[21rem]:sr-only">{t('Process')}</span>
-        </Button>
-      )}
       {filterKey && <ListFilter phone duration={duration} onDuration={onDuration} query={queryFilter ?? null} />}
       {displayInMenu && phone ? <DisplayInMenuContext value>{extraSlot}</DisplayInMenuContext> : extraSlot}
     </>
@@ -386,6 +371,7 @@ export function RowPickerDialogs({ assignFor, pickerFor, userId, onCloseAssign, 
 }
 
 /** Today's note (daily-notes D5): one icon button among Today's actions while Daily notes is on. */
+/** @internal */
 export function TodayNoteAction() {
   const on = useUserPrefsRow()?.daily_notes === true
   if (!on) return null

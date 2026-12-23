@@ -34,6 +34,7 @@ export function useTodayAsk(role?: AccountRole): boolean {
   return askMode(useAssistantStatus(), role) === 'composer'
 }
 
+/** @internal */
 export function TodayAskAction({ role }: { role?: AccountRole }) {
   const status = useAssistantStatus()
   if (askMode(status, role) !== 'composer') return null

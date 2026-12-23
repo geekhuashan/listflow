@@ -18,7 +18,7 @@ Instead of adding the same reminder to every task, set a default once in **Setti
 
 Both start at **None**, so nothing changes until you choose one. The choice is part of your account and reaches all your devices.
 
-When a task that had no date gets one (you create it with a date, schedule it, drag it onto the calendar, type a date in quick add or set a date on several tasks at once), OpenTodo adds one ordinary reminder with the matching default. It shows under **Reminders** like any other, and you can change or delete it. Some rules keep it calm:
+When a task that had no date gets one (you create it with a date, schedule it, drag it onto the calendar, type a date in quick add or set a date on several tasks at once), Listflow adds one ordinary reminder with the matching default. It shows under **Reminders** like any other, and you can change or delete it. Some rules keep it calm:
 
 - **Once per task.** Moving the task to another day moves the reminder with it and adds nothing. A default reminder you deleted stays deleted, even if you clear the date and set a new one. **Undo** removes it together with the date.
 - **Your own reminder wins.** If the task already has a reminder before its due time, or you type one in quick add (`remind me 5 min before`), no default is added.

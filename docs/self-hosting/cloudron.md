@@ -6,15 +6,15 @@ specs: [self-hosting]
 screens: []
 order: 25
 ---
-# Running OpenTodo on Cloudron
+# Running Listflow on Cloudron
 
-OpenTodo is in the [Cloudron](https://www.cloudron.io) App Store. Cloudron gives it a domain with https, outgoing email, SSO sign-in with Cloudron accounts, updates and backups. The Cloudron team maintains the package ([source](https://git.cloudron.io/packages/opentodo-app)); OpenTodo is not affiliated with Cloudron.
+Listflow is in the [Cloudron](https://www.cloudron.io) App Store. Cloudron gives it a domain with https, outgoing email, SSO sign-in with Cloudron accounts, updates and backups. The Cloudron team maintains the package ([source](https://git.cloudron.io/packages/opentodo-app)); Listflow is not affiliated with Cloudron.
 
 ## Install
 
 [![Install on Cloudron](https://cloudron.io/img/button.svg)](https://www.cloudron.io/store/app.open-todo.cloudronapp.html)
 
-Or open the **App Store** on your Cloudron, search for **OpenTodo** and click **Install**.
+Or open the **App Store** on your Cloudron, search for **Listflow** and click **Install**.
 
 ## First visit
 
@@ -22,12 +22,12 @@ The first visitor creates the owner account, so open the app right after install
 
 ## Settings
 
-Settings, single sign-on and email on Cloudron are described in [Cloudron's OpenTodo docs](https://docs.cloudron.io/packages/opentodo/).
+Settings, single sign-on and email on Cloudron are described in [Cloudron's Listflow docs](https://docs.cloudron.io/packages/opentodo/).
 
 ## Updates and backups
 
-The Cloudron team tests every OpenTodo update before your Cloudron offers it. Cloudron also includes OpenTodo's data in its backups.
+The Cloudron team tests every Listflow update before your Cloudron offers it. Cloudron also includes Listflow's data in its backups.
 
 ## Help
 
-Ask about the package in the [OpenTodo category of the Cloudron forum](https://forum.cloudron.io/category/460/opentodo). A problem that also happens with the [Docker image](docker.md) belongs in [OpenTodo's issues](https://github.com/OpenTodoApp/OpenTodo/issues).
+Ask about the package in the [Listflow category of the Cloudron forum](https://forum.cloudron.io/category/460/opentodo). A problem that also happens with the [Docker image](docker.md) belongs in [Listflow's issues](https://github.com/geekhuashan/listflow/issues).

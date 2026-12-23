@@ -11,7 +11,7 @@ order: 74
 
 <picture><source srcset="images/app-links-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/app-links-light.webp" alt="Settings, Links to other apps, with zotero and obsidian:open on the list and a field to add another app."></picture>
 
-A task often starts in another app: a note in Obsidian, a paper in Zotero, a mail. Those apps have links that open exactly that item, such as `zotero://select/items/ABC` or `mid:<message-id>`. OpenTodo keeps such links as you wrote them, and opens them only for the apps you allow.
+A task often starts in another app: a note in Obsidian, a paper in Zotero, a mail. Those apps have links that open exactly that item, such as `zotero://select/items/ABC` or `mid:<message-id>`. Listflow keeps such links as you wrote them, and opens them only for the apps you allow.
 
 ## Allow an app
 
@@ -26,7 +26,7 @@ Some kinds of link never open, whatever the list says: `javascript`, `data`, `vb
 - **Link attachments:** paste a link to another app in a task's **Attach › Add a link…**. It is kept as written and named after the app, such as **Obsidian**, and a task's first link opens from its row. The API takes one too (`POST /api/v1/tasks/{id}/attachments` with `{"url": "obsidian://open?vault=V&file=Note"}`).
 - **Calendar apps:** when a calendar app sends a task with a link to another app and the task has no origin yet, the link becomes its origin. Tasks CalDAV Sync for Obsidian sends its backlink this way.
 
-The first time an app opens on a device, OpenTodo shows the whole link and asks. Choose **Don't ask again** to open that app's links directly on that device from then on. A click, a middle click and Enter all go through this question, in a read-only note too. An AI assistant cannot set a link to another app as a task's origin, and importing an export does not bring back your list.
+The first time an app opens on a device, Listflow shows the whole link and asks. Choose **Don't ask again** to open that app's links directly on that device from then on. A click, a middle click and Enter all go through this question, in a read-only note too. An AI assistant cannot set a link to another app as a task's origin, and importing an export does not bring back your list.
 
 ## Shared projects
 

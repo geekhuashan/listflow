@@ -42,7 +42,7 @@ export function EarlierActions({ ids, compact = false }: { ids: readonly string[
     <>
       <Menu kind="menu" label={t('Reschedule')} namedByContent width="sm:w-44" triggerProps={{ 'data-earlier-reschedule': true }}
         trigger={<><span>{t('Reschedule')}</span><Icon name="chevron-down" size="xs" /></>}
-        triggerClassName="press-selected inline-flex min-h-8 items-center gap-1 rounded-full bg-danger-soft px-3 text-meta font-medium text-danger focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
+        triggerClassName="press-selected inline-flex min-h-8 items-center gap-1 rounded-control bg-transparent px-2 text-meta font-medium text-danger hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus">
         <RescheduleChoices ids={ids} onPickDate={() => setDating(true)} />
       </Menu>
       {dating && <GroupDateDialog ids={ids} onClose={() => setDating(false)} />}

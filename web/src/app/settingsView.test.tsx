@@ -268,9 +268,9 @@ describe('page head (settings-foundation)', () => {
   it('shows the lead line on a phone, where the title is in the header', async () => {
     width = 390
     const r = await render(<SettingsView user={member} onLogout={() => {}} section="capture" page="voice" />)
-    await waitFor(() => lead().length > 0, 'the lead line')
-    expect(document.querySelector('[data-settings-page-head] .text-h1')).toBeNull()
-    expect(document.querySelector('[data-settings-scope="device"]')?.textContent).toContain('This device only')
+    await waitFor(() => document.querySelector('[data-mobile-settings-page="capture"]') !== null, 'the mobile settings page')
+    expect(document.querySelector('[data-mobile-settings-header] h1')?.textContent).toBe('Voice capture')
+    expect(document.querySelector('[data-settings-page-head]')).toBeNull()
     await r.unmount()
     width = 1280
   })

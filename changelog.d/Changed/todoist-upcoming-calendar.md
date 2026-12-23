@@ -1,0 +1,1 @@
+Upcoming now opens the Todoist-style task list on desktop and phone, with a seven-day date strip, quick add, grouped task rows and the existing task actions. Day, Week, Month, Quarter and Plan remain the explicit calendar destinations.

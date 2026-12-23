@@ -1,7 +1,7 @@
 // Settings → Integrations → Calendars (OpenSpec change settings-calm, design D2): the CalDAV
 // apps, the calendar feeds and the calendar sync, one page with a segmented control in
 // place of three sub-pages. Each part keeps its own panel and its own demo rules.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SegmentedControl } from '../ui'
 import { t } from '../lib/i18n'
 import { CaldavPanel } from './CaldavPanel'
@@ -22,6 +22,14 @@ function initialPart(): CalendarPart {
 
 export function CalendarsSettings({ isOwner, email }: { isOwner: boolean; email: string }) {
   const [part, setPart] = useState<CalendarPart>(initialPart)
+  useEffect(() => {
+    const onSettingsFocus = (event: Event) => {
+      const anchor = (event as CustomEvent<string>).detail
+      if (anchor?.startsWith('calendar-sync')) setPart('sync')
+    }
+    window.addEventListener('listflow:settings-focus', onSettingsFocus)
+    return () => window.removeEventListener('listflow:settings-focus', onSettingsFocus)
+  }, [])
   return (
     <div className="space-y-6">
       <SegmentedControl<CalendarPart>

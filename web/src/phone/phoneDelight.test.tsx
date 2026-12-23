@@ -9,15 +9,14 @@ import { db } from '../lib/db'
 import { addDaysISO, logicalToday } from '../lib/dates'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
-import { minWidthPx, render, waitFor } from '../ui/test-utils'
+import { click, minWidthPx, render, waitFor } from '../ui/test-utils'
 import { resetPanel } from '../app/panel'
 import { navigate } from '../app/router'
 import { Shell } from '../app/Shell'
 import { resetTaskTrail } from '../app/taskTrail'
-import { TAB_HOLD_MS } from '../app/TabBar'
 import { nextTimedToday } from '../app/tabCounts'
 import { PhoneHeader } from './components/PhoneHeader'
-import { WeekStrip } from './components/WeekStrip'
+import { WeekStrip } from '../ui/WeekStrip'
 import { DAY_CLOSED_DELAY_MS, useDayClosed } from './dayClosed'
 
 const haptics = vi.hoisted(() => ({ played: [] as string[] }))
@@ -106,39 +105,33 @@ describe('the hold on Today (D7)', () => {
 describe('through the shell', () => {
   function Host() { const [u] = useState(user); return <Shell user={u} onLogout={() => {}} /> }
 
-  it('the Inbox and Today tabs show one accent dot, never a filled count, and their counts in their names', async () => {
+  it('the Today tab shows its open-task count and Browse has no task badge', async () => {
     await createTask({ title: 'An idea' })
     await createTask({ title: 'Another idea' })
     await createTask({ title: 'Call Anna', due: { date: today } })
     navigate({ view: 'upcoming' })
     const r = await render(<Host />)
     const tab = (id: string) => document.querySelector<HTMLElement>(`[data-tab="${id}"]`)!
-    await waitFor(() => tab('inbox').querySelector('[data-tab-count]')?.getAttribute('data-tab-count') === '2', 'the Inbox count')
-    expect(tab('inbox').querySelector('[data-tab-count]')!.hasAttribute('data-dot')).toBe(true)
-    expect(tab('inbox').querySelector('[data-tab-count]')!.textContent).toBe('')
-    expect(tab('inbox').textContent).toContain('2 tasks')
+    await waitFor(() => tab('today').querySelector('[data-tab-count]')?.getAttribute('data-tab-count') === '1', 'the Today count')
     expect(tab('today').querySelector('[data-tab-count]')?.getAttribute('data-tab-count')).toBe('1')
     expect(tab('today').textContent).toContain('1 task')
-    // The current tab's screen lists its tasks: no count there (phone-calm D8).
-    navigate({ view: 'inbox' })
-    await waitFor(() => !tab('inbox').querySelector('[data-tab-count]'), 'no count on the current tab')
-    expect(tab('inbox').textContent).not.toContain('2 tasks')
-    expect(tab('today').querySelector('[data-tab-count]')?.getAttribute('data-tab-count')).toBe('1')
+    expect(tab('today').querySelector('[data-tab-count]')!.hasAttribute('data-dot')).toBe(true)
+    expect(tab('today').querySelector('[data-tab-count]')!.textContent).toBe('')
+    expect(tab('projects').querySelector('[data-tab-count]')).toBeNull()
+    // The current tab's screen lists its tasks, so its count disappears.
+    navigate({ view: 'today' })
+    await waitFor(() => !tab('today').querySelector('[data-tab-count]'), 'no count on the current tab')
+    expect(tab('today').querySelector('[data-tab-count]')).toBeNull()
     expect(tab('upcoming').querySelector('[data-tab-count]')).toBeNull()
     await r.unmount()
   })
 
-  it('a hold on the Inbox tab opens the Inbox with quick add', async () => {
-    navigate({ view: 'today' })
+  it('Search opens the command palette from Browse', async () => {
     const r = await render(<Host />)
-    const inbox = await found(() => document.querySelector<HTMLElement>('[data-tab="inbox"]'), 'the tab bar')
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-    await act(async () => { inbox.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 })) })
-    await act(async () => { vi.advanceTimersByTime(TAB_HOLD_MS + 10) })
-    vi.useRealTimers()
-    // The Inbox is the app's home address.
-    await waitFor(() => document.querySelector('[data-add-button]')?.getAttribute('aria-expanded') === 'true' && location.pathname === '/', 'the Inbox with quick add')
-    expect(haptics.played).toContain('tick')
+    await click(await found(() => document.querySelector<HTMLElement>('[data-tab="projects"]'), 'the Browse tab'))
+    await waitFor(() => !!document.querySelector('[data-browse-destination-row="search"]'), 'the Search Browse destination')
+    await click(document.querySelector<HTMLElement>('[data-browse-destination-row="search"]')!)
+    await waitFor(() => !!document.querySelector('[data-testid="command-palette"]'), 'the command palette')
     await r.unmount()
   })
 
@@ -159,8 +152,8 @@ describe('through the shell', () => {
     const work = await createProject({ name: 'Work', color: '#2e7d32' })
     navigate({ view: 'project', id: work })
     const r = await render(<Host />)
-    const glow = await found(() => document.querySelector<HTMLElement>('[data-phone-list="project"] .phone-glow'), 'the light')
-    expect(glow.dataset.hue).toBe('green')
+    await found(() => document.querySelector<HTMLElement>('[data-phone-list="project"]'), 'the project list')
+    expect(document.querySelector('[data-phone-list="project"] .phone-glow')).toBeNull()
     await r.unmount()
   })
 })

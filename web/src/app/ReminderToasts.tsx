@@ -112,6 +112,13 @@ export function ReminderToasts() {
           className="pointer-events-auto rounded-control border border-warning bg-surface p-3 shadow-2"
           onKeyDown={(e) => {
             if (e.key === 'Escape') {
+              // An open menu, dialog or sheet owns Escape. The reminder can
+              // keep focus while another overlay opens, so dismissing here
+              // would close both layers with one key press.
+              const card = e.currentTarget
+              const anotherOverlay = [...document.querySelectorAll<HTMLElement>('[data-overlay-root], [data-overlay], [role="dialog"], [role="menu"], [role="listbox"], [aria-modal="true"]')]
+                .some((overlay) => overlay !== card && !card.contains(overlay))
+              if (anotherOverlay) return
               e.stopPropagation()
               void act(d, 'dismiss')
             }

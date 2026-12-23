@@ -395,8 +395,9 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         channel.on("chrome") { [weak self] d in
             guard let self, let c = Self.read(d, ShellChrome.self) else { return }
             self.chrome = c
-            // A web app that says nothing of `projects` is from before calm-mobile: its bar ends with Search.
+            // The current web app reports both fixed mobile destinations explicitly.
             self.ui.projects = c.projects == true
+            self.ui.search = c.search == true
             self.showChrome()
         }
         channel.on("navigated") { [weak self] d in
@@ -659,6 +660,8 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         coldRoute = cold.route
         hosted = true
         chrome = ShellChrome(shown: true, minimised: false, add: true)
+        ui.projects = true
+        ui.search = true
         if let last {
             ui.inbox = last.inbox
             ui.today = last.today

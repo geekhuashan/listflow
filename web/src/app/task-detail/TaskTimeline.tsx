@@ -18,6 +18,7 @@ import { t } from '../../lib/i18n'
 import { Button, Dialog, ErrorText, SegmentedControl, Skeleton } from '../../ui'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { useShortcutScope } from '../shortcuts'
+import { PersonAvatar } from '../PersonAvatar'
 import { RunItem, useActivityRuns } from './ActivityTab'
 import { CommentsTab } from './CommentsTab'
 import { onTaskDialog, takeTaskDialog, type TaskDialog } from './taskDialogs'
@@ -56,6 +57,8 @@ export interface TaskTimelineProps {
   composerHost?: HTMLElement | null
   /** The task page variant: the page scrolls and the header is sticky inside it. */
   page?: boolean
+  /** Todoist's task dialog keeps the comment entry inline and omits the activity chrome. */
+  compact?: boolean
 }
 
 /** The nearest ancestor that scrolls vertically (the panel's body), else the page. */
@@ -88,7 +91,7 @@ export function commentInHash(hash = window.location.hash): string | null {
   return m ? m[1] : null
 }
 
-export function TaskTimeline({ task, userId, readOnly, onOpen, composerHost, page = false }: TaskTimelineProps) {
+export function TaskTimeline({ task, userId, readOnly, onOpen, composerHost, page = false, compact = false }: TaskTimelineProps) {
   const [filter, setFilterState] = useState<TimelineFilter>(readTimelineFilter)
   const section = useRef<HTMLElement | null>(null)
   const bar = useRef<HTMLDivElement | null>(null)
@@ -96,6 +99,7 @@ export function TaskTimeline({ task, userId, readOnly, onOpen, composerHost, pag
   const [focusComment, setFocusComment] = useState<string | null>(null)
   const [focusComposer, setFocusComposer] = useState(0)
   const composerRef = useRef<HTMLElement | null>(null)
+  const [inlineComposerHost, setInlineComposerHost] = useState<HTMLDivElement | null>(null)
   const count = useLiveCommentCount(task.id)
   const activity = useActivityRuns(task, userId)
   const dt = useDateTimeFormat()
@@ -225,6 +229,32 @@ export function TaskTimeline({ task, userId, readOnly, onOpen, composerHost, pag
           ))}
         </ol>
       </>
+    )
+  }
+
+  if (compact) {
+    return (
+      <section ref={section} className="pt-2" aria-label={t('Comments')} data-timeline data-timeline-compact>
+        <div className="flex items-center gap-2" data-dialog-comment-row>
+          <PersonAvatar id={userId ?? 'me'} name={t('You')} size="sm" />
+          <div ref={setInlineComposerHost} className="min-w-0 flex-1" />
+        </div>
+        <CommentsTab ref={composerRef} task={task} userId={userId} focusComment={focusComment} expand={focusComposer} composerHost={composerHost ?? inlineComposerHost} />
+        {dialog?.which === 'history' && (
+          <Dialog title={t('Version history')} onClose={() => setDialog(null)} trigger={dialog.trigger} placement="sheet" size="lg" data-task-dialog="history">
+            <Suspense fallback={<Skeleton shape="line" count={4} label={t('Loading history')} />}>
+              <HistoryTab taskId={task.id} readOnly={readOnly} onRestored={(id) => { setDialog(null); if (id !== task.id) onOpen?.(id) }} />
+            </Suspense>
+          </Dialog>
+        )}
+        {dialog?.which === 'time' && tracking && (
+          <Dialog title={t('Time entries')} onClose={() => setDialog(null)} trigger={dialog.trigger} placement="sheet" size="lg" data-task-dialog="time">
+            <Suspense fallback={<Skeleton shape="line" count={4} />}>
+              <TimeTab task={task} readOnly={readOnly} />
+            </Suspense>
+          </Dialog>
+        )}
+      </section>
     )
   }
 

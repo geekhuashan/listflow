@@ -1,6 +1,6 @@
 ---
 title: Switch from Apple Reminders
-summary: Sync Apple Reminders with OpenTodo over CalDAV, or save your reminders to one JSON file with a Shortcut and import it.
+summary: Sync Apple Reminders with Listflow over CalDAV, or save your reminders to one JSON file with a Shortcut and import it.
 audience: user
 section: Switch from another app
 specs: [data-import]
@@ -15,7 +15,7 @@ Apple Reminders has no export button. There are two ways over.
 
 ### First choice: CalDAV
 
-If you want to keep using the Reminders app on your iPhone or Mac, connect it to OpenTodo with [CalDAV](../caldav.md): your OpenTodo projects appear as Reminders lists, and what you add on either side shows up on the other. Then move reminders into those lists. Nothing needs to be exported.
+If you want to keep using the Reminders app on your iPhone or Mac, connect it to Listflow with [CalDAV](../caldav.md): your Listflow projects appear as Reminders lists, and what you add on either side shows up on the other. Then move reminders into those lists. Nothing needs to be exported.
 
 ### Or: save your reminders with a Shortcut
 
@@ -30,7 +30,7 @@ To bring everything in at once, build this Shortcut in the Shortcuts app (iPhone
 
 Run it once. The file holds every reminder of every list.
 
-## Import into OpenTodo
+## Import into Listflow
 
 1. Open **Settings → Data → Import data** (or press `g` then `Shift+I`).
 2. Choose `reminders.json`. The preview shows **Apple Reminders (JSON from the Shortcut)**.
@@ -51,4 +51,4 @@ The full mapping is in [Import formats](../import.md#apple-reminders-apple-remin
 
 ## What the Shortcut cannot read
 
-Shortcuts does not give access to repeat rules, early reminders, location alerts, images or the sections of a list, so those are not in the file. Set [repeat rules](../recurrence.md) and [reminders](../reminders.md) again in OpenTodo where you need them.
+Shortcuts does not give access to repeat rules, early reminders, location alerts, images or the sections of a list, so those are not in the file. Set [repeat rules](../recurrence.md) and [reminders](../reminders.md) again in Listflow where you need them.

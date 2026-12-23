@@ -178,6 +178,13 @@ describe('AI pages', () => {
   })
 })
 
+describe('Todoist-compatible Filters & Labels route', () => {
+  it('opens the combined screen from Todoist\'s address', () => {
+    expect(parseRoute('/filters-labels')).toEqual({ view: 'labels' })
+    expect(routePath({ view: 'labels' })).toBe('/filters-labels')
+  })
+})
+
 // The Projects tab's screen (OpenSpec change projects-tab-restores-screen, issue #3244).
 describe('projects tab route', () => {
   it('returns to the project last shown after another tab', () => {

@@ -63,7 +63,7 @@ const NONE: AppNotification[] = []
  * cache so it shows offline. Choosing a notification opens its task, which marks
  * every notification about that task read.
  */
-export function NotificationBell({ compact = false }: { compact?: boolean } = {}) {
+export function NotificationBell({ compact = false, always = false }: { compact?: boolean; always?: boolean } = {}) {
   const dt = useDateTimeFormat()
   const read = useNotificationsRead(50)
   const list = read ?? NONE
@@ -107,7 +107,7 @@ export function NotificationBell({ compact = false }: { compact?: boolean } = {}
 
   // Nothing has ever reached this device: no bell, so a person who works alone has one
   // control less (bell-when-needed D1). It appears with the first notification.
-  if (list.length === 0) return null
+  if (list.length === 0 && !always) return null
   return (
     <>
       <Button variant="ghost" icon="bell" className={`touch-target relative text-body ${compact ? 'w-full justify-center px-0' : ''}`} ref={ref} aria-label={unread ? t('Notifications, {unread} unread', { unread }) : t('Notifications')} aria-expanded={open}

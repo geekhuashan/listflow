@@ -72,8 +72,8 @@ export function setFrameOut(o: typeof out): () => void {
 
 /** What the frame's tab bar shows, by the web app's rules: the bar, minimised, the add button. */
 /** `addTask`: the add button adds a task here, not a note (native-quick-add D4). */
-/** `projects`: the bar ends with Projects and Search is in the page's header (calm-mobile D2). */
-export interface FrameChrome { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean; projects?: boolean }
+/** `projects` and `search` describe the fixed Todoist-style mobile navigation. */
+export interface FrameChrome { shown: boolean; minimised: boolean; add: boolean; addTask?: boolean; projects?: boolean; search?: boolean }
 
 /** Tells the frame what its bar shows now (sent while hosted only). */
 export function reportChrome(c: FrameChrome): void {

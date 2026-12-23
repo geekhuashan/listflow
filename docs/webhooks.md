@@ -9,7 +9,7 @@ order: 30
 ---
 # Webhooks
 
-OpenTodo can notify other systems when your tasks and projects change: switch on a light when "Water plants" is completed, post to a chat when a task is created, start an n8n flow when a project is archived. Webhooks are configured per account in **Settings → Integrations → Webhooks** (choose **Add webhook**, then pick the target URL, events and an optional project) or through the [API](api.md#webhooks). Each webhook's **⋯** menu has **Send test**, **Delivery log**, **Edit**, **Disable** or **Enable**, and **Delete**, which asks you to confirm. Nothing is sent until you create one, and requests only ever go to the URLs you configured.
+Listflow can notify other systems when your tasks and projects change: switch on a light when "Water plants" is completed, post to a chat when a task is created, start an n8n flow when a project is archived. Webhooks are configured per account in **Settings → Integrations → Webhooks** (choose **Add webhook**, then pick the target URL, events and an optional project) or through the [API](api.md#webhooks). Each webhook's **⋯** menu has **Send test**, **Delivery log**, **Edit**, **Disable** or **Enable**, and **Delete**, which asks you to confirm. Nothing is sent until you create one, and requests only ever go to the URLs you configured.
 
 ## Events
 
@@ -73,10 +73,10 @@ Every delivery is a `POST` with a JSON body:
 | Field | Meaning |
 | --- | --- |
 | `version` | payload format version; additive changes keep `1` |
-| `id` | unique delivery id; also in `X-OpenTodo-Delivery`. Use it to de-duplicate |
-| `event` | event name, also in `X-OpenTodo-Event` |
+| `id` | unique delivery id; also in `X-Listflow-Delivery`. Use it to de-duplicate |
+| `event` | event name, also in `X-Listflow-Event` |
 | `time` | when the server derived the event, Unix milliseconds |
-| `webhook_id` | the webhook that matched, also in `X-OpenTodo-Webhook` |
+| `webhook_id` | the webhook that matched, also in `X-Listflow-Webhook` |
 | `source` | `device` (a syncing app), `server` (REST API / CLI), `import`, `caldav` or `rule` (an [automation rule](automations.md)). Lets a receiver ignore changes it caused itself |
 | `device` | the device id when `source` is `device` |
 | `actor` | who made the change: `{id, name}`, their account id and name (their email without a name). `null` for a change a [routine](automations.md) made and for `note.created` and `note.updated`, which can gather several people's edits. An import names the person who ran it. `ping` has none |
@@ -150,14 +150,14 @@ The importing user's webhooks receive every touched project. When an import writ
 | Header | Example |
 | --- | --- |
 | `Content-Type` | `application/json` |
-| `User-Agent` | `OpenTodo/<version>` |
-| `X-OpenTodo-Event` | `task.completed` |
-| `X-OpenTodo-Delivery` | delivery id (same as `id` in the body) |
-| `X-OpenTodo-Webhook` | webhook id |
-| `X-OpenTodo-Timestamp` | Unix **seconds** when this attempt was sent |
-| `X-OpenTodo-Signature` | `v1=<hex HMAC-SHA256>` |
+| `User-Agent` | `Listflow/<version>` |
+| `X-Listflow-Event` | `task.completed` |
+| `X-Listflow-Delivery` | delivery id (same as `id` in the body) |
+| `X-Listflow-Webhook` | webhook id |
+| `X-Listflow-Timestamp` | Unix **seconds** when this attempt was sent |
+| `X-Listflow-Signature` | `v1=<hex HMAC-SHA256>` |
 
-The signature is `hex(HMAC-SHA256(key = secret, message = "<X-OpenTodo-Timestamp>.<raw request body>"))`, prefixed with `v1=`. The key is the whole secret exactly as shown when you created the webhook, including the `whsec_` prefix. To verify:
+The signature is `hex(HMAC-SHA256(key = secret, message = "<X-Listflow-Timestamp>.<raw request body>"))`, prefixed with `v1=`. The key is the whole secret exactly as shown when you created the webhook, including the `whsec_` prefix. To verify:
 
 1. Read the raw body bytes before parsing JSON (re-serialising changes the bytes).
 2. Recompute the HMAC over `timestamp + "." + body` and compare it to the header with a constant-time comparison.
@@ -237,7 +237,7 @@ In an Express app use `express.raw({ type: 'application/json' })` for the webhoo
 
 ## Private network protection
 
-A server that sends HTTP requests on behalf of its users could be abused to reach things that are not meant to be reachable: the router's admin page, other containers, a cloud metadata endpoint. By default OpenTodo therefore refuses webhook targets on:
+A server that sends HTTP requests on behalf of its users could be abused to reach things that are not meant to be reachable: the router's admin page, other containers, a cloud metadata endpoint. By default Listflow therefore refuses webhook targets on:
 
 - loopback (`127.0.0.0/8`, `::1`), unspecified (`0.0.0.0`, `::`) and "this network" (`0.0.0.0/8`),
 - private ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), carrier-grade NAT and Tailscale (`100.64.0.0/10`), unique-local IPv6 (`fc00::/7`, including `fd00::/8`),
@@ -253,7 +253,7 @@ How it is enforced:
 
 ### Allowing receivers on your LAN
 
-Home Assistant, n8n or Node-RED often run on the same network as OpenTodo. The **owner** can switch on **Settings → Integrations → Webhooks → Allow private network targets** (or `PUT /api/v1/settings/webhooks` with `{"allowPrivate": true}`). This applies to every account on the server, and to [calendar subscriptions](api.md#calendar-feeds) and [issue connections](issue-import.md) too, so leave it off on a public multi-user server. The scheme restriction and the no-redirect rule stay in force, and so does the refusal of unspecified and "this network" addresses (`0.0.0.0/8`, `::`), link-local addresses (`169.254.0.0/16`, `fe80::/10`) and cloud metadata addresses (`169.254.169.254`, `fd00:ec2::254`, `100.100.100.200`): no LAN receiver lives there.
+Home Assistant, n8n or Node-RED often run on the same network as Listflow. The **owner** can switch on **Settings → Integrations → Webhooks → Allow private network targets** (or `PUT /api/v1/settings/webhooks` with `{"allowPrivate": true}`). This applies to every account on the server, and to [calendar subscriptions](api.md#calendar-feeds) and [issue connections](issue-import.md) too, so leave it off on a public multi-user server. The scheme restriction and the no-redirect rule stay in force, and so does the refusal of unspecified and "this network" addresses (`0.0.0.0/8`, `::`), link-local addresses (`169.254.0.0/16`, `fe80::/10`) and cloud metadata addresses (`169.254.169.254`, `fd00:ec2::254`, `100.100.100.200`): no LAN receiver lives there.
 
 **Test** and **Redeliver** share a limit of 30 per account per hour; beyond it they answer `429 rate_limited`.
 
@@ -271,9 +271,9 @@ Settings warns when a target uses plain `http://` outside this machine: the payl
 
 The [Home Assistant integration](home-assistant.md) sets up a signed webhook like this for you, checks the signature, and turns every change into an `opentodo_task_*` event, next to to-do lists, counts and a calendar. The recipe below is for a single automation without the integration.
 
-1. In Home Assistant, create an automation with a **Webhook** trigger. Note the webhook id, for example `opentodo-plants`. Leave "Only accessible from the local network" on if OpenTodo runs on your LAN.
-2. As the owner, enable **Allow private network targets** in OpenTodo (Home Assistant usually lives at `http://192.168.x.x:8123`).
-3. In OpenTodo, add a webhook to `http://<home-assistant>:8123/api/webhook/opentodo-plants` with the event `task.completed`, optionally limited to a "Home" project.
+1. In Home Assistant, create an automation with a **Webhook** trigger. Note the webhook id, for example `opentodo-plants`. Leave "Only accessible from the local network" on if Listflow runs on your LAN.
+2. As the owner, enable **Allow private network targets** in Listflow (Home Assistant usually lives at `http://192.168.x.x:8123`).
+3. In Listflow, add a webhook to `http://<home-assistant>:8123/api/webhook/opentodo-plants` with the event `task.completed`, optionally limited to a "Home" project.
 4. In the automation, add a condition on the payload and an action:
 
 ```yaml
@@ -296,10 +296,10 @@ Home Assistant's webhook trigger does not check signatures; the long random webh
 
 ### n8n
 
-The [OpenTodo nodes for n8n](n8n.md) include a trigger that creates a signed webhook like this for you, checks the signature and removes the webhook when the workflow is turned off, next to nodes that create and change tasks. The recipe below uses n8n's plain Webhook node instead.
+The [Listflow nodes for n8n](n8n.md) include a trigger that creates a signed webhook like this for you, checks the signature and removes the webhook when the workflow is turned off, next to nodes that create and change tasks. The recipe below uses n8n's plain Webhook node instead.
 
 1. Add a **Webhook** node, method `POST`, and under *Options* enable **Raw Body** so the exact bytes are available for verification. Copy the production URL.
-2. In OpenTodo, add a webhook with that URL and the events you need. If n8n runs on your LAN, the owner enables private network targets first.
+2. In Listflow, add a webhook with that URL and the events you need. If n8n runs on your LAN, the owner enables private network targets first.
 3. Add a **Code** node after the webhook to verify the signature (set the secret as an n8n credential or environment variable rather than in the code):
 
 ```js
@@ -310,13 +310,13 @@ const headers = item.json.headers
 const raw = Buffer.from(item.binary.data.data, 'base64') // raw body from the Webhook node
 const expected = 'v1=' + crypto.createHmac('sha256', secret).update(headers['x-opentodo-timestamp'] + '.').update(raw).digest('hex')
 const fresh = Math.abs(Date.now() / 1000 - Number(headers['x-opentodo-timestamp'])) < 300
-if (!fresh || expected !== headers['x-opentodo-signature']) throw new Error('bad OpenTodo signature')
+if (!fresh || expected !== headers['x-opentodo-signature']) throw new Error('bad Listflow signature')
 return [{ json: JSON.parse(raw.toString('utf8')) }]
 ```
 
 On self-hosted n8n, allow the `crypto` module in the Code node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto`). Then branch on `{{$json.event}}` with a **Switch** node.
 
-4. Press **Send test** in OpenTodo: n8n receives a `ping`.
+4. Press **Send test** in Listflow: n8n receives a `ping`.
 
 ### Telegram
 
@@ -332,7 +332,7 @@ BOT, CHAT = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
 class Relay(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         body = self.rfile.read(int(self.headers["Content-Length"]))
-        ts, sig = self.headers["X-OpenTodo-Timestamp"], self.headers["X-OpenTodo-Signature"]
+        ts, sig = self.headers["X-Listflow-Timestamp"], self.headers["X-Listflow-Signature"]
         expected = "v1=" + hmac.new(SECRET.encode(), ts.encode() + b"." + body, hashlib.sha256).hexdigest()
         if abs(time.time() - int(ts)) > 300 or not hmac.compare_digest(expected, sig):
             self.send_response(401); self.end_headers(); return
@@ -346,4 +346,4 @@ class Relay(http.server.BaseHTTPRequestHandler):
 http.server.HTTPServer(("127.0.0.1", 8099), Relay).serve_forever()
 ```
 
-Point an OpenTodo webhook at `http://127.0.0.1:8099/` (owner: allow private network targets). The relay, not OpenTodo, talks to Telegram.
+Point an Listflow webhook at `http://127.0.0.1:8099/` (owner: allow private network targets). The relay, not Listflow, talks to Telegram.

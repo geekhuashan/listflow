@@ -9,11 +9,11 @@ order: 5
 ---
 # Add a language
 
-The app ships in ten languages. A new one is a catalog plus a handful of small tables, and a speaker of the language who reviews it. **Machine translation is not accepted**, except for the drafts the maintainer started for Simplified Chinese, Russian, Japanese and Arabic, which a speaker reviews afterwards. How messages are written is in [Translating OpenTodo](../translating.md).
+The app ships in ten languages. A new one is a catalog plus a handful of small tables, and a speaker of the language who reviews it. **Machine translation is not accepted**, except for the drafts the maintainer started for Simplified Chinese, Russian, Japanese and Arabic, which a speaker reviews afterwards. How messages are written is in [Translating Listflow](../translating.md).
 
 ## Before you start
 
-Open a [Translation issue](https://github.com/OpenTodoApp/OpenTodo/issues/new?template=translation.yml) naming the language and who will review it. Until it is listed, a catalog can sit in the repository unfinished: the check only prints how far it is ("pl: 412 of 3550").
+Open a [Translation issue](https://github.com/geekhuashan/listflow/issues/new?template=translation.yml) naming the language and who will review it. Until it is listed, a catalog can sit in the repository unfinished: the check only prints how far it is ("pl: 412 of 3550").
 
 ## Scaffold it
 
@@ -22,7 +22,7 @@ node scripts/i18n/new-language.mjs fi "Suomi"     # every file below that can st
 make i18n-status                                   # translated / total per language and surface
 ```
 
-The scaffold refuses a code that is not two or three lowercase letters or that already exists, and never lists the language, so Settings does not offer it until you do. The steps are in [Translating OpenTodo](../translating.md#adding-a-language-step-by-step); a catalog that is at least 90 % done can ship as a [community language](../translating.md#community-languages).
+The scaffold refuses a code that is not two or three lowercase letters or that already exists, and never lists the language, so Settings does not offer it until you do. The steps are in [Translating Listflow](../translating.md#adding-a-language-step-by-step); a catalog that is at least 90 % done can ship as a [community language](../translating.md#community-languages).
 
 ## The files
 
@@ -37,7 +37,7 @@ The scaffold refuses a code that is not two or three lowercase letters or that a
 | The Android app | `mobile/android/app/src/main/res/values-<code>/strings.xml` |
 | Emails | `internal/mail/templates/*.<code>.txt`, and `<code>` in `mail.Languages` |
 | Delivery channel messages | the rows in `internal/channels/messages.go` |
-| The docs | the reviewer in the [maintainer table](../translating.md#maintainers), the glossary column in [Translating OpenTodo](../translating.md#glossary), and the list in [Language](../language.md) |
+| The docs | the reviewer in the [maintainer table](../translating.md#maintainers), the glossary column in [Translating Listflow](../translating.md#glossary), and the list in [Language](../language.md) |
 
 A maintained language needs every row. A community language needs the catalog, the list entry and a maintainer; the other surfaces show English until they are translated.
 

@@ -69,6 +69,15 @@ describe('calendar sync panel', () => {
     await r.unmount()
   })
 
+  it('switches to Sync when the Google Calendar sidebar entry is clicked on the same settings route', async () => {
+    serve({ 'GET /api/v1/settings/calendar-sync': { enabled: false, google: false, max_connections: 3 } })
+    const r = await render(<CalendarsSettings isOwner={false} email="ada@example.com" />)
+    expect(r.container.querySelector('[data-testid="calendar-sync-panel"]')).toBeNull()
+    requestSettingsFocus('calendar-sync-heading')
+    await waitFor(() => r.container.querySelector('[data-testid="calendar-sync-panel"]') !== null)
+    await r.unmount()
+  })
+
   it('tells a member the owner has not enabled it, with no actions', async () => {
     serve({ 'GET /api/v1/settings/calendar-sync': { enabled: false, google: false, max_connections: 3 } })
     const r = await render(<CalendarSyncPanel isOwner={false} />)

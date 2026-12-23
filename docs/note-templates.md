@@ -36,7 +36,7 @@ Write them exactly, without spaces. Anything else in double braces, such as `{{ 
 
 ## Built-in templates
 
-Meeting, 1:1, Trip, Weekly review and Daily ship with the app, in your language where a translation exists. They are never added to your account until you use one. Contributors add more in `templates/notes/` ([the template library](https://github.com/OpenTodoApp/OpenTodo/blob/main/templates/README.md)).
+Meeting, 1:1, Trip, Weekly review and Daily ship with the app, in your language where a translation exists. They are never added to your account until you use one. Contributors add more in `templates/notes/` ([the template library](https://github.com/geekhuashan/listflow/blob/main/templates/README.md)).
 
 ## In routines
 

@@ -16,7 +16,7 @@ import { matchSidebar } from '../lib/sidebarFind'
 import { flattenTree } from '../lib/tree'
 import { useMinuteNow } from '../lib/timeEntries'
 import { t } from '../lib/i18n'
-import { Button, DESKTOP_HEADER_QUERY, EmptyState, IconButton, MenuItem, PageBody, PageHeader, Skeleton, Tabs, useMediaQuery } from '../ui'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState, Icon, IconButton, MenuItem, PageBody, PageHeader, Skeleton, Tabs, useMediaQuery } from '../ui'
 import { ArchivedProjectsSection } from './ArchivedProjects'
 import { NamePrompt } from './NamePrompt'
 import { useProjectBulk } from './projectBulk'
@@ -105,9 +105,9 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
   const autoFocus = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches && tab === 'active' && !launched
 
   return (
-    <PageBody width="list" data-testid="projects-page">
+    <PageBody width="list" data-testid="projects-page" data-todoist-projects-page>
       {/* A phone has one add in its bar and the template in the menu, never a row of buttons under the title (header-diet). */}
-      <PageHeader title={t('Projects')} meta={projects.length} help="projects" barActions={!desktop}
+      <PageHeader title={t('My Projects')} help="projects" breadcrumb={<button type="button" className="rounded-control text-meta text-muted hover:text-default" onClick={() => navigate({ view: 'settings' })}>{t('Settings')}</button>} barActions={!desktop}
         actions={desktop ? <>
           <Button variant="secondary" size="sm" icon="copy" onClick={requestTemplateDialog}>{t('From a template…')}</Button>
           <Button variant="primary" size="sm" icon="plus" onClick={() => setCreating(true)}>{t('New project')}</Button>
@@ -129,9 +129,18 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
         tabs={[{ id: 'active', label: t('Active'), count: projects.length }, { id: 'archived', label: t('Archived'), count: archivedCount }]}>
         {tab === 'active' ? <>
           <div className="mb-3 max-w-sm">
-            <input className="ui-input" type="search" placeholder={t('Find a project…')} aria-label={t('Find a project')} value={query}
+            <input className="ui-input" type="search" placeholder={t('Search projects')} aria-label={t('Search projects')} value={query}
               onChange={(e) => setQuery(e.target.value)} onKeyDown={onFindKey} autoFocus={autoFocus} enterKeyHint="go" autoComplete="off" data-projects-find />
             {found?.empty && <p className="px-2 pt-2 text-meta text-faint" role="status">{t('Nothing matches.')}</p>}
+            <button type="button" role="switch" aria-checked="false"
+              className="mt-2 inline-flex min-h-8 items-center gap-2 rounded-control px-2 text-body text-muted hover:bg-hover hover:text-default"
+              onClick={() => { bulk.clear(); setTab('archived') }}>
+              <span aria-hidden="true" className="flex h-4 w-7 items-center rounded-full bg-sunken p-0.5">
+                <span className="h-3 w-3 rounded-full bg-surface shadow-1" />
+              </span>
+              <Icon name="archive" size="sm" />
+              <span>{t('Archived projects only')}</span>
+            </button>
           </div>
           {/* Until the projects are read, the skeleton (motion-polish D2). */}
           {!loaded && <Skeleton shape="row" count={5} label={t('Loading the list…')} />}
@@ -144,7 +153,11 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
               body={t('Projects hold tasks; labels describe them. Create a project to group work in the sidebar.')}
               control={<Button size="sm" variant="primary" icon="plus" onClick={() => setCreating(true)}>{t('New project')}</Button>} />
           )}
-        </> : <div data-archived-tab><ArchivedProjectsSection bare tick={archivedBulk.tickOf} onSelectKey={archivedBulk.onKey} /></div>}
+        </> : <div data-archived-tab>
+          <button type="button" className="mb-3 inline-flex min-h-8 items-center gap-2 rounded-control px-2 text-body text-muted hover:bg-hover hover:text-default"
+            onClick={() => { bulk.clear(); setTab('active') }}><Icon name="arrow-left" size="sm" />{t('Active projects')}</button>
+          <ArchivedProjectsSection bare tick={archivedBulk.tickOf} onSelectKey={archivedBulk.onKey} />
+        </div>}
       </ProjectTabs>
       {bulk.bar}
       {creating && (
@@ -161,6 +174,7 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
 
 /** Active and Archived as tabs while there are archived projects; without any, the active list alone (header-diet). */
 function ProjectTabs({ archived, children, ...props }: ComponentProps<typeof Tabs> & { archived: number }) {
-  if (archived === 0 && props.value === 'active') return <>{children}</>
-  return <Tabs {...props}>{children}</Tabs>
+  void archived
+  void props
+  return <>{children}</>
 }
