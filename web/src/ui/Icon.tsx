@@ -16,29 +16,60 @@ const SIZES = { xs: 12, sm: 16, md: 20, lg: 24 } as const
 export type IconSize = keyof typeof SIZES | number
 
 /**
- * Todoist-style primary navigation glyphs so Inbox, Today (with live day number),
- * Upcoming, Filters & Labels, Reporting, Browse, and the sidebar toggle match
- * Todoist's rounded-square visual family.
+ * Todoist-style refined 24×24 SVG glyphs: generous optical padding (16×16 live area),
+ * crisp 1.35px linework, subtle perspective on Inbox, dynamic day numeral on Today,
+ * delicate dot matrix on Upcoming, and balanced 2×2 grid on Filters & Labels.
  */
-function customIconMarkup(name: IconName): string | null {
+function customIconMarkup(name: IconName): { html: string; strokeWidth?: number } | null {
   switch (name) {
     case 'inbox':
-      return '<rect x="3" y="4" width="18" height="16" rx="3.5" /><path d="M3 13h5.1a1 1 0 0 1 .9.55l.55 1.1a1.5 1.5 0 0 0 1.35.85h2.2a1.5 1.5 0 0 0 1.35-.85l.55-1.1a1 1 0 0 1 .9-.55H21" />'
+      return {
+        strokeWidth: 1.35,
+        html: '<path d="M5.75 5.25h12.5a1.5 1.5 0 0 1 1.46 1.16l1.04 4.59a3 3 0 0 1 .07.66V17a2.25 2.25 0 0 1-2.25 2.25H5.43A2.25 2.25 0 0 1 3.18 17v-5.34c0-.22.02-.44.07-.66l1.04-4.59a1.5 1.5 0 0 1 1.46-1.16Z" /><path d="M3.3 12.25h5.2a.75.75 0 0 1 .7.48 2.95 2.95 0 0 0 5.6 0 .75.75 0 0 1 .7-.48h5.2" />',
+      }
     case 'calendar-check': {
       const day = new Date().getDate()
-      return `<rect x="3" y="4" width="18" height="17" rx="3.5" /><path d="M3 9h18" /><text x="12" y="17.3" text-anchor="middle" font-size="8.5" font-weight="600" fill="currentColor" stroke="none" font-family="system-ui, -apple-system, sans-serif">${day}</text>`
+      return {
+        strokeWidth: 1.35,
+        html: `<rect x="4" y="4.5" width="16" height="15.5" rx="3" /><path d="M4.25 8.75h15.5" /><path d="M8.5 3.25v2" /><path d="M15.5 3.25v2" /><text x="12" y="16.5" text-anchor="middle" font-size="7.4" font-weight="600" letter-spacing="-0.03em" fill="currentColor" stroke="none" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif">${day}</text>`,
+      }
     }
     case 'calendar-days':
-      return '<rect x="3" y="4" width="18" height="17" rx="3.5" /><path d="M3 9h18" /><circle cx="8" cy="13" r="0.95" fill="currentColor" stroke="none" /><circle cx="12" cy="13" r="0.95" fill="currentColor" stroke="none" /><circle cx="16" cy="13" r="0.95" fill="currentColor" stroke="none" /><circle cx="8" cy="16.8" r="0.95" fill="currentColor" stroke="none" /><circle cx="12" cy="16.8" r="0.95" fill="currentColor" stroke="none" /><circle cx="16" cy="16.8" r="0.95" fill="currentColor" stroke="none" />'
+      return {
+        strokeWidth: 1.35,
+        html: '<rect x="4" y="4.5" width="16" height="15.5" rx="3" /><path d="M4.25 8.75h15.5" /><path d="M8.5 3.25v2" /><path d="M15.5 3.25v2" /><circle cx="8.5" cy="12.6" r="0.85" fill="currentColor" stroke="none" /><circle cx="12" cy="12.6" r="0.85" fill="currentColor" stroke="none" /><circle cx="15.5" cy="12.6" r="0.85" fill="currentColor" stroke="none" /><circle cx="8.5" cy="16" r="0.85" fill="currentColor" stroke="none" /><circle cx="12" cy="16" r="0.85" fill="currentColor" stroke="none" /><circle cx="15.5" cy="16" r="0.85" fill="currentColor" stroke="none" />',
+      }
     case 'layout-grid':
-      return '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.8" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.8" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.8" />'
+      return {
+        strokeWidth: 1.35,
+        html: '<rect x="4.5" y="4.5" width="6" height="6" rx="1.6" /><rect x="13.5" y="4.5" width="6" height="6" rx="1.6" /><rect x="4.5" y="13.5" width="6" height="6" rx="1.6" /><rect x="13.5" y="13.5" width="6" height="6" rx="1.6" />',
+      }
     case 'reporting':
-      return '<rect x="3" y="4" width="18" height="16" rx="3.5" /><path d="M6.5 13.5h2.2l1.6-4.2 2.5 5.8 1.7-3.1h3" />'
+      return {
+        strokeWidth: 1.35,
+        html: '<rect x="4" y="4.5" width="16" height="15" rx="3.2" /><path d="M7.25 13.25h1.9l1.35-3.25 2.2 4.75 1.45-2.6h2.6" />',
+      }
     case 'browse':
-      return '<rect x="3" y="4" width="18" height="16" rx="3.5" /><path d="M7.5 9h9" /><path d="M7.5 12h9" /><path d="M7.5 15h9" />'
+      return {
+        strokeWidth: 1.35,
+        html: '<rect x="4" y="4.5" width="16" height="15" rx="3.2" /><path d="M8 9.25h8" /><path d="M8 12h8" /><path d="M8 14.75h8" />',
+      }
     case 'panel-left-close':
     case 'panel-left-open':
-      return '<rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9.5 4v16" />'
+      return {
+        strokeWidth: 1.35,
+        html: '<rect x="3.75" y="4.75" width="16.5" height="14.5" rx="3" /><path d="M9.25 4.75v14.5" />',
+      }
+    case 'search':
+      return {
+        strokeWidth: 1.4,
+        html: '<circle cx="11" cy="11" r="6.5" /><path d="m19.25 19.25-3.55-3.55" />',
+      }
+    case 'hash':
+      return {
+        strokeWidth: 1.4,
+        html: '<path d="M5.5 9.25h13" /><path d="M4.75 14.75h13" /><path d="M10.25 4.75 8.5 19.25" /><path d="M15.5 4.75 13.75 19.25" />',
+      }
     default:
       return null
   }
@@ -56,7 +87,9 @@ export interface IconProps {
 export function Icon({ name, size = 'sm', label, className, style }: IconProps) {
   const px = typeof size === 'number' ? size : SIZES[size]
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true as const, focusable: 'false' as const }
-  const markup = customIconMarkup(name) ?? ICONS[name as LucideIconName]
+  const custom = customIconMarkup(name)
+  const markup = custom ? custom.html : ICONS[name as LucideIconName]
+  const strokeWidth = custom?.strokeWidth ?? (px >= 20 ? 1.4 : px >= 16 ? 1.55 : 1.75)
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -65,7 +98,7 @@ export function Icon({ name, size = 'sm', label, className, style }: IconProps) 
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={px >= 18 ? 1.6 : 1.75}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={`ui-icon shrink-0${className ? ` ${className}` : ''}`}
