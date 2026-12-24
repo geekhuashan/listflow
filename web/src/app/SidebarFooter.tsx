@@ -52,13 +52,6 @@ export function SidebarFooter({ route, user, collapsed, onShortcuts, onFeedback 
     <div className={`shrink-0 pb-[max(0.75rem,var(--safe-bottom))] pt-2 ${collapsed ? 'px-1.5' : 'px-3'}`} data-sidebar-footer data-footer-row={!collapsed || undefined}>
       <TrackingAnnouncer running={running} />
       <div className="min-w-0">
-        {!collapsed && (
-          <button type="button" onClick={() => navigate({ view: 'help' })} data-help-resources
-            className="mb-1 hidden min-h-9 w-full items-center gap-2 rounded-control px-1.5 text-start text-body text-faint hover:bg-sunken hover:text-default focus-visible:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus md:flex">
-            <Icon name="circle-help" size="sm" />
-            <span>{t('Help & resources')}</span>
-          </button>
-        )}
         <div className={`flex items-center gap-0.5 ${collapsed ? 'flex-col' : 'min-w-0'}`} data-footer-icons>
           <Menu kind="menu" label={collapsed ? t('Account menu for {name}', { name }) : name} namedByContent={named} title={name}
             align="start" width="sm:w-64" tip={name} tipSide={collapsed ? 'right' : 'top'}
@@ -68,6 +61,7 @@ export function SidebarFooter({ route, user, collapsed, onShortcuts, onFeedback 
               <PersonAvatar id={user.id} name={name} />
               {/* On touch the name shows whole or not at all (touch-sidebar-names): the avatar alone names the control then. */}
               {named && <span className="ui-whole min-w-0 flex-1 truncate"><span>{name}</span></span>}
+              {named && <Icon name="chevron-down" size="xs" className="shrink-0 text-faint" />}
             </>}>
             <MenuItem label={t('Settings')} icon="settings" shortcut={keysOf('go.settings')} onSelect={() => navigate({ view: 'settings' })} data-settings-button />
             <MenuItem label={t('Help')} icon="circle-help" shortcut={keysOf('go.help')} onSelect={() => navigate({ view: 'help' })} data-help-button />
@@ -85,7 +79,8 @@ export function SidebarFooter({ route, user, collapsed, onShortcuts, onFeedback 
           {onAssistant && <IconButton icon="message-circle" label={t('Assistant')} shortcut={keysOf('global.assistant')} size="sm" className={`shrink-0 ${TOUCH}`} onClick={onAssistant} aria-haspopup="dialog" data-assistant-launcher />}
           {/* What is off, in sight without opening Settings (start-guide-discovery D6). */}
           <MoreFeaturesButton compact={collapsed} />
-          <NotificationBell compact={collapsed} />
+          <NotificationBell always compact={collapsed} />
+          {!collapsed && <IconButton icon="circle-help" label={t('Help & resources')} size="sm" className={`shrink-0 ${TOUCH}`} onClick={() => navigate({ view: 'help' })} data-help-resources />}
           <RelayIndicator />
         </div>
       </div>

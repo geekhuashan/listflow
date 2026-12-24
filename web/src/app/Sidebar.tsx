@@ -56,13 +56,15 @@ const HISTORY_SLOT = <><span aria-hidden="true" className="ui-btn ui-btn--icon u
  */
 export const MORE_MENU_QUERY = '(min-width: 48rem) and (pointer: fine)'
 
-export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedback, onAssistant, onSignOut, collapsed = false }: {
+export function Sidebar({ route, user, onSearch, onAddTask, onToggleSidebar, onShortcuts, onFeedback, onAssistant, onSignOut, collapsed = false }: {
   route: Route
   user: User
   /** Add task (add-task-button D1): what `q` does here. */
   onAddTask?: () => void
   /** Opens the search and command palette (the footer's Search item). */
   onSearch?: () => void
+  /** Collapses or expands the desktop sidebar (Todoist top-left rail toggle). */
+  onToggleSidebar?: () => void
   /** Opens the keyboard cheat sheet (`?`). */
   onShortcuts?: () => void
   onFeedback?: () => void
@@ -149,15 +151,46 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
           <BrandMark size={20} />
           {!collapsed && <BrandWordmark className="text-body" />}
         </button>
-        {/* The header row is the workspace control (sidebar-v2 D1, workspaces D6), then Add task in the Tasks space and search (sidebar-room D1);
-            the rail stacks the same three at its top (D3). The phone drawer leaves adding to the add button. */}
-        <SidebarHeader left={<WorkspaceControl route={route} user={user} />} rail={<WorkspaceMark workspace={workspace.workspace} all={workspace.all} size={24} />} railLabel={workspace.name}
-          collapsed={collapsed} onAdd={space === 'tasks' && !drawer ? onAddTask : undefined} addLabel={t('Add task')} addShortcut={keysOf('list.quick-add')} addVariant="primary" addSlot={!drawer}
-          onSearch={onSearch} searchLabel={t('Search and commands')} searchShortcut={keysOf('global.palette')}
-          nav={!drawer ? <>
-            {installed && <Suspense fallback={HISTORY_SLOT}><HistoryButtons /></Suspense>}
-            <NotificationBell always />
-          </> : undefined} />
+        {/* Todoist desktop sidebar header: collapse toggle on the left, search icon on the right, then Add task.
+            User identity lives exclusively in the bottom-left footer row. Mobile drawer keeps the workspace control. */}
+        {!drawer && !collapsed ? (
+          <div data-sidebar-header className="mb-2 flex min-w-0 flex-col gap-1.5 px-1">
+            <div data-sidebar-workspace-row className="flex min-h-9 min-w-0 items-center justify-between gap-1">
+              <div className="flex items-center gap-1">
+                {onToggleSidebar && (
+                  <button type="button" onClick={onToggleSidebar} aria-label={t('Hide sidebar')}
+                    className="flex size-8 items-center justify-center rounded-control text-muted transition-colors hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus">
+                    <Icon name="panel-left-close" size="sm" />
+                  </button>
+                )}
+                {installed && <Suspense fallback={HISTORY_SLOT}><HistoryButtons /></Suspense>}
+              </div>
+              {onSearch && (
+                <button type="button" onClick={onSearch} aria-label={t('Search and commands')} aria-keyshortcuts="Control+K Meta+K" data-palette-button
+                  className="flex size-8 items-center justify-center rounded-control text-muted transition-colors hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus">
+                  <Icon name="search" size="sm" />
+                </button>
+              )}
+            </div>
+            {space === 'tasks' && onAddTask && (
+              <div data-sidebar-capture-actions className="flex min-w-0 flex-col gap-0.5">
+                <button type="button" onClick={onAddTask} aria-label={t('Add task')} aria-keyshortcuts={keysOf('list.quick-add')} data-add-task-button
+                  className="flex min-h-9 w-full min-w-0 items-center gap-2 rounded-control px-2 text-start text-body font-medium text-accent transition-[background-color,transform] duration-(--duration-ui) hover:bg-accent-soft active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-fine:min-h-8">
+                  <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><Icon name="plus" size="xs" /></span>
+                  <span className="truncate">{t('Add task')}</span>
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <SidebarHeader left={<WorkspaceControl route={route} user={user} />} rail={<WorkspaceMark workspace={workspace.workspace} all={workspace.all} size={24} />} railLabel={workspace.name}
+            collapsed={collapsed} onAdd={space === 'tasks' && !drawer ? onAddTask : undefined} addLabel={t('Add task')} addShortcut={keysOf('list.quick-add')} addVariant="primary" addSlot={!drawer}
+            onSearch={onSearch} searchLabel={t('Search and commands')} searchShortcut={keysOf('global.palette')}
+            nav={!drawer ? <>
+              {installed && <Suspense fallback={HISTORY_SLOT}><HistoryButtons /></Suspense>}
+              <NotificationBell always />
+            </> : undefined} />
+        )}
       </div>
       <div ref={scroller} className={`ui-scroller relative min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 ${collapsed ? 'px-1.5' : 'px-3'}`} data-sidebar-scroll onPointerDown={holdForRowMenu} onContextMenu={contextForRowMenu}>
       {/* The block above the groups: its top padding, not the scroller's, keeps a focus ring's room at the top edge while the group headers stick at 0. */}

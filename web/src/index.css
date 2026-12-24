@@ -1634,10 +1634,10 @@ button.ui-column-add { @apply h-11 flex-row items-center justify-start gap-2 rou
   [data-todoist-sidebar] .ui-room-row:not(:hover):not(:focus-within):not(:has(.ui-room-menu[aria-expanded="true"])) .ui-room-trail:not([data-empty])::before {
     display: none;
   }
+  [data-todoist-sidebar] [data-sidebar-group="Apps"] { display: none; }
   [data-app-shell] li[data-task-id] [data-row-time]:empty {
     display: none;
   }
-  [data-todoist-sidebar] [data-sidebar-footer] [data-notifications] { display: none !important; }
 
   /* Todoist's Projects view is a compact project list. Health, progress, due and
      activity columns remain available in the data model and menus, but they do

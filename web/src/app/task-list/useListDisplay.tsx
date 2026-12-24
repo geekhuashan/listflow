@@ -11,9 +11,40 @@ import { DISPLAY_KINDS, isBuiltinScope, isDefaultDisplay, listSortOptions, reset
 import type { RowLayout } from '../../lib/rowLayout'
 import type { FieldDef } from '../../lib/types'
 import { act } from '../actionError'
+import { navigate } from '../router'
 import { DisplayPanel, DisplayPopover } from '../views/DisplayPanel'
-import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../../ui'
+import { DESKTOP_HEADER_QUERY, Icon, type IconName, useMediaQuery } from '../../ui'
+import { t } from '../../lib/i18n'
 import { useDisplayKeys } from '../views/useDisplayKeys'
+
+function UpcomingLayoutPicker({ detailed, onList, onTable }: { detailed: boolean; onList: () => void; onTable: () => void }) {
+  const items: { id: string; label: string; icon: IconName; active: boolean; onClick: () => void }[] = [
+    { id: 'list', label: t('List'), icon: 'list', active: !detailed, onClick: onList },
+    { id: 'board', label: t('Board'), icon: 'kanban', active: false, onClick: () => navigate({ view: 'plan' }) },
+    { id: 'calendar', label: t('Calendar'), icon: 'calendar-days', active: false, onClick: () => navigate({ view: 'week' }) },
+    { id: 'table', label: t('Table'), icon: 'table', active: detailed, onClick: onTable },
+  ]
+  return (
+    <div className="space-y-1.5" data-upcoming-layout-picker>
+      <div className="text-meta font-semibold text-strong">{t('Layout')}</div>
+      <div className="grid grid-cols-4 gap-1 rounded-xl bg-sunken p-1" role="group" aria-label={t('Layout')}>
+        {items.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={item.active}
+            data-upcoming-layout={item.id}
+            onClick={item.onClick}
+            className={`flex flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-hint font-medium transition-colors ${item.active ? 'bg-surface text-strong shadow-1' : 'text-muted hover:text-strong'}`}
+          >
+            <Icon name={item.icon} size="sm" />
+            <span className="truncate">{item.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export function useListDisplay(display: ListDisplay | undefined, scope: DisplayScope | null, shown: boolean, sortFields: readonly FieldDef[], account: RowLayout, todayChanged = false, people = 0, board = false): { control: ReactNode; panel: (lead: ReactNode, trigger?: ReactNode) => ReactNode; onReorder: () => void; tilesShown: boolean } {
   // Today's tiles (phone-today-tiles-option D1): shown unless this device hides them; Cards is offered on a phone's Today only.
@@ -32,11 +63,18 @@ export function useListDisplay(display: ListDisplay | undefined, scope: DisplayS
   const fields = kind?.fields ? sortFields : []
   useDisplayKeys(on ? { value: display, groupOptions: groups, sortOptions: sorts, sortFields: fields, set: (patch) => setListDisplay(scope, patch) } : null)
   // A project's layout (and the timeline's scale, the columns) opens the panel: every layout has the button (header-diet).
+  const upcomingLead = scope?.kind === 'upcoming' && display ? (
+    <UpcomingLayoutPicker
+      detailed={(display.rowLayout ?? account) === 'detailed'}
+      onList={() => act(setListDisplay(scope, { rowLayout: 'line' }))}
+      onTable={() => act(setListDisplay(scope, { rowLayout: 'detailed' }))}
+    />
+  ) : undefined
   const panel = (lead?: ReactNode, trigger?: ReactNode) => on ? (
-    <DisplayPanel<ListDisplay> lead={lead} trigger={trigger} value={value!} onChange={(patch) => act(setListDisplay(scope, patch))}
+    <DisplayPanel<ListDisplay> lead={lead ?? upcomingLead} trigger={trigger} value={value!} onChange={(patch) => act(setListDisplay(scope, patch))}
       groupOptions={groups} sortOptions={sorts} sortFields={fields} tiles={tiles.option}
       onReset={isBuiltinScope(scope) && (todayChanged || !isDefaultDisplay(scope.kind, display, account)) ? () => act(resetListDisplay(scope)) : undefined} />
-  ) : lead ? <DisplayPopover lead={lead} trigger={trigger} /> : null
+  ) : (lead ?? upcomingLead) ? <DisplayPopover lead={lead ?? upcomingLead} trigger={trigger} /> : null
   const control = panel()
   return { control, panel, onReorder, tilesShown: tiles.shown }
 }
