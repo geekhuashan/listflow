@@ -12,7 +12,7 @@ import type { PlacedFrame } from '../../lib/frames'
 import { slotCapacity, slotCount, slotName } from '../../lib/slots'
 import type { PlacedBlock, Overflow } from '../../lib/layout'
 import type { CalendarEvent, CalendarSubscription, EventCommand, Task } from '../../lib/types'
-import { Button, Icon, Tooltip, TruncatedText, type HueName } from '../../ui'
+import { Button, Icon, Tooltip, type HueName } from '../../ui'
 import { EventChip } from '../CalendarEvents'
 import { EventBlockView } from './EventBlock'
 import type { useCalendarDrag } from '../calendarDrag'
@@ -128,8 +128,9 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
     <div className="@container/dayhead">
       <div data-day-over={over ?? undefined} className={`flex flex-col items-start px-1 @min-[10rem]/dayhead:flex-row @min-[10rem]/dayhead:items-baseline @min-[10rem]/dayhead:justify-between @min-[10rem]/dayhead:gap-1 ${over ? `rounded-chip ${over === 'tasks' ? 'bg-danger-soft' : 'bg-warning-soft'}` : ''}`}>
         {showName ? (
-          <span className="min-w-0 max-w-full">
-            <TruncatedText data-day-name="" className={`max-w-full text-meta font-medium ${day.date === today ? 'text-accent' : 'text-muted'}`} text={`${weekdayName} ${d}`} />
+          <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 py-1" data-day-name="">
+            <span className={`text-meta font-medium ${day.date === today ? 'text-accent' : 'text-muted'}`}>{weekdayName}</span>
+            <span className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-meta font-semibold tabular-nums ${day.date === today ? 'bg-accent text-on-accent' : 'text-strong'}`}>{d}</span>
             {over && <span className="sr-only">{capacityState(load)}</span>}
           </span>
         ) : <span />}
@@ -150,9 +151,9 @@ export function DayHeader({ day, today, tasks, meetings, prefs, showName, select
         role="group"
         aria-label={t('Unscheduled on {date}', { date: day.date })}
         data-lane-open={shape.toggle ? String(open) : undefined}
-        className={`mt-1 min-h-8 space-y-0.5 rounded-control border border-dashed p-0.5 ${laneTarget ? 'border-accent bg-accent-soft' : 'border-default'}`}
+        className={`mt-0.5 min-h-7 space-y-1 rounded-control p-0.5 transition-colors ${laneTarget ? 'border border-dashed border-accent bg-accent-soft' : ''}`}
       >
-        {count === 0 && <span className={`block px-1 py-1 text-hint text-faint${loading ? ' invisible' : ''}`}>{t('Unscheduled')}</span>}
+        {count === 0 && <span className="sr-only">{t('Unscheduled')}</span>}
         {shape.toggle && (
           // Still the lane's drop target while folded: a task dragged onto the header lands in the lane.
           <button type="button" data-lane-toggle={day.date} aria-expanded={open} onClick={() => setLaneFold(open ? 'closed' : 'open')}

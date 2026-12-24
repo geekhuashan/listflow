@@ -27,7 +27,8 @@ export function SidebarEdgeToggle({ collapsed, onToggle, controls }: {
   /** The id of the sidebar it shows and hides. */
   controls: string
 }) {
-  const label = collapsed ? t('Show sidebar') : t('Hide sidebar')
+  if (!collapsed) return null
+  const label = t('Show sidebar')
   return (
     <Tooltip label={label} shortcut={keysOf('global.sidebar')} side="right">
       <button type="button" aria-label={label} aria-expanded={!collapsed} aria-controls={controls} onClick={onToggle} data-sidebar-edge
