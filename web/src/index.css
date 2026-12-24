@@ -1469,12 +1469,12 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
 .ui-load--events { background: repeating-linear-gradient(-45deg, var(--ot-muted) 0 2px, var(--ot-border-input) 2px 4px); }
 .ui-load--projected { background: var(--ot-chart-seq-2); }
 .ui-load-swatch { display: inline-block; height: 0.5rem; width: 0.875rem; flex-shrink: 0; border-radius: 9999px; }
-.ui-column { @apply rounded-card bg-sunken p-1.5 dark:border dark:border-default; }
+.ui-column { @apply bg-transparent p-0; }
 /* A board dragged by its background with a mouse (board-drag-pan D1): the closed hand, no text selected on the way. */
 [data-board][data-panning], [data-board][data-panning] * { cursor: grabbing; user-select: none; }
-/* The board's "Add a section" column (precision-boards-timeline D4): a dashed outline the height of a column. */
-.ui-column-add { @apply flex h-[calc(100dvh-14rem)] w-[88vw] shrink-0 snap-start snap-always flex-col items-stretch gap-2 rounded-card border border-dashed border-input p-1.5 text-meta text-muted sm:w-72; }
-button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hover:bg-sunken hover:text-default focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus; }
+/* The board's "Add section" button follows Todoist's compact rounded bar at the top of the trailing column. */
+.ui-column-add { @apply flex w-[88vw] shrink-0 snap-start snap-always flex-col items-stretch gap-2 rounded-control bg-sunken/70 p-2 text-meta text-muted sm:w-64; }
+button.ui-column-add { @apply h-11 flex-row items-center justify-start gap-2 rounded-control bg-sunken/70 px-3.5 py-2 text-body text-muted hover:bg-sunken hover:text-default focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus; }
 .ui-drop-placeholder {
   border: 2px dashed var(--ot-border-input);
   border-radius: var(--radius-control);
@@ -1625,6 +1625,7 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
   [data-todoist-sidebar] [data-sidebar-capture-actions] [data-add-task-button] { min-height: 2.25rem; }
   [data-todoist-sidebar] [data-sidebar-capture-actions] [data-palette-button] { min-height: 2.25rem; }
   [data-todoist-sidebar] [data-sidebar-scroll] { padding-top: 0.125rem; }
+  [data-todoist-sidebar] [data-go-hint] { display: none !important; }
   [data-todoist-sidebar] [data-sidebar-footer] [data-notifications] { display: none !important; }
 
   /* Todoist's Projects view is a compact project list. Health, progress, due and
@@ -4127,18 +4128,54 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   }
 }
 
-/* Todoist project layout pass. Project pages use a full-width chrome row with a
-   centered 800 px task column below it. The title sits in its own header band and
-   the page actions stay in the upper trailing corner. */
+/* Todoist project layout pass. List pages use a centered 800 px task column,
+   while Board, Timeline and Calendar views span the full workspace width cleanly
+   from the leading edge like Todoist's desktop board view. */
 @media screen and (min-width: 48rem) {
   [data-app-shell] [data-list-page][data-page-project] {
     max-width: none;
     margin-inline: 0;
   }
 
-  [data-app-shell] [data-list-page][data-page-project] > :not([data-page-header]) {
+  [data-app-shell] [data-list-page][data-page-project]:not(:has([data-board], [data-timeline], [data-project-calendar])) > :not([data-page-header]) {
     width: min(50rem, 100%);
     margin-inline: auto;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project]:has([data-board], [data-timeline], [data-project-calendar]) {
+    padding-inline: 1.5rem;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project]:has([data-board], [data-timeline], [data-project-calendar]) > :not([data-page-header]) {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project]:has([data-board], [data-timeline], [data-project-calendar]) [data-page-breadcrumb],
+  [data-app-shell] [data-list-page][data-page-project]:has([data-board], [data-timeline], [data-project-calendar]) [data-page-header-row],
+  [data-app-shell] [data-list-page][data-page-project]:has([data-board], [data-timeline], [data-project-calendar]) [data-page-secondary] {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  /* Todoist board cards: crisp white rounded cards with soft elevation on clean columns */
+  [data-board] [data-column] {
+    gap: 0.5rem;
+  }
+
+  [data-board] li[data-task-id] {
+    border-radius: 0.625rem;
+    border: 1px solid var(--ot-border-soft);
+    background: var(--ot-surface);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color var(--duration-ui), box-shadow var(--duration-ui);
+  }
+
+  [data-board] li[data-task-id]:hover {
+    border-color: var(--ot-border-input);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
   }
 
   [data-app-shell] [data-list-page][data-page-project] [data-page-header] {
@@ -4152,10 +4189,8 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
 
   [data-app-shell] [data-list-page][data-page-project] [data-page-breadcrumb] {
     position: absolute;
-    top: 1.25rem;
-    inset-inline: 0;
-    width: min(50rem, 100%);
-    margin-inline: auto;
+    top: 1.125rem;
+    inset-inline-start: 1.5rem;
     display: flex;
     align-items: center;
     gap: 0.35rem;
@@ -4200,6 +4235,17 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     position: absolute;
     top: 0.5rem;
     inset-inline-end: 1.25rem;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project]:has([data-board], [data-timeline], [data-project-calendar]) [data-page-breadcrumb] {
+    inset-inline-start: 0;
+  }
+
+  [data-app-shell] [data-list-page][data-page-project]:has([data-board], [data-timeline], [data-project-calendar]) [data-page-header-row],
+  [data-app-shell] [data-list-page][data-page-project]:has([data-board], [data-timeline], [data-project-calendar]) [data-page-secondary] {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
   }
 
   /* Todoist keeps a quiet project-level Add task row immediately below the

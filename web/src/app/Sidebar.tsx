@@ -87,7 +87,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onShortcuts, onFeedb
   const drawer = !useMediaQuery('(min-width: 48rem)')
   // The installed app's own window has no browser bar (installed-app-history D2); a native shell draws its own Back.
   const installed = (useMediaQuery('(display-mode: standalone)') || (navigator as Navigator & { standalone?: boolean }).standalone === true) && shell() === null
-  const projectCountMode = useMediaQuery('(pointer: coarse)') ? 'always' : 'hover'
+  const projectCountMode = 'always'
   const scroller = useRef<HTMLDivElement>(null)
   useScrollEdges(scroller)
   const prefsRow = useUserPrefsRow()
