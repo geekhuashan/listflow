@@ -1626,6 +1626,17 @@ button.ui-column-add { @apply h-11 flex-row items-center justify-start gap-2 rou
   [data-todoist-sidebar] [data-sidebar-capture-actions] [data-palette-button] { min-height: 2.25rem; }
   [data-todoist-sidebar] [data-sidebar-scroll] { padding-top: 0.125rem; }
   [data-todoist-sidebar] [data-go-hint] { display: none !important; }
+  [data-todoist-sidebar] .ui-room-row:not(:hover):not(:focus-within):not(:has(.ui-room-menu[aria-expanded="true"])) .ui-room-trail:not([data-empty]) {
+    opacity: 1;
+    padding-inline-end: 0.25rem;
+    background-color: transparent;
+  }
+  [data-todoist-sidebar] .ui-room-row:not(:hover):not(:focus-within):not(:has(.ui-room-menu[aria-expanded="true"])) .ui-room-trail:not([data-empty])::before {
+    display: none;
+  }
+  [data-app-shell] li[data-task-id] [data-row-time]:empty {
+    display: none;
+  }
   [data-todoist-sidebar] [data-sidebar-footer] [data-notifications] { display: none !important; }
 
   /* Todoist's Projects view is a compact project list. Health, progress, due and

@@ -2,7 +2,7 @@
 // by "No section", each listing its open top-level tasks by position. A pure
 // rendering of the same local query as the list (design D5); the parent view owns
 // selection and keyboard handling. Columns are drop targets for lib/dnd.
-import { Button, DESKTOP_HEADER_QUERY, useMediaQuery, useWide } from '../ui'
+import { DESKTOP_HEADER_QUERY, Icon, useMediaQuery, useWide } from '../ui'
 import { requestQuickAddSheet } from './QuickAddSheet'
 import type { ReactNode } from 'react'
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -161,9 +161,10 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
             </ul>
             {/* "Add a task" ends every column's cards (D2); the header's plus opens the same field. */}
             {editable && !col.completed && !byField(col) && addingTo !== col.key && (
-              <Button variant="ghost" size="sm" icon="plus" className="w-full justify-start text-muted" data-column-add={col.key} onClick={(e) => addTo(col, e.currentTarget)}>
-                {t('Add a task')}
-              </Button>
+              <button type="button" className="group flex min-h-9 w-full items-center gap-2 rounded-control px-1.5 py-1 text-start text-meta text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-focus" data-column-add={col.key} onClick={(e) => addTo(col, e.currentTarget)}>
+                <span aria-hidden="true" className="grid size-4.5 shrink-0 place-items-center rounded-full border border-accent text-accent transition-colors group-hover:bg-accent group-hover:text-on-accent"><Icon name="plus" size="xs" /></span>
+                <span>{t('Add task')}</span>
+              </button>
             )}
             {addingTo === col.key && editable && !col.completed && (
               <SectionQuickAdd project={project} sectionId={col.key || null} sectionName={name} projects={projects} labels={labels} onClose={() => setAddingTo(null)} />

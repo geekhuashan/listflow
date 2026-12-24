@@ -34,15 +34,15 @@ export function WeekStrip({ today, counts, onDay, desktop = false }: { today: st
           <IconButton icon="chevron-right" size="sm" label={t('Next week')} onClick={() => moveWeek(1)} />
         </div>
       </div>
-      <ol aria-label={t('Next seven days')} data-week-strip className={desktop ? 'flex gap-2' : 'flex justify-between'}>
+      <ol aria-label={t('Next seven days')} data-week-strip className={desktop ? 'mt-2 flex justify-between gap-1 pb-2' : 'flex justify-between'}>
         {days.map((date) => {
           const n = counts.get(date) ?? 0
           const on = date === picked || (desktop && date === today && picked === null)
           return (
-            <li key={date} className="min-w-0">
+            <li key={date} className={desktop ? 'min-w-0 flex-1' : 'min-w-0'}>
               <button type="button" onClick={() => { setPicked(date); if (n) onDay(date) }} aria-pressed={on} data-week-day={date} data-task-drop={`day:${date}`} data-picked={on || undefined}
                 className={desktop
-                  ? 'group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-control px-2 py-1 focus-visible:outline-2 focus-visible:outline-focus data-drop-active:bg-accent-soft data-drop-active:ring-2 data-drop-active:ring-accent'
+                  ? 'group flex w-full min-w-0 flex-col items-center gap-1 rounded-control px-1.5 py-1 focus-visible:outline-2 focus-visible:outline-focus data-drop-active:bg-accent-soft data-drop-active:ring-2 data-drop-active:ring-accent'
                   : 'group flex w-11 flex-col items-center gap-1 rounded-control py-0.5 focus-visible:outline-2 focus-visible:outline-focus data-drop-active:bg-accent-soft data-drop-active:ring-2 data-drop-active:ring-accent'}>
                 {desktop ? (
                   <span className={`flex h-6 items-center justify-center gap-1.5 whitespace-nowrap rounded-control px-2 text-meta transition-colors duration-(--duration-ui) ${on ? 'font-semibold text-strong' : 'text-muted'}`}>
