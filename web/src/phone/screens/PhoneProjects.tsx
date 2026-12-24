@@ -3,6 +3,7 @@
 // Labels, Reporting), Favorites card, and My Projects tree card with open task counts.
 import { useMemo, useState } from 'react'
 import { t } from '../../lib/i18n'
+import { useFeature } from '../../lib/features'
 import { useOpenTasks } from '../../lib/liveTasks'
 import { useProjects, useProjectsLoaded } from '../../lib/localData'
 import { createProject } from '../../lib/ops'
@@ -36,6 +37,7 @@ export function projectListRows(projects: readonly Project[]): ProjectListRow[] 
 
 export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | 'email'>; onSearch?: () => void }) {
   useOwnBar()
+  const notesOn = useFeature('notes')
   const projects = useProjects()
   const loaded = useProjectsLoaded() !== undefined
   const openTasks = useOpenTasks()
@@ -125,6 +127,21 @@ export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | '
                 <span className="min-w-0 flex-1 truncate">{t('Filters & Labels')}</span>
               </button>
             </li>
+            {notesOn && (
+              <li>
+                <button
+                  type="button"
+                  data-browse-destination-row="notes"
+                  onClick={() => navigate({ view: 'notes' })}
+                  className="flex min-h-13 w-full items-center gap-3.5 px-4 text-start text-body text-strong transition-colors active:bg-hover"
+                >
+                  <span className="flex size-5 shrink-0 items-center justify-center text-accent" aria-hidden="true">
+                    <Icon name="notebook-pen" size="md" />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">{t('Notes')}</span>
+                </button>
+              </li>
+            )}
             <li>
               <button
                 type="button"

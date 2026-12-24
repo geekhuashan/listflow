@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import type { ShellSidebarView } from '../../generated/bridge'
 import { useEncryption } from '../../lib/e2ee'
 import { useFeatures } from '../../lib/features'
+import { t } from '../../lib/i18n'
 import { useMembershipMap, useProjects, useUserPrefsRow } from '../../lib/localData'
 import { buildProjectTree, useCollapsedProjects, visibleProjects } from '../../lib/projects'
 import { useCurrentUserId } from '../../lib/sharing'
@@ -42,7 +43,10 @@ export function useSidebarView(): { view: ShellSidebarView | null; setGroupOpen:
   const { primary, rest } = useDestinations({ route, collapsed: false, drawer: false, hints: false, prefsRow, today, counts, shared: memberMap.size > 0, unreadTotal: unread.total, on })
   const ready = collapsedLive !== undefined && prefsRow !== undefined
   const view = useMemo(() => !ready ? null : sidebarView({
-    primary: primary.map((d) => ({ id: d.id, route: d.route, label: d.label, icon: d.icon, count: d.count })),
+    primary: [
+      ...primary.map((d) => ({ id: d.id, route: d.route, label: d.label, icon: d.icon, count: d.count })),
+      ...(on('notes') ? [{ id: 'notes', route: { view: 'notes', graph: false } as const, label: t('Notes'), icon: 'notebook-pen' }] : []),
+    ],
     more: rest.map((m) => ({ id: m.id, route: m.route, label: m.label, icon: m.icon })),
     favourites: favourites.filter((f) => f.kind !== 'note'),
     tree, collapsed, projectCounts: counts.byProject, labels, labelCounts, views, viewCounts,
