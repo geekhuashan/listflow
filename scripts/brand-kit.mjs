@@ -7,12 +7,12 @@
 export const WORDMARK = 'web/src/ui/icons/wordmark.svg'
 export const FONT = 'web/src/assets/fonts/InterVariable-latin.woff2'
 
-const INK = '#0f172a'
-const BLUE = '#0369A1'
-const BLUE_DARK = '#075985'
-const TEAL = '#14B8A6'
-const TEAL_DARK = '#0F766E'
-const PALE_BLUE = '#E0F2FE'
+const INK = '#202020'
+const BLUE = '#202020'
+const BLUE_DARK = '#202020'
+const TEAL = '#DC4C3E'
+const TEAL_DARK = '#C83C2E'
+const PALE_BLUE = '#FCFAF8'
 const WHITE = '#ffffff'
 const TAGLINE = 'An open-source task manager for your own server.'
 const NOTE = '<!-- Listflow brand mark. Part of Listflow, AGPL-3.0 (see LICENSE). The wordmark is outlined from Inter (SIL Open Font License 1.1). -->'
@@ -65,9 +65,9 @@ div{width:${w}px;height:${h}px;border-radius:${Math.round(h * 0.18)}px;backgroun
 
 /** A social image: the colour icon, the outlined wordmark and the tagline in the bundled Inter. */
 function socialPage(w, h, light, source, wordmark, help, font) {
-  const bg = light ? '#f8fafc' : INK
+  const bg = light ? PALE_BLUE : INK
   const word = light ? INK : WHITE
-  const sub = light ? '#475569' : '#cbd5e1'
+  const sub = light ? '#666666' : '#d6d2ce'
   const bar = light ? `<div style="position:absolute;inset:0 0 auto 0;height:10px;background:${TEAL}"></div>` : ''
   const icon = asPage(help.symbolSvg(source, 'colour'), 168, 168)
   const name = `<svg width="${WORDMARK_W * 3.2}" height="76.8" viewBox="0 0 ${WORDMARK_W} 24"><path d="${wordPath(wordmark)}" fill="${word}"/></svg>`

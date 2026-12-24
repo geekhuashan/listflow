@@ -24,23 +24,22 @@ describe('brand.svg', () => {
     return [...doc.querySelectorAll('path')]
   }
 
-  it('draws the compact task flow in two branded strokes', () => {
+  it('draws the compact flow chevrons in two branded strokes', () => {
     const { body } = brandSymbol(source, 'mono')
-    expect(body).toContain('stroke-width="1.6"')
-    const [rows, completion] = paths('mono')
-    expect(rows.getAttribute('stroke')).toBe('currentColor')
-    expect(rows.getAttribute('d')).toContain('M3.8 6.1h10.5')
-    expect(completion.getAttribute('d')).toContain('M18.4 13.8a4.2 4.2')
-    expect(completion.getAttribute('style')).toContain('#14B8A6')
+    expect(body).toContain('stroke-width="2.05"')
+    const [check, flow] = paths('mono')
+    expect(check.getAttribute('stroke')).toBe('currentColor')
+    expect(check.getAttribute('d')).toContain('M4.8 11.1')
+    expect(flow.getAttribute('d')).toContain('M9.9 19.1')
+    expect(flow.getAttribute('style')).toContain('#DC4C3E')
   })
 
-  it('draws the full colour mark as blue rows flowing into a teal completion mark', () => {
+  it('draws the full colour mark as white flow chevrons on the coral red squircle', () => {
     const { body } = brandSymbol(source, 'colour')
-    expect(body).toContain('fill="#E0F2FE"')
-    expect(body).toContain('stroke="#0369A1"')
-    expect(body).toContain('stroke="#14B8A6"')
-    expect(body).toContain('<circle cx="184" cy="190" r="34" fill="#0369A1"/>')
-    expect(paths('colour').at(-1)?.getAttribute('stroke')).toBe('#FFFFFF')
+    expect(body).toContain('stop-color="#E65546"')
+    expect(body).toContain('stop-color="#CF3E30"')
+    expect(body).toContain('stroke="#FFFFFF"')
+    expect(paths('colour').at(0)?.getAttribute('d')).toContain('M60 117')
   })
 })
 
