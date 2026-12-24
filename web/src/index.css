@@ -3093,10 +3093,10 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     color: var(--ot-muted);
   }
 
-  /* The floating Add task button occupies the lower trailing gutter. Keep each
-     task row outside that footprint so titles and metadata remain tappable. */
+  /* The floating Add task button sits centered above the bottom tab bar, so task
+     rows span the full mobile width without a trailing 3.5rem gutter. */
   [data-phone-list] [data-phone-rows] { padding-inline-end: 0; }
-  [data-app-frame][data-phone-chrome] [data-phone-list] [data-phone-rows] { padding-inline-end: 3.5rem; }
+  [data-app-frame][data-phone-chrome] [data-phone-list] [data-phone-rows] { padding-inline-end: 0; }
 
   [data-phone-list] [data-phone-rows] [data-phone-row] {
     width: 100%;
@@ -3988,9 +3988,8 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   }
 
   [data-week-strip-mode="phone"] [data-week-navigation] {
-    width: 18.375rem;
+    width: 100%;
     height: 2rem;
-    margin-inline: auto;
   }
 
   [data-week-strip-mode="phone"] [data-week-navigation] .ui-btn {
@@ -4004,9 +4003,9 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   }
 
   [data-week-strip-mode="phone"] [data-week-strip] {
-    width: 17.375rem;
+    width: 100%;
     height: 1.75rem;
-    margin: 0.75rem auto 0;
+    margin: 0.75rem 0 0;
   }
 
   [data-week-strip-mode="phone"] [data-week-day] {
@@ -4022,46 +4021,23 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     height: 1.75rem;
   }
 
+  /* Mobile Inbox, Today and Upcoming span the full phone column cleanly
+     with standard edge padding instead of a narrow centered strip. */
   [data-phone-list="upcoming"] [data-phone-head],
-  [data-phone-list="today"] [data-phone-head] {
-    width: 17.375rem;
-    margin-inline: auto;
-  }
-
-  /* Inbox keeps the same centered title column as Todoist's mobile Inbox,
-     including its red destination icon. */
+  [data-phone-list="today"] [data-phone-head],
   [data-phone-list="inbox"] [data-phone-head] {
-    width: min(18.875rem, calc(100% - 2rem));
-    margin-inline: auto;
+    width: 100%;
   }
 
   [data-phone-list="upcoming"] [data-phone-list-body] > section,
   [data-phone-list="today"] [data-phone-list-body] > section {
-    width: min(20.3125rem, calc(100% - 2rem));
-    margin-inline: auto;
-  }
-
-  /* Todoist keeps Today in a narrower reading column than Upcoming. */
-  [data-phone-list="today"] [data-phone-list-body] > section {
-    width: 17.375rem;
+    width: 100%;
   }
 
   [data-phone-list="upcoming"] [data-group-header],
   [data-phone-list="today"] [data-group-header] {
-    width: calc(100% + 1.375rem);
-    margin-inline-start: -1.125rem;
-    padding-inline-start: 0.25rem;
+    width: 100%;
     position: relative;
-    border-bottom: 0;
-  }
-
-  [data-phone-list="upcoming"] [data-group-header]::after,
-  [data-phone-list="today"] [data-group-header]::after {
-    content: '';
-    position: absolute;
-    inset-inline-start: 1.125rem;
-    inset-inline-end: 0;
-    bottom: 0;
     border-bottom: 1px solid var(--ot-border-soft);
   }
 
@@ -4073,7 +4049,7 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   [data-phone-list] [data-phone-row]:last-child::after {
     content: '';
     position: absolute;
-    inset-inline-start: 3rem;
+    inset-inline-start: 2.5rem;
     inset-inline-end: 0;
     bottom: 0;
     border-bottom: 1px solid var(--ot-border-soft);
@@ -4081,8 +4057,7 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
 
   [data-phone-list="upcoming"] [data-phone-row],
   [data-phone-list="today"] [data-phone-row] {
-    width: calc(100% + 0.5rem);
-    margin-inline-start: -0.3125rem;
+    width: 100%;
   }
 
   [data-phone-list="upcoming"] [data-phone-check],
