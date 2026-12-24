@@ -183,39 +183,39 @@
 }
 
 :root, [data-theme="light"] {
-  /* Listflow light workspace: neutral canvas, white work surface and coral actions. */
-  --ot-canvas: oklch(0.987 0.006 80);
+  /* Listflow light workspace: Todoist warm alabaster sidebar (#FCFAF8), pure white surface (#FFFFFF), and signature Todoist red (#DC4C3E). */
+  --ot-canvas: #FCFAF8;
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
   --ot-surface: oklch(1 0 0);
-  --ot-raised: oklch(0.995 0.004 80);
-  --ot-sunken: oklch(0.968 0.007 80);
+  --ot-raised: #FFFFFF;
+  --ot-sunken: #F5F3F0;
   /* The tone scale (tokens-v2 D6): to make text quieter, step down one tone. */
-  --ot-text-strong: oklch(0.22 0.025 60);
+  --ot-text-strong: #202020;
   /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-  --ot-pop: oklch(0.998 0.002 80);
-  --ot-hover: oklch(0.963 0.009 80);
-  --ot-selected: color-mix(in oklab, var(--ot-accent) 9%, var(--ot-surface));
-  --ot-selected-row: oklch(0.972 0.007 80);
+  --ot-pop: #FFFFFF;
+  --ot-hover: #F2EFEC;
+  --ot-selected: #FFEFE5;
+  --ot-selected-row: #F7F5F3;
   --ot-line-strong: oklch(0.875 0.01 80);
   /* The shadow ink of the elevations (floating-surfaces D2). */
   --ot-shadow-near: oklch(0.25 0.018 60 / 0.06);
   --ot-shadow-far: oklch(0.25 0.018 60 / 0.14);
   color-scheme: light;
-  --ot-text: oklch(0.22 0.025 60);
-  --ot-muted: oklch(0.5 0.02 60);
-  --ot-faint: oklch(0.47 0.016 60);
+  --ot-text: #202020;
+  --ot-muted: #666666;
+  --ot-faint: #808080;
   /* Edges: a container, a softer divider, a control. */
-  --ot-border: oklch(0.89 0.012 80);
-  --ot-border-soft: oklch(0.925 0.009 80);
-  --ot-border-input: oklch(0.59 0.025 60);
-  /* Accent (tokens-v2 D4): derived from the theme's three values, coral by default. */
-  --ot-accent: var(--ot-al-accent, oklch(0.55 0.15 35));
+  --ot-border: #E6E6E6;
+  --ot-border-soft: #F0F0F0;
+  --ot-border-input: #B8B8B8;
+  /* Accent (tokens-v2 D4): Todoist signature red (#DC4C3E) and warm peach active highlight (#FFEFE5). */
+  --ot-accent: var(--ot-al-accent, #DC4C3E);
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
   --ot-accent-text: var(--ot-accent);
-  --ot-accent-soft: color-mix(in oklab, var(--ot-accent) var(--ot-mix-accent-soft-light), var(--ot-surface));
-  --ot-sidebar: var(--ot-canvas);
+  --ot-accent-soft: var(--ot-al-accent-soft, #FFEFE5);
+  --ot-sidebar: #FCFAF8;
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-soft-text-light), oklch(0 0 0));
   --ot-chart-base: var(--ot-accent);
   --ot-focus: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-focus-light), oklch(1 0 0));
@@ -469,7 +469,7 @@
    so a nested tile gets its own steps. A derived step that misses its contrast
    minimum may be overridden here next to a comment naming the pair; theme.test.ts
    counts the overrides. */
-[data-accent="coral"] { --ot-al-accent: oklch(0.55 0.15 35); --ot-ad-accent-text: oklch(0.76 0.15 35); --ot-a-on-accent: oklch(1 0 0); }
+[data-accent="coral"] { --ot-al-accent: #DC4C3E; --ot-al-accent-soft: #FFEFE5; --ot-ad-accent-text: oklch(0.76 0.15 35); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="emerald"] { --ot-al-accent: oklch(0.5081 0.1049 165.61); --ot-ad-accent-text: oklch(0.7834 0.1521 161.93); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="blue"] { --ot-al-accent: oklch(0.4882 0.2172 264.38); --ot-ad-accent-text: oklch(0.7137 0.1434 254.62); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="indigo"] { --ot-al-accent: oklch(0.4568 0.2146 277.02); --ot-ad-accent-text: oklch(0.6801 0.1583 276.93); --ot-a-on-accent: oklch(1 0 0); }
@@ -484,11 +484,11 @@
    own override drop it. */
 [data-accent]:where(:not([data-accent="graphite"], [data-accent="custom"])) { --ot-ad-accent: initial; }
 :root[data-accent], [data-accent] {
-  --ot-accent: var(--ot-al-accent, oklch(0.55 0.15 35));
+  --ot-accent: var(--ot-al-accent, #DC4C3E);
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
   --ot-accent-text: var(--ot-accent);
-  --ot-accent-soft: color-mix(in oklab, var(--ot-accent) var(--ot-mix-accent-soft-light), var(--ot-surface));
+  --ot-accent-soft: var(--ot-al-accent-soft, color-mix(in oklab, var(--ot-accent) var(--ot-mix-accent-soft-light), var(--ot-surface)));
   --ot-sidebar: var(--ot-canvas);
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-soft-text-light), oklch(0 0 0));
   --ot-chart-base: var(--ot-accent);
@@ -3493,12 +3493,23 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     color: var(--ot-text);
   }
 
+  /* Todoist two-tone sidebar hierarchy: inactive nav icons sit in #666666 muted
+     gray while labels read in #202020; active items turn vibrant #DC4C3E on #FFEFE5. */
+  [data-todoist-sidebar] [data-sidebar-primary] [data-sidebar-item]:not([aria-current="page"]) > span:first-child {
+    color: var(--ot-muted);
+  }
+
   [data-todoist-sidebar] [data-sidebar-item][aria-current="page"] {
+    background-color: var(--ot-accent-soft);
     color: var(--ot-accent-text);
   }
 
   [data-todoist-sidebar] [data-sidebar-group-header] {
     color: var(--ot-muted);
+  }
+
+  [data-todoist-sidebar] [data-sidebar-footer] {
+    border-top: 0 !important;
   }
 
   /* Todoist keeps the lower sidebar focused on account and help actions. Build

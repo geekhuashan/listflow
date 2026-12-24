@@ -443,9 +443,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
         {!tabletUi && !sidebar.collapsed && <SidebarResizer width={sidebar.width} />}
       </aside>}
       {!framed.sidebar && !tabletUi && <SidebarEdgeToggle collapsed={sidebar.collapsed} onToggle={toggleSidebar} controls="sidebar" />}
-      {/* From 768 px the workspace is one continuous Todoist-style canvas. The sidebar keeps a
-          quiet divider when expanded, and disappears completely when collapsed. */}
-      <main ref={frame} className={`flex min-w-0 flex-1 flex-col md:!pb-0 md:overflow-hidden ${sidebar.collapsed ? '' : 'md:border-s md:border-soft'} md:bg-canvas ${tabletUi && !framed.sidebar ? 'ms-[calc(5.25rem+var(--safe-start))]' : ''}`} data-app-frame data-phone-chrome={phoneChrome || undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
+      {/* From 768 px the workspace uses Todoist's borderless #FCFAF8 sidebar beside a crisp #FFFFFF main surface. */}
+      <main ref={frame} className={`flex min-w-0 flex-1 flex-col md:!pb-0 md:overflow-hidden md:bg-surface ${tabletUi && !framed.sidebar ? 'ms-[calc(5.25rem+var(--safe-start))]' : ''}`} data-app-frame data-phone-chrome={phoneChrome || undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
 >
         {/* Below 768 px: the bar with the menu button, the page's title and its actions (app-shell "No desktop top bar"). */}
         <PhoneBar onMenu={() => setSidebarOpen(true)} shown={phoneChrome} /><PullHost scroller={content} />

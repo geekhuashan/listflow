@@ -27,7 +27,7 @@ export type IconSize = keyof typeof SIZES | number
  * - Reporting: smooth squircle + wall-to-wall ECG pulse connecting left & right borders
  * - Project #: nearly upright 1.6px round-capped hashtag
  */
-function customIconMarkup(name: IconName): { html: string; strokeWidth?: number } | null {
+function customIconMarkup(name: IconName, px: number): { html: string; strokeWidth?: number } | null {
   switch (name) {
     case 'inbox':
       return {
@@ -42,6 +42,14 @@ function customIconMarkup(name: IconName): { html: string; strokeWidth?: number 
       }
     }
     case 'calendar-days':
+      // Inline task row & subtask date badges (12–14px, e.g. "Dec 11" / "Dec 21") use Todoist's
+      // minimal rounded square with a single upper-left dot; navigation (16px+) uses Upcoming's 3+2 grid.
+      if (px <= 14) {
+        return {
+          strokeWidth: 1.8,
+          html: '<rect x="3.5" y="3.5" width="17" height="17" rx="4" /><circle cx="8.4" cy="8.6" r="1.5" fill="currentColor" stroke="none" />',
+        }
+      }
       return {
         strokeWidth: 1.5,
         html: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.2" /><path d="M7.7 3.5h8.6a4.2 4.2 0 0 1 4.2 4.1H3.5a4.2 4.2 0 0 1 4.2-4.1Z" fill="currentColor" stroke="none" /><rect x="7" y="10.35" width="1.85" height="1.85" rx="0.5" fill="currentColor" stroke="none" /><rect x="11.08" y="10.35" width="1.85" height="1.85" rx="0.5" fill="currentColor" stroke="none" /><rect x="15.15" y="10.35" width="1.85" height="1.85" rx="0.5" fill="currentColor" stroke="none" /><rect x="7" y="14.45" width="1.85" height="1.85" rx="0.5" fill="currentColor" stroke="none" /><rect x="11.08" y="14.45" width="1.85" height="1.85" rx="0.5" fill="currentColor" stroke="none" />',
@@ -119,7 +127,7 @@ export interface IconProps {
 export function Icon({ name, size = 'sm', label, className, style }: IconProps) {
   const px = typeof size === 'number' ? size : SIZES[size]
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true as const, focusable: 'false' as const }
-  const custom = customIconMarkup(name)
+  const custom = customIconMarkup(name, px)
   const markup = custom ? custom.html : ICONS[name as LucideIconName]
   const strokeWidth = custom?.strokeWidth ?? (px >= 20 ? 1.4 : px >= 16 ? 1.55 : 1.75)
   return (
