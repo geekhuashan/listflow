@@ -118,6 +118,7 @@
     <string name="frame_browse">Browse</string>
     <string name="frame_open_menu">Open menu</string>
     <string name="frame_add_task">Add task</string>
+    <string name="widget_voice_ramble_label">Voice to TodoList</string>
     <string name="frame_tabs">Primary destinations</string>
     <plurals name="frame_tasks">
         <item quantity="one">%d task</item>

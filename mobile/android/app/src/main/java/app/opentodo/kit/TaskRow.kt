@@ -66,8 +66,9 @@ object RowLook {
     /** The row shows at most this many facts (`MAX_ROW_FACTS`). */
     const val MAX_FACTS = 4
 
-    /** The icon before a fact's words, as the phone row draws it (`rowModel`): subtasks and repeat. */
+    /** The icon before a fact's words, as the phone row draws it (`rowModel`): due date, subtasks and repeat. */
     fun glyph(f: RowFact): Glyph? = when (f.id) {
+        "due" -> Glyph.DUE_DATE
         "subtasks" -> Glyph.SUBTASKS
         "repeat" -> Glyph.REPEAT
         else -> null

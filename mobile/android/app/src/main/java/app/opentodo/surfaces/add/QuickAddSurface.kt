@@ -262,6 +262,14 @@ class QuickAddSurface(
         ch.intent(INTENT, ShellQuickAdd(line = line, open = true).toJson()) {}
     }
 
+    /** Online cloud Voice-to-TodoList (Ramble): closes the sheet and opens VoiceRambleDialog over the page. */
+    fun ramble() {
+        val ch = channel ?: return
+        clear()
+        close()
+        ch.intent("shortcut", app.opentodo.contract.ShellShortcut(id = "voice.ramble").toJson()) {}
+    }
+
     fun undo(t: ListToast) {
         val ch = channel ?: return
         t.undo?.let { Undo.send(ch, it) }

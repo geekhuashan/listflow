@@ -122,7 +122,10 @@ enum class WidgetTheme(val wire: String) {
                 tintIcon(v, R.id.ring_track, p.track)
                 tintIcon(v, R.id.ring, p.accent)
             }
-            if (hasAdd) tintIcon(v, R.id.add, p.accent)
+            if (hasAdd) {
+                tintIcon(v, R.id.add, p.accent)
+                tintIcon(v, R.id.ramble, p.accent)
+            }
             if (moreId != null) tintIcon(v, moreId, p.muted)
         }
 

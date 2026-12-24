@@ -204,6 +204,12 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
         }, trailing = {
             // The header's own action before its menu: the Inbox's Process (native-lists-polish D1).
             view?.primary?.let { b -> PrimaryButton(b.label) { surface.open(b.route) } }
+            Box(
+                Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                    .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = surface::ramble)
+                    .semantics { contentDescription = "Voice to TodoList" },
+                contentAlignment = Alignment.Center,
+            ) { GlyphIcon(Glyph.AUDIO_LINES, kit.color("accent"), Modifier.size(20.dp)) }
             if (!view?.menu.isNullOrEmpty()) MenuButton(view!!.words.menu) { surface.openMenu(ListMenu.Header) }
         })
         surface.toast?.let { t ->

@@ -55,11 +55,11 @@ import app.opentodo.surfaces.list.hueColor
  * Every word comes from the view.
  */
 @Composable
-fun SidebarScreen(s: SidebarSurface, rail: Boolean, addLabel: String, onAdd: () -> Unit, modifier: Modifier = Modifier) {
+fun SidebarScreen(s: SidebarSurface, rail: Boolean, addLabel: String, onAdd: () -> Unit, modifier: Modifier = Modifier, onRamble: (() -> Unit)? = null) {
     val kit = Kit.current
     val v = s.view
     Column(modifier.fillMaxHeight().background(kit.color("canvas")).padding(horizontal = if (rail) 8.dp else 12.dp, vertical = 8.dp)) {
-        AddRow(addLabel, rail, onAdd)
+        AddRow(addLabel, rail, onAdd, onRamble)
         if (v == null) return@Column
         LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             items(v.destinations, key = { "d:" + it.id }) { e -> Entry(e, v.selected == e.route, rail) { s.open(e.route) } }
@@ -99,18 +99,33 @@ internal fun visibleEntries(entries: List<ShellSidebarEntry>, s: SidebarSurface)
 }
 
 @Composable
-private fun AddRow(label: String, rail: Boolean, onAdd: () -> Unit) {
+private fun AddRow(label: String, rail: Boolean, onAdd: () -> Unit, onRamble: (() -> Unit)? = null) {
     val kit = Kit.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
-            .clickable(role = Role.Button, onClickLabel = label) { onAdd() }.padding(horizontal = 8.dp)
-            .semantics { contentDescription = label },
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxWidth().heightIn(min = Tokens.Size.HIT_TARGET.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(22.dp).background(kit.color("accent"), CircleShape), contentAlignment = Alignment.Center) {
-            GlyphIcon(Glyph.PLUS, kit.color("onAccent"), Modifier.size(14.dp))
+        Row(
+            Modifier.weight(1f).heightIn(min = Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                .clickable(role = Role.Button, onClickLabel = label) { onAdd() }.padding(horizontal = 8.dp)
+                .semantics { contentDescription = label },
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(Modifier.size(22.dp).background(kit.color("accent"), CircleShape), contentAlignment = Alignment.Center) {
+                GlyphIcon(Glyph.PLUS, kit.color("onAccent"), Modifier.size(14.dp))
+            }
+            if (!rail) BasicText(label, style = kit.text(Tokens.Type.BODY, "accentText").copy(fontWeight = FontWeight.Medium), maxLines = 1)
         }
-        if (!rail) BasicText(label, style = kit.text(Tokens.Type.BODY, "accentText").copy(fontWeight = FontWeight.Medium), maxLines = 1)
+        if (!rail && onRamble != null) {
+            Box(
+                Modifier.size(36.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                    .clickable(role = Role.Button, onClickLabel = "Voice to TodoList") { onRamble() }
+                    .semantics { contentDescription = "Voice to TodoList" },
+                contentAlignment = Alignment.Center,
+            ) {
+                GlyphIcon(Glyph.AUDIO_LINES, kit.color("accent"), Modifier.size(18.dp))
+            }
+        }
     }
 }
 

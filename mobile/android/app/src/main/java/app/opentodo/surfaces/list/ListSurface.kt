@@ -253,6 +253,11 @@ class ListSurface(
         channel?.intent(DRAWER) {}
     }
 
+    /** Online cloud Voice-to-TodoList (Ramble) modal over the page. */
+    fun ramble() {
+        channel?.intent("shortcut", app.opentodo.contract.ShellShortcut(id = "voice.ramble").toJson()) {}
+    }
+
     /** The pull: the web app syncs, and the view follows. */
     fun sync() {
         val ch = channel ?: return

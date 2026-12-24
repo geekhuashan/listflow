@@ -241,6 +241,15 @@ final class QuickAddSurface: ObservableObject {
         ch.intent(Self.intentName, args: args) { _ in }
     }
 
+    /// Online cloud Voice-to-TodoList (Ramble): closes the sheet and opens VoiceRambleDialog over the page.
+    func ramble() {
+        guard let ch = channel else { return }
+        clear()
+        close()
+        guard let args = try? ContractRaw(encoding: ShellShortcut(id: "voice.ramble")) else { return }
+        ch.intent("shortcut", args: args) { _ in }
+    }
+
     func undo(_ t: ListToast) {
         guard let ch = channel else { return }
         if let token = t.undo { Undo.send(ch, token: token) }

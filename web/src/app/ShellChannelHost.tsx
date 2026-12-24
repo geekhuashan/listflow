@@ -39,6 +39,7 @@ import { shellCounts, useTabCounts } from './tabCounts'
 import { useToday } from './useViews'
 import { launchOpens, launchPending, launchRoute } from './startView'
 import { runShortcut } from './shortcuts/dispatch'
+import { openVoiceRamble } from './VoiceRambleDialog'
 
 const FRAME_TABS: ShellCounts['tabs'] = ['inbox', 'today', 'upcoming']
 
@@ -237,7 +238,11 @@ export default function ShellChannelHost() {
     // A native list's pull (native-today-android): the sync the web list's pull runs; the answer once it ends.
     ch.intent('sync', async () => { await syncNow(); return { status: navigator.onLine === false ? 'queued' : 'applied' } })
     // A key command of the shell (the iPad's shortcut overlay, tablet-shells D1): the page's own shortcut by its registry id.
-    ch.intent('shortcut', async (args) => runShortcut((args as unknown as ShellShortcut).id) ? { status: 'applied' as const } : { error: 'not-found' as const, message: 'no such shortcut here' })
+    ch.intent('shortcut', async (args) => {
+      const id = (args as unknown as ShellShortcut).id
+      if (id === 'voice.ramble') { openVoiceRamble(); return { status: 'applied' as const } }
+      return runShortcut(id) ? { status: 'applied' as const } : { error: 'not-found' as const, message: 'no such shortcut here' }
+    })
     const s = latest.current
     ch.view('counts', (emit) => {
       s.emits.add(emit)

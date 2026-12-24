@@ -62,6 +62,8 @@ func (s *Server) registerAssistantRoutes(mux *routes) {
 	mux.handle("POST /api/v1/me/assistant/test", signedIn.SessionOnly().DemoDenied(), s.handleTestMyAssistant)
 	mux.handle("POST /api/v1/assistant/turn", signedIn.SessionOnly().DemoDenied(), s.handleAssistantTurn)
 	mux.handle("GET /api/v1/assistant/skills", signedIn.DemoDenied(), s.handleAssistantSkills)
+	mux.handle("POST /api/v1/voice/ramble", signedIn.FullTokens().DemoDenied(), s.handleVoiceRamble)
+	mux.handle("GET /api/v1/voice/ramble/status", signedIn.DemoDenied(), s.handleVoiceRambleStatus)
 	s.registerRoutineDraft(mux)
 }
 
@@ -1017,4 +1019,65 @@ func (s *Server) transcribeOwn(ctx context.Context, userID string, audio []byte,
 		return "", assistant.ErrNoOwnTranscriber
 	}
 	return s.assistant.TranscribeOwn(ctx, userID, audio, contentType, language)
+}
+
+func (s *Server) geminiSpeechHost(ctx context.Context, userID string) string {
+	if s.assistant == nil {
+		return ""
+	}
+	return s.assistant.GeminiOnlineHost(ctx, userID)
+}
+
+func (s *Server) transcribeGeminiFallback(ctx context.Context, userID string, audio []byte, contentType, language string) (string, error) {
+	if s.assistant == nil {
+		return "", assistant.ErrNoGeminiOnline
+	}
+	return s.assistant.TranscribeGeminiOnline(ctx, userID, audio, contentType, language)
+}
+
+func (s *Server) handleVoiceRambleStatus(w http.ResponseWriter, r *http.Request) {
+	u := userFrom(r.Context())
+	host := s.geminiSpeechHost(r.Context(), u.ID)
+	_, model := "", ""
+	if s.assistant != nil {
+		_, model = s.assistant.ResolveGeminiOnline(r.Context(), u.ID)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ready": host != "",
+		"host":  host,
+		"model": model,
+	})
+}
+
+const rambleMaxBody = 10 << 20
+
+func (s *Server) handleVoiceRamble(w http.ResponseWriter, r *http.Request) {
+	u := userFrom(r.Context())
+	if s.speech != nil && s.speech.Allow != nil && !s.speech.Allow(u.ID) {
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many voice requests, wait a minute")
+		return
+	}
+	if s.assistant == nil {
+		writeError(w, http.StatusConflict, "gemini_not_configured", "Google Gemini online service is not configured")
+		return
+	}
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, rambleMaxBody))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_input", "recording is too large (max 10 MB)")
+		return
+	}
+	var in assistant.RambleInput
+	if json.Unmarshal(raw, &in) != nil {
+		writeError(w, http.StatusBadRequest, "invalid_input", "invalid JSON payload")
+		return
+	}
+	res, err := s.assistant.RambleToTasks(r.Context(), u.ID, in)
+	switch {
+	case err == nil:
+		writeJSON(w, http.StatusOK, res)
+	case errors.Is(err, assistant.ErrNoGeminiOnline):
+		writeError(w, http.StatusConflict, "gemini_not_configured", "Google Gemini API key is not configured yet (set it in Settings -> AI -> Assistant)")
+	default:
+		writeError(w, http.StatusBadGateway, "ramble_failed", err.Error())
+	}
 }

@@ -108,6 +108,13 @@ struct ListScreen: View {
         }, trailing: {
             // The header's own action before its menu: the Inbox's Process.
             if let b = view?.primary { PrimaryButton(label: b.label) { surface.open(b.route) } }
+            Button { surface.ramble() } label: {
+                Image(systemName: "waveform").font(.system(size: 16, weight: .medium)).foregroundColor(kit.color("accent"))
+                    .frame(width: Tokens.Size.hitTarget, height: Tokens.Size.hitTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Voice to TodoList")
             if let view, !view.menu.isEmpty {
                 ActionsMenu(actions: view.menu, onPick: { surface.act($0) }) {
                     Image(systemName: "ellipsis").font(.system(size: 17)).foregroundColor(kit.color("muted"))

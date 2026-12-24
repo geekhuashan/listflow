@@ -42,12 +42,12 @@ function customIconMarkup(name: IconName, px: number): { html: string; strokeWid
       }
     }
     case 'calendar-days':
-      // Inline task row & subtask date badges (12–14px, e.g. "Dec 11" / "Dec 21") use Todoist's
-      // minimal rounded square with a single upper-left dot; navigation (16px+) uses Upcoming's 3+2 grid.
+      // Inline task row & subtask date badges (12–14px, e.g. "Dec 11" / "Dec 17") use Todoist's
+      // minimal rounded square with a single lower-left dot; navigation (16px+) uses Upcoming's 3+2 grid.
       if (px <= 14) {
         return {
           strokeWidth: 1.8,
-          html: '<rect x="3.5" y="3.5" width="17" height="17" rx="4" /><circle cx="8.4" cy="8.6" r="1.5" fill="currentColor" stroke="none" />',
+          html: '<rect x="3.5" y="3.5" width="17" height="17" rx="4" /><circle cx="8.2" cy="15.2" r="1.55" fill="currentColor" stroke="none" />',
         }
       }
       return {
@@ -109,6 +109,11 @@ function customIconMarkup(name: IconName, px: number): { html: string; strokeWid
       return {
         strokeWidth: 1.5,
         html: '<path d="M10.3 19.25a1.85 1.85 0 0 0 3.4 0" /><path d="M5.2 16.25h13.6a.8.8 0 0 0 .62-1.3C18.2 13.5 17.25 12.1 17.25 9a5.25 5.25 0 0 0-10.5 0c0 3.1-.95 4.5-2.17 5.95a.8.8 0 0 0 .62 1.3Z" />',
+      }
+    case 'audio-lines':
+      return {
+        strokeWidth: 1.85,
+        html: '<path d="M4 11v2" /><path d="M8 7v10" /><path d="M12 4.5v15" /><path d="M16 8.5v7" /><path d="M20 10.5v3" />',
       }
     default:
       return null

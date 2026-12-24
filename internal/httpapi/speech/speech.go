@@ -37,6 +37,10 @@ type Routes struct {
 	Own func(ctx context.Context, userID string) string
 	// TranscribeOwn writes down one piece with the user's own key.
 	TranscribeOwn func(ctx context.Context, userID string, audio []byte, contentType, language string) (string, error)
+	// FallbackHost names an online cloud speech host (e.g. Google Gemini) when no dedicated STT server is configured.
+	FallbackHost func(ctx context.Context, userID string) string
+	// FallbackTranscribe transcribes online via the cloud provider when STT is not configured.
+	FallbackTranscribe func(ctx context.Context, userID string, audio []byte, contentType, language string) (string, error)
 }
 
 // Register adds the routes behind their policies.
@@ -57,6 +61,10 @@ func (s *Routes) Status(r *http.Request) map[string]any {
 	out := map[string]any{"connected": false}
 	if v, err := s.STT.View(r.Context()); err == nil && v.Connected {
 		out = map[string]any{"connected": true, "host": v.Host}
+	} else if s.FallbackHost != nil {
+		if h := s.FallbackHost(r.Context(), httpx.UserFrom(r.Context()).ID); h != "" {
+			out = map[string]any{"connected": true, "host": h}
+		}
 	}
 	if s.Own != nil {
 		if p := s.Own(r.Context(), httpx.UserFrom(r.Context()).ID); p != "" {
@@ -168,6 +176,15 @@ func (s *Routes) handleTranscribe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	text, err := s.STT.Transcribe(r.Context(), audio, mt, lang)
+	if errors.Is(err, stt.ErrNotConfigured) && s.FallbackTranscribe != nil && s.FallbackHost != nil && s.FallbackHost(r.Context(), u.ID) != "" {
+		if gemText, gemErr := s.FallbackTranscribe(r.Context(), u.ID, audio, mt, lang); gemErr == nil {
+			httpx.WriteJSON(w, http.StatusOK, map[string]any{"text": gemText})
+			return
+		} else {
+			httpx.WriteError(w, http.StatusBadGateway, "stt_unavailable", "the online speech service did not answer")
+			return
+		}
+	}
 	switch {
 	case err == nil:
 		httpx.WriteJSON(w, http.StatusOK, map[string]any{"text": text})

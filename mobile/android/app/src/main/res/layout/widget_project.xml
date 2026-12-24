@@ -65,11 +65,22 @@
             android:id="@+id/more"
             android:layout_width="36dp"
             android:layout_height="36dp"
-            android:layout_marginEnd="4dp"
+            android:layout_marginEnd="2dp"
             android:contentDescription="@string/widget_menu"
             android:padding="8dp"
             android:src="@drawable/ic_more_horiz"
             android:tint="@color/widget_muted"
+            tools:ignore="UseAppTint" />
+
+        <ImageView
+            android:id="@+id/ramble"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="2dp"
+            android:contentDescription="@string/widget_voice_ramble_label"
+            android:padding="6dp"
+            android:src="@drawable/widget_ramble"
+            android:tint="@color/widget_accent"
             tools:ignore="UseAppTint" />
 
         <ImageView

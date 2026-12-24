@@ -345,7 +345,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         sheetHost = sheet
         view.sheet = sheet.view
         let side = UIHostingController(rootView: AnyView(ProvideKit(model: kit) { [sidebar, tabletUi] in
-            TabletSidebar(surface: sidebar, ui: tabletUi, onAdd: { [weak self] in self?.closeDrawer(); self?.add() })
+            TabletSidebar(surface: sidebar, ui: tabletUi, onAdd: { [weak self] in self?.closeDrawer(); self?.add() }, onRamble: { [weak self] in self?.closeDrawer(); self?.quickAdd.ramble() })
         }))
         side.view.backgroundColor = .clear
         side.view.isHidden = true
@@ -1185,8 +1185,9 @@ struct TabletSidebar: View {
     @ObservedObject var surface: SidebarSurface
     @ObservedObject var ui: TabletUi
     let onAdd: () -> Void
+    var onRamble: (() -> Void)? = nil
 
     var body: some View {
-        SidebarScreen(surface: surface, rail: ui.rail, addLabel: "Add task", onAdd: onAdd)
+        SidebarScreen(surface: surface, rail: ui.rail, addLabel: "Add task", onAdd: onAdd, onRamble: onRamble)
     }
 }

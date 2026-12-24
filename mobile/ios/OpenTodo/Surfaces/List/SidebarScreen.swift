@@ -122,22 +122,34 @@ struct SidebarScreen: View {
     let rail: Bool
     let addLabel: LocalizedStringKey
     let onAdd: () -> Void
+    var onRamble: (() -> Void)? = nil
     @Environment(\.kit) private var kit
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button(action: onAdd) {
-                HStack(spacing: 8) {
-                    Image(systemName: "plus").font(.system(size: 12, weight: .bold)).foregroundColor(kit.color("onAccent"))
-                        .frame(width: 22, height: 22).background(Circle().fill(kit.color("accent")))
-                    if !rail { Text(addLabel).kitFont(Tokens.TypeScale.body, weight: 500).foregroundColor(kit.color("accentText")) }
+            HStack(spacing: 4) {
+                Button(action: onAdd) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "plus").font(.system(size: 12, weight: .bold)).foregroundColor(kit.color("onAccent"))
+                            .frame(width: 22, height: 22).background(Circle().fill(kit.color("accent")))
+                        if !rail { Text(addLabel).kitFont(Tokens.TypeScale.body, weight: 500).foregroundColor(kit.color("accentText")) }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: Tokens.Size.hitTarget, alignment: .leading)
+                    .padding(.horizontal, 8)
+                    .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity, minHeight: Tokens.Size.hitTarget, alignment: .leading)
-                .padding(.horizontal, 8)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(addLabel))
+                if !rail, let onRamble {
+                    Button(action: onRamble) {
+                        Image(systemName: "waveform").font(.system(size: 16, weight: .medium)).foregroundColor(kit.color("accent"))
+                            .frame(width: 36, height: 36)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Voice to TodoList")
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(addLabel))
             if let v = surface.view {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 1) {

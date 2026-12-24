@@ -289,6 +289,13 @@ struct QuickAddTools: View {
                 icon(Self.symbol(t.id), label: t.label) { surface.openTool(t) }
             }
             Spacer(minLength: 0)
+            Button { surface.ramble() } label: {
+                Image(systemName: "waveform").font(.system(size: 17, weight: .medium)).foregroundColor(kit.color("accent"))
+                    .frame(width: Tokens.Size.hitTarget, height: Tokens.Size.hitTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Voice to TodoList")
             if let more = p?.words.more {
                 icon("ellipsis", label: more) { surface.more() }
             }

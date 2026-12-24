@@ -334,6 +334,12 @@ private fun Tools(s: QuickAddSurface) {
     ) {
         for (t in p?.tools.orEmpty()) ToolButton(t) { s.openTool(t) }
         Spacer(Modifier.weight(1f))
+        Box(
+            Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+                .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = s::ramble)
+                .semantics { contentDescription = "Voice to TodoList" },
+            contentAlignment = Alignment.Center,
+        ) { GlyphIcon(Glyph.AUDIO_LINES, kit.color("accent"), Modifier.size(20.dp)) }
         // An icon, as the tools: at 200% font a word pushed send off the edge (3.2).
         p?.words?.more?.let { more ->
             Box(

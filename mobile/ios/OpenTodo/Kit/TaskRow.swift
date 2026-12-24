@@ -95,6 +95,8 @@ struct TaskRow: View {
                                             .foregroundColor(f.mark.map { markColor($0, kit: kit) } ?? kit.color("muted"))
                                     } else if let mark = f.mark {
                                         Circle().fill(markColor(mark, kit: kit)).frame(width: 8, height: 8)
+                                    } else if f.id == "due" {
+                                        DueDateGlyph(color: kit.color(RowLook.factRole(f)))
                                     }
                                     Text(f.text).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color(RowLook.factRole(f))).lineLimit(1)
                                 }
@@ -116,6 +118,24 @@ struct TaskRow: View {
         }
         .frame(minHeight: RowLook.minHeight(kit.density))
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Todoist 12×12 inline due-date rounded square with single lower-left dot (`cx=8.2, cy=15.2` on 24×24 grid).
+private struct DueDateGlyph: View {
+    let color: Color
+
+    var body: some View {
+        Canvas { ctx, size in
+            let k = min(size.width, size.height) / 24.0
+            let rect = CGRect(x: 3.5 * k, y: 3.5 * k, width: 17.0 * k, height: 17.0 * k)
+            ctx.stroke(Path(roundedRect: rect, cornerRadius: 4.0 * k), with: .color(color), lineWidth: 1.8 * k)
+            let r = 1.55 * k
+            let dot = CGRect(x: 8.2 * k - r, y: 15.2 * k - r, width: r * 2, height: r * 2)
+            ctx.fill(Path(ellipseIn: dot), with: .color(color))
+        }
+        .frame(width: 12, height: 12)
+        .accessibilityHidden(true)
     }
 }
 

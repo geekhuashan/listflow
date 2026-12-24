@@ -374,7 +374,8 @@ func (s *Server) wireServices() {
 		s.set.DavPush.Changes = s.dav.PushChanges
 	}
 	s.speech = &speech.Routes{STT: s.stt, Audit: s.audit, Log: s.log, Demo: s.cfg.Demo, Allow: s.limit("speech", 30, time.Minute).allow,
-		Own: s.ownTranscriber, TranscribeOwn: s.transcribeOwn}
+		Own: s.ownTranscriber, TranscribeOwn: s.transcribeOwn,
+		FallbackHost: s.geminiSpeechHost, FallbackTranscribe: s.transcribeGeminiFallback}
 	s.mapRoutes = &maproutes.Routes{Maps: s.maps, Settings: s.settings, Audit: s.audit, Log: s.log, Demo: s.cfg.Demo,
 		Allow: s.limit("maps.search", maproutes.SearchesPerMinute, time.Minute).allow}
 	s.presenceLimiter = s.limit("presence", 600, time.Minute)

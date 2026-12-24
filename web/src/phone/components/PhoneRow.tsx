@@ -123,7 +123,7 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
               {facts.map((f) => (
                 <span key={f.id} data-fact={f.id} className={`inline-flex min-w-0 items-center gap-1 ${TONE[f.tone ?? ''] ?? ''} ${f.id === 'project' || f.id === 'labels' || facts.length === 1 ? 'shrink' : 'shrink-0'}`}>
                   {f.mark}
-                  {f.icon && <Icon name={f.icon} size="xs" />}
+                  {(f.icon ?? (f.id === 'due' ? 'calendar-days' : undefined)) && <Icon name={f.icon ?? 'calendar-days'} size="xs" />}
                   <span className="truncate" aria-hidden={f.label ? true : undefined}>{f.text}</span>
                   {f.label && <span className="sr-only">{f.label}</span>}
                 </span>

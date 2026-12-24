@@ -20,14 +20,22 @@ import androidx.compose.ui.graphics.drawscope.scale
  * (a section's add) and inbox (Process). Decorative: the words beside
  * them, or the button's own label, carry the meaning.
  */
-enum class Glyph { REPEAT, SUBTASKS, SUN, MOON, CALENDAR, BELL, FOLDER, TAG, FLAG, ARROW_UP, X, MORE, PLUS, INBOX }
+enum class Glyph { REPEAT, SUBTASKS, SUN, MOON, CALENDAR, DUE_DATE, AUDIO_LINES, BELL, FOLDER, TAG, FLAG, ARROW_UP, X, MORE, PLUS, INBOX }
 
 @Composable
 fun GlyphIcon(glyph: Glyph, color: Color, modifier: Modifier) {
     Canvas(modifier) {
         val k = size.minDimension / 24f
+        val stroke = when (glyph) {
+            Glyph.DUE_DATE -> 1.8f
+            Glyph.AUDIO_LINES -> 1.85f
+            else -> 2f
+        }
         scale(k, k, pivot = Offset.Zero) {
-            drawPath(path(glyph), color, style = Stroke(2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path(glyph), color, style = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            if (glyph == Glyph.DUE_DATE) {
+                drawOval(color, topLeft = Offset(8.2f - 1.55f, 15.2f - 1.55f), size = androidx.compose.ui.geometry.Size(3.1f, 3.1f))
+            }
         }
     }
 }
@@ -65,6 +73,16 @@ private fun path(glyph: Glyph): Path = when (glyph) {
         moveTo(16f, 2f); lineTo(16f, 6f)
         moveTo(8f, 2f); lineTo(8f, 6f)
         moveTo(3f, 10f); lineTo(21f, 10f)
+    }
+    Glyph.DUE_DATE -> Path().apply {
+        addRoundRect(androidx.compose.ui.geometry.RoundRect(3.5f, 3.5f, 20.5f, 20.5f, 4f, 4f))
+    }
+    Glyph.AUDIO_LINES -> Path().apply {
+        moveTo(4f, 11f); lineTo(4f, 13f)
+        moveTo(8f, 7f); lineTo(8f, 17f)
+        moveTo(12f, 4.5f); lineTo(12f, 19.5f)
+        moveTo(16f, 8.5f); lineTo(16f, 15.5f)
+        moveTo(20f, 10.5f); lineTo(20f, 13.5f)
     }
     Glyph.BELL -> Path().apply {
         moveTo(6f, 8f); arcTo(Rect(6f, 2f, 18f, 14f), 180f, 180f, false)

@@ -301,7 +301,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         quickAdd.attach(ch)
         sidebar.attach(ch)
         sidebarLayer.setContent {
-            ProvideKit(b.theme) { SidebarScreen(sidebar, rail = false, addLabel = androidx.compose.ui.res.stringResource(app.opentodo.R.string.frame_add_task), onAdd = { closeDrawer(); add() }) }
+            ProvideKit(b.theme) { SidebarScreen(sidebar, rail = false, addLabel = androidx.compose.ui.res.stringResource(app.opentodo.R.string.frame_add_task), onAdd = { closeDrawer(); add() }, onRamble = { closeDrawer(); quickAdd.ramble() }) }
         }
         railLayer.setContent {
             ProvideKit(b.theme) { FrameTabletRail(ui, onMenu = { openDrawer() }, onTap = { tab(it, hold = false) }, onAdd = { add() }) }

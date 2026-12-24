@@ -21,6 +21,7 @@ import type { ListRoute } from './task-list/useListModel'
 import { SIDEBAR_DEFAULT_REM, SIDEBAR_MAX_REM, SIDEBAR_MIN_REM, setSidebarCollapsed, setSidebarWidth } from './sidebarLayout'
 import { Sidebar } from './Sidebar'
 import { SidebarEdgeToggle } from './SidebarEdgeToggle'
+import { openVoiceRamble, VoiceRambleHost } from './VoiceRambleDialog'
 import { preloadLayouts, TaskListView } from './TaskListView'
 import { ReminderToasts } from './ReminderToasts'
 import { WorkspaceHost } from './NewWorkspaceDialog'
@@ -546,7 +547,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <ActionToasts />
       <TemplateDialogHost />
       <ArchivePrompt /><WorkspaceHost route={route} panelTask={panelTaskId()} /><AppLinkConfirm /><CompleteLinkHost />
-      <FramesHost /><FocusPickerHost />
+      <FramesHost /><FocusPickerHost /><VoiceRambleHost route={route} />
     </div>
   )
 }
@@ -620,6 +621,7 @@ function PhoneBar({ onMenu, shown }: { onMenu: () => void; shown: boolean }) {
       </div>
       <TrackingPill />
       <div className="flex shrink-0 items-center gap-1" data-page-actions>
+        <IconButton icon="audio-lines" label={t('Voice to Todo List')} onClick={() => openVoiceRamble()} className="touch-target text-accent" data-phone-ramble />
         {bar && <PageActions actions={bar.actions} overflow={bar.overflow} menu={bar.menu} help={bar.help} helpInMenu />}
       </div>
     </header>

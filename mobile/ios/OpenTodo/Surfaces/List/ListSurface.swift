@@ -222,6 +222,12 @@ final class ListSurface: ObservableObject {
         channel?.intent(Self.drawerIntent) { _ in }
     }
 
+    /// Online cloud Voice-to-TodoList (Ramble) modal over the page.
+    func ramble() {
+        guard let args = try? ContractRaw(encoding: ShellShortcut(id: "voice.ramble")) else { return }
+        channel?.intent("shortcut", args: args) { _ in }
+    }
+
     /// The pull: the web app syncs, and the view follows. `done` once it answered.
     func sync(done: @escaping () -> Void = {}) {
         guard let ch = channel, !syncing else { return done() }

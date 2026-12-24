@@ -35,6 +35,7 @@ import { openTasksLabel, useSidebarCounts } from './useSidebarCounts'
 import { useSidebarFind } from './useSidebarFind'
 import { type GroupId, useSidebarGroups } from './useSidebarGroups'
 import { requestSettingsFocus } from './settingsIndex'
+import { openVoiceRamble } from './VoiceRambleDialog'
 
 // The Resurface row's dot (notes-resurface D2): its own chunk, loaded with the Notes space.
 const ResurfaceDot = lazy(() => import('./notes/ResurfaceDot').then((m) => ({ default: m.ResurfaceDot })))
@@ -173,11 +174,21 @@ export function Sidebar({ route, user, onSearch, onAddTask, onToggleSidebar, onS
               )}
             </div>
             {space === 'tasks' && onAddTask && (
-              <div data-sidebar-capture-actions className="flex min-w-0 flex-col gap-0.5">
+              <div data-sidebar-capture-actions className="flex min-w-0 items-center gap-1">
                 <button type="button" onClick={onAddTask} aria-label={t('Add task')} aria-keyshortcuts={keysOf('list.quick-add')} data-add-task-button
-                  className="flex min-h-9 w-full min-w-0 items-center gap-2.5 rounded-control px-2 text-start text-body font-semibold text-accent transition-[background-color,transform] duration-(--duration-ui) hover:bg-accent-soft active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                  className="flex min-h-9 min-w-0 flex-1 items-center gap-2.5 rounded-control px-2 text-start text-body font-semibold text-accent transition-[background-color,transform] duration-(--duration-ui) hover:bg-accent-soft active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                   <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><Icon name="plus" size={13} /></span>
                   <span className="truncate">{t('Add task')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openVoiceRamble({ projectId: route.view === 'project' ? route.id : null })}
+                  aria-label={t('Voice to Todo List')}
+                  title={t('Voice to Todo List')}
+                  data-ramble-sidebar-button
+                  className="flex size-8 shrink-0 items-center justify-center rounded-control text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-focus"
+                >
+                  <Icon name="audio-lines" size="md" />
                 </button>
               </div>
             )}

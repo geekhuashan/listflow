@@ -10,6 +10,7 @@ import { t } from '../../lib/i18n'
 import { Icon, IconButton, PageActions, type PageHeaderProps } from '../../ui'
 import { useOwnBar } from '../chrome'
 import { useRoute } from '../../app/router'
+import { openVoiceRamble } from '../../app/VoiceRambleDialog'
 import { PhoneHeader } from './PhoneHeader'
 
 /** What scrolls `el`: the nearest ancestor that scrolls, or null for the window. */
@@ -40,10 +41,12 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
   // A bare count ("7", "2/6") under a large title says nothing a phone needs: the list shows it (header-diet).
   const given: ReactNode = phoneMeta ?? meta ?? subtitle
   const lead: ReactNode = (typeof given === 'number' || (typeof given === 'string' && /^[\d\s/]+$/.test(given))) ? null : given
-  const view = useRoute().view
+  const route = useRoute()
+  const view = route.view
   const day = view === 'today' || view === 'upcoming'
   const showOverflow = !day && view !== 'inbox'
   const showHelp = !['inbox', 'today', 'upcoming', 'project', 'label', 'place', 'anytime', 'someday', 'assigned', 'completed'].includes(view)
+  const showRamble = ['inbox', 'today', 'upcoming', 'project', 'label', 'filter', 'views', 'projects', 'anytime', 'someday'].includes(view)
   return (
     <>
       <PhoneHeader bleed title={typeof title === 'string' ? title : undefined} shown={titled}
@@ -54,7 +57,21 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
               <IconButton icon="menu" label={t('Open menu')} onClick={onMenu} className="touch-target" />
               {breadcrumb && <div className="todoist-phone-project-breadcrumb" data-phone-project-breadcrumb aria-label={t('Project path')}>{breadcrumb}</div>}
             </div>}
-        trailing={<PageActions actions={barActions ? actions : undefined} overflow={showOverflow ? overflow : undefined} menu={menu} help={showHelp ? help : undefined} helpInMenu />} />
+        trailing={<>
+          {showRamble && (
+            <button
+              type="button"
+              onClick={() => openVoiceRamble({ projectId: route.view === 'project' ? route.id : null })}
+              aria-label={t('Voice to Todo List')}
+              title={t('Voice to Todo List')}
+              data-ramble-phone-button
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-focus"
+            >
+              <Icon name="audio-lines" size="md" />
+            </button>
+          )}
+          <PageActions actions={barActions ? actions : undefined} overflow={showOverflow ? overflow : undefined} menu={menu} help={showHelp ? help : undefined} helpInMenu />
+        </>} />
       <div className={titleInBody ? 'sr-only' : `px-0 ${day ? 'pb-1 pt-4' : 'pb-4 pt-4'}`} data-phone-head data-day-head={day || undefined}>
         <div ref={head} className="flex min-w-0 items-center gap-2">
           {leading}

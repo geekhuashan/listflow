@@ -5,7 +5,7 @@
 // line, the understood fields as chips and a tool row with send (palette-quick-add D7).
 // It stays open after an add, the field empty and focused for the next task, until
 // the user closes it (quick-add-keep-adding D1).
-import { Popover } from '../ui'
+import { Icon, Popover } from '../ui'
 import type { RefObject } from 'react'
 import { useLabels, useProjects } from '../lib/localData'
 import { logicalToday } from '../lib/dates'
@@ -23,6 +23,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { addManyToList, addToList } from './reuseAdd'
 import { openedByLaunch } from './startView'
 import { isReusable } from '../lib/reusable'
+import { openVoiceRamble } from './VoiceRambleDialog'
 
 // An empty view's "Add a task" on a touch device opens this sheet (lean-chrome D7,
 // task-list-presentation "Empty views"): the Shell registers the opener; without a
@@ -144,7 +145,22 @@ export function QuickAddSheet({ open, onClose, anchor, route, userId, context }:
   return (
     <Popover open={open} onClose={onClose} anchor={anchor} label={t('Add a task')} side="top" align="end" width="sm:w-96" className="pt-3 pb-0">
       <div data-quick-add-sheet>
-        {context && <p className="user-text px-3 pb-2 text-meta text-muted" data-quick-add-section>{t('Add a task to {sectionName}', { sectionName: context.sectionName })}</p>}
+        <div className="flex items-center justify-between px-3 pb-1.5">
+          {context ? (
+            <p className="user-text min-w-0 flex-1 truncate text-meta text-muted" data-quick-add-section>{t('Add a task to {sectionName}', { sectionName: context.sectionName })}</p>
+          ) : (
+            <span className="text-hint font-medium text-muted">{t('Quick add')}</span>
+          )}
+          <button
+            type="button"
+            data-ramble-sheet-button
+            onClick={() => { onClose(); openVoiceRamble({ projectId: listId }) }}
+            className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-hint font-semibold text-accent transition-colors hover:opacity-90"
+          >
+            <Icon name="audio-lines" size={14} />
+            <span>语音拆单</span>
+          </button>
+        </div>
         <span className="sr-only" role="status" aria-live="polite" data-sheet-added>{added > 0 && <span key={added}>{t('Added')}</span>}</span>
         <QuickAdd layout="sheet" autoFocus hideHint initialValue={prefill?.text} initialDismissed={prefill?.dismissed} draftKey={QUICK_ADD_DRAFT_KEYS.sheet} placeholder={t('Add a task…')} label={t('Add a task')} reuseProjectId={reuseProjectId} projectId={listId} projects={projects} labels={labels} onAdd={onAdd} onAddMany={onAddMany} />
       </div>
