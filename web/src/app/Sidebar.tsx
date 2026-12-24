@@ -160,7 +160,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onToggleSidebar, onS
                 {onToggleSidebar && (
                   <button type="button" onClick={onToggleSidebar} aria-label={t('Hide sidebar')}
                     className="flex size-8 items-center justify-center rounded-control text-muted transition-colors hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus">
-                    <Icon name="panel-left-close" size="sm" />
+                    <Icon name="panel-left-close" size="md" />
                   </button>
                 )}
                 {installed && <Suspense fallback={HISTORY_SLOT}><HistoryButtons /></Suspense>}
@@ -168,15 +168,15 @@ export function Sidebar({ route, user, onSearch, onAddTask, onToggleSidebar, onS
               {onSearch && (
                 <button type="button" onClick={onSearch} aria-label={t('Search and commands')} aria-keyshortcuts="Control+K Meta+K" data-palette-button
                   className="flex size-8 items-center justify-center rounded-control text-muted transition-colors hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus">
-                  <Icon name="search" size="sm" />
+                  <Icon name="search" size="md" />
                 </button>
               )}
             </div>
             {space === 'tasks' && onAddTask && (
               <div data-sidebar-capture-actions className="flex min-w-0 flex-col gap-0.5">
                 <button type="button" onClick={onAddTask} aria-label={t('Add task')} aria-keyshortcuts={keysOf('list.quick-add')} data-add-task-button
-                  className="flex min-h-9 w-full min-w-0 items-center gap-2 rounded-control px-2 text-start text-body font-medium text-accent transition-[background-color,transform] duration-(--duration-ui) hover:bg-accent-soft active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-fine:min-h-8">
-                  <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><Icon name="plus" size="xs" /></span>
+                  className="flex min-h-9 w-full min-w-0 items-center gap-2.5 rounded-control px-2 text-start text-body font-semibold text-accent transition-[background-color,transform] duration-(--duration-ui) hover:bg-accent-soft active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                  <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><Icon name="plus" size={14} /></span>
                   <span className="truncate">{t('Add task')}</span>
                 </button>
               </div>
@@ -219,7 +219,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onToggleSidebar, onS
                 m.icon)}
             </Fragment>
           ))}
-          {todoistDesktop && !primaryUtilityEntries.some((m) => m.id === 'stats') && item({ view: 'stats' }, t('Reporting'), 'chart-column')}
+          {todoistDesktop && !primaryUtilityEntries.some((m) => m.id === 'stats') && item({ view: 'stats' }, t('Reporting'), 'reporting')}
           {moreAsMenu && moreMenuEntries.length > 0 && (
             <MoreMenu entries={moreMenuEntries} collapsed={collapsed} hints={hints}
               active={moreMenuEntries.some((m) => m.route.view === route.view)} extra={<StartGuideMoreMenuItems />} />

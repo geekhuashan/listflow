@@ -103,11 +103,11 @@ export function moreEntriesOf(o: { shared: boolean; reviewDot: ReactNode; review
   const all: MoreEntry[] = [
     { id: 'anytime', route: { view: 'anytime' }, label: t('Anytime'), icon: 'coffee' },
     { id: 'calendar', route: { view: readCalendarMode() } as Route, label: t('Calendar'), icon: 'calendar-range' },
-    { id: 'views', route: { view: 'views' }, label: t('Views'), icon: 'rows-3' },
+    { id: 'views', route: { view: 'views' }, label: t('Views'), icon: 'layout-grid' },
     // Waiting, Someday and Assigned to me are built-in views on the Views page (fewer-destinations D2).
     { id: 'completed', route: { view: 'completed' }, label: t('Completed'), icon: 'circle-check-big' },
     { id: 'review', route: { view: 'review' }, label: t('Review'), icon: 'clipboard-check', badge: o.reviewDot, note: o.reviewText, tip: o.reviewText },
-    { id: 'stats', route: { view: 'stats' }, label: t('Statistics'), icon: 'chart-column' },
+    { id: 'stats', route: { view: 'stats' }, label: t('Statistics'), icon: 'reporting' },
     // Focus (focus-everywhere D1): after Statistics in every mode, promotable, no count.
     { id: 'focus', route: { view: 'focus' }, label: t('Focus'), icon: 'clock' },
     ...(o.shared ? [{ id: 'feed' as const, route: { view: 'feed' } as Route, label: t('Updates'), icon: 'newspaper' as IconName, badge: o.unreadBadge, note: o.unreadTotal > 0 ? `${formatUnread(o.unreadTotal)} ${t('unread updates')}` : undefined }] : []),

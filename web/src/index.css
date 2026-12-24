@@ -150,7 +150,7 @@
   --text-title: 1rem; --text-title--line-height: 1.5rem; --text-title--font-weight: 600; --text-title--letter-spacing: -0.005em;
   --text-h2: 1.25rem; --text-h2--line-height: 1.75rem; --text-h2--font-weight: 600; --text-h2--letter-spacing: -0.01em;
   --text-h1: 1.375rem; --text-h1--line-height: 1.75rem; --text-h1--font-weight: 600; --text-h1--letter-spacing: -0.015em;
-  --text-display: 1.75rem; --text-display--line-height: 2.125rem; --text-display--font-weight: 650; --text-display--letter-spacing: -0.025em;
+  --text-display: 1.625rem; --text-display--line-height: 2rem; --text-display--font-weight: 700; --text-display--letter-spacing: -0.02em;
   /* Precision radii (precision-tokens D3): row 6, control 7, card 8, the inset surface 10, popover 12.
      A theme may set its own scale through --ot-radius-* (theme-engine D1). */
   --radius-chip: var(--ot-radius-chip, 6px);
@@ -282,7 +282,7 @@
      sequence, list reflow and overlay entrances. Nothing lasts longer. */
   --duration-moment: 400ms;
   --size-row: 36px;
-  --ot-text-list: 0.8125rem;
+  --ot-text-list: 0.875rem;
   /* The list size as the root resolves it (OpenTodo's or a theme's), for the touch-field rule,
      which redefines --ot-text-list on fields and cannot read its own value (text-size D4). */
   --ot-field-list: var(--ot-text-list);
@@ -3946,16 +3946,16 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   }
 
   [data-todoist-sidebar] [data-sidebar-group-header] {
-    min-height: 1.75rem;
+    min-height: 2rem;
     padding-inline: 0.5rem;
-    font-size: 0.75rem;
-    line-height: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     font-weight: 600;
-    letter-spacing: 0.01em;
+    letter-spacing: 0;
   }
 
   [data-todoist-sidebar] [data-sidebar-group="Projects"] [data-sidebar-item] {
-    min-height: 2rem;
+    min-height: 2.25rem;
   }
 
   /* Keep the two Listflow integrations above the fixed account footer at the

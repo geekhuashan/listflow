@@ -202,8 +202,8 @@ function OwnPageHeader({ title, subtitle, meta, phoneMeta, leading, actions, bar
       {ownRow && day && <>
         <div className="flex min-h-page-row min-w-0 flex-wrap items-center gap-x-3 gap-y-1" data-page-header-row>
           {backLink}
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-heading>
-            {icon && <span className="flex h-6 w-6 shrink-0 items-center justify-center self-center text-muted" aria-hidden="true" data-page-header-icon><Icon name={icon} size="md" /></span>}
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-1" data-page-heading>
+            {icon && <span className="flex h-7 w-7 shrink-0 items-center justify-center self-center text-muted" aria-hidden="true" data-page-header-icon><Icon name={icon} size={24} /></span>}
             {leading}
             {heading}
           </div>

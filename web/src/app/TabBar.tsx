@@ -56,7 +56,7 @@ const TABS: { id: string; label: () => string; icon: IconName; route?: Route }[]
   { id: 'inbox', label: () => t('Inbox', { context: 'tab' }), icon: 'inbox', route: { view: 'inbox' } },
   { id: 'today', label: () => t('Today'), icon: 'calendar-check', route: { view: 'today' } },
   { id: 'upcoming', label: () => t('Upcoming', { context: 'tab' }), icon: 'calendar-days', route: { view: 'upcoming' } },
-  { id: 'projects', label: () => t('Browse'), icon: 'list', route: { view: 'projects' } },
+  { id: 'projects', label: () => t('Browse'), icon: 'browse', route: { view: 'projects' } },
 ]
 const TAB_BY_ID = Object.fromEntries(TABS.map((item) => [item.id, item]))
 
@@ -125,7 +125,7 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
           <button key={item.id} type="button" onClick={onClick} {...hold.props(holds[item.id])} data-tab={item.id} data-focus-key={`tab-${item.id}`} aria-current={active ? 'page' : undefined}
             className={`${TAB_FRAME} text-hint press-selected select-none [-webkit-touch-callout:none] ${TAB_HEIGHT} ${active ? 'text-accent' : 'text-muted'}`}>
             <span className={`relative flex h-7 w-14 items-center justify-center rounded-full ${active ? 'bg-accent-soft' : ''}`}>
-              <Icon name={item.icon} size="sm" />
+              <Icon name={item.icon} size={22} />
               {/* Open tasks there: one accent dot on the icon, never a filled count (state-fixes); the name says the number. */}
               {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="absolute top-1 end-3.5 h-1.5 w-1.5 rounded-full bg-accent" />}
             </span>

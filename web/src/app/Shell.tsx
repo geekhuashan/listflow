@@ -18,7 +18,7 @@ import { useSyncStatus } from '../lib/sync'
 import { canonicalPath, navigate, offersQuickAdd, useRoute, type Route } from './router'
 import { useProjectViewMode } from '../lib/liveData'
 import type { ListRoute } from './task-list/useListModel'
-import { SIDEBAR_COLLAPSED_REM, SIDEBAR_DEFAULT_REM, SIDEBAR_MAX_REM, SIDEBAR_MIN_REM, setSidebarCollapsed, setSidebarWidth } from './sidebarLayout'
+import { SIDEBAR_DEFAULT_REM, SIDEBAR_MAX_REM, SIDEBAR_MIN_REM, setSidebarCollapsed, setSidebarWidth } from './sidebarLayout'
 import { Sidebar } from './Sidebar'
 import { SidebarEdgeToggle } from './SidebarEdgeToggle'
 import { preloadLayouts, TaskListView } from './TaskListView'
@@ -433,17 +433,19 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       {drawer.open && !framed.sidebar && <DrawerOverlay panel={drawer.drawer} onClose={() => setSidebarOpen(false)} backToClose={!drawerByBack} />}
       {/* With the native tablet frame's sidebar the page leaves out its own (native-tablet-android D1). */}
       {!framed.sidebar && <aside {...drawer.aside} id="sidebar" data-sidebar data-sidebar-width={sidebar.collapsed ? 'collapsed' : sidebar.width}
-        style={{ '--sidebar-w': `${sidebar.collapsed ? SIDEBAR_COLLAPSED_REM : sidebar.width}rem` } as React.CSSProperties}
-        className={tabletUi ? tabletDrawer(sidebarOpen) : `fixed inset-y-0 inset-s-0 z-drawer flex w-80 max-w-[85vw] max-md:[&_[data-sidebar-item]]:min-h-12 transform max-md:border-e max-md:border-default bg-(--sidebar-bg) [--sidebar-bg:var(--color-surface)] md:[--sidebar-bg:var(--color-canvas)] md:pointer-fine:[--sidebar-bg:var(--color-sidebar)] max-md:ps-safe transition-[transform,visibility] md:visible md:pointer-events-auto md:relative md:z-sticky md:h-full md:min-h-0 md:w-(--sidebar-w) md:max-w-none md:translate-x-0 ${sidebarOpen ? 'translate-x-0 visible pointer-events-auto' : '-translate-x-full max-md:rtl:translate-x-full max-md:invisible max-md:pointer-events-none'}`}
+        style={{ '--sidebar-w': `${sidebar.collapsed ? 0 : sidebar.width}rem` } as React.CSSProperties}
+        inert={sidebar.collapsed && !tabletUi && !sidebarOpen ? true : undefined}
+        className={tabletUi ? tabletDrawer(sidebarOpen) : `fixed inset-y-0 inset-s-0 z-drawer flex w-80 max-w-[85vw] max-md:[&_[data-sidebar-item]]:min-h-12 transform max-md:border-e max-md:border-default bg-(--sidebar-bg) [--sidebar-bg:var(--color-surface)] md:[--sidebar-bg:var(--color-canvas)] md:pointer-fine:[--sidebar-bg:var(--color-sidebar)] max-md:ps-safe transition-[transform,visibility] md:visible md:pointer-events-auto md:relative md:z-sticky md:h-full md:min-h-0 md:w-(--sidebar-w) md:max-w-none md:translate-x-0 ${sidebar.collapsed ? 'md:overflow-hidden md:pointer-events-none' : ''} ${sidebarOpen ? 'translate-x-0 visible pointer-events-auto' : '-translate-x-full max-md:rtl:translate-x-full max-md:invisible max-md:pointer-events-none'}`}
       >
         <div className="min-w-0 flex-1">
           <Sidebar route={route} user={user} onSearch={openPalette} onAddTask={palette.quickAdd} onToggleSidebar={toggleSidebar} onShortcuts={() => setShowHelp(true)} onFeedback={() => { setSidebarOpen(false); openFeedback() }} onSignOut={onLogout} onAssistant={showLauncher(assistant) ? openAssistant : undefined} collapsed={sidebar.collapsed && !tabletUi} />
         </div>
-        {!tabletUi && <>{!sidebar.collapsed && <SidebarResizer width={sidebar.width} />}<SidebarEdgeToggle collapsed={sidebar.collapsed} onToggle={toggleSidebar} controls="sidebar" /></>}
+        {!tabletUi && !sidebar.collapsed && <SidebarResizer width={sidebar.width} />}
       </aside>}
+      {!framed.sidebar && !tabletUi && <SidebarEdgeToggle collapsed={sidebar.collapsed} onToggle={toggleSidebar} controls="sidebar" />}
       {/* From 768 px the workspace is one continuous Todoist-style canvas. The sidebar keeps a
-          quiet divider, while task lists and pages share the same background without a nested card. */}
-      <main ref={frame} className={`flex min-w-0 flex-1 flex-col md:!pb-0 md:overflow-hidden md:border-s md:border-soft md:bg-canvas ${tabletUi && !framed.sidebar ? 'ms-[calc(5.25rem+var(--safe-start))]' : ''}`} data-app-frame data-phone-chrome={phoneChrome || undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
+          quiet divider when expanded, and disappears completely when collapsed. */}
+      <main ref={frame} className={`flex min-w-0 flex-1 flex-col md:!pb-0 md:overflow-hidden ${sidebar.collapsed ? '' : 'md:border-s md:border-soft'} md:bg-canvas ${tabletUi && !framed.sidebar ? 'ms-[calc(5.25rem+var(--safe-start))]' : ''}`} data-app-frame data-phone-chrome={phoneChrome || undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
 >
         {/* Below 768 px: the bar with the menu button, the page's title and its actions (app-shell "No desktop top bar"). */}
         <PhoneBar onMenu={() => setSidebarOpen(true)} shown={phoneChrome} /><PullHost scroller={content} />

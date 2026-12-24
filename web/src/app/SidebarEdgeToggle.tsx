@@ -7,21 +7,8 @@ import { Icon, Tooltip } from '../ui'
 import { keysOf } from '../lib/shortcuts'
 import { t } from '../lib/i18n'
 
-/** Centred on the boundary beside the expanded sidebar; beside the rail 6 px further out, so it keeps 10 px from the workspace picture (D2). */
-const COLUMN = '-inset-e-5.5'
-const RAIL = '-inset-e-7'
-/**
- * On touch (D3): the circle keeps its 24 px (index.css lifts the 44 px minimum every touch
- * button gets), and its target is 44 px tall and as wide as the room allows: clear of Search
- * or the rail's workspace picture inside the sidebar, and ending 4 px before the page's first
- * header control (the page's 24 px gutter). 36 px wide beside the sidebar, 33 px beside the rail.
- */
-const TOUCH = "pointer-coarse:before:absolute pointer-coarse:before:-inset-y-2.75 pointer-coarse:before:content-['']"
-const TOUCH_COLUMN = 'pointer-coarse:before:-inset-s-1 pointer-coarse:before:-inset-e-2.5'
-const TOUCH_RAIL = 'pointer-coarse:before:-inset-s-1.75 pointer-coarse:before:-inset-e-1'
-
 export function SidebarEdgeToggle({ collapsed, onToggle, controls }: {
-  /** The sidebar is the icon rail. */
+  /** The sidebar is completely hidden on desktop (Todoist-style clean collapsed canvas). */
   collapsed: boolean
   onToggle: () => void
   /** The id of the sidebar it shows and hides. */
@@ -31,11 +18,9 @@ export function SidebarEdgeToggle({ collapsed, onToggle, controls }: {
   const label = t('Show sidebar')
   return (
     <Tooltip label={label} shortcut={keysOf('global.sidebar')} side="right">
-      <button type="button" aria-label={label} aria-expanded={!collapsed} aria-controls={controls} onClick={onToggle} data-sidebar-edge
-        className={`absolute top-[calc(max(0.75rem,var(--safe-top))+0.25rem)] hidden size-11 items-center justify-center rounded-full text-muted outline-none hover:text-strong focus-visible:ring-2 focus-visible:ring-focus lg:flex ${collapsed ? `${RAIL} ${TOUCH_RAIL}` : `${COLUMN} ${TOUCH_COLUMN}`} ${TOUCH}`}>
-        <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-full border border-default bg-surface shadow-1">
-          <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} size="xs" />
-        </span>
+      <button type="button" aria-label={label} aria-expanded={false} aria-controls={controls} onClick={onToggle} data-sidebar-edge
+        className="fixed top-[max(0.75rem,var(--safe-top))] start-4 z-sticky hidden size-8 items-center justify-center rounded-control text-muted transition-colors hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus md:flex">
+        <Icon name="panel-left-open" size="md" />
       </button>
     </Tooltip>
   )

@@ -62,7 +62,7 @@ export function ListHeader({ route, title, label, meta, phoneMeta, subtitle, bri
         help={HELP_SCREENS[route.view] ?? 'inbox'} actions={phone ? phone.slots : actions} barActions={!!phone}
         overflow={overflow}
         leading={label && <span className="h-3 w-3 rounded-full bg-hue-solid" data-hue={hueFor(label.color)} />}
-        meta={meta} phoneMeta={phoneMeta} subtitle={subtitle} menu={menu} kind={route.view === 'today' || route.view === 'upcoming' ? 'day' : 'tool'}
+        meta={meta} phoneMeta={phoneMeta} subtitle={subtitle} menu={menu} kind={route.view === 'inbox' || route.view === 'today' || route.view === 'upcoming' ? 'day' : 'tool'}
         briefing={note ? <>{lead}{lead && ' '}<span data-yesterday-line><span className="text-muted">{t('Yesterday’s line')}</span> <span className="user-text">“{note}”</span></span></> : lead}
         children={secondary} />
       {route.view === 'today' && <AwayHost />}
