@@ -4,10 +4,10 @@ import type { CSSProperties } from 'react'
 import { ICONS, type IconName as LucideIconName } from './icons/lucide'
 
 /** Custom Todoist-aligned icon names rendered directly in Icon. */
-type CustomIconName = 'layout-grid' | 'reporting' | 'browse' | 'list-box' | 'board-box' | 'table-box'
+type CustomIconName = 'layout-grid' | 'reporting' | 'browse' | 'browse-active' | 'list-box' | 'board-box' | 'table-box'
 export type IconName = LucideIconName | CustomIconName
 
-const CUSTOM_NAMES = new Set<string>(['layout-grid', 'reporting', 'browse', 'list-box', 'board-box', 'table-box'])
+const CUSTOM_NAMES = new Set<string>(['layout-grid', 'reporting', 'browse', 'browse-active', 'list-box', 'board-box', 'table-box'])
 
 /** True for a name in the bundled set (a stored project icon may come from a newer client). */
 export function isIconName(name: string | null | undefined): name is IconName {
@@ -68,6 +68,16 @@ function customIconMarkup(name: IconName, px: number): { html: string; strokeWid
       return {
         strokeWidth: 1.5,
         html: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.2" /><path d="M7.75 8.75h8.5" /><path d="M7.75 12h8.5" /><path d="M7.75 15.25h8.5" />',
+      }
+    case 'browse-active':
+      return {
+        strokeWidth: 1.5,
+        html: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.2" fill="currentColor" stroke="none" /><path d="M7.75 8.75h8.5" stroke="var(--ot-accent-soft)" stroke-width="1.75" /><path d="M7.75 12h8.5" stroke="var(--ot-accent-soft)" stroke-width="1.75" /><path d="M7.75 15.25h8.5" stroke="var(--ot-accent-soft)" stroke-width="1.75" />',
+      }
+    case 'notebook-pen':
+      return {
+        strokeWidth: 1.5,
+        html: '<rect x="4" y="3.5" width="16" height="17" rx="3.8" /><path d="M8.25 8.5h7.5" /><path d="M8.25 12h7.5" /><path d="M8.25 15.5h4.75" />',
       }
     case 'list-box':
       return {

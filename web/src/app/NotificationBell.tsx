@@ -1,4 +1,4 @@
-import { Button, Popover } from '../ui'
+import { Button, Icon, Popover } from '../ui'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { getProject, useNotificationsRead, useTask } from '../lib/localData'
 import { markAllNotificationsRead, markNotificationRead, markTaskNotificationsRead } from '../lib/notifications'
@@ -63,7 +63,7 @@ const NONE: AppNotification[] = []
  * cache so it shows offline. Choosing a notification opens its task, which marks
  * every notification about that task read.
  */
-export function NotificationBell({ compact = false, always = false }: { compact?: boolean; always?: boolean } = {}) {
+export function NotificationBell({ compact = false, always = false, phoneHeader = false }: { compact?: boolean; always?: boolean; phoneHeader?: boolean } = {}) {
   const dt = useDateTimeFormat()
   const read = useNotificationsRead(50)
   const list = read ?? NONE
@@ -110,11 +110,27 @@ export function NotificationBell({ compact = false, always = false }: { compact?
   if (list.length === 0 && !always) return null
   return (
     <>
-      <Button variant="ghost" icon="bell" className={`touch-target relative text-body ${compact ? 'w-full justify-center px-0' : ''}`} ref={ref} aria-label={unread ? t('Notifications, {unread} unread', { unread }) : t('Notifications')} aria-expanded={open}
-        aria-haspopup="dialog" onClick={() => setOpen((v) => !v)} data-notifications>
-        {/* One quiet marker (app-shell "Notification bell marker", state-fixes): an accent dot while anything is unread, never a filled count; the name says how many. */}
-        {unread > 0 && <span aria-hidden="true" className="absolute inset-e-1 top-1 h-2 w-2 rounded-full bg-accent" data-unread={unread} data-dot />}
-      </Button>
+      {phoneHeader ? (
+        <button
+          type="button"
+          ref={ref}
+          aria-label={unread ? t('Notifications, {unread} unread', { unread }) : t('Notifications')}
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          onClick={() => setOpen((v) => !v)}
+          data-notifications
+          className="touch-target relative flex size-10 items-center justify-center rounded-full text-strong transition-colors hover:bg-hover"
+        >
+          <Icon name="bell" size={22} />
+          {unread > 0 && <span aria-hidden="true" className="absolute inset-e-2 top-2 h-2 w-2 rounded-full bg-accent" data-unread={unread} data-dot />}
+        </button>
+      ) : (
+        <Button variant="ghost" icon="bell" className={`touch-target relative text-body ${compact ? 'w-full justify-center px-0' : ''}`} ref={ref} aria-label={unread ? t('Notifications, {unread} unread', { unread }) : t('Notifications')} aria-expanded={open}
+          aria-haspopup="dialog" onClick={() => setOpen((v) => !v)} data-notifications>
+          {/* One quiet marker (app-shell "Notification bell marker", state-fixes): an accent dot while anything is unread, never a filled count; the name says how many. */}
+          {unread > 0 && <span aria-hidden="true" className="absolute inset-e-1 top-1 h-2 w-2 rounded-full bg-accent" data-unread={unread} data-dot />}
+        </Button>
+      )}
       <Popover open={open} onClose={() => setOpen(false)} anchor={ref} label={t('Notifications')} width="sm:w-80" className="py-1">
           {list.length === 0 && <p className="px-3 py-2 text-meta text-faint">{t('No notifications.')}</p>}
           {clearable && (

@@ -316,7 +316,9 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     let stop: (() => void) | undefined, gone = false
     void import('./edgeWatch').then(({ watchEdge, headerBack }) => {
       const back = () => pageBar()?.back?.onClick ?? headerBack() // from 768 px, the header's Back
-      if (!gone) stop = watchEdge(back, () => setSidebarOpen(true), () => !document.querySelector('[aria-modal="true"]') && (drawerClosed.current || (!!back() && !!window.matchMedia?.(DESKTOP_HEADER_QUERY).matches)))
+      if (!gone) stop = watchEdge(back, () => {
+        if (window.matchMedia?.(DESKTOP_HEADER_QUERY).matches) setSidebarOpen(true)
+      }, () => !document.querySelector('[aria-modal="true"]') && !!back())
     })
     return () => { gone = true; stop?.() }
   }, [])
@@ -431,12 +433,12 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     <div className="flex h-full overflow-x-clip bg-canvas px-safe" data-app-shell data-todoist-route={route.view}>
       <SkipLink frame={frame} content={content} />
       {/* The sidebar column: a drawer below 768 px, a column from there, resizable and collapsible from 1024 px (app-shell); its colour, shared by the sticky group headers, is --sidebar-bg: the surface in the drawer, the canvas as a column (precision-tokens D1), where it sits beside the inset content surface without an edge (precision-shell D1). */}
-      {drawer.open && !framed.sidebar && <DrawerOverlay panel={drawer.drawer} onClose={() => setSidebarOpen(false)} backToClose={!drawerByBack} />}
-      {/* With the native tablet frame's sidebar the page leaves out its own (native-tablet-android D1). */}
+      {tabletUi && drawer.open && !framed.sidebar && <DrawerOverlay panel={drawer.drawer} onClose={() => setSidebarOpen(false)} backToClose={!drawerByBack} />}
+      {/* With the native tablet frame's sidebar the page leaves out its own (native-tablet-android D1). Phones (<768px) use the Browse tab instead of a slide-out sidebar drawer. */}
       {!framed.sidebar && <aside {...drawer.aside} id="sidebar" data-sidebar data-sidebar-width={sidebar.collapsed ? 'collapsed' : sidebar.width}
         style={{ '--sidebar-w': `${sidebar.collapsed ? 0 : sidebar.width}rem` } as React.CSSProperties}
         inert={sidebar.collapsed && !tabletUi && !sidebarOpen ? true : undefined}
-        className={tabletUi ? tabletDrawer(sidebarOpen) : `fixed inset-y-0 inset-s-0 z-drawer flex w-80 max-w-[85vw] max-md:[&_[data-sidebar-item]]:min-h-12 transform max-md:border-e max-md:border-default bg-(--sidebar-bg) [--sidebar-bg:var(--color-surface)] md:[--sidebar-bg:var(--color-canvas)] md:pointer-fine:[--sidebar-bg:var(--color-sidebar)] max-md:ps-safe transition-[transform,visibility] md:visible md:pointer-events-auto md:relative md:z-sticky md:h-full md:min-h-0 md:w-(--sidebar-w) md:max-w-none md:translate-x-0 ${sidebar.collapsed ? 'md:overflow-hidden md:pointer-events-none' : ''} ${sidebarOpen ? 'translate-x-0 visible pointer-events-auto' : '-translate-x-full max-md:rtl:translate-x-full max-md:invisible max-md:pointer-events-none'}`}
+        className={tabletUi ? tabletDrawer(sidebarOpen) : `max-md:hidden fixed inset-y-0 inset-s-0 z-drawer flex w-80 max-w-[85vw] transform bg-(--sidebar-bg) [--sidebar-bg:var(--color-surface)] md:[--sidebar-bg:var(--color-canvas)] md:pointer-fine:[--sidebar-bg:var(--color-sidebar)] transition-[transform,visibility] md:visible md:pointer-events-auto md:relative md:z-sticky md:h-full md:min-h-0 md:w-(--sidebar-w) md:max-w-none md:translate-x-0 ${sidebar.collapsed ? 'md:overflow-hidden md:pointer-events-none' : ''}`}
       >
         <div className="min-w-0 flex-1">
           <Sidebar route={route} user={user} onSearch={openPalette} onAddTask={palette.quickAdd} onToggleSidebar={toggleSidebar} onShortcuts={() => setShowHelp(true)} onFeedback={() => { setSidebarOpen(false); openFeedback() }} onSignOut={onLogout} onAssistant={showLauncher(assistant) ? openAssistant : undefined} collapsed={sidebar.collapsed && !tabletUi} />
@@ -448,7 +450,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <main ref={frame} className={`flex min-w-0 flex-1 flex-col md:!pb-0 md:overflow-hidden md:bg-surface ${tabletUi && !framed.sidebar ? 'ms-[calc(5.25rem+var(--safe-start))]' : ''}`} data-app-frame data-phone-chrome={phoneChrome || undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
 >
         {/* Below 768 px: the bar with the menu button, the page's title and its actions (app-shell "No desktop top bar"). */}
-        <PhoneBar onMenu={() => setSidebarOpen(true)} shown={phoneChrome} /><PullHost scroller={content} />
+        <PhoneBar route={route} shown={phoneChrome} /><PullHost scroller={content} />
         {/* relative: the containing block of absolutely positioned content (every
             .sr-only label), which would otherwise be the page and stretch the
             document below the frame (issue #95). */}
@@ -600,18 +602,21 @@ function SidebarResizer({ width }: { width: number }) {
  * so its bar holds only the menu button and the actions, without a hairline; a page
  * with Back (a task, a nested page) puts Back where the menu button is (precision-phone D1).
  */
-function PhoneBar({ onMenu, shown }: { onMenu: () => void; shown: boolean }) {
+function PhoneBar({ route, shown }: { route: Route; shown: boolean }) {
   const bar = usePageBar()
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   // A phone UI screen draws its own bar (phone-ui-trial D2).
   const own = usePhoneOwnBar()
   if (!shown || desktop || own) return null
   const day = !!bar?.day
+  const rootTab = route.view === 'inbox' || route.view === 'today' || route.view === 'upcoming' || route.view === 'projects'
   return (
     <header className={`${PHONE_BAR_FRAME} ${day ? '' : PHONE_BAR_LINE}`} data-phone-bar data-phone-bar-day={day || undefined}>
       {bar?.back
-        ? <IconButton icon="chevron-left" label={bar.back.label} onClick={bar.back.onClick} className="touch-target" data-page-back />
-        : <IconButton icon="menu" label={t('Open menu')} onClick={onMenu} className="touch-target" />}
+        ? <IconButton icon="arrow-left" label={bar.back.label} onClick={bar.back.onClick} className="touch-target" data-page-back />
+        : rootTab
+          ? null
+          : <IconButton icon="arrow-left" label={t('Browse')} onClick={() => navigate({ view: 'projects' })} className="touch-target" data-page-back />}
       <div className="min-w-0 flex-1">
         {!day && <PageBarTitle>{bar?.title}</PageBarTitle>}
         {/* One line, so the bar keeps its height (audit M12): a plain subtitle keeps its full text reachable when cut; controls (a project's members) cut themselves and are named by their content (ux-fixes-phone D2). */}

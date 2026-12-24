@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { t } from '../../lib/i18n'
 import { Icon, IconButton, PageActions, type PageHeaderProps } from '../../ui'
 import { useOwnBar } from '../chrome'
-import { useRoute } from '../../app/router'
+import { navigate, useRoute } from '../../app/router'
 import { openVoiceRamble } from '../../app/VoiceRambleDialog'
 import { PhoneHeader } from './PhoneHeader'
 
@@ -22,8 +22,8 @@ export function scrollParent(el: HTMLElement): HTMLElement | null {
   return null
 }
 
-export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, icon, actions, barActions = false, overflow, menu, help, briefing, children, breadcrumb, back, titleInBody = false, onMenu }: PageHeaderProps & {
-  /** Opens the drawer. */
+export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, icon, actions, barActions = false, overflow, menu, help, briefing, children, breadcrumb, back, titleInBody = false, onMenu: _onMenu }: PageHeaderProps & {
+  /** Opens the drawer (unused in Todoist phone layout where Browse owns navigation). */
   onMenu: () => void
 }) {
   // The screen does not scroll itself: it sits in whatever scrolls it (the shell's content, a pane).
@@ -47,16 +47,19 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
   const showOverflow = !day && view !== 'inbox'
   const showHelp = !['inbox', 'today', 'upcoming', 'project', 'label', 'place', 'anytime', 'someday', 'assigned', 'completed'].includes(view)
   const showRamble = ['inbox', 'today', 'upcoming', 'project', 'label', 'filter', 'views', 'projects', 'anytime', 'someday'].includes(view)
+  const rootTab = view === 'inbox' || view === 'today' || view === 'upcoming' || view === 'projects'
   return (
     <>
       <PhoneHeader bleed title={typeof title === 'string' ? title : undefined} shown={titled}
         lead={back
           ? <a href={back.href ?? '#'} aria-label={back.label} data-page-back className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-default focus-visible:outline-2 focus-visible:outline-focus"
               onClick={(e) => { e.preventDefault(); back.onClick() }}><Icon name="arrow-left" size="md" /></a>
-          : <div className="flex min-w-0 items-center">
-              <IconButton icon="menu" label={t('Open menu')} onClick={onMenu} className="touch-target" />
-              {breadcrumb && <div className="todoist-phone-project-breadcrumb" data-phone-project-breadcrumb aria-label={t('Project path')}>{breadcrumb}</div>}
-            </div>}
+          : rootTab
+            ? null
+            : <div className="flex min-w-0 items-center">
+                <IconButton icon="arrow-left" label={t('Browse')} onClick={() => navigate({ view: 'projects' })} className="touch-target" data-page-back />
+                {breadcrumb && <div className="todoist-phone-project-breadcrumb" data-phone-project-breadcrumb aria-label={t('Project path')}>{breadcrumb}</div>}
+              </div>}
         trailing={<>
           {showRamble && (
             <button

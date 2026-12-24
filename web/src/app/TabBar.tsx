@@ -123,13 +123,13 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
         const count = active ? 0 : item.id === 'today' ? counts.today : item.id === 'inbox' ? counts.inbox : 0
         return (
           <button key={item.id} type="button" onClick={onClick} {...hold.props(holds[item.id])} data-tab={item.id} data-focus-key={`tab-${item.id}`} aria-current={active ? 'page' : undefined}
-            className={`${TAB_FRAME} text-hint press-selected select-none [-webkit-touch-callout:none] ${TAB_HEIGHT} ${active ? 'text-accent' : 'text-muted'}`}>
-            <span className={`relative flex h-7 w-14 items-center justify-center rounded-full ${active ? 'bg-accent-soft' : ''}`}>
-              <Icon name={item.icon} size={22} />
-              {/* Open tasks there: one accent dot on the icon, never a filled count (state-fixes); the name says the number. */}
-              {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="absolute top-1 end-3.5 h-1.5 w-1.5 rounded-full bg-accent" />}
+            className={`${TAB_FRAME} text-hint press-selected select-none [-webkit-touch-callout:none] ${TAB_HEIGHT} ${active ? 'text-[#DC4C3E] dark:text-[#E55B55]' : 'text-muted'}`}>
+            <span className={`relative flex h-8 w-16 items-center justify-center rounded-full transition-colors ${active ? 'bg-accent-soft' : ''}`}>
+              <Icon name={active && item.icon === 'browse' ? 'browse-active' : item.icon} size={22} />
+              {/* Open tasks there: keep data-tab-count/data-dot for assistive state without drawing an overlapping badge over the glyph. */}
+              {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="pointer-events-none absolute top-1 end-3.5 h-1.5 w-1.5 rounded-full bg-accent opacity-0" />}
             </span>
-            <span data-tab-label className={`truncate px-0.5 text-[0.6875rem] leading-4 ${active ? 'font-medium' : ''}`}>{item.label()}</span>
+            <span data-tab-label className={`truncate px-0.5 text-[0.71875rem] leading-4 ${active ? 'font-semibold' : ''}`}>{item.label()}</span>
             {count > 0 && <span className="sr-only">{`, ${t('{n, plural, one {# task} other {# tasks}}', { n: count })}`}</span>}
           </button>
         )
@@ -177,9 +177,9 @@ export const AddButton = forwardRef<HTMLButtonElement, { onClick: () => void; op
   const task = kind === 'task'
   return (
     <button ref={ref} type="button" onClick={onClick} aria-label={kind === 'note' ? t('New note') : kind === 'habit' ? t('New habit') : t('Add task')} aria-haspopup={task ? 'dialog' : undefined} aria-expanded={task ? open : undefined} data-add-button={kind === 'task' ? '' : kind} data-focus-key="add-button"
-      className="fixed start-1/2 z-bar flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-2xl bg-accent text-on-accent shadow-3 press-accent-hover md:hidden"
-      style={{ bottom: 'calc(var(--tab-bar-h, 5rem) + 0.75rem)' }}>
-      <Icon name="plus" size="lg" />
+      className="fixed start-1/2 z-bar flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-2xl bg-[#DC4C3E] text-white shadow-3 press-accent-hover md:hidden dark:bg-[#DE4C4A]"
+      style={{ bottom: 'calc(var(--tab-bar-h, 4.75rem) + 0.5rem)' }}>
+      <Icon name="plus" size={26} />
     </button>
   )
 })

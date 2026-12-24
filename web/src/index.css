@@ -300,7 +300,7 @@
   --ot-mix-accent-soft-light: 10%;
   --ot-mix-accent-soft-text-light: 80%;
   --ot-mix-accent-focus-light: 85%;
-  --ot-mix-accent-soft-dark: 8%;
+  --ot-mix-accent-soft-dark: 18%;
   --ot-mix-accent-soft-text-dark: 80%;
   --ot-mix-hue-soft-light: 14%;
   --ot-mix-hue-text-light: 68%;
@@ -312,33 +312,33 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ot-canvas: oklch(0.18 0.012 260);
+    --ot-canvas: #202020;
     --ot-coffee: oklch(0.9 0.19 100);
     --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-    --ot-surface: oklch(0.215 0.014 260);
-    --ot-raised: oklch(0.245 0.016 260);
-    --ot-sunken: oklch(0.195 0.012 260);
-    --ot-text-strong: oklch(0.95 0.006 260);
+    --ot-surface: #282828;
+    --ot-raised: #2F2F2F;
+    --ot-sunken: #1A1A1A;
+    --ot-text-strong: #F5F5F5;
     /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-    --ot-pop: oklch(0.245 0.016 260);
-    --ot-hover: oklch(0.235 0.014 260);
-    --ot-selected: oklch(0.30 0.025 260);
-    --ot-selected-row: oklch(0.245 0.018 260);
-    --ot-line-strong: oklch(0.36 0.02 260);
-    --ot-shadow-near: oklch(0 0 0 / 0.32);
-    --ot-shadow-far: oklch(0 0 0 / 0.48);
+    --ot-pop: #2F2F2F;
+    --ot-hover: #323232;
+    --ot-selected: #472525;
+    --ot-selected-row: #2D2D2D;
+    --ot-line-strong: #4A4A4A;
+    --ot-shadow-near: oklch(0 0 0 / 0.36);
+    --ot-shadow-far: oklch(0 0 0 / 0.54);
     color-scheme: dark;
-    --ot-text: oklch(0.95 0.006 260);
-    --ot-muted: oklch(0.75 0.018 260);
-    --ot-faint: oklch(0.68 0.016 260);
-    --ot-border: oklch(0.31 0.018 260);
-    --ot-border-soft: oklch(0.28 0.016 260);
-    --ot-border-input: oklch(0.62 0.02 260);
-    /* Accent (tokens-v2 D4): buttons keep the light accent (or the theme's dark override); text, focus and soft steps use the bright accent. */
-    --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.55 0.15 35)));
+    --ot-text: #EFEFEF;
+    --ot-muted: #A6A6A6;
+    --ot-faint: #949494;
+    --ot-border: #383838;
+    --ot-border-soft: #2F2F2F;
+    --ot-border-input: #7A7A7A;
+    /* Accent (tokens-v2 D4): Todoist Dark coral red (#D94543) for filled buttons and bright coral (#FF756B) for text/icons. */
+    --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, #D4413B));
     --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
     --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.76 0.15 35));
+    --ot-accent-text: var(--ot-ad-accent-text, #FF7A70);
     --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
     --ot-sidebar: var(--ot-canvas);
     --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -383,34 +383,34 @@
   }
 }
 :root[data-theme="dark"], [data-theme="dark"] {
-  /* Listflow dark workspace: neutral surfaces with coral accents. */
-  --ot-canvas: oklch(0.18 0.012 260);
+  /* Listflow dark workspace: Todoist neutral charcoal surfaces with coral red accents. */
+  --ot-canvas: #202020;
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-  --ot-surface: oklch(0.215 0.014 260);
-  --ot-raised: oklch(0.245 0.016 260);
-  --ot-sunken: oklch(0.195 0.012 260);
-  --ot-text-strong: oklch(0.95 0.006 260);
+  --ot-surface: #282828;
+  --ot-raised: #2F2F2F;
+  --ot-sunken: #1A1A1A;
+  --ot-text-strong: #F5F5F5;
   /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-  --ot-pop: oklch(0.245 0.016 260);
-  --ot-hover: oklch(0.235 0.014 260);
-  --ot-selected: oklch(0.30 0.025 260);
-  --ot-selected-row: oklch(0.245 0.018 260);
-  --ot-line-strong: oklch(0.36 0.02 260);
-  --ot-shadow-near: oklch(0 0 0 / 0.32);
-  --ot-shadow-far: oklch(0 0 0 / 0.48);
+  --ot-pop: #2F2F2F;
+  --ot-hover: #323232;
+  --ot-selected: #472525;
+  --ot-selected-row: #2D2D2D;
+  --ot-line-strong: #4A4A4A;
+  --ot-shadow-near: oklch(0 0 0 / 0.36);
+  --ot-shadow-far: oklch(0 0 0 / 0.54);
   color-scheme: dark;
-  --ot-text: oklch(0.95 0.006 260);
-  --ot-muted: oklch(0.75 0.018 260);
-  --ot-faint: oklch(0.68 0.016 260);
-  --ot-border: oklch(0.31 0.018 260);
-  --ot-border-soft: oklch(0.28 0.016 260);
-  --ot-border-input: oklch(0.62 0.02 260);
-  /* Accent (tokens-v2 D4): buttons keep the light accent (or the theme's dark override); text, focus and soft steps use the bright accent. */
-  --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.55 0.15 35)));
+  --ot-text: #EFEFEF;
+  --ot-muted: #A6A6A6;
+  --ot-faint: #949494;
+  --ot-border: #383838;
+  --ot-border-soft: #2F2F2F;
+  --ot-border-input: #7A7A7A;
+  /* Accent (tokens-v2 D4): Todoist Dark coral red (#D94543) for filled buttons and bright coral (#FF756B) for text/icons. */
+  --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, #D4413B));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.76 0.15 35));
+  --ot-accent-text: var(--ot-ad-accent-text, #FF7A70);
   --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
   --ot-sidebar: var(--ot-canvas);
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
