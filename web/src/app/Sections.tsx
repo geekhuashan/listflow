@@ -132,7 +132,7 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
 }) {
   const [renaming, setRenaming] = useState(false)
   const [name, setName] = useState(section?.name ?? '')
-  const title = heading ?? (section ? section.name || t('Untitled section') : t('No section'))
+  const title = heading ?? (section ? section.name || t('Untitled section') : layout === 'board' ? t('(No Section)') : t('No section'))
   const hue = section?.color ? hueFor(section.color) : undefined
 
   async function commit() {
@@ -188,7 +188,8 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
     <div data-section-heading={section?.id ?? ''} onKeyDown={editable && section && !renaming ? onRowKey : undefined}>
       <ListGroupHeader title={titleNode} count={count} bar={layout === 'board' ? false : undefined} kind={section ? 'named' : 'generated'}
         hue={hue}
-        collapsed={collapsed} onToggle={onToggleCollapse}
+        collapsed={collapsed} onToggle={layout === 'board' ? (section ? onFold : undefined) : onToggleCollapse}
+        actionsAlwaysVisible={layout === 'board'}
         note={count === 0 && completed > 0 ? (
           <span className="flex items-center gap-1">
             {t('{completed} completed', { completed })}
@@ -199,12 +200,12 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
         ) : undefined}
         actions={((editable && (onAdd || section)) || groups.length > 0) ? (
           <>
-            {editable && onAdd && (
+            {editable && onAdd && layout !== 'board' && (
               <IconButton icon="plus" size="sm" label={t('Add a task to {title}', { title })} onClick={onAdd} />
             )}
-            {groups.length > 0 && (
+            {groups.length > 0 && (layout !== 'board' || section) && (
               <ActionMenu label={t('Section menu for {title}', { title })} title={title} groups={groups} width="sm:w-60" open={menuOpen} onOpenChange={setMenuOpen}
-                triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-1.5 py-0.5 text-meta" />
+                triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-1.5 py-0.5 text-meta text-muted hover:text-strong" />
             )}
           </>
         ) : undefined} />
@@ -280,7 +281,7 @@ export function AddSection({ projectId, layout }: { projectId: string; layout: '
     // On the board, a dashed column the height of the board (precision-boards-timeline D4).
     if (layout === 'board') return (
       <button type="button" className="ui-column-add" data-add-section onClick={() => setOpen(true)}>
-        <Icon name="plus" size="sm" />{t('Add a section')}
+        <Icon name="rows-2" size="sm" />{t('Add section')}
       </button>
     )
     return (

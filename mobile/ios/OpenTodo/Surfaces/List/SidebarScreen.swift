@@ -179,26 +179,53 @@ struct SidebarScreen: View {
         .accessibilityAddTraits(foldable ? [.isHeader, .isButton] : .isHeader)
     }
 
+    private func destinationAsset(_ route: String) -> String? {
+        switch route {
+        case "/": return "FrameInbox"
+        case "/today": return "FrameToday"
+        case "/upcoming": return "FrameUpcoming"
+        case "/projects": return "FrameProjects"
+        default: return nil
+        }
+    }
+
     private func entry(_ e: ShellSidebarEntry, selected: Bool) -> some View {
-        let indent = CGFloat(12 * (e.depth ?? 0))
+        let indent = CGFloat(16 * (e.depth ?? 0))
         let folds = e.folded != nil
         let folded = surface.folded(e.id, view: e.folded)
-        return HStack(spacing: 8) {
+        let asset = destinationAsset(e.route)
+        let iconTone = kit.color(selected ? "accentText" : "muted")
+        return HStack(spacing: 10) {
             let project = e.icon == "hash"
-            if project {
+            if let asset {
+                Image(asset)
+                    .renderingMode(.template)
+                    .resizable()
+                    .frame(width: 20, height: 20)
+                    .foregroundColor(iconTone)
+                    .overlay {
+                        if e.route == "/today" {
+                            Text("\(Calendar.current.component(.day, from: Date()))")
+                                .font(.system(size: 7.5, weight: .bold))
+                                .foregroundColor(iconTone)
+                                .offset(y: 1.8)
+                        }
+                    }
+                    .frame(width: rail ? 24 : 20, alignment: .center)
+            } else if project {
                 Text("#").kitFont(Tokens.TypeScale.body, weight: 600)
                     .foregroundColor(ListLook.hue(e.hue) ?? kit.color("muted"))
-                    .frame(width: rail ? 24 : 20, alignment: rail ? .center : .leading)
+                    .frame(width: rail ? 24 : 20, alignment: .center)
             } else if let hue = ListLook.hue(e.hue) {
-                Circle().fill(hue).frame(width: 8, height: 8)
+                Circle().fill(hue).frame(width: 8, height: 8).frame(width: 20)
             }
             if rail {
-                if !project { Text(String(e.title.prefix(1))).kitFont(Tokens.TypeScale.body).foregroundColor(kit.color(selected ? "textStrong" : "text")).frame(width: 24, alignment: .leading) }
+                if !project && asset == nil { Text(String(e.title.prefix(1))).kitFont(Tokens.TypeScale.body).foregroundColor(kit.color(selected ? "accentText" : "text")).frame(width: 24, alignment: .leading) }
             } else {
                 Text(e.title).kitFont(Tokens.TypeScale.body, weight: selected ? 500 : 400)
-                    .foregroundColor(kit.color(selected ? "textStrong" : "text")).lineLimit(1)
+                    .foregroundColor(kit.color(selected ? "accentText" : "text")).lineLimit(1)
                 Spacer(minLength: 0)
-                if let c = e.count, c > 0 { Text("\(c)").kitFont(Tokens.TypeScale.meta, tabular: true).foregroundColor(kit.color("faint")) }
+                if let c = e.count, c > 0 { Text("\(c)").kitFont(Tokens.TypeScale.meta, tabular: true).foregroundColor(kit.color(selected ? "accentText" : "faint")) }
                 if folds {
                     Button { surface.toggle(e.id, view: e.folded) } label: {
                         Image(systemName: folded ? "chevron.right" : "chevron.down").font(.system(size: 10)).foregroundColor(kit.color("faint"))
@@ -211,7 +238,7 @@ struct SidebarScreen: View {
         .padding(.leading, 8 + indent)
         .padding(.trailing, 8)
         .frame(maxWidth: .infinity, minHeight: Tokens.Size.rowTouch, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: Tokens.Radius.control).fill(kit.color(selected ? "selected" : "canvas")))
+        .background(RoundedRectangle(cornerRadius: Tokens.Radius.control).fill(kit.color(selected ? "accentSoft" : "canvas")))
         .contentShape(Rectangle())
         .onTapGesture { surface.open(e.route) }
         .accessibilityElement(children: .ignore)

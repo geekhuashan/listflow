@@ -61,11 +61,11 @@ enum class WidgetTheme(val wire: String) {
     companion object {
         val LIGHT_PALETTE = Palette(
             backgroundRes = R.drawable.widget_background_light,
-            text = 0xFF1B1F24.toInt(),
-            muted = 0xFF5B6470.toInt(),
-            accent = 0xFFE44332.toInt(),
+            text = 0xFF202020.toInt(),
+            muted = 0xFF666666.toInt(),
+            accent = 0xFFDC4C3E.toInt(),
             onAccent = 0xFFFFFFFF.toInt(),
-            overdue = 0xFFBF3530.toInt(),
+            overdue = 0xFFD1453B.toInt(),
             track = 0x1F1B1F24.toInt(),
             priority1 = 0xFFDC2626.toInt(),
             priority2 = 0xFFEA580C.toInt(),

@@ -25,7 +25,7 @@
 import { isSample } from '../lib/sampleTasks'
 import { hueFor, Icon, LabelChips, ProgressRing, ReadAs, ToneText, Tooltip, TruncatedText, useOverflowing, type HueName, type IconName, type Tone } from '../ui'
 import { slotName, useSlotOf } from '../lib/slots'
-import { memo, type ReactNode, Suspense, use, useLayoutEffect, useMemo, useRef } from 'react'
+import { memo, type ReactNode, Suspense, use, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { lazy } from '../lib/lazy'
 import { RowBlockContext } from './task-list/rowBlockContext'
 import { ProjectMark } from './ProjectMark'
@@ -79,6 +79,7 @@ import { startClock } from '../lib/startClock'
 const RowDetails = lazy(() => import('./task-list/RowDetails'))
 // The notes preview of a board card (board-polish D6) and of a detailed row (detailed-row-notes D1): loaded with the first one shown.
 const CardNotes = lazy(() => import('./CardNotes'))
+const CardSubtasks = lazy(() => import('./CardSubtasks'))
 const OneLineLabels = lazy(() => import('./OneLineLabels'))
 
 /** The project's name; in All workspaces after its workspace's mark, read out as "Family: House" (all-workspaces D8). */
@@ -306,13 +307,30 @@ function repeatLabelOf(task: Task): string | null {
   return task.series_id ? t('One occurrence of {title}', { title: task.title || t('a repeating task') }) : null
 }
 
-function CardMeta({ m }: { m: MetaValues }) {
+function CardMeta({ m, subtasksOpen, onToggleSubtasks }: { m: MetaValues; subtasksOpen?: boolean; onToggleSubtasks?: () => void }) {
   const more = m.badges.slice(MAX_FIELD_BADGES)
   return (
     <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1" data-row-meta="card">
       {m.date && <DateText m={m} />}
       {m.estimate && <ToneText icon="clock" data-estimate="" data-tracked={m.estimate.tracked ? '' : undefined} label={m.estimate.label}>{m.estimate.text}</ToneText>}
-      {m.progress && <ToneText leading={m.progress.share !== undefined && <ProgressRing value={m.progress.share} size={12} className="" />} data-progress="" label={m.progress.label}>{m.progress.text}</ToneText>}
+      {m.progress && (onToggleSubtasks ? (
+        <span
+          role="button"
+          tabIndex={0}
+          aria-expanded={subtasksOpen}
+          aria-label={m.progress.label}
+          data-progress=""
+          onClick={(e) => { e.stopPropagation(); e.preventDefault(); onToggleSubtasks() }}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); onToggleSubtasks() } }}
+          className="inline-flex cursor-pointer items-center gap-1 rounded-chip px-1 py-0.5 text-hint text-muted hover:bg-hover hover:text-strong"
+        >
+          <Icon name="corner-down-right" size={11} />
+          <span className="tabular-nums">{m.progress.text}</span>
+          <Icon name="chevron-down" size={11} className={`transition-transform duration-(--duration-ui) ${subtasksOpen ? 'rotate-180' : ''}`} />
+        </span>
+      ) : (
+        <ToneText leading={m.progress.share !== undefined && <ProgressRing value={m.progress.share} size={12} className="" />} data-progress="" label={m.progress.label}>{m.progress.text}</ToneText>
+      ))}
       {m.request && <RequestWord status={m.request} />}
       {m.energy && <EnergyWord energy={m.energy} />}
       {m.sample && <ToneText data-sample="">{t('Sample')}</ToneText>}
@@ -844,7 +862,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const undecryptable = !!task._e2ee?.raw?.title, shortTitle = useShortTitle(task.title, undecryptable)
   // The name controls read for the task ("Complete Buy milk"); ciphertext is never read out.
   const name = undecryptable || !task.title ? t('Untitled') : task.title
-  const counts = rowCounts({ progress, notes: !!task.description && !(detailed && !hides('notes')), comments, attachments }) // a detailed row shows them (detailed-row-notes D1)
+  const counts = rowCounts({ progress, notes: !!task.description && !(card ? notes : detailed && !hides('notes')), comments, attachments }) // card notes preview already displays description on cards
   // Custom field values of the task's project (custom-fields): three values, then "+n".
   const fieldDefs = useFieldDefs()
   const fieldsOf = useApplicableFields()
@@ -893,9 +911,10 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     m.progress = progressCount
     m.counts = rest.length > 0 ? <RowCounts counts={rest} /> : null
   }
+  const [cardSubtasksOpen, setCardSubtasksOpen] = useState(true)
   const priority = !done && task.priority < 4 ? task.priority : null
   const projectMark = projectName && project?.color && !card ? <ProjectMark project={project} size="xs" /> : null
-  const meta = card ? (metaItems(m) > 0 || m.project) && <CardMeta m={m} />
+  const meta = card ? (metaItems(m) > 0 || m.project) && <CardMeta m={m} subtasksOpen={cardSubtasksOpen} onToggleSubtasks={m.progress ? () => setCardSubtasksOpen((v) => !v) : undefined} />
     : detailed ? <DetailedMeta m={m} priority={priority} projectMark={projectMark}
       labels={m.labels && <LabelChips labels={labels} omit={omitLabel} fit />} />
     : (metaItems({ ...m, repeat: null }) > 0 || m.project) && <RowLine m={m} projectMark={projectMark} projectColumn={showProject && !hides('project')} slotsOff={slotsOff} />
@@ -970,7 +989,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       style={depth ? { paddingInlineStart: rowIndent(depth) } : undefined}
       data-expanded={showDetails || undefined}
       data-row-layout={detailed ? 'detailed' : undefined} data-row-shape={card ? 'card' : 'row'} {...(card && edge ? { 'data-hue': edge, 'data-card-edge': '' } : {})}
-      className={`group relative flex items-start gap-2 rounded-control px-2 ${showDetails ? 'flex-wrap' : ''} ${card ? '' : '@container/row'} ${card && edge ? 'border-s-3 border-s-hue-solid' : ''} ${swipe ? 'touch-pan-y' : ''} transition-[opacity,transform,box-shadow] duration-(--duration-emphasis) ease-calm ${card ? 'py-2.5 border border-default bg-surface shadow-1 dark:bg-raised' : 'row-pad'} ${card || dragging || dropIndicator || inline || showDetails ? '' : 'row-offscreen'} ${dropIndicator === 'inside' ? feedback.inside : ''} ${ticked ? 'bg-accent-soft' : selected ? (card ? 'ring-1 ring-accent/50' : 'row-selected') : card ? '' : 'row-hover'} ${lift}`}
+      className={`group relative flex items-start gap-2 rounded-control px-2.5 ${showDetails || (card && m.progress && cardSubtasksOpen) ? 'flex-wrap' : ''} ${card ? '' : '@container/row'} ${card && edge ? 'border-s-3 border-s-hue-solid' : ''} ${swipe ? 'touch-pan-y' : ''} transition-[opacity,transform,box-shadow] duration-(--duration-emphasis) ease-calm ${card ? 'py-2.5 border border-default bg-surface shadow-1 dark:bg-raised' : 'row-pad'} ${card || dragging || dropIndicator || inline || showDetails ? '' : 'row-offscreen'} ${dropIndicator === 'inside' ? feedback.inside : ''} ${ticked ? 'bg-accent-soft' : selected ? (card ? 'ring-1 ring-accent/50' : 'row-selected') : card ? '' : 'row-hover'} ${lift}`}
     >
       {(dropIndicator === 'before' || dropIndicator === 'after') && (
         // The drop position: a line with a dot at its start (task-list-presentation "Drag feedback").
@@ -1048,6 +1067,11 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
             <RowDetails task={task} readOnly={readOnly} childrenShown={!!onToggleCollapse && hasChildren && !collapsed} onOpen={() => onOpen()} />
           </Suspense>
         </div>
+      )}
+      {card && m.progress && cardSubtasksOpen && !done && (
+        <Suspense fallback={null}>
+          <CardSubtasks taskId={task.id} readOnly={readOnly} />
+        </Suspense>
       )}
       {swipe && swiping.layers}
     </li>

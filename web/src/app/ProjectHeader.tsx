@@ -131,7 +131,7 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   const projects = useProjects()
   const above = useMemo(() => desktop ? projectAncestors(project.id, projects).reverse() : [], [desktop, project.id, projects])
   const mark = <ProjectMark project={project} size="md" />
-  const heading = above.length === 0 ? title : (
+  const heading = desktop ? title : above.length === 0 ? title : (
     <TaskPath heading label={t('Project path')} nearestOnly={!!phone} back={!!phone}
       project={{ label: above[0].name, onClick: () => navigate({ view: 'project', id: above[0].id }) }}
       parents={above.slice(1).map((p) => ({ id: p.id, title: p.name }))} current={<>{mark}{title}</>}
@@ -171,12 +171,18 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
     <>
       <button type="button" className="todoist-project-breadcrumb-link" onClick={() => navigate({ view: 'projects' })}>{t('My Projects')}</button>
       <span aria-hidden="true" className="todoist-project-breadcrumb-separator">/</span>
+      {above.map((anc) => (
+        <span key={anc.id} className="inline-flex items-center gap-1">
+          <button type="button" className="todoist-project-breadcrumb-link" onClick={() => navigate({ view: 'project', id: anc.id })}>{anc.name}</button>
+          <span aria-hidden="true" className="todoist-project-breadcrumb-separator">/</span>
+        </span>
+      ))}
     </>
   )
 
   return (
     <>
-      <PageHeader title={heading} subtitle={subtitle} leading={above.length === 0 && mark} meta={phone ? undefined : projectMeta} breadcrumb={projectBreadcrumb} help="project" data-todoist-project-header
+      <PageHeader title={heading} subtitle={subtitle} leading={(desktop || above.length === 0) && mark} meta={phone ? undefined : projectMeta} breadcrumb={projectBreadcrumb} help="project" data-todoist-project-header
         barActions={!!phone}
         actions={phone ? <>
           <Tooltip label={t('Share project')}>

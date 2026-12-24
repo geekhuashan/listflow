@@ -1,5 +1,6 @@
 package app.opentodo.surfaces.sidebar
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,6 +24,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -29,10 +33,14 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.opentodo.R
+import java.util.Calendar
 import app.opentodo.contract.ShellSidebarEntry
 import app.opentodo.kit.Glyph
 import app.opentodo.kit.GlyphIcon
@@ -124,31 +132,49 @@ private fun GroupHeader(title: String, foldable: Boolean, folded: Boolean, onTog
     }
 }
 
+private fun destinationDrawable(route: String): Int? = when (route) {
+    "/" -> R.drawable.ic_frame_inbox
+    "/today" -> R.drawable.ic_frame_today
+    "/upcoming" -> R.drawable.ic_frame_upcoming
+    "/projects" -> R.drawable.ic_frame_projects
+    else -> null
+}
+
 @Composable
 private fun Entry(e: ShellSidebarEntry, selected: Boolean, rail: Boolean, onFold: (() -> Unit)? = null, folded: Boolean = false, onOpen: () -> Unit) {
     val kit = Kit.current
-    val indent: Dp = (12 * (e.depth ?: 0L).toInt()).dp
+    val indent: Dp = (16 * (e.depth ?: 0L).toInt()).dp
+    val asset = destinationDrawable(e.route)
+    val iconColor = kit.color(if (selected) "accentText" else "muted")
     Row(
         Modifier.fillMaxWidth().heightIn(min = Tokens.Size.ROW_TOUCH.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
-            .background(if (selected) kit.color("selected") else kit.color("canvas"))
+            .background(if (selected) kit.color("accentSoft") else kit.color("canvas"))
             .clickable(role = Role.Button) { onOpen() }
             .padding(start = 8.dp + indent, end = 8.dp)
             .semantics(mergeDescendants = true) { contentDescription = e.a11y; this.selected = selected },
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         val hue = hueColor(e.hue)
         val project = e.icon == "hash"
-        if (project) {
-            BasicText("#", Modifier.width(if (rail) 24.dp else 20.dp), style = kit.text(Tokens.Type.BODY, if (selected) "textStrong" else "text").copy(color = hue ?: kit.color("muted"), fontWeight = FontWeight.Bold))
+        if (asset != null) {
+            Box(Modifier.width(if (rail) 24.dp else 20.dp), contentAlignment = Alignment.Center) {
+                Image(painterResource(asset), null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(iconColor))
+                if (e.route == "/today") {
+                    val day = Calendar.getInstance().get(Calendar.DAY_OF_MONTH).toString()
+                    BasicText(day, Modifier.offset(y = 1.8.dp), style = TextStyle(color = iconColor, fontSize = 7.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                }
+            }
+        } else if (project) {
+            BasicText("#", Modifier.width(if (rail) 24.dp else 20.dp), style = kit.text(Tokens.Type.BODY, if (selected) "accentText" else "text").copy(color = hue ?: kit.color("muted"), fontWeight = FontWeight.Bold))
         } else if (hue != null) {
-            Box(Modifier.size(8.dp).background(hue, CircleShape))
+            Box(Modifier.width(20.dp), contentAlignment = Alignment.Center) { Box(Modifier.size(8.dp).background(hue, CircleShape)) }
         }
         if (rail) {
-            if (!project) BasicText(e.title.take(1), Modifier.width(24.dp), style = kit.text(Tokens.Type.BODY, if (selected) "textStrong" else "text"))
+            if (!project && asset == null) BasicText(e.title.take(1), Modifier.width(24.dp), style = kit.text(Tokens.Type.BODY, if (selected) "accentText" else "text"))
             return@Row
         }
-        BasicText(e.title, Modifier.weight(1f), style = kit.text(Tokens.Type.BODY, if (selected) "textStrong" else "text").copy(fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        e.count?.takeIf { it > 0 }?.let { BasicText("$it", style = kit.text(Tokens.Type.META, "faint").copy(fontFeatureSettings = "tnum")) }
+        BasicText(e.title, Modifier.weight(1f), style = kit.text(Tokens.Type.BODY, if (selected) "accentText" else "text").copy(fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        e.count?.takeIf { it > 0 }?.let { BasicText("$it", style = kit.text(Tokens.Type.META, if (selected) "accentText" else "faint").copy(fontFeatureSettings = "tnum")) }
         if (onFold != null) {
             Box(Modifier.size(28.dp).clip(CircleShape).clickable(role = Role.Button) { onFold() }, contentAlignment = Alignment.Center) {
                 BasicText(if (folded) "›" else "⌄", style = kit.text(Tokens.Type.META, "faint"))

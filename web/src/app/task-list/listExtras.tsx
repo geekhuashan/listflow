@@ -36,7 +36,7 @@ export function useListExtras(board: boolean, projectId: string | null = null, c
   // One device choice for every board; Project leaves cards as they were.
   const color = useColorBy(BOARD_COLOR_BY_KEY)
   // The user's own choice for this project's board, also on a shared project and as a viewer.
-  const cardNotes = useProjectPrefsRow(board ? projectId : null)?.card_notes === true
+  const cardNotes = useProjectPrefsRow(board ? projectId : null)?.card_notes !== false
   // Columns by section, by request status on a desk (desk-forms D2) or by assignee on a shared project (board-by-assignee), on this device.
   const columnsItem: ActionItem[] = board && projectId && columns.choices.length > 1 ? [{ kind: 'submenu', id: 'columns-by', label: t('Columns'), icon: 'kanban',
     items: columns.choices.map((by) => ({ kind: 'check' as const, id: `columns-by-${by}`, label: COLUMNS_LABEL[by](), checked: columns.by === by,

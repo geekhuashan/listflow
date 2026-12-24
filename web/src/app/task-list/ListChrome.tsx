@@ -57,7 +57,8 @@ export function ProjectDisplayLead({ mode, onChoose, columns }: {
 }
 /** The project's display button names its layout ("Board ▾"), so List, Board and Timeline headers differ at a glance (header-diet). */
 export function LayoutTrigger({ mode }: { mode: ProjectViewMode }) {
-  return <><span className="sr-only">{t('Display options')} </span>{LAYOUT_LABEL[mode]}<Icon name="chevron-down" size="sm" /></>
+  const icon: IconName = mode === 'board' ? 'board-box' : mode === 'list' ? 'list-box' : 'calendar-days'
+  return <><span className="sr-only">{t('Display options')} </span><Icon name={icon} size="sm" /><span>{t('Display')}</span></>
 }
 const ZOOMS = ['day', 'week'] as const
 const ZOOM_ICON: Record<Zoom, IconName> = { day: 'calendar-days', week: 'calendar-range' }
