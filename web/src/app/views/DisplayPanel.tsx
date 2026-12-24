@@ -141,7 +141,7 @@ export function DisplayPopover({ lead, trigger, children }: {
     <>
       {!inMenu && trigger && <Button ref={anchor} variant="ghost" size="sm" aria-haspopup="dialog" aria-expanded={open}
         data-display-trigger className={`touch-target ${open ? 'bg-selected text-default' : ''}`} onClick={() => setOpen(!open)}>{trigger}</Button>}
-      {!inMenu && !trigger && <Button ref={anchor} icon={desktop ? 'sliders-horizontal' : 'list'} iconEnd={desktop ? 'chevron-down' : undefined} variant="ghost" size="sm" aria-label={t('Display options')} aria-haspopup="dialog" aria-expanded={open}
+      {!inMenu && !trigger && <Button ref={anchor} icon={desktop ? 'list-box' : 'list'} variant="ghost" size="sm" aria-label={t('Display options')} aria-haspopup="dialog" aria-expanded={open}
         data-display-trigger className={`touch-target ${open ? 'bg-selected text-default' : ''}`} onClick={() => setOpen(!open)}>{desktop ? t('Display') : undefined}</Button>}
       <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} label={t('Display options')} width="sm:w-[22rem]" className="p-0">
         {lead && <div className={`space-y-2 p-3 text-meta ${children ? 'border-b border-soft' : ''}`} data-display-lead>{lead}</div>}

@@ -154,8 +154,8 @@ export function Sidebar({ route, user, onSearch, onAddTask, onToggleSidebar, onS
         {/* Todoist desktop sidebar header: collapse toggle on the left, search icon on the right, then Add task.
             User identity lives exclusively in the bottom-left footer row. Mobile drawer keeps the workspace control. */}
         {!drawer && !collapsed ? (
-          <div data-sidebar-header className="mb-2 flex min-w-0 flex-col gap-1.5 px-1">
-            <div data-sidebar-workspace-row className="flex min-h-9 min-w-0 items-center justify-between gap-1">
+          <div data-sidebar-header className="mb-2 flex min-w-0 flex-col gap-1.5">
+            <div data-sidebar-workspace-row className="flex min-h-9 min-w-0 items-center justify-between gap-1 px-0.5">
               <div className="flex items-center gap-1">
                 {onToggleSidebar && (
                   <button type="button" onClick={onToggleSidebar} aria-label={t('Hide sidebar')}
@@ -176,7 +176,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onToggleSidebar, onS
               <div data-sidebar-capture-actions className="flex min-w-0 flex-col gap-0.5">
                 <button type="button" onClick={onAddTask} aria-label={t('Add task')} aria-keyshortcuts={keysOf('list.quick-add')} data-add-task-button
                   className="flex min-h-9 w-full min-w-0 items-center gap-2.5 rounded-control px-2 text-start text-body font-semibold text-accent transition-[background-color,transform] duration-(--duration-ui) hover:bg-accent-soft active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                  <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><Icon name="plus" size={14} /></span>
+                  <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><Icon name="plus" size={13} /></span>
                   <span className="truncate">{t('Add task')}</span>
                 </button>
               </div>

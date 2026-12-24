@@ -47,8 +47,12 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.util.Calendar
 import app.opentodo.R
 import app.opentodo.contract.ShellTab
 import app.opentodo.kit.Kit
@@ -180,8 +184,18 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
                     .then(if (active) Modifier.background(kit.color("accentSoft")) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
-                Box {
-                    Image(painterResource(iconOf(tab)), null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(kit.color(if (active) "accent" else "muted")))
+                Box(contentAlignment = Alignment.Center) {
+                    val iconColor = kit.color(if (active) "accent" else "muted")
+                    Image(painterResource(iconOf(tab)), null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(iconColor))
+                    if (tab == ShellTab.TODAY) {
+                        val day = Calendar.getInstance().get(Calendar.DAY_OF_MONTH).toString()
+                        BasicText(
+                            text = day,
+                            modifier = Modifier.offset(y = 2.dp),
+                            style = TextStyle(color = iconColor, fontSize = 7.5.sp, fontWeight = FontWeight.Bold),
+                            maxLines = 1,
+                        )
+                    }
                     // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
                     if (count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp).size(6.dp).clip(CircleShape).background(kit.color("accent")))
                 }

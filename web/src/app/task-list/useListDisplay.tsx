@@ -19,10 +19,10 @@ import { useDisplayKeys } from '../views/useDisplayKeys'
 
 function UpcomingLayoutPicker({ detailed, onList, onTable }: { detailed: boolean; onList: () => void; onTable: () => void }) {
   const items: { id: string; label: string; icon: IconName; active: boolean; onClick: () => void }[] = [
-    { id: 'list', label: t('List'), icon: 'list', active: !detailed, onClick: onList },
-    { id: 'board', label: t('Board'), icon: 'kanban', active: false, onClick: () => navigate({ view: 'plan' }) },
+    { id: 'list', label: t('List'), icon: 'list-box', active: !detailed, onClick: onList },
+    { id: 'board', label: t('Board'), icon: 'board-box', active: false, onClick: () => navigate({ view: 'plan' }) },
     { id: 'calendar', label: t('Calendar'), icon: 'calendar-days', active: false, onClick: () => navigate({ view: 'week' }) },
-    { id: 'table', label: t('Table'), icon: 'table', active: detailed, onClick: onTable },
+    { id: 'table', label: t('Table'), icon: 'table-box', active: detailed, onClick: onTable },
   ]
   return (
     <div className="space-y-1.5" data-upcoming-layout-picker>
@@ -37,7 +37,7 @@ function UpcomingLayoutPicker({ detailed, onList, onTable }: { detailed: boolean
             onClick={item.onClick}
             className={`flex flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-hint font-medium transition-colors ${item.active ? 'bg-surface text-strong shadow-1' : 'text-muted hover:text-strong'}`}
           >
-            <Icon name={item.icon} size="sm" />
+            <Icon name={item.icon} size="md" />
             <span className="truncate">{item.label}</span>
           </button>
         ))}

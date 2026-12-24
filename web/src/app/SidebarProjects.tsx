@@ -27,8 +27,8 @@ import { requestTemplateDialog } from './TemplateDialogHost'
 import { openTasksLabel } from './useSidebarCounts'
 import type { SidebarFind } from './useSidebarFind'
 
-/** Indentation per level in the sidebar (16 px, ux-feedback-2 D6); capped so a deep tree still fits a 360 px screen. */
-const INDENT_REM = 1
+/** Indentation per level in the sidebar (20 px, aligned under parent # icon); capped so a deep tree still fits a 360 px screen. */
+const INDENT_REM = 1.25
 
 /** The indent level a project dropped before or after row `n` lands on (listDrop dropTarget): after an open parent it is its first child's. */
 function dropLevel(n: { depth: number; children: unknown[] }, zone: 'before' | 'after', isCollapsed: boolean, rail: boolean): number {
@@ -41,10 +41,9 @@ const rowGap = (rows: readonly { depth: number }[], i: number) => (rows[i].depth
 
 /**
  * Where an ancestor's guide line runs, from the row's left edge at that ancestor's
- * indentation (ux-feedback-2 D6): past the chevron slot (16 px) and the item's
- * padding (8 px), at the centre of its 20 px leading dot or icon.
+ * indentation: at the centre of its 20 px leading # icon (8 px padding + 10 px).
  */
-const GUIDE_OFFSET_PX = 34
+const GUIDE_OFFSET_PX = 18
 
 /** One guide line per ancestor level beside a sub-project's row, bridging the 2 px gap below it; decoration only. */
 function GuideLines({ levels }: { levels: number }) {
@@ -200,18 +199,6 @@ export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collap
                   className={`${feedback.line} ${drop === 'before' ? '-top-px' : '-bottom-px'}`}
                   style={{ insetInlineStart: `${dropLevel(n, drop, isCollapsed, collapsed) * INDENT_REM + 0.25}rem` }} />
               )}
-              {!collapsed && (
-                // On touch the slot widens with its 44 px chevron, which then reaches at most 4 px under the destination (ux-fixes-phone, audit M11).
-                <span className="flex h-6 w-4 shrink-0 items-center justify-center pointer-coarse:w-9">
-                  {has && (
-                    <button type="button" tabIndex={-1} aria-label={isCollapsed ? t('Expand {name}', { name: p.name }) : t('Collapse {name}', { name: p.name })}
-                      onClick={() => void toggleCollapsedProject(n.id)}
-                      className="flex h-5 w-4 items-center justify-center rounded-chip text-meta text-faint hover:bg-sunken hover:text-muted dark:hover:bg-raised pointer-fine:-mx-1 pointer-fine:h-6 pointer-fine:w-6 pointer-coarse:-mx-1 pointer-coarse:-my-2.5 pointer-coarse:h-11 pointer-coarse:w-11">
-                      <Icon name="chevron-right" size="xs" className={`transition-transform duration-(--duration-ui) ${isCollapsed ? '' : 'rotate-90'}`} />
-                    </button>
-                  )}
-                </span>
-              )}
               {editing ? (
                 <ProjectNameEditor project={p} drawer={drawer} onDone={(restoreFocus) => {
                   setRenamingProject((id) => id === n.id ? null : id)
@@ -239,6 +226,13 @@ export function ProjectsGroup({ route, collapsed, drawer, tree, projects, collap
                 count={count} countMode={countsAll ? 'swap' : countMode} countLabel={openTasksLabel(count)}
                 aria-description={count && isCollapsed && has ? t('Open tasks including sub-projects') : undefined}
               />}
+              {!collapsed && has && (
+                <button type="button" tabIndex={-1} aria-label={isCollapsed ? t('Expand {name}', { name: p.name }) : t('Collapse {name}', { name: p.name })}
+                  onClick={() => void toggleCollapsedProject(n.id)}
+                  className="flex h-6 w-5 shrink-0 items-center justify-center rounded-chip text-meta text-faint hover:bg-sunken hover:text-muted dark:hover:bg-raised pointer-coarse:h-11 pointer-coarse:w-9">
+                  <Icon name="chevron-right" size="xs" className={`transition-transform duration-(--duration-ui) ${isCollapsed ? '' : 'rotate-90'}`} />
+                </button>
+              )}
               {!collapsed && <ProjectRowMenu project={p} movable={movable(n.id)} edges={siblingEdges(tree, n)} appearance
                 onRename={() => setRenamingProject(n.id)} className={countsAll && !editing ? 'ui-swap-menu' : countsAll ? 'hover-reveal' : 'ui-room-menu hover-reveal'} />}
             </li>

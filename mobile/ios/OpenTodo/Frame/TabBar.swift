@@ -150,8 +150,16 @@ private struct FrameTab: View {
             Image(FrameTabBar.icon(tab))
                 .renderingMode(.template)
                 .resizable()
-                .frame(width: 20, height: 20)
+                .frame(width: 22, height: 22)
                 .foregroundColor(kit.color(active ? "accent" : "muted"))
+                .overlay {
+                    if tab == .today {
+                        Text("\(Calendar.current.component(.day, from: Date()))")
+                            .font(.system(size: 8, weight: .bold))
+                            .foregroundColor(kit.color(active ? "accent" : "muted"))
+                            .offset(y: 2)
+                    }
+                }
                 // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
                 .overlay(alignment: .topTrailing) {
                     if count > 0 { Circle().fill(kit.color("accent")).frame(width: 6, height: 6).offset(x: 4, y: -2) }

@@ -123,7 +123,7 @@ export function SidebarGroup({ title, collapsible = false, open = true, onToggle
   const spoken = count !== undefined ? <span className="sr-only">{`, ${t('{n, plural, one {# item} other {# items}}', { n: count })}`}</span> : null
   const heading = collapsible ? (
     <button type="button" className="flex min-h-6 min-w-0 items-center gap-1 rounded-chip hover:text-muted focus-visible:text-muted" onClick={onToggle} aria-expanded={open}>
-      <Icon name="chevron-right" size="xs" className={`shrink-0 transition-transform duration-(--duration-ui) ${open ? 'rotate-90' : ''}`} /><span className="truncate">{title}</span>
+      <span className="truncate">{title}</span>
       {!open && count !== undefined && <span data-group-count aria-hidden="true" className="ms-0.5 font-medium normal-case tracking-normal tabular-nums">{count}</span>}
       {spoken}
       {!open && badge}
@@ -135,8 +135,15 @@ export function SidebarGroup({ title, collapsible = false, open = true, onToggle
       {!collapsed && (
         <div data-sidebar-group-header className={`${tight ? 'pt-2' : 'pt-5 pointer-fine:pt-4'} sticky top-0 z-raised flex items-center justify-between bg-(--sidebar-bg,var(--color-canvas)) px-2 pb-1 ${SIDEBAR_HEADING}`}>
           {heading}
-          {/* The title gives way to the actions (it truncates), so at 200% text they never sit on it (accessibility pass). */}
-          {actions && <span className="ui-reveal flex shrink-0 items-center gap-1 normal-case" data-group-actions>{actions}</span>}
+          <span className="flex shrink-0 items-center gap-1 normal-case">
+            {actions && <span className="ui-reveal flex shrink-0 items-center gap-1" data-group-actions>{actions}</span>}
+            {collapsible && (
+              <button type="button" tabIndex={-1} aria-hidden="true" onClick={onToggle}
+                className="flex size-5 items-center justify-center rounded-chip text-faint hover:bg-hover hover:text-muted">
+                <Icon name="chevron-right" size="xs" className={`shrink-0 transition-transform duration-(--duration-ui) ${open ? 'rotate-90' : ''}`} />
+              </button>
+            )}
+          </span>
         </div>
       )}
       {(!collapsible || open || collapsed) && <div className="space-y-0.5">{children}</div>}

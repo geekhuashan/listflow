@@ -1,7 +1,7 @@
 import type { Project } from '../lib/types'
 import { hueFor, Icon } from '../ui'
 
-const MARK_PX = { xs: 14, sm: 18, md: 22 } as const
+const MARK_PX = { xs: 14, sm: 20, md: 22 } as const
 
 /** The project's Todoist-style # prefix, in the theme's shade of the project's colour. */
 export function ProjectMark({ project, size = 'sm' }: { project: Pick<Project, 'color' | 'icon'>; size?: keyof typeof MARK_PX }) {
