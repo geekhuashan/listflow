@@ -1956,6 +1956,9 @@ li[data-task-id][data-touch-hold] { background-color: color-mix(in oklab, var(--
 :root[data-selection-docked] #content { padding-bottom: 5rem; }
 /* The phone's add button steps aside while the bar stands in its place: out of sight, out of the tab order and the accessibility tree. */
 :root[data-selection-docked] [data-add-button]:not([aria-expanded="true"]) { visibility: hidden; translate: 0 calc(100% + 6rem); }
+/* While the undo toast occupies the slot above the tab bar, the centered + button steps aside smoothly without overlapping it. */
+[data-add-button] { transition: opacity 150ms var(--ease-calm), scale 180ms var(--ease-spring), visibility 150ms; }
+:root[data-toast-docked] [data-add-button]:not([aria-expanded="true"]) { opacity: 0; scale: 0.82; pointer-events: none; visibility: hidden; }
 /* Completion feedback (task-list-presentation; motion-v2 D3). The op is written at
    once; the list keeps the row as a departing row (`data-departing`) for the moment:
    0-250 ms the check mark pops, 60-260 ms the strike draws and the text fades to half,

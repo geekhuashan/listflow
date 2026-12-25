@@ -30,6 +30,8 @@ final class ListSurface: ObservableObject {
     /// Bumped when the overlay changes what is drawn.
     @Published private(set) var revision = 0
     @Published private(set) var toast: ListToast?
+    /// Called when `toast` appears or leaves so the frame's floating add button can step aside.
+    var toastChanged: () -> Void = {}
     @Published private(set) var syncing = false
     /// Folded sections the person opened, and open ones they folded, on this device while shown.
     @Published private(set) var opened: Set<String> = []
@@ -99,6 +101,10 @@ final class ListSurface: ObservableObject {
     func stop() {
         if let sub { channel?.unsubscribe(sub) }
         sub = nil
+        if toast != nil {
+            toast = nil
+            toastChanged()
+        }
     }
 
     /// Whether the surface follows its view now.
@@ -171,6 +177,7 @@ final class ListSurface: ObservableObject {
             guard let r = try? d?.decode(ShellIntentResult.self), let message = r.message, !message.isEmpty else { return }
             serial += 1
             toast = ListToast(message: message, undo: r.undo, serial: serial)
+            toastChanged()
         }
     }
 
@@ -200,11 +207,17 @@ final class ListSurface: ObservableObject {
     /// The toast's Undo: the answer's token back to the web app.
     func undo(_ t: ListToast) {
         if let ch = channel, let token = t.undo { Undo.send(ch, token: token) }
-        if toast?.serial == t.serial { toast = nil }
+        if toast?.serial == t.serial {
+            toast = nil
+            toastChanged()
+        }
     }
 
     func toastGone(_ t: ListToast) {
-        if toast?.serial == t.serial { toast = nil }
+        if toast?.serial == t.serial {
+            toast = nil
+            toastChanged()
+        }
     }
 
     /// Opens a route in the web app (a row, a tile, a card): the frame pushes its page; this list's own route shows its page.

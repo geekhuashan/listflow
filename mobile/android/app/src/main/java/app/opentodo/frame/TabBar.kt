@@ -1,9 +1,17 @@
 package app.opentodo.frame
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
@@ -75,6 +83,8 @@ class FrameUi {
     var shown by mutableStateOf(false)
     var minimised by mutableStateOf(false)
     var add by mutableStateOf(false)
+    /** True while a bottom undo snackbar occupies the slot above the tab bar; the + button steps aside. */
+    var toastShown by mutableStateOf(false)
     var tabs by mutableStateOf(DEFAULT_TABS)
     var inbox by mutableLongStateOf(0L)
     var today by mutableLongStateOf(0L)
@@ -139,10 +149,17 @@ fun FrameTabBar(
     LaunchedEffect(Unit) {
         if (!reduceMotion) enterAlpha.animateTo(1f, tween(160))
     }
-    Column(modifier.fillMaxWidth().graphicsLayer { alpha = enterAlpha.value }) {
-        if (ui.add && !minimised) {
+    Column(
+        modifier.fillMaxWidth().graphicsLayer { alpha = enterAlpha.value },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        AnimatedVisibility(
+            visible = ui.add && !minimised && !ui.toastShown,
+            enter = if (reduceMotion) EnterTransition.None else (fadeIn(tween(180)) + scaleIn(initialScale = 0.82f, animationSpec = spring(dampingRatio = 0.76f, stiffness = 520f))),
+            exit = if (reduceMotion) ExitTransition.None else (fadeOut(tween(130)) + scaleOut(targetScale = 0.82f, animationSpec = tween(130))),
+        ) {
             Box(
-                Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 10.dp),
+                Modifier.padding(top = 6.dp, bottom = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 AddButton(onAdd)

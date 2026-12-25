@@ -128,10 +128,16 @@ struct ListScreen: View {
     @ViewBuilder
     private func toast(_ view: ShellListView?) -> some View {
         if let t = surface.toast {
-            UndoToast(message: t.message, undoLabel: view?.words.undo ?? "", onUndo: { surface.undo(t) }, onGone: { surface.toastGone(t) })
-                .id(t.serial)
-                .frame(maxWidth: 480)
-                .padding(.horizontal, 16).padding(.bottom, bottom + 12)
+            UndoToast(
+                message: t.message,
+                undoLabel: t.undo != nil ? (view?.words.undo ?? "") : "",
+                onUndo: { surface.undo(t) },
+                onGone: { surface.toastGone(t) }
+            )
+            .id(t.serial)
+            .frame(maxWidth: 480)
+            .padding(.horizontal, 14)
+            .padding(.bottom, bottom + 4)
         }
     }
 

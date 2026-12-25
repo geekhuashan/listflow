@@ -244,12 +244,16 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
             DisplayOptionsButton(displayLabel) { surface.openMenu(ListMenu.Display) }
             if (!view?.menu.isNullOrEmpty()) MenuButton(view.words.menu) { surface.openMenu(ListMenu.Header) }
         })
-        surface.toast?.let { t ->
-            UndoToast(
-                t.message, view?.words?.undo ?: "", onUndo = { surface.undo(t) }, onGone = { surface.toastGone(t) },
-                Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = bottom + 12.dp).widthIn(max = 480.dp),
-            )
-        }
+        UndoToastHost(
+            toast = surface.toast,
+            undoWord = view?.words?.undo ?: "",
+            onUndo = surface::undo,
+            onGone = surface::toastGone,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(start = 14.dp, end = 14.dp, bottom = bottom + 4.dp)
+                .widthIn(max = 480.dp),
+        )
         when (val m = surface.menu) {
             is ListMenu.Row -> ActionSheet(m.row.title, m.row.actions, onDismiss = { surface.closeMenu() }) { a ->
                 surface.closeMenu()
@@ -612,6 +616,38 @@ private fun FoldButton(open: Boolean, label: String, onClick: () -> Unit) {
             },
         contentAlignment = Alignment.Center,
     ) { Chevron(kit.color("muted"), Modifier.size(14.dp).rotate(if (open) 90f else 0f)) }
+}
+
+@Composable
+private fun UndoToastHost(
+    toast: ListToast?,
+    undoWord: String,
+    onUndo: (ListToast) -> Unit,
+    onGone: (ListToast) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var lastActive by remember { mutableStateOf<ListToast?>(null) }
+    var leaving by remember { mutableStateOf<ListToast?>(null) }
+    if (toast != null) {
+        if (lastActive?.serial != toast.serial) lastActive = toast
+        if (leaving != null) leaving = null
+    } else if (lastActive != null) {
+        leaving = lastActive
+        lastActive = null
+    }
+    val shown = toast ?: leaving ?: return
+    val isClosing = toast == null
+    androidx.compose.runtime.key(shown.serial) {
+        UndoToast(
+            message = shown.message,
+            undoLabel = if (shown.undo != null) undoWord else "",
+            onUndo = { onUndo(shown) },
+            onGone = { onGone(shown) },
+            modifier = modifier,
+            closing = isClosing,
+            onExited = { if (leaving?.serial == shown.serial) leaving = null },
+        )
+    }
 }
 
 /** A list of actions in a sheet: the hold menu and the header's menu. Destructive ones in the danger colour. */

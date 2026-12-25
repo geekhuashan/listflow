@@ -456,6 +456,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             self.peek = s.route
             self.showToday()
         }
+        s.toastChanged = { [weak self] in self?.showChrome() }
     }
 
     /// The surface of the list at `route`, made on first use; the least recent beyond `keptLists` go.
@@ -652,6 +653,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
         ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !covered
         ui.minimised = chrome.minimised
         ui.add = chrome.add
+        ui.toastShown = listShown && layer.current?.toast != nil
         host?.view.isHidden = !ui.shown
     }
 

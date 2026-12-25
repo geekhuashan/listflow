@@ -247,6 +247,8 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         s.replacing = { detail && s === current }
         // A sheet of the native list covers the tab bar, as the page's own sheets do (3.2).
         s.menuChanged = { showChrome() }
+        // While the undo snackbar stands above the tab bar, the centered + button steps aside cleanly.
+        s.toastChanged = { showChrome() }
         s.pageWanted = { peek = s.route; showToday() }
         // A section's "+": the native sheet over this list, for that section (native-lists-polish D4).
         s.addWanted = { section -> if (channel() != null) openQuickAdd(s.route ?: "/today", section) }
@@ -491,7 +493,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         todayLayer.visibility = if (shown) View.VISIBLE else View.GONE
         // Beside the detail pane the page is the task, read with the list (D3).
         webPage()?.importantForAccessibility = if (shown && !detail) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-        if (wanted?.menu != null) showChrome()
+        if (wanted?.menu != null || wanted?.toast != null) showChrome()
     }
 
     /** Back closes the quick-add sheet (its tool's options first), then a sheet of the native list. */
@@ -507,6 +509,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !covered && !(todayLayer.visibility == View.VISIBLE && current?.menu != null)
         ui.minimised = chrome.minimised
         ui.add = chrome.add
+        ui.toastShown = todayLayer.visibility == View.VISIBLE && current?.toast != null
     }
 
     private fun tab(t: ShellTab, hold: Boolean) {

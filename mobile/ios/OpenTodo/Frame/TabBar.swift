@@ -8,6 +8,8 @@ final class FrameUi: ObservableObject {
     @Published var shown = false
     @Published var minimised = false
     @Published var add = false
+    /// True while a bottom undo snackbar occupies the slot above the tab bar; the + button steps aside.
+    @Published var toastShown = false
     @Published var tabs: [ShellTab] = FrameUi.defaultTabs
     @Published var inbox = 0
     @Published var today = 0
@@ -79,10 +81,11 @@ struct FrameTabBar: View {
         let minimised = ui.minimised && !reduceMotion
         let tabs = FrameUi.order(ui.tabs, projects: ui.projects, search: ui.search)
         VStack(spacing: 0) {
-            if ui.add && !minimised {
+            if ui.add && !minimised && !ui.toastShown {
                 FrameAddButton(onAdd: onAdd)
                     .padding(.top, 8)
                     .padding(.bottom, 12)
+                    .transition(.scale(scale: 0.82).combined(with: .opacity))
             }
             HStack(spacing: FrameBar.gap) {
                 ForEach(tabs, id: \.self) { tab in
@@ -102,6 +105,7 @@ struct FrameTabBar: View {
             .accessibilityIdentifier("frame-tab-bar")
         }
         .animation(reduceMotion ? nil : .easeOut(duration: Double(Tokens.Duration.ui) / 1000), value: minimised)
+        .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.78), value: ui.toastShown)
     }
 
     /// Inbox and Upcoming have the bar's own keys (GitHub issue #2267), as the web tab bar's `tab` context:

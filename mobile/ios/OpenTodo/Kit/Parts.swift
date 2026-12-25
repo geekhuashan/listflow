@@ -90,42 +90,96 @@ struct EmptyState: View {
     }
 }
 
-/// The undo message (`UndoToast`): the web app's text with its Undo, on the surface with the
-/// control radius and a hairline. It leaves after `duration`, on a sideways swipe, or when Undo is
-/// pressed, calling `onGone` once. VoiceOver announces it.
+/// The undo message (`UndoToast`): Todoist-style high-contrast charcoal snackbar with smooth
+/// slide-up enter, horizontal swipe-to-dismiss, optional completion check badge, and coral Undo.
 struct UndoToast: View {
     let message: String
     let undoLabel: String
-    var duration: Duration = .seconds(5)
+    var duration: Duration = .seconds(4)
     let onUndo: () -> Void
     let onGone: () -> Void
     @Environment(\.kit) private var kit
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var offset: CGFloat = 0
     @State private var width: CGFloat = 1
     @State private var gone = false
+    @State private var appeared = false
+
+    private var staticPreview: Bool { duration >= .seconds(600) }
+
+    private var positive: Bool {
+        let lower = message.lowercased()
+        return lower.contains("complete") || lower.contains("added") || lower.contains("done") ||
+            lower.contains("restored") || lower.contains("undone") ||
+            message.contains("完成") || message.contains("已添加") || message.contains("已恢复")
+    }
 
     var body: some View {
-        HStack(spacing: 12) {
-            Text(message).kitFont(Tokens.TypeScale.body).foregroundColor(kit.color("text"))
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 8)
-            KitTextButton(label: undoLabel) {
-                onUndo()
-                leave()
+        let bg = kit.dark
+            ? Color(red: 0x35 / 255.0, green: 0x35 / 255.0, blue: 0x35 / 255.0)
+            : Color(red: 0x26 / 255.0, green: 0x26 / 255.0, blue: 0x26 / 255.0)
+        let rim = kit.dark ? Color(white: 0.30) : Color.white.opacity(0.10)
+        let textColor = Color(red: 0xF5 / 255.0, green: 0xF5 / 255.0, blue: 0xF5 / 255.0)
+        let undoColor = Color(red: 1.0, green: 0x7A / 255.0, blue: 0x6E / 255.0)
+        let shown = appeared || reduceMotion || staticPreview
+
+        HStack(spacing: 10) {
+            if positive {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 10.5, weight: .bold))
+                    .foregroundColor(textColor)
+                    .frame(width: 20, height: 20)
+                    .background(Circle().fill(Color.white.opacity(0.14)))
+                    .accessibilityHidden(true)
+            }
+            Text(message)
+                .font(.system(size: 14.5, weight: .medium))
+                .foregroundColor(textColor)
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 8)
+            if !undoLabel.isEmpty {
+                Button {
+                    onUndo()
+                    leave()
+                } label: {
+                    Text(undoLabel)
+                        .font(.system(size: 14.5, weight: .semibold))
+                        .foregroundColor(undoColor)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 40)
+                        .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+                .buttonStyle(.plain)
             }
         }
-        .padding(.leading, 12).padding(.trailing, 4)
-        .background(RoundedRectangle(cornerRadius: Tokens.Radius.control).fill(kit.color("surface")))
-        .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.control).stroke(kit.color("border"), lineWidth: 1))
-        .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
+        .padding(.leading, 14)
+        .padding(.trailing, undoLabel.isEmpty ? 14 : 6)
+        .padding(.vertical, 4)
+        .frame(minHeight: 48)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(bg))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(rim, lineWidth: 0.75))
+        .shadow(color: .black.opacity(0.24), radius: 10, y: 4)
         .background(GeometryReader { g in Color.clear.onAppear { width = max(g.size.width, 1) } })
-        .offset(x: offset)
-        .opacity(Double(1 - min(CGFloat(1), abs(offset) / width)))
+        .offset(x: offset, y: shown ? 0 : 16)
+        .opacity(shown ? Double(1 - min(CGFloat(1), abs(offset) / width)) : 0)
+        .onAppear {
+            guard !reduceMotion && !staticPreview else { appeared = true; return }
+            withAnimation(.timingCurve(0.18, 0.9, 0.22, 1.0, duration: 0.22)) { appeared = true }
+        }
         .gesture(DragGesture().onChanged { offset = $0.translation.width }.onEnded { _ in
-            if abs(offset) > width * Undo.dismissAt { leave() } else { withAnimation { offset = 0 } }
+            if abs(offset) > width * Undo.dismissAt {
+                let dir: CGFloat = offset >= 0 ? 1 : -1
+                withAnimation(.easeOut(duration: 0.15)) { offset = dir * width }
+                leave()
+            } else {
+                withAnimation(.easeOut(duration: 0.18)) { offset = 0 }
+            }
         })
         .accessibilityElement(children: .contain)
         .task(id: message) {
             UIAccessibility.post(notification: .announcement, argument: message)
+            guard !staticPreview else { return }
             try? await Task.sleep(for: duration)
             leave()
         }

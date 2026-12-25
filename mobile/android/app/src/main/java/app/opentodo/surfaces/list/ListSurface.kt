@@ -45,6 +45,8 @@ class ListSurface(
         private set
     var toast by mutableStateOf<ListToast?>(null)
         private set
+    /** Called when [toast] appears or leaves so the frame's floating add button can step aside cleanly. */
+    var toastChanged: () -> Unit = {}
     var syncing by mutableStateOf(false)
         private set
     /** Folded sections the person opened, and open ones they folded, on this device while shown. */
@@ -146,6 +148,10 @@ class ListSurface(
     fun stop() {
         sub?.let { channel?.unsubscribe(it) }
         sub = null
+        if (toast != null) {
+            toast = null
+            toastChanged()
+        }
         // A sheet does not outlive the screen: it is not there again the next time Today shows.
         closeMenu()
     }
@@ -216,7 +222,10 @@ class ListSurface(
             is SurfaceChannel.Answer.Data -> {
                 val r = a.data?.let { try { ShellIntentResult.fromJson(it) } catch (e: ContractException) { null } }
                 val message = r?.message
-                if (!message.isNullOrEmpty()) toast = ListToast(message, r.undo, ++serial)
+                if (!message.isNullOrEmpty()) {
+                    toast = ListToast(message, r.undo, ++serial)
+                    toastChanged()
+                }
             }
         }
     }
@@ -247,11 +256,17 @@ class ListSurface(
     fun undo(t: ListToast) {
         val ch = channel ?: return
         t.undo?.let { Undo.send(ch, it) }
-        if (toast?.serial == t.serial) toast = null
+        if (toast?.serial == t.serial) {
+            toast = null
+            toastChanged()
+        }
     }
 
     fun toastGone(t: ListToast) {
-        if (toast?.serial == t.serial) toast = null
+        if (toast?.serial == t.serial) {
+            toast = null
+            toastChanged()
+        }
     }
 
     /** The list's own page is wanted over this screen (its note, its completed tasks in full): the frame shows the page. */

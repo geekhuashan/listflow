@@ -6,7 +6,7 @@
 // into it by itself, Ctrl/⌘+Z outside a text field undoes. It never covers the focused
 // element (useToastClearance). It slides up 8 px as it enters and fades out as it
 // leaves (web-app "Overlay motion", motion-v2 D5); under reduced motion it only fades.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Button, Icon, Tooltip, ToastRegion, useToastClearance } from '../../ui'
 import { redoBatch, undoBatch, undoTaskCount, type StepOptions, type UndoResult } from '../../lib/undo'
 import { useUndoHistory } from '../../lib/undoHistory'
@@ -66,7 +66,15 @@ export async function redoToast(redoId: string, opts: StepOptions = {}): Promise
   else showBulkToast(message, null, { ttl: ACTION_TOAST_MS })
 }
 
-const TOAST_CLASS = 'ui-toast pointer-events-auto flex items-center gap-3 rounded-control border border-default bg-surface px-3 py-2 text-body shadow-2'
+const TOAST_DOCK_ATTR = 'data-toast-docked'
+const TOAST_CLASS = 'ui-toast pointer-events-auto flex min-h-12 items-center gap-2.5 rounded-xl border border-white/10 bg-[#262626] px-3.5 py-2 text-[0.90625rem] font-medium text-[#F5F5F5] shadow-3 dark:border-[#4C4C4C] dark:bg-[#353535]'
+
+function isPositiveToast(message: string): boolean {
+  const lower = message.toLowerCase()
+  return lower.includes('complete') || lower.includes('added') || lower.includes('done') ||
+    lower.includes('restored') || lower.includes('undone') ||
+    message.includes('完成') || message.includes('已添加') || message.includes('已恢复')
+}
 
 /** The toast that just closed, kept for its exit (three quarters of the emphasis duration). */
 function useLeaving(toast: BulkToast | null): BulkToast | null {
@@ -108,6 +116,13 @@ export function UndoToast() {
     if (inside && returnTo.current?.isConnected) returnTo.current.focus()
   }
   const leaving = useLeaving(toast)
+  const shown = !!(toast || leaving)
+  useLayoutEffect(() => {
+    if (!shown) return
+    const root = document.documentElement
+    root.setAttribute(TOAST_DOCK_ATTR, '')
+    return () => root.removeAttribute(TOAST_DOCK_ATTR)
+  }, [shown])
   const side = useToastClearance(region, !!toast)
   const undoId = toast?.undoId ?? null
   const history = useUndoHistory()
@@ -123,14 +138,21 @@ export function UndoToast() {
   }, { enabled: !!(undoTop || redoTop) })
   if (!toast) {
     // The toast that just closed fades out; it takes no input.
+    const text = leaving ? (leaving.result ?? leaving.label) : ''
     return leaving && (
       <ToastRegion label={t('Last action')} side={side} regionRef={region}>
         <div aria-hidden="true" inert data-closing="" className={TOAST_CLASS}>
-          <p className="min-w-0 flex-1">{leaving.result ?? leaving.label}</p>
+          {isPositiveToast(text) && (
+            <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-[#F5F5F5]">
+              <Icon name="check" size="xs" />
+            </span>
+          )}
+          <p className="min-w-0 flex-1">{text}</p>
         </div>
       </ToastRegion>
     )
   }
+  const messageText = toast.result ?? toast.label
   return (
     <ToastRegion label={t('Last action')} side={side} regionRef={region}>
       <div key={toast.key} className={TOAST_CLASS} data-bulk-toast
@@ -142,23 +164,28 @@ export function UndoToast() {
         }}
         onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false) }}
         onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dismiss(toast.key) } }}>
-        <p role="status" className="min-w-0 flex-1">{toast.result ?? toast.label}</p>
+        {isPositiveToast(messageText) && (
+          <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-[#F5F5F5]">
+            <Icon name="check" size="xs" />
+          </span>
+        )}
+        <p role="status" className="min-w-0 flex-1">{messageText}</p>
         {toast.undoId && (
           <Tooltip label={t('Undo')} shortcut="Ctrl+Z">
-            <Button variant="ghost" size="sm" className="px-2 py-1 text-accent" data-toast-undo onClick={() => void undoToast(toast.undoId!)}>{t('Undo')}</Button>
+            <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-[#FF7A6E] hover:bg-white/10 hover:text-[#FF948A]" data-toast-undo onClick={() => void undoToast(toast.undoId!)}>{t('Undo')}</Button>
           </Tooltip>
         )}
         {toast.action && !toast.result && (
-          <Button variant="ghost" size="sm" className="px-2 py-1 text-accent" data-toast-action
+          <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-[#FF7A6E] hover:bg-white/10 hover:text-[#FF948A]" data-toast-action
             onClick={() => { toast.action!.run(); hideBulkToast(toast.key) }}>{toast.action.label}</Button>
         )}
         {toast.second && !toast.result && (
-          <Button variant="ghost" size="sm" className="px-2 py-1 text-accent" data-toast-second
+          <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-[#FF7A6E] hover:bg-white/10 hover:text-[#FF948A]" data-toast-second
             onClick={() => toast.second!.run()}>{toast.second.label}</Button>
         )}
         {/* Dismiss is not one of the toast's two actions: it only closes it (app-shell "Notices are toasts"). */}
         <Tooltip label={t('Dismiss')} shortcut="Esc">
-          <Button variant="ghost" size="sm" className="-me-1 px-1 py-1 text-muted" aria-label={t('Dismiss')} data-toast-dismiss
+          <Button variant="ghost" size="sm" className="-me-1 px-1 py-1 text-white/60 hover:bg-white/10 hover:text-white" aria-label={t('Dismiss')} data-toast-dismiss
             onClick={() => dismiss(toast.key)}><Icon name="x" size="sm" /></Button>
         </Tooltip>
       </div>
