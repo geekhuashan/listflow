@@ -98,14 +98,18 @@ export function rowView(r: ListRow, input: RowInput): ShellRowView {
   const project = task.project_id ? input.projectMap.get(task.project_id) : undefined
   const labels = (task.labels ?? []).map((id) => input.labelMap.get(id)).filter((l): l is Label => !!l)
   const color = hueHex(project?.color)
+  const showProj = !(input.showProject === false && !(input.subProjectsOf && task.project_id !== input.subProjectsOf))
   const facts = factsOf(task, r.implied, {
-    today: input.today, zone: input.zone, dateTime: input.dateTime, project: input.showProject === false && !(input.subProjectsOf && task.project_id !== input.subProjectsOf) ? undefined : project, progress: input.progress.get(task.id), labels, omitLabel: input.omitLabel, hidden: input.hidden, deadlineDates: input.deadlineDates,
+    today: input.today, zone: input.zone, dateTime: input.dateTime, project: showProj ? project : undefined, progress: input.progress.get(task.id), labels, omitLabel: input.omitLabel, hidden: input.hidden, deadlineDates: input.deadlineDates,
   })
   const shellFacts: ShellRowFact[] = facts.map((f) => ({
     kind: f.id, text: f.text,
     ...(f.tone === 'danger' || f.tone === 'accent' ? { tone: f.tone } : {}),
     ...(f.id === 'project' && color ? { color } : {}),
   }))
+  if (showProj && !project && !(input.hidden ?? []).includes('project')) {
+    shellFacts.push({ kind: 'inbox', text: t('Inbox') })
+  }
   const priority = task.priority >= 1 && task.priority <= 4 ? task.priority : 4
   const title = shownTitle(task)
   const a11y = [title, ...facts.map((f) => f.label ?? f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? t('Completed') : ''].filter(Boolean).join(', ')

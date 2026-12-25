@@ -160,15 +160,11 @@ private struct FrameTab: View {
                             .offset(y: 2)
                     }
                 }
-                // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
-                .overlay(alignment: .topTrailing) {
-                    if count > 0 { Circle().fill(kit.color("accent")).frame(width: 6, height: 6).offset(x: 4, y: -2) }
-                }
-                .frame(width: 56, height: 30)
+                .frame(width: 58, height: 31)
                 .background(active ? Capsule().fill(kit.color("accentSoft")) : nil)
             if !minimised {
                 Text(FrameTabBar.label(tab))
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: 11, weight: active ? .semibold : .medium))
                     .foregroundColor(kit.color(active ? "accent" : "muted"))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)

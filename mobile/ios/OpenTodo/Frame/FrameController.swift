@@ -946,8 +946,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     func edgeStarted() {
         edgeBack = false
         guard canGoBack else {
-            // At a tab's root the edge opens the menu, which is the page's.
-            return intent("open-drawer")
+            return
         }
         backStarted()
         edgeBack = dragging

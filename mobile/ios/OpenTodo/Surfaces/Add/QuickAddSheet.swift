@@ -25,7 +25,6 @@ struct QuickAddSheet: View {
                                 .padding(.horizontal, 12).padding(.vertical, 4)
                         }
                         field
-                        QuickAddChips(surface: surface)
                         QuickAddTools(surface: surface)
                     }
                 }
@@ -41,16 +40,21 @@ struct QuickAddSheet: View {
     static func dialogWidth(_ width: CGFloat) -> Double? { width >= TabletLayout.from ? 560 : nil }
 
     private var field: some View {
-        let placeholder = surface.preview?.words.placeholder ?? ""
+        let raw = (surface.preview?.words.placeholder ?? "").trimmingCharacters(in: .whitespaces)
+        let placeholder: String = {
+            if raw.isEmpty || raw.lowercased().hasPrefix("add a task") { return "Task name" }
+            if raw.hasPrefix("添加") { return "任务名称" }
+            return raw
+        }()
         return ZStack(alignment: .topLeading) {
             if surface.text.isEmpty {
-                Text(placeholder).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color("faint"))
+                Text(placeholder).font(.system(size: 19)).foregroundColor(kit.color("faint"))
                     .accessibilityHidden(true)
             }
             TintField(surface: surface, text: surface.text, serial: surface.serial, spans: surface.spans,
                       placeholder: placeholder, kit: kit)
         }
-        .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 8)
+        .padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 14)
     }
 }
 
@@ -266,8 +270,8 @@ struct Dashed<Content: View>: View {
     }
 }
 
-/// The tool row: Date, Reminder, Priority, Project and Label, More options, and send; icons keep it on one
-/// line at any text size, so send stays on screen.
+/// Todoist single-row quick-add action bar: scrollable filled 8 pt chips ([+], [Today], [Priority], [Reminders], ...)
+/// on the left + pinned 42x42 pt coral-red squircle Voice/Send button on the right.
 struct QuickAddTools: View {
     @ObservedObject var surface: QuickAddSurface
     @Environment(\.kit) private var kit
@@ -275,7 +279,7 @@ struct QuickAddTools: View {
     static func symbol(_ id: ShellQuickAddToolId) -> String {
         switch id {
         case .date: return "calendar"
-        case .reminder: return "bell"
+        case .reminder: return "alarm"
         case .priority: return "flag"
         case .project: return "folder"
         case .label: return "tag"
@@ -284,49 +288,95 @@ struct QuickAddTools: View {
 
     var body: some View {
         let p = surface.preview
-        HStack(spacing: 4) {
-            ForEach(p?.tools ?? [], id: \.id) { t in
-                icon(Self.symbol(t.id), label: t.label) { surface.openTool(t) }
+        let tools = p?.tools ?? []
+        let chips = p?.chips ?? []
+        let chipBg = kit.dark ? Color(white: 0.21) : Color(white: 0.955)
+        let neutralFg = kit.dark ? Color(white: 0.84) : Color(white: 0.26)
+        let todayGreen = kit.dark ? Color(red: 0.20, green: 0.83, blue: 0.60) : Color(red: 0.02, green: 0.52, blue: 0.15)
+        let coralRed = kit.color("accent")
+
+        let dueChip = chips.first { ["due", "someday", "evening", "daypart"].contains($0.kind) }
+        let prioChip = chips.first { $0.kind == "priority" }
+        let remChip = chips.first { $0.kind == "reminder" }
+        let projChip = chips.first { $0.kind == "project" }
+        let dateTool = tools.first { $0.id == .date }
+        let prioTool = tools.first { $0.id == .priority }
+        let remTool = tools.first { $0.id == .reminder }
+        let projTool = tools.first { $0.id == .project }
+        let labelTool = tools.first { $0.id == .label }
+        let onToday = surface.route == "/today"
+        let isTodayActive = dueChip != nil || onToday
+        let dateLabel = dueChip?.text ?? (onToday ? (dateTool?.options.first?.label ?? "Today") : (dateTool?.label ?? "Date"))
+
+        HStack(spacing: 10) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    Button { surface.more() } label: {
+                        Image(systemName: "plus").font(.system(size: 15, weight: .medium)).foregroundColor(neutralFg)
+                            .frame(width: 36, height: 34)
+                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(chipBg))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(p?.words.more ?? "More options")
+
+                    if dateTool != nil || dueChip != nil {
+                        chipButton(symbol: "calendar", label: dateLabel, fg: isTodayActive ? todayGreen : neutralFg, bg: chipBg, bold: isTodayActive) {
+                            if let t = dateTool { surface.openTool(t) } else if let c = dueChip { surface.dismiss(c) }
+                        }
+                    }
+                    if prioTool != nil || prioChip != nil {
+                        let fg = prioChip.flatMap { ListLook.hue($0.color) } ?? neutralFg
+                        chipButton(symbol: "flag", label: prioChip?.text ?? prioTool?.label ?? "Priority", fg: fg, bg: chipBg, bold: prioChip != nil) {
+                            if let t = prioTool { surface.openTool(t) } else if let c = prioChip { surface.dismiss(c) }
+                        }
+                    }
+                    if remTool != nil || remChip != nil {
+                        chipButton(symbol: "alarm", label: remChip?.text ?? "Reminders", fg: remChip != nil ? coralRed : neutralFg, bg: chipBg, bold: remChip != nil) {
+                            if let t = remTool { surface.openTool(t) } else if let c = remChip { surface.dismiss(c) }
+                        }
+                    }
+                    if projTool != nil || projChip != nil {
+                        let fg = projChip.flatMap { ListLook.hue($0.color) } ?? neutralFg
+                        chipButton(symbol: "folder", label: projChip?.text ?? projTool?.label ?? "Project", fg: fg, bg: chipBg, bold: projChip != nil) {
+                            if let t = projTool { surface.openTool(t) } else if let c = projChip { surface.dismiss(c) }
+                        }
+                    }
+                    if let t = labelTool {
+                        chipButton(symbol: "tag", label: t.label, fg: neutralFg, bg: chipBg, bold: false) { surface.openTool(t) }
+                    }
+                }
             }
-            Spacer(minLength: 0)
-            Button { surface.ramble() } label: {
-                Image(systemName: "waveform").font(.system(size: 17, weight: .medium)).foregroundColor(kit.color("accent"))
-                    .frame(width: Tokens.Size.hitTarget, height: Tokens.Size.hitTarget)
-                    .contentShape(Rectangle())
+
+            let canSend = surface.canSend
+            Button {
+                if canSend { surface.send() } else { surface.ramble() }
+            } label: {
+                Image(systemName: canSend ? "arrow.up" : "waveform")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundColor(.white)
+                    .frame(width: 42, height: 42)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(coralRed))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Voice to TodoList")
-            if let more = p?.words.more {
-                icon("ellipsis", label: more) { surface.more() }
-            }
-            let on = surface.canSend
-            Button { surface.send() } label: {
-                Image(systemName: "arrow.up").font(.system(size: 16, weight: .bold)).foregroundColor(kit.color("onAccent"))
-                    .frame(width: 36, height: 36)
-                    .background(Circle().fill(kit.color("accent")))
-                    .opacity(on ? 1 : 0.4)
-                    .frame(width: Tokens.Size.hitTarget, height: Tokens.Size.hitTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(!on)
-            .accessibilityLabel(p?.words.send ?? "")
+            .accessibilityLabel(canSend ? (p?.words.send ?? "Send") : "Voice to TodoList")
         }
-        .padding(.horizontal, 10).padding(.vertical, 4)
-        .overlay(alignment: .top) { Rectangle().fill(kit.color("border")).frame(height: 1) }
+        .padding(.horizontal, 14).padding(.top, 2).padding(.bottom, 14)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(p?.words.tools ?? "")
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    private func icon(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
+    private func chipButton(symbol: String, label: String, fg: Color, bg: Color, bold: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 18)).foregroundColor(kit.color("muted"))
-                .frame(width: Tokens.Size.hitTarget, height: Tokens.Size.hitTarget)
-                .contentShape(Rectangle())
+            HStack(spacing: 6) {
+                Image(systemName: symbol).font(.system(size: 13.5, weight: .medium)).foregroundColor(fg)
+                Text(label).font(.system(size: 13.5, weight: bold ? .semibold : .medium)).foregroundColor(fg).lineLimit(1)
+            }
+            .padding(.horizontal, 11)
+            .frame(height: 34)
+            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(bg))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
     }
 }
 

@@ -29,13 +29,13 @@ object Tokens {
     object Type {
         val HINT = TypeStep(11.5f, 16f, 500, 0f)
         val META = TypeStep(12.5f, 18f, 400, 0f)
-        val BODY = TypeStep(13f, 20f, 400, 0f)
+        val BODY = TypeStep(14f, 20f, 400, 0f)
         val PROSE = TypeStep(15f, 24f, 400, 0f)
         val H3 = TypeStep(14f, 20f, 600, 0f)
         val TITLE = TypeStep(16f, 24f, 600, -0.005f)
         val H2 = TypeStep(20f, 28f, 600, -0.01f)
         val H1 = TypeStep(22f, 28f, 600, -0.015f)
-        val DISPLAY = TypeStep(28f, 34f, 650, -0.025f)
+        val DISPLAY = TypeStep(26f, 32f, 700, -0.02f)
     }
 
     object Size {
@@ -61,28 +61,28 @@ object Tokens {
 /** The fallback theme (Listflow Light and Dark) by role, as ARGB: what a role reads before the web app sends a theme, and when a theme lacks it. */
 object FallbackRoles {
     val LIGHT: Map<String, Long> = mapOf(
-        "canvas" to 0xFFFCFAF8L,
+        "canvas" to 0xFFFDFAF6L,
         "surface" to 0xFFFFFFFFL,
-        "raised" to 0xFFFFFFFFL,
-        "sunken" to 0xFFF5F3F0L,
-        "hover" to 0xFFF2EFECL,
-        "selected" to 0xFFFFEFE5L,
-        "selectedRow" to 0xFFF7F5F3L,
-        "textStrong" to 0xFF202020L,
-        "text" to 0xFF202020L,
-        "muted" to 0xFF666666L,
-        "faint" to 0xFF808080L,
-        "border" to 0xFFE6E6E6L,
-        "borderSoft" to 0xFFF0F0F0L,
-        "borderInput" to 0xFFB8B8B8L,
+        "raised" to 0xFFFFFDFAL,
+        "sunken" to 0xFFF7F4EFL,
+        "hover" to 0xFFF6F2ECL,
+        "selected" to 0xFFFAEFECL,
+        "selectedRow" to 0xFFF8F5F1L,
+        "textStrong" to 0xFF23180FL,
+        "text" to 0xFF23180FL,
+        "muted" to 0xFF6C6158L,
+        "faint" to 0xFF625952L,
+        "border" to 0xFFDFDAD2L,
+        "borderSoft" to 0xFFE9E6E0L,
+        "borderInput" to 0xFF897A6FL,
         "lineStrong" to 0xFFD9D5CFL,
-        "accent" to 0xFFDC4C3EL,
-        "accentHover" to 0xFFC3392CL,
+        "accent" to 0xFFB8492EL,
+        "accentHover" to 0xFF963A24L,
         "onAccent" to 0xFFFFFFFFL,
-        "accentText" to 0xFFDC4C3EL,
-        "accentSoft" to 0xFFFFEFE5L,
-        "accentSoftText" to 0xFFA82E22L,
-        "focus" to 0xFFE06255L,
+        "accentText" to 0xFFB8492EL,
+        "accentSoft" to 0xFFFAEDE9L,
+        "accentSoftText" to 0xFF88341FL,
+        "focus" to 0xFFC6664EL,
         "success" to 0xFF047857L,
         "successSoft" to 0xFFECFDF5L,
         "successSoftText" to 0xFF065F46L,

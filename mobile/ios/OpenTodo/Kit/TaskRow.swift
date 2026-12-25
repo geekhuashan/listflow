@@ -79,33 +79,45 @@ struct TaskRow: View {
     @Environment(\.kit) private var kit
 
     var body: some View {
-        HStack(spacing: 0) {
+        let facts = RowLook.facts(row)
+        let leftFacts = facts.filter { $0.id != "project" && $0.id != "inbox" }
+        let rightFact = facts.first { $0.id == "project" || $0.id == "inbox" }
+        HStack(alignment: facts.isEmpty ? .center : .top, spacing: 0) {
             PriorityCircle(priority: row.priority, state: RowLook.check(row, pending: pending), label: row.checkLabel, enabled: !row.readOnly, onAsk: onCheck)
+                .padding(.top, facts.isEmpty ? 0 : 2)
             Button(action: onOpen) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(row.title).kitFont(Tokens.TypeScale.prose).foregroundColor(kit.color(RowLook.titleRole(row)))
                         .strikethrough(row.done).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
-                    let facts = RowLook.facts(row)
                     if !facts.isEmpty {
                         HStack(spacing: 8) {
-                            ForEach(facts, id: \.id) { f in
+                            ForEach(leftFacts, id: \.id) { f in
                                 HStack(spacing: 4) {
-                                    if f.id == "project" {
-                                        Text("#").kitFont(Tokens.TypeScale.meta, weight: 600)
-                                            .foregroundColor(f.mark.map { markColor($0, kit: kit) } ?? kit.color("muted"))
-                                    } else if let mark = f.mark {
+                                    if let mark = f.mark {
                                         Circle().fill(markColor(mark, kit: kit)).frame(width: 8, height: 8)
                                     } else if f.id == "due" {
                                         DueDateGlyph(color: kit.color(RowLook.factRole(f)))
                                     }
                                     Text(f.text).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color(RowLook.factRole(f))).lineLimit(1)
                                 }
-                                .layoutPriority(f.id == "project" || f.id == "labels" || facts.count == 1 ? 0 : 1)
+                                .layoutPriority(f.id == "labels" || leftFacts.count == 1 ? 0 : 1)
+                            }
+                            Spacer(minLength: 4)
+                            if let rf = rightFact {
+                                HStack(spacing: 4) {
+                                    Text(rf.text).kitFont(Tokens.TypeScale.meta).foregroundColor(kit.color("muted")).lineLimit(1)
+                                    if rf.id == "inbox" {
+                                        Image(systemName: "tray").font(.system(size: 11, weight: .medium)).foregroundColor(kit.color("muted"))
+                                    } else {
+                                        Text("#").kitFont(Tokens.TypeScale.meta, weight: 700)
+                                            .foregroundColor(rf.mark.map { markColor($0, kit: kit) } ?? kit.color("muted"))
+                                    }
+                                }
                             }
                         }
                     }
                 }
-                .padding(.vertical, 8).padding(.trailing, 16)
+                .padding(.vertical, 10).padding(.trailing, 14)
                 .frame(maxHeight: .infinity)
                 .contentShape(Rectangle())
             }

@@ -2,6 +2,7 @@ package app.opentodo.surfaces.list
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,6 +73,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.opentodo.contract.ShellListCard
 import app.opentodo.contract.ShellListTile
 import app.opentodo.contract.ShellListTone
@@ -142,10 +144,42 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
         // The heading lands under the strip, which stays at the top (one item's worth above it).
         if (at >= 0) scope.launch { list.animateScrollToItem(at + 1, scrollOffset = -stripRoom) }
     }
-    Box(modifier.fillMaxSize().background(kit.color("canvas"))) {
+    val rootTab = surface.route == null || surface.route == "/" || surface.route == "/today" || surface.route == "/upcoming"
+    val canvasBg = if (kit.dark) androidx.compose.ui.graphics.Color(0xFF202020) else androidx.compose.ui.graphics.Color(0xFFF9F7F4)
+    Box(modifier.fillMaxSize().background(canvasBg)) {
         PullToSync(surface.syncing, surface::sync, view?.words?.syncing ?: "") {
-            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(top = 48.dp, bottom = bottom + 84.dp)) {
-                item(key = "title") { PageTitle(view?.title ?: "", lead = view?.subtitle, mark = hueColor(view?.mark)) }
+            LazyColumn(
+                Modifier.fillMaxSize().statusBarsPadding(),
+                state = list,
+                contentPadding = PaddingValues(top = if (rootTab) 6.dp else 50.dp, bottom = bottom + 84.dp),
+            ) {
+                item(key = "title") {
+                    if (rootTab) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(
+                                start = Tokens.Space.PAGE_GUTTER.dp,
+                                end = 72.dp,
+                                top = 4.dp,
+                                bottom = 10.dp,
+                            ),
+                        ) {
+                            BasicText(
+                                view?.title ?: "",
+                                Modifier.semantics { heading() },
+                                style = kit.text(Tokens.Type.H1, "textStrong").copy(fontSize = 23.sp, fontWeight = FontWeight.Bold),
+                            )
+                            view?.subtitle?.takeIf { it.isNotEmpty() }?.let { sub ->
+                                BasicText(
+                                    sub,
+                                    Modifier.padding(top = 1.dp),
+                                    style = kit.text(Tokens.Type.META, "muted").copy(fontSize = 13.sp),
+                                )
+                            }
+                        }
+                    } else {
+                        PageTitle(view?.title ?: "", lead = view?.subtitle, mark = hueColor(view?.mark))
+                    }
+                }
                 items(items, key = { it.key }, contentType = { it::class }) { item ->
                     val m = Modifier.animateItem().padding(horizontal = Tokens.Space.PAGE_GUTTER.dp)
                     when (item) {
@@ -165,7 +199,10 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                         )
                         is ListItem.Hint -> BasicText(item.text, m.padding(vertical = 4.dp), style = kit.text(Tokens.Type.META, "muted"))
                         is ListItem.Row -> SwipeRow(
-                            item.row, m, rowShape(item.first, item.last), divider = !item.first,
+                            item.row,
+                            m.padding(bottom = if (item.last) 6.dp else 2.dp),
+                            rowShape(item.first, item.last),
+                            divider = false,
                             onCheck = { ask ->
                                 haptic(if (ask == Check.Ask.COMPLETE) "success" else "tick")
                                 item.row.actions.firstOrNull { it.id == "complete" }?.let { surface.act(it, item.section) }
@@ -200,16 +237,9 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
             )
         }
         PageHeader(view?.title ?: "", barShown, Modifier.align(Alignment.TopCenter), leading = {
-            view?.words?.drawer?.let { DrawerButton(it, surface::drawer) }
+            if (!rootTab) BackButton("Browse") { surface.open("/projects") }
         }, trailing = {
-            // The header's own action before its menu: the Inbox's Process (native-lists-polish D1).
             view?.primary?.let { b -> PrimaryButton(b.label) { surface.open(b.route) } }
-            Box(
-                Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
-                    .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = surface::ramble)
-                    .semantics { contentDescription = "Voice to TodoList" },
-                contentAlignment = Alignment.Center,
-            ) { GlyphIcon(Glyph.AUDIO_LINES, kit.color("accent"), Modifier.size(20.dp)) }
             if (!view?.menu.isNullOrEmpty()) MenuButton(view!!.words.menu) { surface.openMenu(ListMenu.Header) }
         })
         surface.toast?.let { t ->
@@ -468,12 +498,21 @@ private fun CloseDay(card: ShellListCard, modifier: Modifier, onTap: () -> Unit)
 @Composable
 private fun MenuButton(label: String, onClick: () -> Unit) {
     val kit = Kit.current
+    val dotColor = kit.color("textStrong")
     Box(
         Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
             .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
-    ) { BasicText("•••", style = kit.text(Tokens.Type.META, "muted")) }
+    ) {
+        Canvas(Modifier.size(20.dp)) {
+            val cx = size.width / 2f
+            val r = 1.65.dp.toPx()
+            drawCircle(dotColor, r, Offset(cx, size.height * 0.22f))
+            drawCircle(dotColor, r, Offset(cx, size.height * 0.50f))
+            drawCircle(dotColor, r, Offset(cx, size.height * 0.78f))
+        }
+    }
 }
 
 /** The header's own action (the Inbox's Process): a quiet pill with the web phone bar's icon and word. */

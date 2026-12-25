@@ -52,8 +52,8 @@ object Check {
     const val POP_PEAK_AT = 0.6f
 
     /** The check's sizes in dp: the circle, its ring, the pressed circle and the target's width (the row is its height). */
-    const val CIRCLE = 24f
-    const val RING_WIDTH = 2f
+    const val CIRCLE = 20f
+    const val RING_WIDTH = 1.6f
     const val PRESSED = 32f
-    const val TARGET_WIDTH = 48f
+    const val TARGET_WIDTH = 44f
 }

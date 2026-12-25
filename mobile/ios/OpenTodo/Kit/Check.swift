@@ -57,8 +57,8 @@ enum Check {
     static let popPeakAt = 0.6
 
     /// The check's sizes in points: the circle, its ring, the pressed circle and the target's width (the row is its height).
-    static let circle: Double = 24
-    static let ringWidth: Double = 2
+    static let circle: Double = 20
+    static let ringWidth: Double = 1.6
     static let pressed: Double = 32
-    static let targetWidth: Double = 48
+    static let targetWidth: Double = 44
 }

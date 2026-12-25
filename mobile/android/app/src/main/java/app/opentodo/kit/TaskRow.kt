@@ -119,14 +119,21 @@ fun TaskRow(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val facts = RowLook.facts(row)
-    // No intrinsic measurement (native-lists-android D7): it measured every row twice while a
-    // list scrolled. The check's target and the text keep the row's minimum height themselves.
+    val leftFacts = remember(facts) { facts.filter { it.id != "project" && it.id != "inbox" } }
+    val rightFact = remember(facts) { facts.firstOrNull { it.id == "project" || it.id == "inbox" } }
     val minHeight = RowLook.minHeight(kit.density).dp
     Row(
         modifier.fillMaxWidth().heightIn(min = minHeight),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = if (facts.isNotEmpty()) Alignment.Top else Alignment.CenterVertically,
     ) {
-        PriorityCircle(row.priority, RowLook.check(row, pending), row.checkLabel, onCheck, Modifier.heightIn(min = minHeight), enabled = !row.readOnly)
+        PriorityCircle(
+            row.priority,
+            RowLook.check(row, pending),
+            row.checkLabel,
+            onCheck,
+            Modifier.heightIn(min = if (facts.isNotEmpty()) 42.dp else minHeight).padding(start = 2.dp),
+            enabled = !row.readOnly,
+        )
         Column(
             Modifier
                 .weight(1f)
@@ -137,7 +144,7 @@ fun TaskRow(
                     contentDescription = row.accessibleName
                     customActions = row.actions.map { a -> CustomAccessibilityAction(a.label) { onAction(a.id); true } }
                 }
-                .padding(top = 8.dp, bottom = 8.dp, end = 16.dp),
+                .padding(top = 10.dp, bottom = 10.dp, end = 14.dp),
             verticalArrangement = Arrangement.Center,
         ) {
             BasicText(
@@ -147,18 +154,52 @@ fun TaskRow(
                 overflow = TextOverflow.Ellipsis,
             )
             if (facts.isNotEmpty()) {
-                Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    facts.forEachIndexed { i, f ->
-                        val shrinks = f.id == "project" || f.id == "labels" || facts.size == 1
-                        Row(if (shrinks) Modifier.weight(1f, fill = false) else Modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            if (f.id == "project") {
-                                BasicText("#", style = kit.text(Tokens.Type.META, RowLook.factRole(f)).copy(color = f.mark?.let { markColor(it) } ?: kit.color("muted"), fontWeight = FontWeight.Bold))
-                            } else {
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        leftFacts.forEach { f ->
+                            val shrinks = f.id == "labels" || leftFacts.size == 1
+                            Row(
+                                if (shrinks) Modifier.weight(1f, fill = false) else Modifier,
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
                                 f.mark?.let { Box(Modifier.size(8.dp).background(markColor(it), CircleShape)) }
+                                val style = kit.text(Tokens.Type.META, RowLook.factRole(f))
+                                RowLook.glyph(f)?.let { GlyphIcon(it, style.color, Modifier.size(12.dp)) }
+                                BasicText(f.text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            val style = kit.text(Tokens.Type.META, RowLook.factRole(f))
-                            RowLook.glyph(f)?.let { GlyphIcon(it, style.color, Modifier.size(12.dp)) }
-                            BasicText(f.text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    rightFact?.let { rf ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            BasicText(
+                                rf.text,
+                                style = kit.text(Tokens.Type.META, "muted"),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (rf.id == "inbox") {
+                                GlyphIcon(Glyph.INBOX, kit.color("muted"), Modifier.size(12.dp))
+                            } else {
+                                BasicText(
+                                    "#",
+                                    style = kit.text(Tokens.Type.META, "muted").copy(
+                                        color = rf.mark?.let { markColor(it) } ?: kit.color("muted"),
+                                        fontWeight = FontWeight.Bold,
+                                    ),
+                                )
+                            }
                         }
                     }
                 }

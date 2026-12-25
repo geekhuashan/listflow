@@ -741,7 +741,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
                     when {
                         // No picture to drag (none taken yet, reduced motion): Back at once.
                         canGoBack() -> { backStarted(); e.back = dragging; if (!dragging) { back(); e.done = true } }
-                        else -> { channel()?.intent("open-drawer") {}; e.done = true }
+                        else -> { edge = null; return false }
                     }
                 }
                 if (e.back) backProgress(dx / width())

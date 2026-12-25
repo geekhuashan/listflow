@@ -107,7 +107,7 @@ describe('the today view', () => {
     expect(earlier.tone).toBe('danger')
     expect(earlier.actions![0].task).toEqual({ action: 'reschedule', ids: [ids.rent], date: TODAY })
     expect(view.tiles.map((t) => t.kind)).toEqual(['next', 'done', 'late'])
-    expect(view.cards.at(-1)).toMatchObject({ kind: 'close-day', end: true })
+    expect(view.cards).toEqual([])
     expect(view.empty).toBeUndefined()
     expect(view.locked).toBe(false)
   })
@@ -133,10 +133,9 @@ describe('the today view', () => {
       events: Array.from({ length: 9 }, (_, i) => ({ id: `e${i}`, title: `Event ${i}`, when: i ? '09:00–10:00' : 'All day' })),
     }
     const v = todayView(input)
-    expect(v.cards.map((c) => c.kind)).toEqual(['briefing', ...Array(EVENT_CARDS).fill('event'), 'habits', 'close-day'])
-    expect(v.cards[1]).toEqual({ kind: 'event', title: 'Event 0', summary: 'All day' })
-    expect(v.sections.find((x) => x.id === 'done')!.actions).toEqual([{ id: 'win', label: 'Log a win', icon: 'plus', task: { action: 'sheet', ids: [], sheet: 'win' } }])
-    expect(v.sections.find((x) => x.id === 'done')!.rows[0].actions.map((a) => a.id)).toEqual(['complete', 'delete'])
+    expect(v.cards.map((c) => c.kind)).toEqual([...Array(EVENT_CARDS).fill('event'), 'habits'])
+    expect(v.cards[0]).toEqual({ kind: 'event', title: 'Event 0', summary: 'All day' })
+    expect(v.sections.find((x) => x.id === 'done')).toBeUndefined()
     // The briefing says the day is done: no empty line, and no Up next with nothing open.
     expect(v.empty).toBeUndefined()
     expect(v.tiles.map((x) => x.kind)).toEqual(['done'])
@@ -152,7 +151,7 @@ describe('the today view', () => {
       glance: null, formatTime: (x) => x, briefing: null, habits: true, locked: false,
     }
     expect(todayView({ ...input, habitsKept: { done: 1, total: 3 } }).cards[0]).toEqual({ kind: 'habits', title: 'Habits', summary: '1 of 3', route: '/habits' })
-    expect(todayView({ ...input, habitsKept: { done: 0, total: 0 } }).cards.map((c) => c.kind)).toEqual(['close-day'])
+    expect(todayView({ ...input, habitsKept: { done: 0, total: 0 } }).cards.map((c) => c.kind)).toEqual([])
   })
 
   it('offers Show calendar events in the menu while the web menu does (today-agenda, #2849)', () => {

@@ -35,13 +35,13 @@ enum Tokens {
     enum TypeScale {
         static let hint = TypeStep(size: 11.5, lineHeight: 16, weight: 500, tracking: 0)
         static let meta = TypeStep(size: 12.5, lineHeight: 18, weight: 400, tracking: 0)
-        static let body = TypeStep(size: 13, lineHeight: 20, weight: 400, tracking: 0)
+        static let body = TypeStep(size: 14, lineHeight: 20, weight: 400, tracking: 0)
         static let prose = TypeStep(size: 15, lineHeight: 24, weight: 400, tracking: 0)
         static let h3 = TypeStep(size: 14, lineHeight: 20, weight: 600, tracking: 0)
         static let title = TypeStep(size: 16, lineHeight: 24, weight: 600, tracking: -0.005)
         static let h2 = TypeStep(size: 20, lineHeight: 28, weight: 600, tracking: -0.01)
         static let h1 = TypeStep(size: 22, lineHeight: 28, weight: 600, tracking: -0.015)
-        static let display = TypeStep(size: 28, lineHeight: 34, weight: 650, tracking: -0.025)
+        static let display = TypeStep(size: 26, lineHeight: 32, weight: 700, tracking: -0.02)
     }
 
     enum Size {
@@ -67,28 +67,28 @@ enum Tokens {
 /// The fallback theme (Listflow Light and Dark) by role, as RGBA: what a role reads before the web app sends a theme, and when a theme lacks it.
 enum FallbackRoles {
     static let light: [String: UInt32] = [
-        "canvas": 0xFCFAF8FF,
+        "canvas": 0xFDFAF6FF,
         "surface": 0xFFFFFFFF,
-        "raised": 0xFFFFFFFF,
-        "sunken": 0xF5F3F0FF,
-        "hover": 0xF2EFECFF,
-        "selected": 0xFFEFE5FF,
-        "selectedRow": 0xF7F5F3FF,
-        "textStrong": 0x202020FF,
-        "text": 0x202020FF,
-        "muted": 0x666666FF,
-        "faint": 0x808080FF,
-        "border": 0xE6E6E6FF,
-        "borderSoft": 0xF0F0F0FF,
-        "borderInput": 0xB8B8B8FF,
+        "raised": 0xFFFDFAFF,
+        "sunken": 0xF7F4EFFF,
+        "hover": 0xF6F2ECFF,
+        "selected": 0xFAEFECFF,
+        "selectedRow": 0xF8F5F1FF,
+        "textStrong": 0x23180FFF,
+        "text": 0x23180FFF,
+        "muted": 0x6C6158FF,
+        "faint": 0x625952FF,
+        "border": 0xDFDAD2FF,
+        "borderSoft": 0xE9E6E0FF,
+        "borderInput": 0x897A6FFF,
         "lineStrong": 0xD9D5CFFF,
-        "accent": 0xDC4C3EFF,
-        "accentHover": 0xC3392CFF,
+        "accent": 0xB8492EFF,
+        "accentHover": 0x963A24FF,
         "onAccent": 0xFFFFFFFF,
-        "accentText": 0xDC4C3EFF,
-        "accentSoft": 0xFFEFE5FF,
-        "accentSoftText": 0xA82E22FF,
-        "focus": 0xE06255FF,
+        "accentText": 0xB8492EFF,
+        "accentSoft": 0xFAEDE9FF,
+        "accentSoftText": 0x88341FFF,
+        "focus": 0xC6664EFF,
         "success": 0x047857FF,
         "successSoft": 0xECFDF5FF,
         "successSoftText": 0x065F46FF,

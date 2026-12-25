@@ -30,8 +30,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -128,7 +135,7 @@ fun FrameTabBar(
     Column(modifier.fillMaxWidth()) {
         if (ui.add && !minimised) {
             Box(
-                Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp),
+                Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 AddButton(onAdd)
@@ -136,9 +143,9 @@ fun FrameTabBar(
         }
         Column(
             Modifier.fillMaxWidth()
-                .background(kit.color(if (kit.dark) "raised" else "surface"))
+                .background(if (kit.dark) Color(0xFF252525) else Color(0xFFFFFFFF))
         ) {
-            Box(Modifier.fillMaxWidth().height(0.5.dp).background(kit.color("borderSoft").copy(alpha = 0.6f)))
+            Box(Modifier.fillMaxWidth().height(0.5.dp).background(kit.color("borderSoft").copy(alpha = 0.7f)))
             Row(
                 Modifier.fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -178,36 +185,116 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)) {
+            val pillColor = if (kit.dark) Color(0xFF472525) else Color(0xFFFCEBE6)
+            val activeAccent = if (kit.dark) Color(0xFFE55B55) else Color(0xFFD63C2F)
+            val activeText = if (kit.dark) Color(0xFFE55B55) else Color(0xFFB83227)
+            val inactiveColor = if (kit.dark) Color(0xFFA0A0A0) else Color(0xFF5C5C5C)
+            val cutoutColor = if (active) pillColor else (if (kit.dark) Color(0xFF252525) else Color(0xFFFFFFFF))
             Box(
-                Modifier.size(width = 56.dp, height = 30.dp)
+                Modifier.size(width = 58.dp, height = 31.dp)
                     .clip(CircleShape)
-                    .then(if (active) Modifier.background(kit.color("accentSoft")) else Modifier),
+                    .then(if (active) Modifier.background(pillColor) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    val iconColor = kit.color(if (active) "accent" else "muted")
-                    Image(painterResource(iconOf(tab)), null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(iconColor))
-                    if (tab == ShellTab.TODAY) {
-                        val day = Calendar.getInstance().get(Calendar.DAY_OF_MONTH).toString()
-                        BasicText(
-                            text = day,
-                            modifier = Modifier.offset(y = 2.dp),
-                            style = TextStyle(color = iconColor, fontSize = 7.5.sp, fontWeight = FontWeight.Bold),
-                            maxLines = 1,
-                        )
+                    if (active && tab != ShellTab.SEARCH) {
+                        ActiveTodoistTabGlyph(tab, fill = activeAccent, cutout = cutoutColor)
+                    } else {
+                        Image(painterResource(iconOf(tab)), null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(if (active) activeAccent else inactiveColor))
+                        if (tab == ShellTab.TODAY) {
+                            val day = Calendar.getInstance().get(Calendar.DAY_OF_MONTH).toString()
+                            BasicText(
+                                text = day,
+                                modifier = Modifier.offset(y = 2.dp),
+                                style = TextStyle(color = inactiveColor, fontSize = 7.8.sp, fontWeight = FontWeight.Bold),
+                                maxLines = 1,
+                            )
+                        }
                     }
-                    // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
-                    if (count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp).size(6.dp).clip(CircleShape).background(kit.color("accent")))
                 }
             }
             if (!minimised) {
                 BasicText(
                     text = label,
-                    style = kit.text(Tokens.Type.HINT, if (active) "accent" else "muted"),
+                    style = kit.text(Tokens.Type.HINT, if (active) "accent" else "muted").copy(
+                        color = if (active) activeText else inactiveColor,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        }
+    }
+}
+
+/** Filled coral-red squircle active tab glyphs matching Todoist Android 1:1 (no notification dot). */
+@Composable
+private fun ActiveTodoistTabGlyph(tab: ShellTab, fill: Color, cutout: Color) {
+    val day = remember { Calendar.getInstance().get(Calendar.DAY_OF_MONTH).toString() }
+    Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(22.dp)) {
+            val k = size.minDimension / 24f
+            drawRoundRect(
+                color = fill,
+                topLeft = Offset(3.5f * k, 3.5f * k),
+                size = Size(17f * k, 17f * k),
+                cornerRadius = CornerRadius(4.2f * k, 4.2f * k),
+            )
+            when (tab) {
+                ShellTab.TODAY -> {
+                    drawLine(
+                        color = Color.White.copy(alpha = 0.35f),
+                        start = Offset(3.5f * k, 7.6f * k),
+                        end = Offset(20.5f * k, 7.6f * k),
+                        strokeWidth = 1f * k,
+                    )
+                }
+                ShellTab.INBOX -> {
+                    val upper = Path().apply {
+                        moveTo(5.3f * k, 5.3f * k)
+                        lineTo(18.7f * k, 5.3f * k)
+                        lineTo(18.7f * k, 13.2f * k)
+                        lineTo(15.2f * k, 13.2f * k)
+                        lineTo(13.8f * k, 15.2f * k)
+                        lineTo(10.2f * k, 15.2f * k)
+                        lineTo(8.8f * k, 13.2f * k)
+                        lineTo(5.3f * k, 13.2f * k)
+                        close()
+                    }
+                    drawPath(upper, color = cutout)
+                }
+                ShellTab.UPCOMING -> {
+                    val dot = Size(1.9f * k, 1.9f * k)
+                    val cr = CornerRadius(0.5f * k, 0.5f * k)
+                    for (x in listOf(7f, 11.05f, 15.1f)) {
+                        drawRoundRect(Color.White, Offset(x * k, 10.2f * k), dot, cr)
+                    }
+                    for (x in listOf(7f, 11.05f)) {
+                        drawRoundRect(Color.White, Offset(x * k, 14.3f * k), dot, cr)
+                    }
+                }
+                ShellTab.PROJECTS -> {
+                    for (y in listOf(8.75f, 12f, 15.25f)) {
+                        drawLine(
+                            color = cutout,
+                            start = Offset(7.6f * k, y * k),
+                            end = Offset(16.4f * k, y * k),
+                            strokeWidth = 1.75f * k,
+                            cap = StrokeCap.Round,
+                        )
+                    }
+                }
+                ShellTab.SEARCH -> {}
+            }
+        }
+        if (tab == ShellTab.TODAY) {
+            BasicText(
+                text = day,
+                modifier = Modifier.offset(y = 2.dp),
+                style = TextStyle(color = Color.White, fontSize = 8.4.sp, fontWeight = FontWeight.Bold),
+                maxLines = 1,
+            )
         }
     }
 }
@@ -217,17 +304,18 @@ private fun AddButton(onAdd: () -> Unit) {
     val kit = Kit.current
     val label = stringResource(R.string.frame_add_task)
     val shape = RoundedCornerShape(16.dp)
+    val fabRed = if (kit.dark) Color(0xFFDE4C4A) else Color(0xFFD63C2F)
     Box(
         Modifier.size(56.dp)
-            .shadow(6.dp, shape)
+            .shadow(8.dp, shape)
             .clip(shape)
-            .background(kit.color("accent"))
+            .background(fabRed)
             .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = kit.ripple, onClick = onAdd)
             .testTag("frame-add")
             .clearAndSetSemantics { contentDescription = label; role = Role.Button },
         contentAlignment = Alignment.Center,
     ) {
-        Image(painterResource(R.drawable.ic_frame_add), null, Modifier.size(24.dp), colorFilter = ColorFilter.tint(kit.color("onAccent")))
+        Image(painterResource(R.drawable.ic_frame_add), null, Modifier.size(24.dp), colorFilter = ColorFilter.tint(Color.White))
     }
 }
 

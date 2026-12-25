@@ -100,24 +100,21 @@ struct ListScreen: View {
 
     // MARK: - The header and the toast
 
+    private var rootTab: Bool {
+        let r = surface.route
+        return r == nil || r == "/" || r == "/today" || r == "/upcoming"
+    }
+
     private func header(_ view: ShellListView?) -> some View {
         PageHeader(title: view?.title ?? "", shown: barShown, leading: {
-            if let drawer = view?.words.drawer {
-                HeaderButton(icon: "line.3.horizontal", label: drawer) { surface.drawer() }
+            if !rootTab {
+                HeaderButton(icon: "arrow.left", label: "Browse") { surface.open("/projects") }
             }
         }, trailing: {
-            // The header's own action before its menu: the Inbox's Process.
             if let b = view?.primary { PrimaryButton(label: b.label) { surface.open(b.route) } }
-            Button { surface.ramble() } label: {
-                Image(systemName: "waveform").font(.system(size: 16, weight: .medium)).foregroundColor(kit.color("accent"))
-                    .frame(width: Tokens.Size.hitTarget, height: Tokens.Size.hitTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Voice to TodoList")
             if let view, !view.menu.isEmpty {
                 ActionsMenu(actions: view.menu, onPick: { surface.act($0) }) {
-                    Image(systemName: "ellipsis").font(.system(size: 17)).foregroundColor(kit.color("muted"))
+                    Image(systemName: "ellipsis").rotationEffect(.degrees(90)).font(.system(size: 17, weight: .semibold)).foregroundColor(kit.color("textStrong"))
                         .frame(width: Tokens.Size.hitTarget, height: Tokens.Size.hitTarget).contentShape(Rectangle())
                 }
                 .accessibilityLabel(view.words.menu)
@@ -140,16 +137,8 @@ struct ListScreen: View {
     @ViewBuilder
     private func part(_ item: ListItem, view: ShellListView?, blocks: [ListBlock], proxy: ScrollViewProxy) -> some View {
         switch item {
-        case .tiles(let tiles):
-            Glance(tiles: tiles) { t in
-                if let route = t.route {
-                    surface.open(route)
-                } else if let s = t.section {
-                    // Late opens its group, folded or not, and scrolls to it.
-                    go(to: s, proxy: proxy)
-                }
-            }
-            .plainRow()
+        case .tiles:
+            EmptyView()
         case .strip(let days):
             WeekStrip(days: days, picked: picked, nothing: view?.words.nothing) { d in pick(d, proxy: proxy) }
                 .onAppear { stripGone = false }

@@ -62,11 +62,11 @@ import app.opentodo.kit.Tokens
  * comes from the view; only the drawing is here.
  */
 
-/** The phone's card fill: the surface, raised in the dark (`bg-surface dark:bg-raised`). */
+/** The phone's card fill: crisp white in light mode, #282828 elevated card in dark mode. */
 @Composable
-internal fun cardColor(): Color = Kit.current.let { it.color(if (it.dark) "raised" else "surface") }
+internal fun cardColor(): Color = Kit.current.let { if (it.dark) Color(0xFF282828) else Color(0xFFFFFFFF) }
 
-internal val CARD_SHAPE = RoundedCornerShape(Tokens.Radius.PHONE_CARD.dp)
+internal val CARD_SHAPE = RoundedCornerShape(12.dp)
 
 /** Above this font scale the glance's cards stack, each the width of the page (2.5). */
 private const val STACK_SCALE = 1.3f
@@ -214,42 +214,48 @@ internal fun Chevron(color: Color, modifier: Modifier) {
     }
 }
 
-/** The ☰ of the web header (`menu`): three lines. */
+/** Back arrow for secondary native lists (projects/labels opened from Browse). */
 @Composable
-internal fun DrawerButton(label: String, onClick: () -> Unit) {
+internal fun BackButton(label: String, onClick: () -> Unit) {
     val kit = Kit.current
-    val color = kit.color("muted")
+    val color = kit.color("textStrong")
     Box(
         Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
             .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(18.dp)) {
+        Canvas(Modifier.size(20.dp)) {
             val w = size.width
-            val stroke = 1.6.dp.toPx()
-            for (y in listOf(0.25f, 0.5f, 0.75f)) drawLine(color, Offset(w * 0.12f, size.height * y), Offset(w * 0.88f, size.height * y), stroke, StrokeCap.Round)
+            val h = size.height
+            val stroke = 1.8.dp.toPx()
+            drawLine(color, Offset(w * 0.18f, h * 0.5f), Offset(w * 0.85f, h * 0.5f), stroke, StrokeCap.Round)
+            val p = Path().apply {
+                moveTo(w * 0.46f, h * 0.22f)
+                lineTo(w * 0.18f, h * 0.5f)
+                lineTo(w * 0.46f, h * 0.78f)
+            }
+            drawPath(p, color, style = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
 }
 
 /**
- * A group's heading (ListGroups on the phone): the fold chevron, the name and its count; its
- * actions on the right, several of them as one button that opens them (Earlier's "Reschedule ▾").
+ * A group's heading (Todoist phone style): clean bold section title on the left, plain coral-red
+ * Reschedule action on the right, without heavy count pills.
  */
 @Composable
 internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Modifier, onToggle: () -> Unit, onAction: () -> Unit, onMenu: () -> Unit, onAdd: (() -> Unit)? = null) {
     val kit = Kit.current
     val actions = section.actions.orEmpty()
     Row(
-        modifier.fillMaxWidth().padding(top = 16.dp, bottom = 6.dp).heightIn(min = 36.dp),
+        modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp).heightIn(min = 34.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
-            Modifier.weight(1f).heightIn(min = Tokens.Size.HIT_TARGET.dp)
+            Modifier.weight(1f).heightIn(min = 34.dp)
                 .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onToggle)
-                // Read as the web heading is (3.2): its title and count in words, a button that folds, its state.
                 .clearAndSetSemantics {
                     heading()
                     contentDescription = section.a11y ?: section.title ?: ""
@@ -258,14 +264,17 @@ internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Mo
                     if (open) collapse { onToggle(); true } else expand { onToggle(); true }
                 },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Chevron(kit.color("muted"), Modifier.size(12.dp).rotate(if (open) 90f else 0f))
-            BasicText(section.title ?: "", Modifier.weight(1f, fill = false), style = kit.text(Tokens.Type.META, "textStrong").copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            section.count?.let { n ->
-                Box(Modifier.heightIn(min = 18.dp).clip(CircleShape).background(kit.color("selected")).padding(horizontal = 7.dp), contentAlignment = Alignment.Center) {
-                    BasicText("$n", style = kit.text(Tokens.Type.HINT, "muted").copy(fontFeatureSettings = "tnum"))
-                }
+            BasicText(
+                section.title ?: "",
+                Modifier.weight(1f, fill = false),
+                style = kit.text(Tokens.Type.PROSE, "textStrong").copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!open) {
+                Chevron(kit.color("muted"), Modifier.size(12.dp))
             }
         }
         if (open && actions.isNotEmpty()) {
@@ -273,9 +282,8 @@ internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Mo
             if (label != null && actions.size > 1) MenuPill(label, onMenu)
             else KitTextButton(actions.first().label, onAction)
         }
-        // A section's add (SectionHeader's plus): the quick-add sheet for this section (native-lists-polish D4).
         if (onAdd != null) Box(
-            Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(CircleShape)
+            Modifier.size(36.dp).clip(CircleShape)
                 .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onAdd)
                 .semantics { contentDescription = section.add ?: "" },
             contentAlignment = Alignment.Center,
@@ -283,24 +291,22 @@ internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Mo
     }
 }
 
-/** "Reschedule ▾": a pill in the danger tone that opens its actions. */
+/** "Reschedule": clean Todoist coral-red text action without a pink bubble. */
 @Composable
 private fun MenuPill(label: String, onClick: () -> Unit) {
     val kit = Kit.current
-    Row(
-        Modifier.heightIn(min = 32.dp).clip(CircleShape).background(kit.color("dangerSoft"))
+    Box(
+        Modifier.heightIn(min = 32.dp).clip(RoundedCornerShape(8.dp))
             .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        BasicText(label, style = kit.text(Tokens.Type.META, "danger").copy(fontWeight = FontWeight.Medium), maxLines = 1)
-        Chevron(kit.color("danger"), Modifier.size(10.dp).rotate(90f))
+        BasicText(label, style = kit.text(Tokens.Type.BODY, "accent").copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), maxLines = 1)
     }
 }
 
-/** The shape of a row on its group's card: the first rounds the top, the last the bottom. */
+/** The shape of a row on its group's card: 12 dp outer corners, flat inner edges across 2 dp gaps. */
 internal fun rowShape(first: Boolean, last: Boolean): Shape {
-    val r = Tokens.Radius.PHONE_CARD.dp
-    return RoundedCornerShape(topStart = if (first) r else 0.dp, topEnd = if (first) r else 0.dp, bottomStart = if (last) r else 0.dp, bottomEnd = if (last) r else 0.dp)
+    val r = 12.dp
+    return RoundedCornerShape(topStart = if (first) r else 2.dp, topEnd = if (first) r else 2.dp, bottomStart = if (last) r else 2.dp, bottomEnd = if (last) r else 2.dp)
 }

@@ -9,7 +9,6 @@ import { t } from '../../lib/i18n'
 import type { ListGroup } from '../../lib/listGroups'
 import type { Task } from '../../lib/types'
 import { shownTitle } from '../../phone/rowModel'
-import { briefingHead } from '../Briefing'
 import { routePath } from '../router'
 import { formatMinutes } from '../../lib/duration'
 import { minutesUntil } from '../../phone/components/TodayGlance'
@@ -73,14 +72,9 @@ function tilesOf(g: Glance, input: TodayInput): ShellListTile[] {
 /** The parts that stay web (design D4), in the phone's order (the briefing, the events, the habits, then Close the day after the list), each left out exactly when the phone leaves it out. */
 function cardsOf(input: TodayInput): ShellListCard[] {
   const cards: ShellListCard[] = []
-  if (input.briefing) cards.push({ kind: 'briefing', title: briefingHead(input.briefing) })
   for (const e of (input.events ?? []).slice(0, EVENT_CARDS)) cards.push({ kind: 'event', title: e.title, summary: e.when })
   const kept = input.habitsKept
   if (input.habits && (!kept || kept.total > 0)) cards.push({ kind: 'habits', title: t('Habits'), ...(kept ? { summary: t('{done} of {total}', kept) } : {}), route: routePath({ view: 'habits' }) })
-  const close = routePath({ view: 'review', step: 'close' })
-  cards.push(input.closedAt
-    ? { kind: 'close-day', title: t('Close again'), summary: t('Day closed, {time}', { time: input.closedAt }), end: true, route: close }
-    : { kind: 'close-day', title: t('Close the day'), end: true, route: close })
   return cards
 }
 
@@ -89,7 +83,8 @@ export function todayView(input: TodayInput): ShellListView {
   const base = { view: 'today', title: input.title, ...(input.subtitle ? { subtitle: input.subtitle } : {}), words: listWords() }
   if (input.locked) return { ...base, menu: [], tiles: [], cards: [], sections: [], locked: true }
   const fold = { view: 'today', collapsedGroups: input.collapsedGroups, sectioned: false }
-  const sections = input.groups.map((g) => sectionOf(g, { ...input, fold, earlierActions: true, logWin: true }))
+  const visibleGroups = input.groups.filter((g) => g.key !== 'done' && (g.rows.length > 0 || (g.count ?? 0) > 0))
+  const sections = visibleGroups.map((g) => sectionOf(g, { ...input, fold, earlierActions: true, logWin: false }))
   const own = input.groups.filter((g) => g.key !== 'done').some((g) => g.rows.length > 0 || (g.count ?? 0) > 0)
   // A briefing that says the day is done or clear already speaks for an empty Today (phone-ease D2).
   const speaks = input.briefing?.mode === 'done' || input.briefing?.mode === 'clear'
