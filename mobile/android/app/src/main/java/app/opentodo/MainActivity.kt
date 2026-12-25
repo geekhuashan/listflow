@@ -116,6 +116,8 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     /** Single sign-on running in the browser (app-sso-system-browser), and its redeem script for the next server page. */
     private var ssoPending: SystemSignIn.Pending? = null
     private var pendingRedeemScript: String? = null
+    /** Set when the installed APK version changed: purges any stale Service Worker / precache once on load. */
+    private var pendingSwPurgeBuild: String? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var permissionDone: ((Boolean) -> Unit)? = null
     /** android-urgent-alarms D4: an urgent-alarm settings page is open; on return the next one may follow. */
@@ -543,6 +545,12 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
         if (!started || origin != server) {
             origin = server
             started = true
+            val currentBuild = "${BuildConfig.VERSION_CODE} ${BuildConfig.VERSION_NAME}"
+            if (Prefs(this).webCacheBuild != currentBuild) {
+                File(filesDir, "shell-cache").deleteRecursively()
+                web.clearCache(true)
+                pendingSwPurgeBuild = currentBuild
+            }
             shell = ShellStore.open(File(filesDir, "shell-cache"), server)
             serveOffline = ShellCache.openFromCache(offline = !online(), hasShell = shell?.hasShell() == true)
             offlineRetried = false
@@ -784,6 +792,19 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             CookieManager.getInstance().flush()
             if (cameFromSignIn) { cameFromSignIn = false; view.clearHistory() }
             if (!mainFrameFailed) clientCertAsked = false
+            val purgeBuild = pendingSwPurgeBuild
+            if (!mainFrameFailed && purgeBuild != null) {
+                pendingSwPurgeBuild = null
+                Prefs(this@MainActivity).webCacheBuild = purgeBuild
+                view.evaluateJavascript(
+                    "(async function(){try{var changed=false;" +
+                        "if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();if(rs.length){changed=true;await Promise.all(rs.map(function(r){return r.unregister();}));}}" +
+                        "if(window.caches){var ks=await caches.keys();var appKs=ks.filter(function(k){return k.indexOf('opentodo-app-')===0;});if(appKs.length){changed=true;await Promise.all(appKs.map(function(k){return caches.delete(k);}));}}" +
+                        "if(window.indexedDB){try{indexedDB.deleteDatabase('opentodo-app');}catch(e){}}" +
+                        "if(changed){location.reload();}}catch(e){}})();",
+                    null,
+                )
+            }
             if (!mainFrameFailed && !serveOffline) scheduleShellRefresh()
             // The code and its verifier go only to a page of the server that loaded: a login
             // wall on another origin returned above, and a failed load drops them.

@@ -292,6 +292,11 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
         // The current web app reports both fixed mobile destinations explicitly.
         ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; ui.projects = it.projects == true; ui.search = it.search == true; showChrome() } }
         ch.on("navigated") { d -> read(d) { ShellNavigated.fromJson(it) }?.let(::navigated) }
+        ch.on("server-upgraded") {
+            if (!quickAdd.shown && !covered) {
+                (webPage() as? android.webkit.WebView)?.reload()
+            }
+        }
         // A locked or signed-out account leaves no picture of its pages behind (D5).
         ch.on("locked") { forgetPictures(); cold.forget(); endColdStart(); coldList = null; quickAdd.forget(); showToday() }
         ch.on("signed-out") { forgetPictures(); cold.forget(); endColdStart(); coldList = null; quickAdd.forget(); showToday() }

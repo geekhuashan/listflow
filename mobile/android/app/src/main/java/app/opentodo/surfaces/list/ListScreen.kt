@@ -240,10 +240,9 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
             if (!rootTab) BackButton("Browse") { surface.open("/projects") }
         }, trailing = {
             view?.primary?.let { b -> PrimaryButton(b.label) { surface.open(b.route) } }
-            view?.menu?.firstOrNull { it.id == "display" }?.let { d ->
-                DisplayOptionsButton(d.label) { surface.act(d) }
-            }
-            if (!view?.menu.isNullOrEmpty()) MenuButton(view!!.words.menu) { surface.openMenu(ListMenu.Header) }
+            val displayLabel = view?.menu?.firstOrNull { it.id == "display" }?.label ?: "Display options"
+            DisplayOptionsButton(displayLabel) { surface.openMenu(ListMenu.Display) }
+            if (!view?.menu.isNullOrEmpty()) MenuButton(view.words.menu) { surface.openMenu(ListMenu.Header) }
         })
         surface.toast?.let { t ->
             UndoToast(
@@ -277,8 +276,9 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
             }
             ListMenu.Header -> if (view != null) ActionSheet(view.title, view.menu, onDismiss = { surface.closeMenu() }) { a ->
                 surface.closeMenu()
-                surface.act(a)
+                if (a.id == "display") surface.openMenu(ListMenu.Display) else surface.act(a)
             }
+            ListMenu.Display -> DisplayOptionsSheet(surface, onDismiss = { surface.closeMenu() })
             null -> {}
         }
     }

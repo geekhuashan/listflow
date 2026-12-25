@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { openHelp } from '../../lib/helpRequest'
 import { t } from '../../lib/i18n'
-import { setMeta } from '../../lib/db'
+import { getMeta, setMeta } from '../../lib/db'
 import {
   DISPLAY_KINDS,
   listDisplayOf,
@@ -122,6 +122,101 @@ function filterKeyFromScope(scope: DisplayScope): string | null {
     default:
       return null
   }
+}
+
+export function encodeDisplayState(opts: {
+  layout?: string
+  completed?: boolean
+  groupBy?: string
+  sortBy?: string
+  sortDir?: string
+  query?: string
+}): string {
+  const { date, priority } = parseQuickQuery(opts.query ?? '')
+  return [
+    `layout=${opts.layout ?? 'list'}`,
+    `completed=${opts.completed ? '1' : '0'}`,
+    `group=${opts.groupBy ?? 'none'}`,
+    `sort=${opts.sortBy ?? 'position'}`,
+    `dir=${opts.sortDir ?? 'asc'}`,
+    `date=${date}`,
+    `prio=${priority}`,
+  ].join(';')
+}
+
+export async function applyNativeDisplayPatch(
+  routeStr: string | undefined,
+  viewKind: string | undefined,
+  rawPatch: string,
+): Promise<boolean> {
+  const fallbackPath = viewKind === 'today' ? '/today' : viewKind === 'upcoming' ? '/upcoming' : '/'
+  const r = parseRoute(routeStr || fallbackPath)
+  const scope = scopeFromRoute(r) ?? { kind: 'inbox' as const }
+  const projectId = scope.kind === 'project' ? scope.id : null
+  const filterKey = filterKeyFromScope(scope)
+
+  const kv = new Map<string, string>()
+  for (const part of rawPatch.split(';')) {
+    const idx = part.indexOf('=')
+    if (idx > 0) kv.set(part.slice(0, idx).trim(), part.slice(idx + 1).trim())
+  }
+  if (kv.size === 0) return false
+
+  if (kv.get('reset') === '1') {
+    if (scope.kind === 'today' || scope.kind === 'upcoming' || scope.kind === 'inbox') {
+      await resetListDisplay({ kind: scope.kind })
+    } else {
+      const def = DISPLAY_KINDS[scope.kind]
+      await setListDisplay(scope, { groupBy: def.groupBy, sortBy: def.sortBy, sortDir: 'asc' })
+    }
+    if (projectId) {
+      await saveViewMode(projectId, 'list')
+      await saveShowCompleted(projectId, false)
+    }
+    if (scope.kind === 'inbox') {
+      await setMeta(INBOX_SHOW_COMPLETED_META, false)
+    }
+    if (filterKey) {
+      await saveQueryFilter(filterKey, '')
+    }
+    return true
+  }
+
+  if (kv.has('completed')) {
+    const on = kv.get('completed') === '1'
+    if (projectId) await saveShowCompleted(projectId, on)
+    else if (scope.kind === 'today') await setListDisplay({ kind: 'today' }, { showCompleted: on })
+    else if (scope.kind === 'inbox') await setMeta(INBOX_SHOW_COMPLETED_META, on)
+  }
+
+  if (kv.has('group')) {
+    await setListDisplay(scope, { groupBy: kv.get('group') as ListGroupBy })
+  }
+
+  if (kv.has('sort')) {
+    const s = kv.get('sort') as SortBy
+    const patch = orderPatch(s)
+    if (kv.has('dir')) patch.sortDir = kv.get('dir') === 'desc' ? 'desc' : 'asc'
+    await setListDisplay(scope, patch)
+  } else if (kv.has('dir')) {
+    await setListDisplay(scope, { sortDir: kv.get('dir') === 'desc' ? 'desc' : 'asc' })
+  }
+
+  if (filterKey && (kv.has('date') || kv.has('prio'))) {
+    const existing = (await getMeta<string>(filterKey, '')) ?? ''
+    const cur = parseQuickQuery(existing)
+    const nextDate = (kv.get('date') as DateFilterId | undefined) ?? cur.date
+    const nextPrio = (kv.get('prio') as PriorityFilterId | undefined) ?? cur.priority
+    await saveQueryFilter(filterKey, buildQuickQuery(nextDate, nextPrio))
+  }
+
+  if (projectId && kv.has('layout')) {
+    const mode = kv.get('layout')
+    if (mode === 'list' || mode === 'board' || mode === 'calendar') {
+      await saveViewMode(projectId, mode)
+    }
+  }
+  return true
 }
 
 function shortSortName(s: SortBy): string {

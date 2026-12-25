@@ -404,6 +404,12 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             guard let self, let n = Self.read(d, ShellNavigated.self) else { return }
             self.navigated(n)
         }
+        channel.on("server-upgraded") { [weak self] _ in
+            guard let self else { return }
+            if !self.quickAdd.shown && !self.covered {
+                self.webView.reload()
+            }
+        }
         channel.on("covered") { [weak self] d in
             guard let self else { return }
             self.covered = Self.read(d, ShellCovered.self)?.covered == true

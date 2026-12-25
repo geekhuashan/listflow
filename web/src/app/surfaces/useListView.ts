@@ -20,7 +20,7 @@ import { useRules } from '../../lib/rules/store'
 import { setSectionCollapsed } from '../../lib/sections'
 import { useMeta } from '../../lib/localData'
 import { useCurrentUserId } from '../../lib/sharing'
-import { INBOX_SHOW_COMPLETED_META } from '../views/MobileDisplaySheet'
+import { encodeDisplayState, INBOX_SHOW_COMPLETED_META } from '../views/MobileDisplaySheet'
 import { formatTime as hhmmOf } from '../../lib/calendar'
 import { useCollapsedGroups } from '../collapsedGroups'
 import { useUpcomingAgenda, useUpcomingList } from '../calendar/UpcomingAgenda'
@@ -113,6 +113,14 @@ export function useListView(path: string): LiveList {
       sectionAdd: m.sectionsEditable,
       ...(list === 'project' && project ? { mark: project.color, layouts: true } : {}),
       displayOptions: true,
+      displayState: encodeDisplayState({
+        layout: 'list',
+        completed: list === 'inbox' ? inboxShowCompleted : !!m.showCompleted,
+        groupBy: m.display?.groupBy,
+        sortBy: m.display?.sortBy,
+        sortDir: m.display?.sortDir,
+        query: m.queryFilter?.query,
+      }),
       // As the phone list's rows (ListGroups): a list of one project, a label's or the Inbox leaves the project out.
       showProject: list === 'upcoming',
       ...(m.withSubProjects && project ? { subProjectsOf: project.id } : {}),

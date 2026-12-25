@@ -92,6 +92,11 @@ class Prefs(context: Context) {
         get() = p.getString("frameColdDay", null)
         set(v) = p.edit().apply { if (v == null) remove("frameColdDay") else putString("frameColdDay", v) }.apply()
 
+    /** The last APK build that refreshed the WebView & Service Worker bundle cache on upgrade. */
+    var webCacheBuild: String?
+        get() = p.getString("webCacheBuild", null)
+        set(v) = p.edit().apply { if (v == null) remove("webCacheBuild") else putString("webCacheBuild", v) }.apply()
+
     /** The running session's Pause/Resume token (Focus.EXTRA_TOKEN); none outside a session. */
     var focusToken: String?
         get() = p.getString("focusToken", null)

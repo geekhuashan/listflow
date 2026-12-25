@@ -19,6 +19,7 @@ sealed interface ListMenu {
     data class Row(val row: app.opentodo.contract.ShellRowView, val section: String) : ListMenu
     data class Section(val section: app.opentodo.contract.ShellListSection, val open: Boolean = true) : ListMenu
     data object Header : ListMenu
+    data object Display : ListMenu
 }
 
 /** A toast: the web app's words for a change, and the token that undoes it. */

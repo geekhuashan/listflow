@@ -50,6 +50,8 @@ export interface TodayInput extends RowInput {
   closedAt?: string
   /** Today's Completed tasks switch in Display options. */
   showCompleted?: boolean
+  /** Encoded live Display options state for the native Display bottom sheet. */
+  displayState?: string
   locked: boolean
 }
 
@@ -95,7 +97,7 @@ export function todayView(input: TodayInput): ShellListView {
     // Selection and Display options are web sheets over Today (design D5).
     menu: [
       { id: 'select', label: t('Select'), icon: 'check-square', task: intent('sheet', [], { sheet: 'select', view: 'today' }) },
-      { id: 'display', label: t('Display options'), icon: 'sliders-horizontal', task: intent('sheet', [], { sheet: 'display', view: 'today', route: '/today' }) },
+      { id: 'display', label: t('Display options'), icon: 'sliders-horizontal', task: intent('sheet', [], { sheet: 'display', view: 'today', route: '/today', ...(input.displayState ? { section: input.displayState } : {}) }) },
       ...eventsItem('today', input.eventsShown),
     ],
     tiles: input.glance ? tilesOf(input.glance, input) : [],

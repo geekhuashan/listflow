@@ -24,6 +24,7 @@ import { useListModel } from '../task-list/useListModel'
 import { groupFold } from '../task-list/groupFold'
 import { useTodayLead } from '../task-list/useTodayLead'
 import type { ShellListView } from '../../generated/bridge'
+import { encodeDisplayState } from '../views/MobileDisplaySheet'
 import { todayView, type TodayEvent } from './todayView'
 
 const TODAY = { view: 'today' } as const
@@ -83,6 +84,14 @@ export function useTodayView(now: number): LiveToday {
     habitsKept,
     ...(closed && review ? { closedAt: formatInstant(review.closed_at, 'time') } : {}),
     showCompleted: !!m.display?.showCompleted,
+    displayState: encodeDisplayState({
+      layout: 'list',
+      completed: !!m.display?.showCompleted,
+      groupBy: m.display?.groupBy,
+      sortBy: m.display?.sortBy,
+      sortDir: m.display?.sortDir,
+      query: m.queryFilter?.query,
+    }),
     locked,
   })), [ready, locked, m, lead, openCount, events, groups, today, collapsedGroups, byProject, listed, late, now, briefing, habits, habitsKept, closed, review, agenda.toggle, deadlineDates])
   const dayOrder = useMemo(() => dayOrderRows(groups).map((r) => r.task), [groups])

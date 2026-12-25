@@ -28,6 +28,8 @@ export interface IntentContext {
   foldRow: (id: string, open: boolean) => void
   /** Saves the layout of the project a route names, as the web menu does (native-lists-polish D5): false when it names none. */
   layout: (route: string, layout: string) => boolean
+  /** Applies a patch from the native Display bottom sheet (`completed`, `group`, `sort`, `dir`, `date`, `prio`, `reset`). */
+  setDisplay?: (route: string | undefined, view: string | undefined, patch: string) => Promise<boolean> | boolean
 }
 
 const status = (): ShellIntentResult['status'] => (typeof navigator !== 'undefined' && navigator.onLine === false ? 'queued' : 'applied')
@@ -49,6 +51,11 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
   if (args.action === 'layout') {
     if (!args.route || !args.layout) return { error: 'invalid', message: 'layout needs a route and a layout' }
     return ctx.layout(args.route, args.layout) ? { status: 'applied' } : { error: 'invalid', message: 'not a project layout' }
+  }
+  if (args.action === 'display-set') {
+    if (!args.section || !ctx.setDisplay) return { error: 'invalid', message: 'display-set needs a patch' }
+    const ok = await ctx.setDisplay(args.route, args.view, args.section)
+    return ok ? { status: 'applied' } : { error: 'invalid', message: 'invalid display patch' }
   }
   if (args.action === 'events') {
     // The menu's "Show calendar events" of Today or Upcoming (today-agenda), as the web menu writes it.
@@ -102,7 +109,8 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
       return { status: 'applied' }
     case 'sheet':
       if (!args.sheet) return { error: 'invalid', message: 'sheet needs its kind' }
-      ctx.openSheet(args.sheet, ids, args.view, args.route)
+      if (args.route !== undefined) ctx.openSheet(args.sheet, ids, args.view, args.route)
+      else ctx.openSheet(args.sheet, ids, args.view)
       return { status: 'applied' }
     default:
       return { error: 'invalid', message: `unknown action ${args.action}` }
