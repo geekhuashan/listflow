@@ -21,7 +21,7 @@ export interface IntentContext {
   /** The tasks the day order places, in their order (day-manual-order): a reorder moves among them. */
   dayOrder: () => readonly Task[]
   /** Opens a web sheet over the native screen: the date sheet, the move picker, the display options or selection. */
-  openSheet: (sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string) => void
+  openSheet: (sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string, route?: string) => void
   /** Folds or opens a list's section where that list stores the fold (native-lists-android D3): false when the list or the section is unknown. */
   fold: (route: string | undefined, section: string, open: boolean) => boolean
   /** Folds (false) or opens (true) a row's subtasks where every list keeps row folds (native-lists-polish D2). */
@@ -102,7 +102,7 @@ export async function runTaskIntent(args: ShellTaskIntent, ctx: IntentContext): 
       return { status: 'applied' }
     case 'sheet':
       if (!args.sheet) return { error: 'invalid', message: 'sheet needs its kind' }
-      ctx.openSheet(args.sheet, ids, args.view)
+      ctx.openSheet(args.sheet, ids, args.view, args.route)
       return { status: 'applied' }
     default:
       return { error: 'invalid', message: `unknown action ${args.action}` }

@@ -6,7 +6,7 @@
 // danger state shows as a status dot in that tone, any other as plain text
 // (settings-foundation D5).
 import type { User } from '../lib/types'
-import { Icon, StatusIndicator } from '../ui'
+import { DESKTOP_HEADER_QUERY, Icon, StatusIndicator, useMediaQuery } from '../ui'
 import { useOnline } from '../lib/online'
 import { useLoaded } from '../lib/useLoaded'
 import { routePath } from './router'
@@ -15,8 +15,13 @@ import { useSettingsPending } from './settingsPending'
 import { pageStatus, type PageState } from './settingsStatus'
 import { visiblePages, type SettingsSection } from './settingsSections'
 
+/** Desktop-only sub-pages omitted on touch phones (hardware keyboard shortcuts, desktop browser bookmarklet). */
+const DESKTOP_ONLY_SUBPAGES = new Set(['keyboard', 'browser'])
+
 export function SettingsOverview({ section, user }: { section: SettingsSection; user: User }) {
-  const pages = visiblePages(user, section)
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
+  const allPages = visiblePages(user, section)
+  const pages = desktop ? allPages : allPages.filter((p) => !DESKTOP_ONLY_SUBPAGES.has(p.id))
   const online = useOnline()
   const key = pages.map((p) => p.id).join(',')
   const { data: status, loading } = useLoaded<Record<string, PageState>>(async () => {

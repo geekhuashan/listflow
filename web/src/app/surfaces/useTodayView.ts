@@ -82,6 +82,7 @@ export function useTodayView(now: number): LiveToday {
     habits: m.todayHabits && habits,
     habitsKept,
     ...(closed && review ? { closedAt: formatInstant(review.closed_at, 'time') } : {}),
+    showCompleted: !!m.display?.showCompleted,
     locked,
   })), [ready, locked, m, lead, openCount, events, groups, today, collapsedGroups, byProject, listed, late, now, briefing, habits, habitsKept, closed, review, agenda.toggle, deadlineDates])
   const dayOrder = useMemo(() => dayOrderRows(groups).map((r) => r.task), [groups])

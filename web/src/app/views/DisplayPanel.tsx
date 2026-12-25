@@ -96,8 +96,13 @@ export interface DisplayPanelProps<V extends PanelValue = ViewDisplay> {
 
 const OPEN_EVENT = 'opentodo:display-options'
 
-/** Opens the display options of a panel drawn without its button (`inMenu`): a phone menu's item (phone-calm D3). */
-export function requestDisplayOptions(): void {
+/** Opens the display options: on mobile (< 768 px), opens the Todoist-style Display bottom sheet; on desktop, dispatches to the toolbar popover. */
+export function requestDisplayOptions(targetPath?: unknown): void {
+  const path = typeof targetPath === 'string' ? targetPath : undefined
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && !window.matchMedia(DESKTOP_HEADER_QUERY).matches) {
+    void import('./MobileDisplaySheet').then((m) => m.openMobileDisplaySheet(path))
+    return
+  }
   // After the menu that asked has closed and given focus back.
   setTimeout(() => window.dispatchEvent(new Event(OPEN_EVENT)), 0)
 }

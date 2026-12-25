@@ -408,6 +408,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
             guard let self else { return }
             self.covered = Self.read(d, ShellCovered.self)?.covered == true
             self.showToday()
+            self.showChrome()
         }
         // A locked or signed-out account leaves no picture of its pages behind (D6).
         for name in ["locked", "signed-out"] {
@@ -642,7 +643,7 @@ final class FrameController: NSObject, UIGestureRecognizerDelegate {
     }
 
     private func showChrome() {
-        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown
+        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !covered
         ui.minimised = chrome.minimised
         ui.add = chrome.add
         host?.view.isHidden = !ui.shown

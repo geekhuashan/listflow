@@ -9,8 +9,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { t } from '../../lib/i18n'
 import { Icon, IconButton, PageActions, type PageHeaderProps } from '../../ui'
 import { useOwnBar } from '../chrome'
-import { navigate, useRoute } from '../../app/router'
-import { openVoiceRamble } from '../../app/VoiceRambleDialog'
+import { navigate, routePath, useRoute } from '../../app/router'
+import { openMobileDisplaySheet } from '../../app/views/MobileDisplaySheet'
 import { PhoneHeader } from './PhoneHeader'
 
 /** What scrolls `el`: the nearest ancestor that scrolls, or null for the window. */
@@ -46,7 +46,7 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
   const day = view === 'today' || view === 'upcoming'
   const showOverflow = !day && view !== 'inbox'
   const showHelp = !['inbox', 'today', 'upcoming', 'project', 'label', 'place', 'anytime', 'someday', 'assigned', 'completed'].includes(view)
-  const showRamble = ['inbox', 'today', 'upcoming', 'project', 'label', 'filter', 'views', 'projects', 'anytime', 'someday'].includes(view)
+  const showDisplay = ['inbox', 'today', 'upcoming', 'project', 'label'].includes(view)
   const rootTab = view === 'inbox' || view === 'today' || view === 'upcoming' || view === 'projects'
   return (
     <>
@@ -61,16 +61,20 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
                 {breadcrumb && <div className="todoist-phone-project-breadcrumb" data-phone-project-breadcrumb aria-label={t('Project path')}>{breadcrumb}</div>}
               </div>}
         trailing={<>
-          {showRamble && (
+          {showDisplay && (
             <button
               type="button"
-              onClick={() => openVoiceRamble({ projectId: route.view === 'project' ? route.id : null })}
-              aria-label={t('Voice to Todo List')}
-              title={t('Voice to Todo List')}
-              data-ramble-phone-button
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-focus"
+              onClick={() => openMobileDisplaySheet(routePath(route))}
+              aria-label={t('Display options')}
+              title={t('Display options')}
+              data-phone-display-button
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus"
             >
-              <Icon name="audio-lines" size="md" />
+              <svg width="20" height="20" viewBox="0 0 22 22" fill="none">
+                <rect x="3" y="4" width="14.5" height="14.5" rx="4" stroke="currentColor" strokeWidth="1.65" />
+                <path d="M6.5 10.2h7.2M6.5 13.7h4.8" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" />
+                <circle cx="17.2" cy="4.4" r="2.6" fill="currentColor" />
+              </svg>
             </button>
           )}
           <PageActions actions={barActions ? actions : undefined} overflow={showOverflow ? overflow : undefined} menu={menu} help={showHelp ? help : undefined} helpInMenu />

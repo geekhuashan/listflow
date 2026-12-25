@@ -115,15 +115,21 @@ function saveLayout(path: string, layout: string): boolean {
   return true
 }
 
-/** A web sheet over the native screen (native-today-android D3, D5): the row's date sheet, or the web list's selection. */
-function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string) {
+/** A web sheet over the native screen (native-today-android D3, D5): the row's date sheet, the display sheet, or the web list's selection. */
+function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly string[], view?: string, route?: string) {
   if (sheet === 'date' && ids.length === 1) void import('./task-list/RowSwipe').then((m) => m.openRowSchedule(ids[0]))
   else if (sheet === 'select' && view) requestSelect(view)
   else if (sheet === 'win') logWinRequest.request('today')
   // The row's project picker, over the list (native-lists-android D4).
   else if (sheet === 'move' && ids.length === 1) requestRowPicker(ids[0], 'move')
-  // The web list's display panel, as its phone menu opens it (native-lists-polish D5).
-  else if (sheet === 'display') void import('./views/DisplayPanel').then((m) => m.requestDisplayOptions())
+  // The Todoist-style mobile Display bottom sheet over the active native list.
+  else if (sheet === 'display') {
+    const targetPath = route ?? (view === 'today' ? '/today' : view === 'inbox' ? '/' : view === 'upcoming' ? '/upcoming' : undefined)
+    if (targetPath && typeof location !== 'undefined' && location.pathname !== targetPath) {
+      navigate(parseRoute(targetPath), { replace: true })
+    }
+    void import('./views/MobileDisplaySheet').then((m) => m.openMobileDisplaySheet(targetPath))
+  }
 }
 
 /**

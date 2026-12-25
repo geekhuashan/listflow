@@ -34,51 +34,49 @@ const PAGE_HELP_SCREENS: Record<SettingsSectionId, string> = {
 
 export { SETTINGS_TWO_COLUMN_QUERY }
 
-/** Mobile Settings groups follow Todoist's native Settings layout: clean grouped
- * rows with red section headings and real Listflow destination routes. */
-const MOBILE_SETTINGS_GROUPS: readonly {
+interface MobileSettingsGroup {
   id: string
   heading?: string
   items: readonly { label: string; subtitle?: string; icon: IconName; section: SettingsSectionId; page?: string }[]
-}[] = [
-  {
-    id: 'core',
-    items: [
-      { label: 'Account', icon: 'user-round', section: 'account' },
-      { label: 'General', icon: 'settings', section: 'general' },
-      { label: 'Calendar', icon: 'calendar-days', section: 'integrations', page: 'calendars' },
-    ],
-  },
-  {
-    id: 'personalization',
-    heading: 'Personalization',
-    items: [
-      { label: 'Theme', subtitle: 'Listflow', icon: 'palette', section: 'appearance', page: 'theme' },
-      { label: 'Navigation menu', icon: 'panel-left-open', section: 'appearance', page: 'layout' },
-      { label: 'Quick Add', icon: 'clipboard-paste', section: 'capture', page: 'quick-add' },
-    ],
-  },
-  {
-    id: 'productivity',
-    heading: 'Productivity',
-    items: [
-      { label: 'Productivity', icon: 'trending-up', section: 'general', page: 'start' },
-      { label: 'Reminders', icon: 'alarm-clock', section: 'notifications', page: 'reminders' },
-      { label: 'Notifications', icon: 'bell', section: 'notifications', page: 'push' },
-    ],
-  },
-  {
-    id: 'more',
-    heading: 'More',
-    items: [
-      { label: 'Workspaces', icon: 'blocks', section: 'workspaces' },
-      { label: 'AI', icon: 'sparkles', section: 'ai' },
-      { label: 'Integrations', icon: 'link', section: 'integrations' },
-      { label: 'Backups & Data', icon: 'archive', section: 'data' },
-      { label: 'About', icon: 'info', section: 'about' },
-    ],
-  },
-]
+}
+
+/** Mobile Settings groups: audited for personal self-hosted mobile usage, removing SaaS/desktop-only clutter. */
+function mobileSettingsGroups(user: User): readonly MobileSettingsGroup[] {
+  const isOwner = user.role === 'owner'
+  return [
+    {
+      id: 'core',
+      items: [
+        { label: 'Account', subtitle: user.email, icon: 'user-round', section: 'account' },
+        { label: 'General', icon: 'settings', section: 'general' },
+        { label: 'Theme', icon: 'palette', section: 'appearance', page: 'theme' },
+        { label: 'Features & Notes', icon: 'notebook-pen', section: 'features' },
+      ],
+    },
+    {
+      id: 'capture-notifications',
+      heading: 'Reminders & Capture',
+      items: [
+        { label: 'Quick Add', icon: 'zap', section: 'capture', page: 'quick-add' },
+        { label: 'Voice', icon: 'mic', section: 'capture', page: 'voice' },
+        { label: 'Reminders', icon: 'alarm-clock', section: 'notifications', page: 'reminders' },
+        { label: 'Notifications', icon: 'bell', section: 'notifications' },
+      ],
+    },
+    {
+      id: 'connections-data',
+      heading: 'Connections & Data',
+      items: [
+        { label: 'Calendars', icon: 'calendar-days', section: 'integrations', page: 'calendars' },
+        { label: 'AI & MCP', icon: 'sparkles', section: 'ai' },
+        { label: 'API & Webhooks', icon: 'key', section: 'integrations' },
+        { label: 'Backups & Data', icon: 'archive', section: 'data' },
+        ...(isOwner ? [{ label: 'Server', icon: 'upload' as IconName, section: 'server' as SettingsSectionId }] : []),
+        { label: 'About', icon: 'info', section: 'about' },
+      ],
+    },
+  ]
+}
 
 /** How long a setting opened from search or a link stays highlighted (settings-subpages D3). */
 export const HIGHLIGHT_MS = 1600
@@ -87,14 +85,14 @@ function closeSettings(): void {
   navigate({ view: 'projects' })
 }
 
-function MobileSettingsHeader({ title, menu = false }: { title: string; menu?: boolean }) {
+function MobileSettingsHeader({ title, menu = false, onBack }: { title: string; menu?: boolean; onBack?: () => void }) {
   useOwnBar()
   return (
     <header data-mobile-settings-header>
       <button
         type="button"
         aria-label={menu ? t('Close settings') : t('Back')}
-        onClick={menu ? closeSettings : () => navigate({ view: 'settings' })}
+        onClick={menu ? closeSettings : (onBack ?? (() => navigate({ view: 'settings' })))}
         data-mobile-settings-menu-button={!menu ? '' : undefined}
         data-mobile-settings-close={menu ? '' : undefined}
       >
@@ -106,11 +104,12 @@ function MobileSettingsHeader({ title, menu = false }: { title: string; menu?: b
 }
 
 function MobileSettingsMenu({ user }: { user: User }) {
+  const groups = useMemo(() => mobileSettingsGroups(user), [user])
   return (
     <div data-mobile-settings data-mobile-settings-menu data-settings-overview>
       <MobileSettingsHeader title={t('Settings')} menu />
       <nav aria-label={t('Settings')} data-mobile-settings-items>
-        {MOBILE_SETTINGS_GROUPS.map((group) => (
+        {groups.map((group) => (
           <section key={group.id} data-mobile-settings-group={group.id}>
             {group.heading && <h2 data-mobile-settings-group-heading>{t(group.heading)}</h2>}
             {group.items.map((item) => {
@@ -121,7 +120,7 @@ function MobileSettingsMenu({ user }: { user: User }) {
                   <span data-mobile-settings-icon aria-hidden="true"><Icon name={item.icon} size="md" /></span>
                   <span data-mobile-settings-text>
                     <span data-mobile-settings-label>{t(item.label)}</span>
-                    {item.subtitle && <span data-mobile-settings-subtitle>{t(item.subtitle)}</span>}
+                    {item.subtitle && <span data-mobile-settings-subtitle>{item.subtitle}</span>}
                   </span>
                 </a>
               )
@@ -134,40 +133,41 @@ function MobileSettingsMenu({ user }: { user: User }) {
   )
 }
 
-function MobileAccountContent({ user }: { user: User }) {
+function MobileAccountContent({ user, onLogout }: { user: User; onLogout: () => void }) {
   const { profile } = useProfile(user)
   const me = profile.user
   return (
     <div data-mobile-account-content>
-      <section data-mobile-account-plan>
-        <div>
-          <h2>{t('Plan')}</h2>
-          <strong>{t('Free')}</strong>
-        </div>
-        <a href={routePath({ view: 'settings', section: 'about' })} onClick={(event) => followLink(event, { view: 'settings', section: 'about' })}>{t('Manage plan')}</a>
-      </section>
       <section data-mobile-account-profile>
-        <h2>{t('Photo')}</h2>
-        <PersonAvatar id={me.id} name={me.name || me.email} size="lg" />
-        <h2>{t('Name')}</h2>
-        <p>{me.name || t('No name')}</p>
-        <h2>{t('Email')}</h2>
-        <p>{me.email}</p>
+        <div className="flex items-center gap-3.5 py-2">
+          <PersonAvatar id={me.id} name={me.name || me.email} size="lg" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[17px] font-bold text-strong">{me.name || t('No name')}</p>
+            <p className="truncate text-[14px] text-muted">{me.email}</p>
+          </div>
+        </div>
       </section>
-      <a data-mobile-account-manage href={routePath({ view: 'settings', section: 'account', page: 'profile' })}
-        onClick={(event) => followLink(event, { view: 'settings', section: 'account', page: 'profile' })}>
-        {t('Manage account')} <Icon name="external-link" size="xs" />
-      </a>
       <nav aria-label={t('Account')} data-mobile-account-links>
         {[
-          ['Security', 'security', 'shield-check'],
-          ['Language and region', 'language', 'languages'],
-          ['Invitations', 'invitations', 'mail'],
+          ['Profile & Workflow', 'profile', 'user-round'],
+          ['Password & Security', 'security', 'shield-check'],
+          ['Language & Region', 'language', 'languages'],
         ].map(([label, page, icon]) => {
           const target = { view: 'settings' as const, section: 'account' as const, page }
           return <a key={page} href={routePath(target)} onClick={(event) => followLink(event, target)}><Icon name={icon as IconName} size="sm" /><span>{t(label)}</span><Icon name="chevron-right" size="sm" /></a>
         })}
       </nav>
+      <div className="pt-6">
+        <button
+          type="button"
+          data-mobile-account-logout
+          onClick={onLogout}
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control border border-soft bg-surface px-4 py-2.5 text-[15px] font-semibold text-danger transition-colors hover:bg-hover"
+        >
+          <Icon name="log-out" size="sm" />
+          <span>{t('Log out')}</span>
+        </button>
+      </div>
     </div>
   )
 }
@@ -185,12 +185,19 @@ function MobileSettingsScreen({ title, shown, sub, sole, hasOverview, user, onLo
   useEffect(() => {
     pageRef.current?.focus({ preventScroll: true })
   }, [shown.id, sub?.id])
+  const directFromMenu = useMemo(
+    () => !!sub && mobileSettingsGroups(user).some((g) => g.items.some((i) => i.section === shown.id && i.page === sub.id)),
+    [sub, shown.id, user],
+  )
+  const onBack = sub && !directFromMenu
+    ? () => navigate({ view: 'settings', section: shown.id })
+    : () => navigate({ view: 'settings' })
   return (
-    <div ref={pageRef} tabIndex={-1} data-mobile-settings data-mobile-settings-page={shown.id} data-settings-section={shown.id}>
-      <MobileSettingsHeader title={title} />
+    <div ref={pageRef} tabIndex={-1} data-mobile-settings data-mobile-settings-page={shown.id} data-settings-section={shown.id} data-settings-page={sub?.id}>
+      <MobileSettingsHeader title={title} onBack={onBack} />
       <div data-mobile-settings-body>
         {shown.id === 'account' && !sub
-          ? <MobileAccountContent user={user} />
+          ? <MobileAccountContent user={user} onLogout={onLogout} />
           : (
             <SettingsPageProvider key={`${shown.id}/${sub?.id ?? ''}`} title={title}>
               <SettingsPendingGate key={`${shown.id}/${sub?.id ?? ''}`}>
@@ -255,7 +262,8 @@ function MobileSettingsRoute({ user, onLogout, section, page: pageId }: Settings
     if (pageId && !sub) navigate({ view: 'settings', section: current.id }, { replace: true })
   }, [requested, current, pageId, sub, user])
   if (!section && !requested) return <MobileSettingsMenu user={user} />
-  return <MobileSettingsScreen title={sub?.label ?? (shown.id === 'about' ? t('Subscription') : shown.label)} shown={shown} sub={sub} sole={sole} hasOverview={hasOverview} user={user} onLogout={onLogout} />
+  const mobileTitle = sub?.label ?? (shown.id === 'general' ? t('General') : shown.label)
+  return <MobileSettingsScreen title={mobileTitle} shown={shown} sub={sub} sole={sole} hasOverview={hasOverview} user={user} onLogout={onLogout} />
 }
 
 export function SettingsView(props: SettingsViewProps) {

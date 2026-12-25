@@ -90,7 +90,7 @@ export function listView(input: ListInput): ShellListView {
   if (input.routines) cards.push({ kind: 'routines', title: input.routines.title, ...(input.routines.summary ? { summary: input.routines.summary } : {}), end: true, route: input.routines.route })
   // Selection is web (native-today-android D5): the web list in selection mode, over which the frame shows the page.
   const menu: ShellRowAction[] = input.readOnly ? [] : [{ id: 'select', label: t('Select'), icon: 'check-square', task: intent('sheet', [], { sheet: 'select', view: input.list }) }]
-  if (input.displayOptions) menu.push({ id: 'display', label: t('Display options'), icon: 'sliders-horizontal', task: intent('sheet', [], { sheet: 'display', view: input.list }) })
+  if (input.displayOptions) menu.push({ id: 'display', label: t('Display options'), icon: 'sliders-horizontal', task: intent('sheet', [], { sheet: 'display', view: input.list, route: input.route }) })
   if (input.list === 'upcoming') menu.push(...eventsItem('upcoming', input.eventsShown))
   // The layouts the native list does not draw: choosing one shows the page in it (D5).
   if (input.layouts) for (const layout of OTHER_LAYOUTS) menu.push({ id: `layout:${layout.id}`, label: layout.label(), icon: layout.icon, task: intent('layout', [], { layout: layout.id, route: input.route }) })

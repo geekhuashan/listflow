@@ -3792,13 +3792,7 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     outline: 0;
   }
 
-  [data-mobile-settings-items] a:first-child {
-    background: var(--ot-accent-soft);
-    color: var(--ot-accent-text);
-  }
-
   [data-mobile-settings-items] svg { color: var(--ot-muted); }
-  [data-mobile-settings-items] a:first-child svg { color: var(--ot-accent-text); }
 
   [data-mobile-settings-footer] {
     position: fixed;

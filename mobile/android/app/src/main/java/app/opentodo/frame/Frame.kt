@@ -287,7 +287,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             if (coldShown) afterWebDraw { endColdStart() }
         }
         covered = false
-        ch.on("covered") { d -> covered = d?.optBoolean("covered") == true; showToday() }
+        ch.on("covered") { d -> covered = d?.optBoolean("covered") == true; showToday(); showChrome() }
         ch.on("frame-setting") { d -> d?.let { prefs.nativeScreens = it.optBoolean("on"); update() } }
         // The current web app reports both fixed mobile destinations explicitly.
         ch.on("chrome") { d -> read(d) { ShellChrome.fromJson(it) }?.let { chrome = it; ui.projects = it.projects == true; ui.search = it.search == true; showChrome() } }
@@ -499,7 +499,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
     }
 
     private fun showChrome() {
-        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !(todayLayer.visibility == View.VISIBLE && current?.menu != null)
+        ui.shown = hosted && !tablet && chrome.shown && !quickAdd.shown && !covered && !(todayLayer.visibility == View.VISIBLE && current?.menu != null)
         ui.minimised = chrome.minimised
         ui.add = chrome.add
     }

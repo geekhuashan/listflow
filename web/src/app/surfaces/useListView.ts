@@ -18,7 +18,9 @@ import { cachedInbox, inboxLines, useRoutinesSeen } from '../../lib/rules/inbox'
 import { useHasRoutines } from '../../lib/rules/hasRoutines'
 import { useRules } from '../../lib/rules/store'
 import { setSectionCollapsed } from '../../lib/sections'
+import { useMeta } from '../../lib/localData'
 import { useCurrentUserId } from '../../lib/sharing'
+import { INBOX_SHOW_COMPLETED_META } from '../views/MobileDisplaySheet'
 import { formatTime as hhmmOf } from '../../lib/calendar'
 import { useCollapsedGroups } from '../collapsedGroups'
 import { useUpcomingAgenda, useUpcomingList } from '../calendar/UpcomingAgenda'
@@ -52,6 +54,7 @@ export function useListView(path: string): LiveList {
   const route = known ?? INBOX
   const list = route.view as NativeList
   const deadlineDates = useDeadlineDates()
+  const inboxShowCompleted = useMeta<boolean>(INBOX_SHOW_COMPLETED_META, false) === true
   const m = useListModel(route, userId)
   const enc = useEncryption()
   const locked = enc.enabled && !enc.unlocked
@@ -94,7 +97,10 @@ export function useListView(path: string): LiveList {
     if (!m.loaded && !locked) return null
     const filtered = !!(m.duration || m.queryFilter?.query)
     // A project led by its Sub-projects group is not empty (#3180).
-    const quiet = m.ownRows.length === 0 && !upcomingCal.hasEvents && !groups.find((g) => g.key === 'all')?.folded && m.liveSections.length === 0
+    const inboxCompleted = list === 'inbox' && inboxShowCompleted
+      ? m.allTasks.filter((tk) => !tk.deleted_at && !!tk.completed_at && !tk.skipped && tk.project_id === null).sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0)).slice(0, 50)
+      : null
+    const quiet = m.ownRows.length === 0 && !upcomingCal.hasEvents && !groups.find((g) => g.key === 'all')?.folded && m.liveSections.length === 0 && !(inboxCompleted && inboxCompleted.length > 0)
       && (filtered || !subProjectLead(groups))
     const note = (project?.description ?? '').trim().split('\n').find((l) => l.trim())
     return listView({
@@ -118,13 +124,17 @@ export function useListView(path: string): LiveList {
       eventsFor,
       ...(upcoming && cal.toggle !== undefined ? { eventsShown: cal.toggle } : {}),
       color: list === 'project' ? project?.color : list === 'label' ? m.currentLabel?.color : undefined,
-      ...(m.showCompleted && project ? { completed: { tasks: m.completedTasks, open: m.completedOpen } } : {}),
+      ...(m.showCompleted && project
+        ? { completed: { tasks: m.completedTasks, open: m.completedOpen } }
+        : inboxCompleted && inboxCompleted.length > 0
+          ? { completed: { tasks: inboxCompleted, open: true } }
+          : {}),
       ...(note && project ? { note: { title: note.replace(/^#+\s*/, ''), route: routePath({ view: 'project', id: project.id }) } } : {}),
       ...(routines ? { routines } : {}),
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
       locked,
     })
-  }, [known, list, project, m, locked, path, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates])
+  }, [known, list, project, m, locked, path, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, inboxShowCompleted])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
     if (section === COMPLETED_SECTION && m.projectId) {

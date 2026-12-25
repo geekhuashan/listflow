@@ -1,0 +1,719 @@
+// Todoist-style mobile Display bottom sheet: Layout (List / Board / Calendar),
+// Completed tasks toggle, Sort (Grouping / Sorting), Filter (Date / Priority),
+// and sticky Reset all / Done footer. Mounted globally in Shell so both native
+// Android/iOS surfaces (via ShellChannelHost `sheet: 'display'`) and mobile web
+// headers open it immediately with `useOverlay` (`covered: true`).
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { openHelp } from '../../lib/helpRequest'
+import { t } from '../../lib/i18n'
+import { setMeta } from '../../lib/db'
+import {
+  DISPLAY_KINDS,
+  listDisplayOf,
+  listSortOptions,
+  resetListDisplay,
+  setListDisplay,
+  type DisplayScope,
+  type ListGroupBy,
+} from '../../lib/listDisplay'
+import {
+  INBOX_FILTER_KEY,
+  projectFilterKey,
+  saveQueryFilter,
+  TODAY_FILTER_KEY,
+  UPCOMING_FILTER_KEY,
+} from '../../lib/deviceFilters'
+import { useAllLabels, useProjectPrefsRow, useProjectSectionRows, useProjectViewMode, useShowCompletedPref } from '../../lib/liveData'
+import { useMeta, useUserPrefsRow } from '../../lib/localData'
+import { useAccountRowLayout } from '../../lib/rowLayout'
+import { INBOX_HOME, saveShowCompleted, saveViewMode, type ProjectViewMode } from '../../lib/sections'
+import { createStore } from '../../lib/store'
+import type { SortBy } from '../../lib/types'
+import { isolate, useOverlay } from '../../ui/overlay/useOverlay'
+import { useOverlayRoot } from '../../ui/overlay/overlayRoot'
+import { act } from '../actionError'
+import { navigate, parseRoute, routePath, type Route } from '../router'
+import { GROUP_LABEL, orderPatch, SORT_LABEL } from './DisplayPanel'
+
+export const INBOX_SHOW_COMPLETED_META = 'display.showCompleted.inbox'
+
+interface SheetState {
+  open: boolean
+  path?: string
+}
+
+const sheetStore = createStore<SheetState>('mobileDisplaySheet', { open: false })
+
+export function openMobileDisplaySheet(path?: string): void {
+  sheetStore.set({ open: true, path })
+}
+
+export function closeMobileDisplaySheet(): void {
+  sheetStore.set({ open: false })
+}
+
+type DateFilterId = 'all' | 'today' | 'overdue' | 'next7' | 'nodate'
+type PriorityFilterId = 'all' | 'p1' | 'p2' | 'p3' | 'p4'
+
+const DATE_FILTERS: readonly { id: DateFilterId; label: () => string; term: string }[] = [
+  { id: 'all', label: () => t('All'), term: '' },
+  { id: 'today', label: () => t('Today'), term: 'today' },
+  { id: 'overdue', label: () => t('Overdue'), term: 'overdue' },
+  { id: 'next7', label: () => t('Next 7 days'), term: 'due <= 7 days' },
+  { id: 'nodate', label: () => t('No date'), term: 'no date' },
+]
+
+const PRIORITY_FILTERS: readonly { id: PriorityFilterId; label: () => string; term: string }[] = [
+  { id: 'all', label: () => t('All'), term: '' },
+  { id: 'p1', label: () => 'Priority 1', term: 'p1' },
+  { id: 'p2', label: () => 'Priority 2', term: 'p2' },
+  { id: 'p3', label: () => 'Priority 3', term: 'p3' },
+  { id: 'p4', label: () => 'Priority 4', term: 'p4' },
+]
+
+function parseQuickQuery(raw: string): { date: DateFilterId; priority: PriorityFilterId } {
+  const parts = raw
+    .split('&')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean)
+  let date: DateFilterId = 'all'
+  let priority: PriorityFilterId = 'all'
+  for (const p of parts) {
+    const df = DATE_FILTERS.find((d) => d.term && d.term === p)
+    if (df) date = df.id
+    const pf = PRIORITY_FILTERS.find((x) => x.term && x.term === p)
+    if (pf) priority = pf.id
+  }
+  return { date, priority }
+}
+
+function buildQuickQuery(date: DateFilterId, priority: PriorityFilterId): string {
+  const dTerm = DATE_FILTERS.find((d) => d.id === date)?.term ?? ''
+  const pTerm = PRIORITY_FILTERS.find((p) => p.id === priority)?.term ?? ''
+  return [dTerm, pTerm].filter(Boolean).join(' & ')
+}
+
+function scopeFromRoute(r: Route): DisplayScope | null {
+  switch (r.view) {
+    case 'inbox':
+    case 'today':
+    case 'upcoming':
+      return { kind: r.view }
+    case 'project':
+      return { kind: 'project', id: r.id }
+    case 'label':
+      return { kind: 'label', id: r.id }
+    default:
+      return null
+  }
+}
+
+function filterKeyFromScope(scope: DisplayScope): string | null {
+  switch (scope.kind) {
+    case 'inbox':
+      return INBOX_FILTER_KEY
+    case 'today':
+      return TODAY_FILTER_KEY
+    case 'upcoming':
+      return UPCOMING_FILTER_KEY
+    case 'project':
+      return projectFilterKey(scope.id)
+    default:
+      return null
+  }
+}
+
+function shortSortName(s: SortBy): string {
+  if (s === 'position') return t('Manual')
+  return SORT_LABEL[s] ?? s
+}
+
+export function MobileDisplaySheetHost({ route }: { route: Route }) {
+  const state = sheetStore.use()
+  if (!state.open) return null
+  const targetRoute = state.path ? parseRoute(state.path) : route
+  const scope = scopeFromRoute(targetRoute) ?? scopeFromRoute(route) ?? { kind: 'inbox' }
+  return <MobileDisplaySheet scope={scope} route={targetRoute} onClose={closeMobileDisplaySheet} />
+}
+
+type SubPicker = null | 'grouping' | 'sorting' | 'date' | 'priority'
+
+function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; route: Route; onClose: () => void }) {
+  const panelRef = useRef<HTMLDivElement>(null)
+  const overlayRoot = useOverlayRoot()
+  useOverlay({ panel: panelRef, onClose, modal: true, blocking: true })
+
+  const [picker, setPicker] = useState<SubPicker>(null)
+  useEffect(() => {
+    setPicker(null)
+  }, [scope.kind, 'id' in scope ? scope.id : ''])
+
+  const projectId = scope.kind === 'project' ? scope.id : null
+  const userPrefs = useUserPrefsRow()
+  const projectPrefs = useProjectPrefsRow(projectId)
+  const labels = useAllLabels()
+  const labelRow = scope.kind === 'label' ? labels.find((l) => l.id === scope.id) : undefined
+  const accountRow = useAccountRowLayout()
+  const inboxSections = useProjectSectionRows(scope.kind === 'inbox' ? INBOX_HOME : null)
+  const hasInboxSections = useMemo(() => inboxSections.some((s) => !s.deleted_at), [inboxSections])
+
+  const sourceRow = scope.kind === 'project' ? projectPrefs : scope.kind === 'label' ? labelRow : userPrefs
+  const display = useMemo(() => listDisplayOf(scope.kind, sourceRow, accountRow), [scope.kind, sourceRow, accountRow])
+
+  const projectViewMode = useProjectViewMode(projectId)
+  const projectShowCompleted = useShowCompletedPref(projectId)
+  const inboxShowCompleted = useMeta<boolean>(INBOX_SHOW_COMPLETED_META, false) === true
+
+  const filterKey = filterKeyFromScope(scope)
+  const storedQuery = useMeta<string>(filterKey ?? '__unused_filter__', '')
+  const { date: dateFilter, priority: priorityFilter } = useMemo(() => parseQuickQuery(storedQuery || ''), [storedQuery])
+
+  const currentLayout: 'list' | 'board' | 'calendar' = projectId
+    ? projectViewMode === 'board'
+      ? 'board'
+      : projectViewMode === 'calendar'
+        ? 'calendar'
+        : 'list'
+    : 'list'
+
+  const completedChecked = projectId
+    ? projectShowCompleted
+    : scope.kind === 'today'
+      ? !!display.showCompleted
+      : scope.kind === 'inbox'
+        ? inboxShowCompleted
+        : false
+
+  const completedSupported = !!projectId || scope.kind === 'today' || scope.kind === 'inbox'
+
+  const groupChoices = DISPLAY_KINDS[scope.kind].groups
+  const sortChoices = listSortOptions(scope.kind)
+
+  const groupingText = useMemo(() => {
+    if (groupChoices.length === 0) return t('Day')
+    if (scope.kind === 'inbox' && display.groupBy === 'section' && !hasInboxSections) return t('None')
+    return GROUP_LABEL[display.groupBy] ?? display.groupBy
+  }, [groupChoices.length, scope.kind, display.groupBy, hasInboxSections])
+
+  const sortingText = shortSortName(display.sortBy)
+  const dateText = DATE_FILTERS.find((d) => d.id === dateFilter)?.label() ?? t('All')
+  const priorityText = PRIORITY_FILTERS.find((p) => p.id === priorityFilter)?.label() ?? t('All')
+
+  const chooseLayout = (mode: 'list' | 'board' | 'calendar') => {
+    if (projectId) {
+      act(saveViewMode(projectId, mode as ProjectViewMode))
+      if (mode !== 'list') onClose()
+      return
+    }
+    if (mode === 'board') {
+      if (scope.kind === 'inbox') act(setListDisplay({ kind: 'inbox' }, { groupBy: 'section' }))
+      else if (scope.kind === 'today') act(setListDisplay({ kind: 'today' }, { groupBy: 'project' }))
+      onClose()
+      return
+    }
+    if (mode === 'calendar') {
+      onClose()
+      navigate({ view: scope.kind === 'today' ? 'day' : scope.kind === 'upcoming' ? 'week' : 'month' })
+    }
+  }
+
+  const toggleCompleted = (next: boolean) => {
+    if (projectId) {
+      act(saveShowCompleted(projectId, next))
+    } else if (scope.kind === 'today') {
+      act(setListDisplay({ kind: 'today' }, { showCompleted: next }))
+    } else if (scope.kind === 'inbox') {
+      void setMeta(INBOX_SHOW_COMPLETED_META, next)
+    }
+  }
+
+  const setDate = (next: DateFilterId) => {
+    if (!filterKey) return
+    void saveQueryFilter(filterKey, buildQuickQuery(next, priorityFilter))
+    setPicker(null)
+  }
+
+  const setPriority = (next: PriorityFilterId) => {
+    if (!filterKey) return
+    void saveQueryFilter(filterKey, buildQuickQuery(dateFilter, next))
+    setPicker(null)
+  }
+
+  const resetAll = () => {
+    if (scope.kind === 'today' || scope.kind === 'upcoming' || scope.kind === 'inbox') {
+      act(resetListDisplay({ kind: scope.kind }))
+    } else {
+      const def = DISPLAY_KINDS[scope.kind]
+      act(setListDisplay(scope, { groupBy: def.groupBy, sortBy: def.sortBy, sortDir: 'asc' }))
+    }
+    if (projectId) {
+      act(saveViewMode(projectId, 'list'))
+      act(saveShowCompleted(projectId, false))
+    }
+    if (scope.kind === 'inbox') {
+      void setMeta(INBOX_SHOW_COMPLETED_META, false)
+    }
+    if (filterKey) {
+      void saveQueryFilter(filterKey, '')
+    }
+    setPicker(null)
+  }
+
+  const helpScreen = route.view === 'project' ? 'sections-and-boards' : 'views'
+
+  return createPortal(
+    <div
+      {...isolate}
+      data-overlay-root
+      data-mobile-display-sheet
+      data-route={routePath(route)}
+      className="fixed inset-0 z-dialog flex flex-col justify-end bg-black/45"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('Display')}
+        tabIndex={-1}
+        className="flex h-[calc(100dvh-2.25rem)] max-h-[95dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-[#F9F7F4] text-[#202020] shadow-2xl outline-none dark:bg-[#202020] dark:text-[#F5F5F5]"
+      >
+        {/* Drag handle */}
+        <div className="flex justify-center pt-2.5 pb-1">
+          <div className="h-1 w-9 rounded-full bg-[#D8D5D0] dark:bg-[#484848]" />
+        </div>
+
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 pt-1 pb-3">
+          {picker ? (
+            <button
+              type="button"
+              onClick={() => setPicker(null)}
+              className="flex items-center gap-2 text-[18px] font-bold text-[#202020] dark:text-[#F5F5F5]"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+              <span>
+                {picker === 'grouping'
+                  ? t('Grouping')
+                  : picker === 'sorting'
+                    ? t('Sorting')
+                    : picker === 'date'
+                      ? t('Date')
+                      : t('Priority')}
+              </span>
+            </button>
+          ) : (
+            <h2 className="text-[20px] font-bold tracking-[-0.01em] text-[#202020] dark:text-[#F5F5F5]">{t('Display')}</h2>
+          )}
+          <button
+            type="button"
+            aria-label={t('Help')}
+            style={{ minHeight: 36, minWidth: 36 }}
+            onClick={() => {
+              onClose()
+              openHelp(helpScreen)
+            }}
+            className="flex size-9 items-center justify-center rounded-full text-[#666666] transition-colors hover:bg-black/5 dark:text-[#B8B8B8] dark:hover:bg-white/10"
+          >
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9.5" />
+              <path d="M9.4 9.2a2.7 2.7 0 0 1 5.1 0.9c0 1.8-2.5 2.2-2.5 3.6" />
+              <circle cx="12" cy="17.1" r="0.6" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Sub-picker list or Main Todoist Display sheet body */}
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-5">
+          {picker === 'grouping' && (
+            <div className="flex flex-col gap-[2px] overflow-hidden rounded-[14px]">
+              {groupChoices.map((g) => {
+                const selected = display.groupBy === g
+                const label = scope.kind === 'inbox' && g === 'section' && !hasInboxSections ? `${GROUP_LABEL[g]} (${t('None')})` : GROUP_LABEL[g]
+                return (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => {
+                      act(setListDisplay(scope, { groupBy: g as ListGroupBy }))
+                      setPicker(null)
+                    }}
+                    className="flex min-h-[50px] w-full items-center justify-between bg-white px-4 text-start text-[15.5px] dark:bg-[#282828]"
+                  >
+                    <span className={selected ? 'font-semibold text-[#D1453B] dark:text-[#FF7A70]' : 'text-[#202020] dark:text-[#F5F5F5]'}>{label}</span>
+                    {selected && <CheckMark />}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {picker === 'sorting' && (
+            <div className="space-y-4">
+              <div className="flex flex-col gap-[2px] overflow-hidden rounded-[14px]">
+                {sortChoices.map((s) => {
+                  const selected = display.sortBy === s
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => {
+                        act(setListDisplay(scope, orderPatch(s)))
+                        setPicker(null)
+                      }}
+                      className="flex min-h-[50px] w-full items-center justify-between bg-white px-4 text-start text-[15.5px] dark:bg-[#282828]"
+                    >
+                      <span className={selected ? 'font-semibold text-[#D1453B] dark:text-[#FF7A70]' : 'text-[#202020] dark:text-[#F5F5F5]'}>{shortSortName(s)}</span>
+                      {selected && <CheckMark />}
+                    </button>
+                  )
+                })}
+              </div>
+              {display.sortBy !== 'position' && (
+                <div className="flex flex-col gap-[2px] overflow-hidden rounded-[14px]">
+                  {(['asc', 'desc'] as const).map((dir) => {
+                    const selected = display.sortDir === dir
+                    const label =
+                      display.sortBy === 'priority'
+                        ? dir === 'desc'
+                          ? 'Priority 1 → 4'
+                          : 'Priority 4 → 1'
+                        : dir === 'asc'
+                          ? t('Ascending')
+                          : t('Descending')
+                    return (
+                      <button
+                        key={dir}
+                        type="button"
+                        onClick={() => {
+                          act(setListDisplay(scope, { sortDir: dir }))
+                          setPicker(null)
+                        }}
+                        className="flex min-h-[48px] w-full items-center justify-between bg-white px-4 text-start text-[15px] dark:bg-[#282828]"
+                      >
+                        <span className={selected ? 'font-semibold text-[#D1453B] dark:text-[#FF7A70]' : 'text-[#202020] dark:text-[#F5F5F5]'}>{label}</span>
+                        {selected && <CheckMark />}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {picker === 'date' && (
+            <div className="flex flex-col gap-[2px] overflow-hidden rounded-[14px]">
+              {DATE_FILTERS.map((d) => {
+                const selected = dateFilter === d.id
+                return (
+                  <button
+                    key={d.id}
+                    type="button"
+                    onClick={() => setDate(d.id)}
+                    className="flex min-h-[50px] w-full items-center justify-between bg-white px-4 text-start text-[15.5px] dark:bg-[#282828]"
+                  >
+                    <span className={selected ? 'font-semibold text-[#D1453B] dark:text-[#FF7A70]' : 'text-[#202020] dark:text-[#F5F5F5]'}>{d.label()}</span>
+                    {selected && <CheckMark />}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {picker === 'priority' && (
+            <div className="flex flex-col gap-[2px] overflow-hidden rounded-[14px]">
+              {PRIORITY_FILTERS.map((p) => {
+                const selected = priorityFilter === p.id
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setPriority(p.id)}
+                    className="flex min-h-[50px] w-full items-center justify-between bg-white px-4 text-start text-[15.5px] dark:bg-[#282828]"
+                  >
+                    <span className={selected ? 'font-semibold text-[#D1453B] dark:text-[#FF7A70]' : 'text-[#202020] dark:text-[#F5F5F5]'}>{p.label()}</span>
+                    {selected && <CheckMark />}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {!picker && (
+            <div className="space-y-3.5">
+              {/* Layout card */}
+              <section>
+                <h3 className="mb-2 px-1 text-[14.5px] font-bold text-[#202020] dark:text-[#F5F5F5]">{t('Layout')}</h3>
+                <div className="grid grid-cols-3 gap-2 rounded-[14px] bg-white px-4 py-3.5 dark:bg-[#282828]">
+                  <LayoutCard
+                    kind="list"
+                    label={t('List')}
+                    active={currentLayout === 'list'}
+                    enabled
+                    onClick={() => chooseLayout('list')}
+                  />
+                  <LayoutCard
+                    kind="board"
+                    label={t('Board')}
+                    active={currentLayout === 'board'}
+                    enabled={!!projectId || scope.kind === 'inbox' || scope.kind === 'today'}
+                    onClick={() => chooseLayout('board')}
+                  />
+                  <LayoutCard
+                    kind="calendar"
+                    label={t('Calendar')}
+                    active={currentLayout === 'calendar'}
+                    enabled={!!projectId || scope.kind === 'today' || scope.kind === 'upcoming' || scope.kind === 'inbox'}
+                    onClick={() => chooseLayout('calendar')}
+                  />
+                </div>
+              </section>
+
+              {/* Completed tasks toggle card */}
+              {completedSupported && (
+                <div className="flex min-h-[54px] items-center justify-between rounded-[14px] bg-white px-4 py-2 dark:bg-[#282828]">
+                  <div className="flex items-center gap-3.5">
+                    <span className="text-[#666666] dark:text-[#B8B8B8]" aria-hidden="true">
+                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="m8.6 12.2 2.3 2.3 4.6-4.8" />
+                      </svg>
+                    </span>
+                    <span className="text-[15.5px] font-medium text-[#202020] dark:text-[#F5F5F5]">{t('Completed tasks')}</span>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={completedChecked}
+                    aria-label={t('Completed tasks')}
+                    data-display-completed-switch
+                    style={{ minHeight: 30, height: 30, minWidth: 50, width: 50 }}
+                    onClick={() => toggleCompleted(!completedChecked)}
+                    className={`relative inline-flex shrink-0 items-center rounded-full border-2 p-0 transition-colors ${
+                      completedChecked
+                        ? 'border-[#D1453B] bg-[#D1453B]'
+                        : 'border-[#73726E] bg-transparent dark:border-[#8E8E8E]'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block rounded-full transition-transform ${
+                        completedChecked
+                          ? 'size-[20px] translate-x-[22px] bg-white'
+                          : 'size-[14px] translate-x-[5px] bg-[#605F5B] dark:bg-[#9E9E9E]'
+                      }`}
+                    />
+                  </button>
+                </div>
+              )}
+
+              {/* Sort section */}
+              <section>
+                <h3 className="mb-2 px-1 text-[14.5px] font-bold text-[#202020] dark:text-[#F5F5F5]">{t('Sort')}</h3>
+                <div className="flex flex-col gap-[2px] overflow-hidden rounded-[14px]">
+                  {groupChoices.length > 0 && (
+                    <button
+                      type="button"
+                      data-display-row="grouping"
+                      onClick={() => setPicker('grouping')}
+                      className="flex min-h-[58px] w-full items-center gap-3.5 bg-white px-4 py-2 text-start transition-colors active:bg-black/5 dark:bg-[#282828] dark:active:bg-white/5"
+                    >
+                      <span className="text-[#666666] dark:text-[#B8B8B8]" aria-hidden="true">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                          <rect x="4" y="7" width="12" height="12" rx="2.5" />
+                          <path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h9A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H17" />
+                        </svg>
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-[15.5px] font-medium text-[#202020] dark:text-[#F5F5F5]">{t('Grouping')}</span>
+                        <span className="text-[13.5px] text-[#73726E] dark:text-[#A3A3A3]">{groupingText}</span>
+                      </span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    data-display-row="sorting"
+                    onClick={() => setPicker('sorting')}
+                    className="flex min-h-[58px] w-full items-center gap-3.5 bg-white px-4 py-2 text-start transition-colors active:bg-black/5 dark:bg-[#282828] dark:active:bg-white/5"
+                  >
+                    <span className="text-[#666666] dark:text-[#B8B8B8]" aria-hidden="true">
+                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M8 5v14M4.5 15.5 8 19l3.5-3.5" />
+                        <path d="M16 19V5m-3.5 3.5L16 5l3.5 3.5" />
+                      </svg>
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="text-[15.5px] font-medium text-[#202020] dark:text-[#F5F5F5]">{t('Sorting')}</span>
+                      <span className="text-[13.5px] text-[#73726E] dark:text-[#A3A3A3]">{sortingText}</span>
+                    </span>
+                  </button>
+                </div>
+              </section>
+
+              {/* Filter section */}
+              {filterKey && (
+                <section>
+                  <h3 className="mb-2 px-1 text-[14.5px] font-bold text-[#202020] dark:text-[#F5F5F5]">{t('Filter')}</h3>
+                  <div className="flex flex-col gap-[2px] overflow-hidden rounded-[14px]">
+                    <button
+                      type="button"
+                      data-display-row="date"
+                      onClick={() => setPicker('date')}
+                      className="flex min-h-[58px] w-full items-center gap-3.5 bg-white px-4 py-2 text-start transition-colors active:bg-black/5 dark:bg-[#282828] dark:active:bg-white/5"
+                    >
+                      <span className="text-[#666666] dark:text-[#B8B8B8]" aria-hidden="true">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                          <rect x="4" y="4.5" width="16" height="15.5" rx="3.5" />
+                          <circle cx="8.5" cy="15" r="1.1" fill="currentColor" stroke="none" />
+                        </svg>
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-[15.5px] font-medium text-[#202020] dark:text-[#F5F5F5]">{t('Date')}</span>
+                        <span className="text-[13.5px] text-[#73726E] dark:text-[#A3A3A3]">{dateText}</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      data-display-row="priority"
+                      onClick={() => setPicker('priority')}
+                      className="flex min-h-[58px] w-full items-center gap-3.5 bg-white px-4 py-2 text-start transition-colors active:bg-black/5 dark:bg-[#282828] dark:active:bg-white/5"
+                    >
+                      <span className="text-[#666666] dark:text-[#B8B8B8]" aria-hidden="true">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M5.5 4v16" />
+                          <path d="M5.5 5h12l-2.4 4.2L17.5 13.5h-12" />
+                        </svg>
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-[15.5px] font-medium text-[#202020] dark:text-[#F5F5F5]">{t('Priority')}</span>
+                        <span className="text-[13.5px] text-[#73726E] dark:text-[#A3A3A3]">{priorityText}</span>
+                      </span>
+                    </button>
+                  </div>
+                </section>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Sticky Reset all + Done footer */}
+        <div className="flex items-center justify-between border-t border-[#ECEAE6] bg-[#F9F7F4] px-4 pt-2.5 pb-[max(0.75rem,var(--safe-bottom))] dark:border-[#2F2F2F] dark:bg-[#202020]">
+          <button
+            type="button"
+            data-display-reset-all
+            style={{ minHeight: 40 }}
+            onClick={resetAll}
+            className="rounded-[10px] bg-[#EFECE8] px-4 py-2 text-[14.5px] font-semibold text-[#D1453B] transition-opacity active:opacity-80 dark:bg-[#2F2F2F] dark:text-[#FF7A70]"
+          >
+            {t('Reset all')}
+          </button>
+          <button
+            type="button"
+            data-display-done
+            style={{ minHeight: 40 }}
+            onClick={onClose}
+            className="rounded-[10px] bg-[#D1453B] px-5 py-2 text-[14.5px] font-semibold text-white transition-opacity active:opacity-85"
+          >
+            {t('Done')}
+          </button>
+        </div>
+      </div>
+    </div>,
+    overlayRoot ?? document.body,
+  )
+}
+
+function LayoutCard({
+  kind,
+  label,
+  active,
+  enabled,
+  onClick,
+}: {
+  kind: 'list' | 'board' | 'calendar'
+  label: string
+  active: boolean
+  enabled: boolean
+  onClick: () => void
+}) {
+  const stroke = active ? '#D1453B' : '#B5B3AE'
+  return (
+    <button
+      type="button"
+      disabled={!enabled}
+      data-display-layout={kind}
+      onClick={onClick}
+      className={`flex flex-col items-center gap-2 ${enabled ? '' : 'opacity-45'}`}
+    >
+      <svg width="54" height="82" viewBox="0 0 54 82" fill="none">
+        <rect
+          x="3"
+          y="3"
+          width="48"
+          height="76"
+          rx="8"
+          fill={active ? 'rgba(209, 69, 59, 0.08)' : 'transparent'}
+          stroke={stroke}
+          strokeWidth="1.9"
+        />
+        {kind === 'list' && (
+          <>
+            <rect x="9" y="10" width="14" height="3.2" rx="1.6" fill={stroke} />
+            {[20, 27, 34, 41].map((y) => (
+              <g key={y}>
+                <circle cx="11" cy={y} r="1.6" fill={stroke} />
+                <rect x="16" y={y - 1.4} width="26" height="2.8" rx="1.4" fill={stroke} />
+              </g>
+            ))}
+          </>
+        )}
+        {kind === 'board' && (
+          <>
+            <rect x="9" y="10" width="14" height="3.2" rx="1.6" fill={stroke} />
+            <rect x="9" y="18" width="24" height="8" rx="2.5" fill={stroke} fillOpacity="0.65" />
+            <rect x="9" y="29" width="24" height="11" rx="2.5" fill={stroke} fillOpacity="0.65" />
+            <rect x="9" y="43" width="24" height="8" rx="2.5" fill={stroke} fillOpacity="0.65" />
+            <rect x="36" y="18" width="11" height="11" rx="2.5" fill={stroke} fillOpacity="0.45" />
+            <rect x="36" y="32" width="11" height="8" rx="2.5" fill={stroke} fillOpacity="0.45" />
+            <circle cx="23" cy="70" r="1.3" fill={stroke} />
+            <circle cx="27" cy="70" r="1.3" fill={stroke} />
+            <circle cx="31" cy="70" r="1.3" fill={stroke} />
+          </>
+        )}
+        {kind === 'calendar' && (
+          <>
+            <rect x="9" y="10" width="14" height="3.2" rx="1.6" fill={stroke} />
+            {[11, 18, 25, 32, 39].map((x) => (
+              <circle key={x} cx={x} cy="20" r="1.7" fill={stroke} />
+            ))}
+            {[28, 35, 42, 49].map((y) => (
+              <rect key={y} x="9" y={y} width="32" height="2.8" rx="1.4" fill={stroke} fillOpacity="0.7" />
+            ))}
+          </>
+        )}
+      </svg>
+      <span className={`text-[13px] font-medium ${active ? 'text-[#D1453B] dark:text-[#FF7A70]' : 'text-[#666666] dark:text-[#A8A8A8]'}`}>
+        {label}
+      </span>
+      <span
+        className={`flex size-[20px] items-center justify-center rounded-full border-2 ${
+          active ? 'border-[#D1453B]' : 'border-[#73726E] dark:border-[#8E8E8E]'
+        }`}
+      >
+        {active && <span className="size-[10px] rounded-full bg-[#D1453B]" />}
+      </span>
+    </button>
+  )
+}
+
+function CheckMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D1453B" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  )
+}

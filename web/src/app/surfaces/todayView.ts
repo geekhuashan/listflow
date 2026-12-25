@@ -48,6 +48,8 @@ export interface TodayInput extends RowInput {
   habitsKept?: { done: number; total: number }
   /** The day was closed, at this time in the person's format (CloseDayRow). */
   closedAt?: string
+  /** Today's Completed tasks switch in Display options. */
+  showCompleted?: boolean
   locked: boolean
 }
 
@@ -83,7 +85,7 @@ export function todayView(input: TodayInput): ShellListView {
   const base = { view: 'today', title: input.title, ...(input.subtitle ? { subtitle: input.subtitle } : {}), words: listWords() }
   if (input.locked) return { ...base, menu: [], tiles: [], cards: [], sections: [], locked: true }
   const fold = { view: 'today', collapsedGroups: input.collapsedGroups, sectioned: false }
-  const visibleGroups = input.groups.filter((g) => g.key !== 'done' && (g.rows.length > 0 || (g.count ?? 0) > 0))
+  const visibleGroups = input.groups.filter((g) => (input.showCompleted || g.key !== 'done') && (g.rows.length > 0 || (g.count ?? 0) > 0))
   const sections = visibleGroups.map((g) => sectionOf(g, { ...input, fold, earlierActions: true, logWin: false }))
   const own = input.groups.filter((g) => g.key !== 'done').some((g) => g.rows.length > 0 || (g.count ?? 0) > 0)
   // A briefing that says the day is done or clear already speaks for an empty Today (phone-ease D2).
@@ -93,7 +95,7 @@ export function todayView(input: TodayInput): ShellListView {
     // Selection and Display options are web sheets over Today (design D5).
     menu: [
       { id: 'select', label: t('Select'), icon: 'check-square', task: intent('sheet', [], { sheet: 'select', view: 'today' }) },
-      { id: 'display', label: t('Display options'), icon: 'sliders-horizontal', task: intent('sheet', [], { sheet: 'display', view: 'today' }) },
+      { id: 'display', label: t('Display options'), icon: 'sliders-horizontal', task: intent('sheet', [], { sheet: 'display', view: 'today', route: '/today' }) },
       ...eventsItem('today', input.eventsShown),
     ],
     tiles: input.glance ? tilesOf(input.glance, input) : [],

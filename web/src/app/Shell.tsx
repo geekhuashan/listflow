@@ -22,6 +22,7 @@ import { SIDEBAR_DEFAULT_REM, SIDEBAR_MAX_REM, SIDEBAR_MIN_REM, setSidebarCollap
 import { Sidebar } from './Sidebar'
 import { SidebarEdgeToggle } from './SidebarEdgeToggle'
 import { openVoiceRamble, VoiceRambleHost } from './VoiceRambleDialog'
+import { MobileDisplaySheetHost } from './views/MobileDisplaySheet'
 import { preloadLayouts, TaskListView } from './TaskListView'
 import { ReminderToasts } from './ReminderToasts'
 import { WorkspaceHost } from './NewWorkspaceDialog'
@@ -549,7 +550,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <ActionToasts />
       <TemplateDialogHost />
       <ArchivePrompt /><WorkspaceHost route={route} panelTask={panelTaskId()} /><AppLinkConfirm /><CompleteLinkHost />
-      <FramesHost /><FocusPickerHost /><VoiceRambleHost route={route} />
+      <FramesHost /><FocusPickerHost /><VoiceRambleHost route={route} /><MobileDisplaySheetHost route={route} />
     </div>
   )
 }
