@@ -524,13 +524,13 @@ private fun DisplayOptionsButton(label: String, onClick: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(21.dp)) {
-            val stroke = 1.65.dp.toPx()
-            val boxLeft = size.width * 0.12f
-            val boxTop = size.height * 0.16f
-            val boxW = size.width * 0.72f
-            val boxH = size.height * 0.72f
-            val r = 4.5.dp.toPx()
+        Canvas(Modifier.size(25.dp)) {
+            val stroke = 1.8.dp.toPx()
+            val boxLeft = size.width * 0.11f
+            val boxTop = size.height * 0.15f
+            val boxW = size.width * 0.73f
+            val boxH = size.height * 0.73f
+            val r = 5.dp.toPx()
             drawRoundRect(
                 color = strokeColor,
                 topLeft = Offset(boxLeft, boxTop),
@@ -544,12 +544,12 @@ private fun DisplayOptionsButton(label: String, onClick: () -> Unit) {
             val lx3 = boxLeft + boxW * 0.56f
             val ly1 = boxTop + boxH * 0.42f
             val ly2 = boxTop + boxH * 0.66f
-            drawLine(strokeColor, Offset(lx1, ly1), Offset(lx2, ly1), stroke * 0.92f, androidx.compose.ui.graphics.StrokeCap.Round)
-            drawLine(strokeColor, Offset(lx1, ly2), Offset(lx3, ly2), stroke * 0.92f, androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(strokeColor, Offset(lx1, ly1), Offset(lx2, ly1), stroke * 0.94f, androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(strokeColor, Offset(lx1, ly2), Offset(lx3, ly2), stroke * 0.94f, androidx.compose.ui.graphics.StrokeCap.Round)
             // Top-right Todoist indicator dot with clean canvas halo
             val dotCenter = Offset(boxLeft + boxW - 0.5.dp.toPx(), boxTop + 0.5.dp.toPx())
-            drawCircle(bgColor, 4.2.dp.toPx(), dotCenter)
-            drawCircle(strokeColor, 2.7.dp.toPx(), dotCenter)
+            drawCircle(bgColor, 4.7.dp.toPx(), dotCenter)
+            drawCircle(strokeColor, 3.1.dp.toPx(), dotCenter)
         }
     }
 }
@@ -564,12 +564,12 @@ private fun MenuButton(label: String, onClick: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(20.dp)) {
+        Canvas(Modifier.size(24.dp)) {
             val cx = size.width / 2f
-            val r = 1.65.dp.toPx()
-            drawCircle(dotColor, r, Offset(cx, size.height * 0.23f))
+            val r = 2.1.dp.toPx()
+            drawCircle(dotColor, r, Offset(cx, size.height * 0.20f))
             drawCircle(dotColor, r, Offset(cx, size.height * 0.50f))
-            drawCircle(dotColor, r, Offset(cx, size.height * 0.77f))
+            drawCircle(dotColor, r, Offset(cx, size.height * 0.80f))
         }
     }
 }

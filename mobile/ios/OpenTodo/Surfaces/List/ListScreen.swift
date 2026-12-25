@@ -117,7 +117,7 @@ struct ListScreen: View {
             }
             if let view, !view.menu.isEmpty {
                 ActionsMenu(actions: view.menu, onPick: { surface.act($0) }) {
-                    Image(systemName: "ellipsis").rotationEffect(.degrees(90)).font(.system(size: 17, weight: .semibold)).foregroundColor(kit.color("muted"))
+                    Image(systemName: "ellipsis").rotationEffect(.degrees(90)).font(.system(size: 19.5, weight: .semibold)).foregroundColor(kit.color("muted"))
                         .frame(width: Tokens.Size.hitTarget, height: Tokens.Size.hitTarget).contentShape(Rectangle())
                 }
                 .accessibilityLabel(view.words.menu)

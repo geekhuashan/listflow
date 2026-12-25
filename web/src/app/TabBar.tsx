@@ -125,7 +125,7 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
           <button key={item.id} type="button" onClick={onClick} {...hold.props(holds[item.id])} data-tab={item.id} data-focus-key={`tab-${item.id}`} aria-current={active ? 'page' : undefined}
             className={`${TAB_FRAME} text-hint press-selected select-none [-webkit-touch-callout:none] ${TAB_HEIGHT} ${active ? 'text-[#DC4C3E] dark:text-[#E55B55]' : 'text-muted'}`}>
             <span className={`relative flex h-8 w-16 items-center justify-center rounded-full transition-colors ${active ? 'bg-accent-soft' : ''}`}>
-              <Icon name={active && item.icon === 'browse' ? 'browse-active' : item.icon} size={22} />
+              <Icon name={active && item.icon === 'browse' ? 'browse-active' : item.icon} size={25} />
               {/* Open tasks there: keep data-tab-count/data-dot for assistive state without drawing an overlapping badge over the glyph. */}
               {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="pointer-events-none absolute top-1 end-3.5 h-1.5 w-1.5 rounded-full bg-accent opacity-0" />}
             </span>

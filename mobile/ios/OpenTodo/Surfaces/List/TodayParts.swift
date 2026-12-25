@@ -252,7 +252,7 @@ struct HeaderButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: icon).font(.system(size: 17, weight: .regular)).foregroundColor(kit.color("muted"))
+            Image(systemName: icon).font(.system(size: 19.5, weight: .regular)).foregroundColor(kit.color("muted"))
                 .frame(width: Tokens.Size.hitTarget, height: Tokens.Size.hitTarget).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -353,8 +353,8 @@ struct GroupHeading: View {
                         }
                     }
                 } label: {
-                    Image(systemName: "ellipsis").rotationEffect(.degrees(90)).font(.system(size: 16, weight: .semibold)).foregroundColor(kit.color("muted"))
-                        .frame(width: 28, height: 40).contentShape(Rectangle())
+                    Image(systemName: "ellipsis").rotationEffect(.degrees(90)).font(.system(size: 19, weight: .semibold)).foregroundColor(kit.color("muted"))
+                        .frame(width: 32, height: 42).contentShape(Rectangle())
                 }
                 .accessibilityLabel(section.add ?? section.title ?? "")
             }

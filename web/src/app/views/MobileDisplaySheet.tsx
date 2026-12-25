@@ -294,7 +294,7 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
               onClick={() => setPicker(null)}
               className="flex items-center gap-2 text-[18px] font-bold text-[#202020] dark:text-[#F5F5F5]"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M19 12H5M12 19l-7-7 7-7" />
               </svg>
               <span>
@@ -313,17 +313,17 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
           <button
             type="button"
             aria-label={t('Help')}
-            style={{ minHeight: 36, minWidth: 36 }}
+            style={{ minHeight: 38, minWidth: 38 }}
             onClick={() => {
               onClose()
               openHelp(helpScreen)
             }}
-            className="flex size-9 items-center justify-center rounded-full text-[#666666] transition-colors hover:bg-black/5 dark:text-[#B8B8B8] dark:hover:bg-white/10"
+            className="flex size-9.5 items-center justify-center rounded-full text-[#666666] transition-colors hover:bg-black/5 dark:text-[#B8B8B8] dark:hover:bg-white/10"
           >
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="9.5" />
-              <path d="M9.4 9.2a2.7 2.7 0 0 1 5.1 0.9c0 1.8-2.5 2.2-2.5 3.6" />
-              <circle cx="12" cy="17.1" r="0.6" fill="currentColor" />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9.8" />
+              <path d="M9.3 9.1a2.8 2.8 0 0 1 5.3 0.95c0 1.85-2.6 2.25-2.6 3.7" />
+              <circle cx="12" cy="17.2" r="0.7" fill="currentColor" />
             </svg>
           </button>
         </div>
@@ -479,9 +479,9 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
                 <div className="flex min-h-[54px] items-center justify-between rounded-[14px] bg-white px-4 py-2 dark:bg-[#282828]">
                   <div className="flex items-center gap-3.5">
                     <span className="text-[#666666] dark:text-[#B8B8B8]" aria-hidden="true">
-                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="m8.6 12.2 2.3 2.3 4.6-4.8" />
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="9.8" />
+                        <path d="m8.2 12.2 2.5 2.5 5.1-5.2" />
                       </svg>
                     </span>
                     <span className="text-[15.5px] font-medium text-[#202020] dark:text-[#F5F5F5]">{t('Completed tasks')}</span>
@@ -492,7 +492,7 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
                     aria-checked={completedChecked}
                     aria-label={t('Completed tasks')}
                     data-display-completed-switch
-                    style={{ minHeight: 30, height: 30, minWidth: 50, width: 50 }}
+                    style={{ minHeight: 32, height: 32, minWidth: 52, width: 52 }}
                     onClick={() => toggleCompleted(!completedChecked)}
                     className={`relative inline-flex shrink-0 items-center rounded-full border-2 p-0 transition-colors ${
                       completedChecked
@@ -503,8 +503,8 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
                     <span
                       className={`inline-block rounded-full transition-transform ${
                         completedChecked
-                          ? 'size-[20px] translate-x-[22px] bg-white'
-                          : 'size-[14px] translate-x-[5px] bg-[#605F5B] dark:bg-[#9E9E9E]'
+                          ? 'size-[22px] translate-x-[23px] bg-white'
+                          : 'size-[15px] translate-x-[5px] bg-[#605F5B] dark:bg-[#9E9E9E]'
                       }`}
                     />
                   </button>
@@ -523,9 +523,9 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
                       className="flex min-h-[58px] w-full items-center gap-3.5 bg-white px-4 py-2 text-start transition-colors active:bg-black/5 dark:bg-[#282828] dark:active:bg-white/5"
                     >
                       <span className="text-[#666666] dark:text-[#B8B8B8]" aria-hidden="true">
-                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                          <rect x="4" y="7" width="12" height="12" rx="2.5" />
-                          <path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h9A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H17" />
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+                          <rect x="2.8" y="6.8" width="13.2" height="13.2" rx="3" />
+                          <path d="M7.5 6.8V4.8A1.8 1.8 0 0 1 9.3 3h9.9A1.8 1.8 0 0 1 21 4.8v9.9a1.8 1.8 0 0 1-1.8 1.8h-2" />
                         </svg>
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col">
@@ -541,9 +541,9 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
                     className="flex min-h-[58px] w-full items-center gap-3.5 bg-white px-4 py-2 text-start transition-colors active:bg-black/5 dark:bg-[#282828] dark:active:bg-white/5"
                   >
                     <span className="text-[#666666] dark:text-[#B8B8B8]" aria-hidden="true">
-                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M8 5v14M4.5 15.5 8 19l3.5-3.5" />
-                        <path d="M16 19V5m-3.5 3.5L16 5l3.5 3.5" />
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M7.2 4.5v15M3.2 15.5l4 4 4-4" />
+                        <path d="M16.8 19.5v-15m-4 4 4-4 4 4" />
                       </svg>
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
@@ -566,9 +566,9 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
                       className="flex min-h-[58px] w-full items-center gap-3.5 bg-white px-4 py-2 text-start transition-colors active:bg-black/5 dark:bg-[#282828] dark:active:bg-white/5"
                     >
                       <span className="text-[#666666] dark:text-[#B8B8B8]" aria-hidden="true">
-                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                          <rect x="4" y="4.5" width="16" height="15.5" rx="3.5" />
-                          <circle cx="8.5" cy="15" r="1.1" fill="currentColor" stroke="none" />
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+                          <rect x="3" y="3.5" width="18" height="17.5" rx="4" />
+                          <circle cx="8" cy="15.5" r="1.35" fill="currentColor" stroke="none" />
                         </svg>
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col">
@@ -583,9 +583,9 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
                       className="flex min-h-[58px] w-full items-center gap-3.5 bg-white px-4 py-2 text-start transition-colors active:bg-black/5 dark:bg-[#282828] dark:active:bg-white/5"
                     >
                       <span className="text-[#666666] dark:text-[#B8B8B8]" aria-hidden="true">
-                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M5.5 4v16" />
-                          <path d="M5.5 5h12l-2.4 4.2L17.5 13.5h-12" />
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M4.8 3.5v17" />
+                          <path d="M4.8 4.5h13.7l-2.7 4.6 2.7 4.7H4.8" />
                         </svg>
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col">
@@ -700,11 +700,11 @@ function LayoutCard({
         {label}
       </span>
       <span
-        className={`flex size-[20px] items-center justify-center rounded-full border-2 ${
+        className={`flex size-[22px] items-center justify-center rounded-full border-2 ${
           active ? 'border-[#D1453B]' : 'border-[#73726E] dark:border-[#8E8E8E]'
         }`}
       >
-        {active && <span className="size-[10px] rounded-full bg-[#D1453B]" />}
+        {active && <span className="size-[11px] rounded-full bg-[#D1453B]" />}
       </span>
     </button>
   )

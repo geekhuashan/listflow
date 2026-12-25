@@ -96,7 +96,7 @@ function MobileSettingsHeader({ title, menu = false, onBack }: { title: string; 
         data-mobile-settings-menu-button={!menu ? '' : undefined}
         data-mobile-settings-close={menu ? '' : undefined}
       >
-        <Icon name="arrow-left" size="md" />
+        <Icon name="arrow-left" size={24} />
       </button>
       <h1>{title}</h1>
     </header>
@@ -117,7 +117,7 @@ function MobileSettingsMenu({ user }: { user: User }) {
               return (
                 <a key={`${item.section}:${item.page ?? ''}`} href={routePath(target)}
                   onClick={(event) => followLink(event, target)}>
-                  <span data-mobile-settings-icon aria-hidden="true"><Icon name={item.icon} size="md" /></span>
+                  <span data-mobile-settings-icon aria-hidden="true"><Icon name={item.icon} size={23} /></span>
                   <span data-mobile-settings-text>
                     <span data-mobile-settings-label>{t(item.label)}</span>
                     {item.subtitle && <span data-mobile-settings-subtitle>{item.subtitle}</span>}
@@ -154,7 +154,7 @@ function MobileAccountContent({ user, onLogout }: { user: User; onLogout: () => 
           ['Language & Region', 'language', 'languages'],
         ].map(([label, page, icon]) => {
           const target = { view: 'settings' as const, section: 'account' as const, page }
-          return <a key={page} href={routePath(target)} onClick={(event) => followLink(event, target)}><Icon name={icon as IconName} size="sm" /><span>{t(label)}</span><Icon name="chevron-right" size="sm" /></a>
+          return <a key={page} href={routePath(target)} onClick={(event) => followLink(event, target)}><Icon name={icon as IconName} size={22} /><span>{t(label)}</span><Icon name="chevron-right" size={19} /></a>
         })}
       </nav>
       <div className="pt-6">
@@ -164,7 +164,7 @@ function MobileAccountContent({ user, onLogout }: { user: User; onLogout: () => 
           onClick={onLogout}
           className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control border border-soft bg-surface px-4 py-2.5 text-[15px] font-semibold text-danger transition-colors hover:bg-hover"
         >
-          <Icon name="log-out" size="sm" />
+          <Icon name="log-out" size={20} />
           <span>{t('Log out')}</span>
         </button>
       </div>

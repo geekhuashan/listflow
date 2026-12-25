@@ -117,8 +117,8 @@ function customIconMarkup(name: IconName, px: number): { html: string; strokeWid
       }
     case 'bell':
       return {
-        strokeWidth: 1.5,
-        html: '<path d="M10.3 19.25a1.85 1.85 0 0 0 3.4 0" /><path d="M5.2 16.25h13.6a.8.8 0 0 0 .62-1.3C18.2 13.5 17.25 12.1 17.25 9a5.25 5.25 0 0 0-10.5 0c0 3.1-.95 4.5-2.17 5.95a.8.8 0 0 0 .62 1.3Z" />',
+        strokeWidth: 1.7,
+        html: '<path d="M9.9 19.6a2.15 2.15 0 0 0 4.2 0" /><path d="M4.4 16.4h15.2a.85.85 0 0 0 .66-1.38C18.9 13.4 17.85 11.8 17.85 8.55a5.85 5.85 0 0 0-11.7 0c0 3.25-1.05 4.85-2.41 6.47a.85.85 0 0 0 .66 1.38Z" />',
       }
     case 'audio-lines':
       return {
@@ -144,7 +144,7 @@ export function Icon({ name, size = 'sm', label, className, style }: IconProps) 
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true as const, focusable: 'false' as const }
   const custom = customIconMarkup(name, px)
   const markup = custom ? custom.html : ICONS[name as LucideIconName]
-  const strokeWidth = custom?.strokeWidth ?? (px >= 20 ? 1.4 : px >= 16 ? 1.55 : 1.75)
+  const strokeWidth = custom?.strokeWidth ? (px >= 22 ? Math.max(custom.strokeWidth, 1.68) : custom.strokeWidth) : 1.75
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

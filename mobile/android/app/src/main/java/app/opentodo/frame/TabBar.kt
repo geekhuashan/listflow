@@ -191,7 +191,7 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
             val inactiveColor = if (kit.dark) Color(0xFFA0A0A0) else Color(0xFF5C5C5C)
             val cutoutColor = if (active) pillColor else (if (kit.dark) Color(0xFF252525) else Color(0xFFFFFFFF))
             Box(
-                Modifier.size(width = 58.dp, height = 31.dp)
+                Modifier.size(width = 62.dp, height = 32.dp)
                     .clip(CircleShape)
                     .then(if (active) Modifier.background(pillColor) else Modifier),
                 contentAlignment = Alignment.Center,
@@ -200,13 +200,13 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
                     if (active && tab != ShellTab.SEARCH) {
                         ActiveTodoistTabGlyph(tab, fill = activeAccent, cutout = cutoutColor)
                     } else {
-                        Image(painterResource(iconOf(tab)), null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(if (active) activeAccent else inactiveColor))
+                        Image(painterResource(iconOf(tab)), null, Modifier.size(25.dp), colorFilter = ColorFilter.tint(if (active) activeAccent else inactiveColor))
                         if (tab == ShellTab.TODAY) {
                             val day = Calendar.getInstance().get(Calendar.DAY_OF_MONTH).toString()
                             BasicText(
                                 text = day,
-                                modifier = Modifier.offset(y = 2.dp),
-                                style = TextStyle(color = inactiveColor, fontSize = 7.8.sp, fontWeight = FontWeight.Bold),
+                                modifier = Modifier.offset(y = 2.3.dp),
+                                style = TextStyle(color = inactiveColor, fontSize = 8.8.sp, fontWeight = FontWeight.Bold),
                                 maxLines = 1,
                             )
                         }
@@ -232,8 +232,8 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
 @Composable
 private fun ActiveTodoistTabGlyph(tab: ShellTab, fill: Color, cutout: Color) {
     val day = remember { Calendar.getInstance().get(Calendar.DAY_OF_MONTH).toString() }
-    Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(22.dp)) {
+    Box(Modifier.size(25.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(25.dp)) {
             val k = size.minDimension / 24f
             drawRoundRect(
                 color = fill,
@@ -291,8 +291,8 @@ private fun ActiveTodoistTabGlyph(tab: ShellTab, fill: Color, cutout: Color) {
         if (tab == ShellTab.TODAY) {
             BasicText(
                 text = day,
-                modifier = Modifier.offset(y = 2.dp),
-                style = TextStyle(color = Color.White, fontSize = 8.4.sp, fontWeight = FontWeight.Bold),
+                modifier = Modifier.offset(y = 2.3.dp),
+                style = TextStyle(color = Color.White, fontSize = 9.4.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1,
             )
         }
@@ -315,7 +315,7 @@ private fun AddButton(onAdd: () -> Unit) {
             .clearAndSetSemantics { contentDescription = label; role = Role.Button },
         contentAlignment = Alignment.Center,
     ) {
-        Image(painterResource(R.drawable.ic_frame_add), null, Modifier.size(24.dp), colorFilter = ColorFilter.tint(Color.White))
+        Image(painterResource(R.drawable.ic_frame_add), null, Modifier.size(26.dp), colorFilter = ColorFilter.tint(Color.White))
     }
 }
 

@@ -121,7 +121,7 @@ export function NotificationBell({ compact = false, always = false, phoneHeader 
           data-notifications
           className="touch-target relative flex size-10 items-center justify-center rounded-full text-strong transition-colors hover:bg-hover"
         >
-          <Icon name="bell" size={22} />
+          <Icon name="bell" size={24} />
           {unread > 0 && <span aria-hidden="true" className="absolute inset-e-2 top-2 h-2 w-2 rounded-full bg-accent" data-unread={unread} data-dot />}
         </button>
       ) : (

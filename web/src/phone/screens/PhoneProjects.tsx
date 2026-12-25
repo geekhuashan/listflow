@@ -50,7 +50,7 @@ export function projectListRows(
 const CARD_STACK_CLASS =
   'flex flex-col gap-[2px] overflow-hidden rounded-[12px] bg-[#ECEAE6] shadow-1 dark:bg-transparent dark:shadow-none'
 const CARD_ROW_BG_CLASS = 'bg-white dark:bg-[#282828]'
-const UTILITY_ICON_CLASS = 'flex size-5 shrink-0 items-center justify-center text-[#DC4C3E] dark:text-[#E2554F]'
+const UTILITY_ICON_CLASS = 'flex size-6 shrink-0 items-center justify-center text-[#DC4C3E] dark:text-[#E2554F]'
 
 export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | 'email'>; onSearch?: () => void }) {
   useOwnBar()
@@ -144,7 +144,7 @@ export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | '
             onClick={() => navigate({ view: 'settings' })}
             className="touch-target flex size-10 items-center justify-center rounded-full text-strong transition-colors hover:bg-hover"
           >
-            <Icon name="settings" size={22} />
+            <Icon name="settings" size={24} />
           </button>
         </div>
       </header>
@@ -161,7 +161,7 @@ export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | '
                 className="flex min-h-[50px] w-full items-center gap-4 px-4 text-start text-[0.96875rem] text-strong transition-colors active:bg-hover"
               >
                 <span className={UTILITY_ICON_CLASS} aria-hidden="true">
-                  <Icon name={u.icon} size={20} />
+                  <Icon name={u.icon} size={24} />
                 </span>
                 <span className="min-w-0 flex-1 truncate">{u.label}</span>
               </button>
@@ -182,7 +182,7 @@ export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | '
             <span className="text-[0.96875rem] font-bold text-strong">{t('Favorites')}</span>
             <Icon
               name="chevron-down"
-              size={18}
+              size={21}
               className={`text-muted transition-transform duration-(--duration-ui) ${favOpen ? 'rotate-180' : ''}`}
             />
           </button>
@@ -217,20 +217,20 @@ export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | '
               type="button"
               aria-label={t('Add project')}
               onClick={() => setCreating(true)}
-              className="touch-target flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-hover hover:text-strong"
+              className="touch-target flex size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-hover hover:text-strong"
             >
-              <Icon name="plus" size={18} />
+              <Icon name="plus" size={22} />
             </button>
             <button
               type="button"
               aria-label={projectsOpen ? t('Collapse') : t('Expand')}
               aria-expanded={projectsOpen}
               onClick={() => setProjectsOpen((v) => !v)}
-              className="touch-target flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-hover hover:text-strong"
+              className="touch-target flex size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-hover hover:text-strong"
             >
               <Icon
                 name="chevron-down"
-                size={18}
+                size={21}
                 className={`transition-transform duration-(--duration-ui) ${projectsOpen ? 'rotate-180' : ''}`}
               />
             </button>
@@ -315,8 +315,8 @@ function FavouriteRow({
           onClick={() => navigate({ view: 'label', id: fav.id })}
           className="flex min-h-[50px] w-full items-center gap-4 px-4 text-start text-[0.96875rem] text-strong transition-colors active:bg-hover"
         >
-          <span aria-hidden="true" data-hue={hue} className="inline-flex size-5 shrink-0 items-center justify-center text-hue-solid">
-            <Icon name="tag" size={18} />
+          <span aria-hidden="true" data-hue={hue} className="inline-flex size-6 shrink-0 items-center justify-center text-hue-solid">
+            <Icon name="tag" size={22} />
           </span>
           <span className="user-text min-w-0 flex-1 truncate">{fav.item.name}</span>
           {count > 0 && <span className="text-[0.875rem] tabular-nums text-muted">{count}</span>}
@@ -333,8 +333,8 @@ function FavouriteRow({
           onClick={() => navigate({ view: 'view', id: fav.id })}
           className="flex min-h-[50px] w-full items-center gap-4 px-4 text-start text-[0.96875rem] text-strong transition-colors active:bg-hover"
         >
-          <span aria-hidden="true" data-hue={hue} className="inline-flex size-5 shrink-0 items-center justify-center text-hue-solid">
-            <ViewMark view={fav.item} size={18} />
+          <span aria-hidden="true" data-hue={hue} className="inline-flex size-6 shrink-0 items-center justify-center text-hue-solid">
+            <ViewMark view={fav.item} size={22} />
           </span>
           <span className="user-text min-w-0 flex-1 truncate">{fav.item.name}</span>
         </button>
@@ -350,7 +350,7 @@ function FavouriteRow({
           className="flex min-h-[50px] w-full items-center gap-4 px-4 text-start text-[0.96875rem] text-strong transition-colors active:bg-hover"
         >
           <span aria-hidden="true" className={UTILITY_ICON_CLASS}>
-            <Icon name={BUILTIN_VIEW_ICON[fav.id]} size={18} />
+            <Icon name={BUILTIN_VIEW_ICON[fav.id]} size={23} />
           </span>
           <span className="min-w-0 flex-1 truncate">{builtinViewName(fav.id)}</span>
         </button>
@@ -366,7 +366,7 @@ function FavouriteRow({
         className="flex min-h-[50px] w-full items-center gap-4 px-4 text-start text-[0.96875rem] text-strong transition-colors active:bg-hover"
       >
         <span aria-hidden="true" className={UTILITY_ICON_CLASS}>
-          <Icon name="notebook-pen" size={18} />
+          <Icon name="notebook-pen" size={23} />
         </span>
         <span className="user-text min-w-0 flex-1 truncate">{title}</span>
       </button>
@@ -410,7 +410,7 @@ function ProjectRow({
         >
           <Icon
             name="chevron-down"
-            size={18}
+            size={21}
             className={`transition-transform duration-(--duration-ui) ${folded ? '' : 'rotate-180'}`}
           />
         </button>

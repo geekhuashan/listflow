@@ -225,10 +225,10 @@ internal fun BackButton(label: String, onClick: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(20.dp)) {
+        Canvas(Modifier.size(24.dp)) {
             val w = size.width
             val h = size.height
-            val stroke = 1.8.dp.toPx()
+            val stroke = 2.0.dp.toPx()
             drawLine(color, Offset(w * 0.18f, h * 0.5f), Offset(w * 0.85f, h * 0.5f), stroke, StrokeCap.Round)
             val p = Path().apply {
                 moveTo(w * 0.46f, h * 0.22f)
@@ -296,17 +296,17 @@ internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Mo
         if (namedSection && (onAdd != null || actions.isNotEmpty() || (section.count ?: 0L) > 0L)) {
             // Right-edge vertical 3-dots aligned with the PageHeader MenuButton (`8dp + 22dp = 30dp` from right edge).
             Box(
-                Modifier.size(width = 28.dp, height = 40.dp).clip(RoundedCornerShape(8.dp))
+                Modifier.size(width = 32.dp, height = 42.dp).clip(RoundedCornerShape(8.dp))
                     .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onMenu)
                     .semantics { contentDescription = section.add ?: section.title ?: "" },
                 contentAlignment = Alignment.Center,
             ) {
-                Canvas(Modifier.size(20.dp)) {
+                Canvas(Modifier.size(24.dp)) {
                     val cx = size.width / 2f
-                    val r = 1.65.dp.toPx()
-                    drawCircle(dotColor, r, Offset(cx, size.height * 0.23f))
+                    val r = 2.1.dp.toPx()
+                    drawCircle(dotColor, r, Offset(cx, size.height * 0.20f))
                     drawCircle(dotColor, r, Offset(cx, size.height * 0.50f))
-                    drawCircle(dotColor, r, Offset(cx, size.height * 0.77f))
+                    drawCircle(dotColor, r, Offset(cx, size.height * 0.80f))
                 }
             }
         }

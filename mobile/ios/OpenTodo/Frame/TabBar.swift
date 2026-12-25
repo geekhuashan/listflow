@@ -150,17 +150,17 @@ private struct FrameTab: View {
             Image(FrameTabBar.icon(tab))
                 .renderingMode(.template)
                 .resizable()
-                .frame(width: 22, height: 22)
+                .frame(width: 25, height: 25)
                 .foregroundColor(kit.color(active ? "accent" : "muted"))
                 .overlay {
                     if tab == .today {
                         Text("\(Calendar.current.component(.day, from: Date()))")
-                            .font(.system(size: 8, weight: .bold))
+                            .font(.system(size: 9, weight: .bold))
                             .foregroundColor(kit.color(active ? "accent" : "muted"))
-                            .offset(y: 2)
+                            .offset(y: 2.3)
                     }
                 }
-                .frame(width: 58, height: 31)
+                .frame(width: 62, height: 32)
                 .background(active ? Capsule().fill(kit.color("accentSoft")) : nil)
             if !minimised {
                 Text(FrameTabBar.label(tab))
@@ -195,7 +195,7 @@ private struct FrameAddButton: View {
             Image("FrameAdd")
                 .renderingMode(.template)
                 .resizable()
-                .frame(width: 24, height: 24)
+                .frame(width: 26, height: 26)
                 .foregroundColor(kit.color("onAccent"))
                 .frame(width: 56, height: 56)
                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(kit.color("accent")))

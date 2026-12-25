@@ -53,7 +53,7 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
       <PhoneHeader bleed title={typeof title === 'string' ? title : undefined} shown={titled}
         lead={back
           ? <a href={back.href ?? '#'} aria-label={back.label} data-page-back className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-default focus-visible:outline-2 focus-visible:outline-focus"
-              onClick={(e) => { e.preventDefault(); back.onClick() }}><Icon name="arrow-left" size="md" /></a>
+              onClick={(e) => { e.preventDefault(); back.onClick() }}><Icon name="arrow-left" size={24} /></a>
           : rootTab
             ? null
             : <div className="flex min-w-0 items-center">
@@ -70,10 +70,10 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
               data-phone-display-button
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus"
             >
-              <svg width="20" height="20" viewBox="0 0 22 22" fill="none">
-                <rect x="3" y="4" width="14.5" height="14.5" rx="4" stroke="currentColor" strokeWidth="1.65" />
-                <path d="M6.5 10.2h7.2M6.5 13.7h4.8" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" />
-                <circle cx="17.2" cy="4.4" r="2.6" fill="currentColor" />
+              <svg width="24" height="24" viewBox="0 0 22 22" fill="none">
+                <rect x="2.6" y="3.6" width="15.2" height="15.2" rx="4.2" stroke="currentColor" strokeWidth="1.75" />
+                <path d="M6.4 10.2h7.6M6.4 13.8h5.1" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+                <circle cx="17.5" cy="4.1" r="2.75" fill="currentColor" />
               </svg>
             </button>
           )}
