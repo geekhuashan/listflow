@@ -680,20 +680,22 @@ function SectionGroup({ g, later, first, last, rowList, project, ...p }: Omit<Gr
   }
   return (
     <section role={p.fieldColumns ? 'rowgroup' : undefined} className="mb-3 rounded-control data-drop-active:ring-2 data-drop-active:ring-accent" data-drop-target={sectionTarget(key)} data-phone-section>
-      <SectionHeader
-        section={g.section ?? null}
-        count={g.count ?? 0}
-        layout="list"
-        editable={p.editable}
-        first={first}
-        last={last}
-        collapsed={g.sectionCollapsed}
-        onToggleCollapse={() => p.onToggleSection(key)}
-        onAdd={add}
-        completed={p.doneBySection.get(key)?.length ?? 0}
-        revealed={p.revealed.has(g.key)}
-        onReveal={() => p.onReveal(g.key)}
-      />
+      {(desktop || g.section !== null) && (
+        <SectionHeader
+          section={g.section ?? null}
+          count={g.count ?? 0}
+          layout="list"
+          editable={p.editable}
+          first={first}
+          last={last}
+          collapsed={g.sectionCollapsed}
+          onToggleCollapse={() => p.onToggleSection(key)}
+          onAdd={add}
+          completed={p.doneBySection.get(key)?.length ?? 0}
+          revealed={p.revealed.has(g.key)}
+          onReveal={() => p.onReveal(g.key)}
+        />
+      )}
       {p.addingTo === key && p.editable && (
         <SectionQuickAdd project={project} sectionId={g.section?.id ?? null} sectionName={g.heading ?? t('No section')} projects={p.projects} labels={p.labels} onClose={() => p.setAddingTo(null)} />
       )}

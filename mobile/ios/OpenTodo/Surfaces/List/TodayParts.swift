@@ -301,8 +301,8 @@ struct PrimaryButton: View {
     }
 }
 
-/// A group's heading (ListGroups on the phone): the fold chevron, the name and its count; its
-/// actions on the right, several of them as one menu (Earlier's "Reschedule ▾").
+/// A group's heading (Todoist phone style): bold section title on the left, clean coral-red
+/// Reschedule action on `Earlier`, and a vertical 3-dots menu on editable project/Inbox sections.
 struct GroupHeading: View {
     let section: ShellListSection
     let open: Bool
@@ -313,44 +313,53 @@ struct GroupHeading: View {
 
     var body: some View {
         let actions = section.actions ?? []
+        let namedSection = onAdd != nil || section.id.hasPrefix("section:")
         HStack(spacing: 8) {
             Button(action: onToggle) {
-                HStack(spacing: 8) {
-                    Chevron(role: "muted", size: 11, down: open)
-                    Text(section.title ?? "").kitFont(Tokens.TypeScale.meta, weight: 600).foregroundColor(kit.color("textStrong")).lineLimit(1)
-                    if let n = section.count {
-                        Text("\(n)").kitFont(Tokens.TypeScale.hint, tabular: true).foregroundColor(kit.color("muted"))
-                            .padding(.horizontal, 7).frame(minHeight: 18).background(Capsule().fill(kit.color("selected")))
+                HStack(spacing: 6) {
+                    Text(section.title ?? "")
+                        .font(.system(size: namedSection ? 16 : 15, weight: .bold))
+                        .foregroundColor(kit.color("textStrong"))
+                        .lineLimit(1)
+                    if !open, (section.count ?? 0) > 0 {
+                        Chevron(role: "muted", size: 11, down: false)
                     }
                     Spacer(minLength: 0)
                 }
-                .frame(minHeight: Tokens.Size.hitTarget).contentShape(Rectangle())
+                .frame(minHeight: namedSection ? 46 : 36).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            // Read as the web heading is: its title and count in words, a button that folds, its state.
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(section.a11y ?? section.title ?? "")
             .accessibilityAddTraits([.isHeader, .isButton])
             if open && !actions.isEmpty {
                 if let label = section.actionsLabel, actions.count > 1 {
                     ActionsMenu(actions: actions, onPick: onAction) {
-                        HStack(spacing: 4) {
-                            Text(label).kitFont(Tokens.TypeScale.meta, weight: 500).foregroundColor(kit.color("danger")).lineLimit(1)
-                            Chevron(role: "danger", size: 9, down: true)
-                        }
-                        .padding(.horizontal, 12).frame(minHeight: 32)
-                        .background(Capsule().fill(kit.color("dangerSoft")))
-                        .frame(minHeight: Tokens.Size.hitTarget)
+                        Text(label).font(.system(size: 14, weight: .semibold)).foregroundColor(kit.color("accent")).lineLimit(1)
+                            .padding(.horizontal, 8).frame(minHeight: 32)
                     }
                 } else if let first = actions.first {
                     KitTextButton(label: first.label) { onAction(first) }
                 }
             }
-            if let onAdd, let add = section.add {
-                HeaderButton(icon: "plus", label: add, action: onAdd)
+            if namedSection, (onAdd != nil || (section.count ?? 0) > 0) {
+                Menu {
+                    if let onAdd, let add = section.add {
+                        Button(action: onAdd) { Label(add, systemImage: "plus") }
+                    }
+                    if (section.count ?? 0) > 0 {
+                        Button(action: onToggle) {
+                            Label(open ? "Collapse section" : "Expand section", systemImage: open ? "chevron.up" : "chevron.down")
+                        }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis").rotationEffect(.degrees(90)).font(.system(size: 16, weight: .semibold)).foregroundColor(kit.color("muted"))
+                        .frame(width: 28, height: 40).contentShape(Rectangle())
+                }
+                .accessibilityLabel(section.add ?? section.title ?? "")
             }
         }
-        .padding(.top, 16).padding(.bottom, 2)
+        .padding(.top, namedSection ? 6 : 14).padding(.bottom, namedSection ? 6 : 6)
     }
 }
 

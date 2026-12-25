@@ -189,7 +189,7 @@ func (fp *foreignPlan) sections() {
 		}
 		projectID, projectName, _ := pl.resolveProject(row, fp.projBySource, fp.projByFileName, res)
 		res.Project = projectName
-		if projectID == "" {
+		if projectID == "" && !strings.HasPrefix(row.SourceID, "section:") {
 			res.Outcome, res.Reason = OutcomeSkip, ReasonNoProject
 			continue
 		}
@@ -214,7 +214,9 @@ func (fp *foreignPlan) sections() {
 			continue
 		}
 		pl.sectionID(projectID, row.Title, row.SourceID)
-		pl.markProjectUsed(projectID)
+		if projectID != "" {
+			pl.markProjectUsed(projectID)
+		}
 		res.Outcome = OutcomeCreate
 	}
 }
@@ -492,12 +494,12 @@ func (fp *foreignPlan) changes() []change {
 		if !sec.used {
 			continue
 		}
-		out = append(out, change{entity: KindSection, id: sec.id, created: true, sourceID: sec.sourceID, fields: []field{
-			{"name", raw(sec.name)},
-			{"project_id", raw(sec.project)},
-			{"position", raw(pl.nextPosition())},
-			{"created_at", raw(pl.now)},
-		}})
+		secFields := []field{{"name", raw(sec.name)}}
+		if sec.project != "" {
+			secFields = append(secFields, field{"project_id", raw(sec.project)})
+		}
+		secFields = append(secFields, field{"position", raw(pl.nextPosition())}, field{"created_at", raw(pl.now)})
+		out = append(out, change{entity: KindSection, id: sec.id, created: true, sourceID: sec.sourceID, fields: secFields})
 	}
 	for _, c := range fp.fieldChanges {
 		out = append(out, *c)

@@ -22,12 +22,12 @@ describe('Inbox membership (shared vectors with internal/inbox)', () => {
     })
   }
 
-  it('lists a scheduled parent out of the Inbox together with its unscheduled subtasks', () => {
+  it('lists a project parent out of the Inbox together with its subtasks, while keeping scheduled unprojected tasks in Inbox', () => {
     const base = { project_id: null, due: null, start: null, completed_at: null, deleted_at: null }
     const tasks = [
-      { ...base, id: 'parent', parent_id: null, due: { date: '2026-10-23' } },
+      { ...base, id: 'parent', parent_id: null, project_id: 'p1' },
       { ...base, id: 'child', parent_id: 'parent' },
-      { ...base, id: 'loose', parent_id: null },
+      { ...base, id: 'loose', parent_id: null, due: { date: '2026-10-23' } },
       { ...base, id: 'loose-child', parent_id: 'loose' },
     ]
     expect(inboxTasks(tasks).map((t) => t.id)).toEqual(['loose', 'loose-child'])

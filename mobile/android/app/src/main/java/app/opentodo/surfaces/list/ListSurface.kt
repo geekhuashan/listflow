@@ -17,7 +17,7 @@ import org.json.JSONObject
 /** The sheet open over the screen: a row's hold menu, a section's, or the header's. */
 sealed interface ListMenu {
     data class Row(val row: app.opentodo.contract.ShellRowView, val section: String) : ListMenu
-    data class Section(val section: app.opentodo.contract.ShellListSection) : ListMenu
+    data class Section(val section: app.opentodo.contract.ShellListSection, val open: Boolean = true) : ListMenu
     data object Header : ListMenu
 }
 

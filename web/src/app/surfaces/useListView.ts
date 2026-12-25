@@ -23,7 +23,6 @@ import { formatTime as hhmmOf } from '../../lib/calendar'
 import { useCollapsedGroups } from '../collapsedGroups'
 import { useUpcomingAgenda, useUpcomingList } from '../calendar/UpcomingAgenda'
 import { parseRoute, routePath, type Route } from '../router'
-import { useInboxCount } from '../tabCounts'
 import { emptyTitle } from '../task-list/ListChrome'
 import { useCalmUpcoming } from '../task-list/ListGroups'
 import { groupFold, type FoldContext } from '../task-list/groupFold'
@@ -62,7 +61,6 @@ export function useListView(path: string): LiveList {
   const cal = useUpcomingAgenda(upcoming, m.today, m.upcomingThrough, m.zone)
   const groups = upcomingCal.groups
   const { summarised } = useCalmUpcoming(upcoming, groups, m.rows, !!m.display?.laterInFull, collapsedGroups)
-  const inboxCount = useInboxCount(list === 'inbox')
   // Upcoming's lead line, as the phone header's brief briefing opens (phone-ease D3).
   const briefing = useDayBriefing(route)
   const routines = useInboxRoutines(list === 'inbox')
@@ -101,13 +99,12 @@ export function useListView(path: string): LiveList {
     const note = (project?.description ?? '').trim().split('\n').find((l) => l.trim())
     return listView({
       list, route: path, title,
-      subtitle: list === 'inbox' && inboxCount > 0 ? t('{n} to sort', { n: inboxCount }) : list === 'label' ? String(m.rows.length) : projectMeta || (briefing ? briefingHead(briefing) : undefined),
+      // Todoist 1:1 parity: Inbox header has no "n to sort" subtitle and no [Process] header pill.
+      subtitle: list === 'inbox' ? undefined : list === 'label' ? String(m.rows.length) : projectMeta || (briefing ? briefingHead(briefing) : undefined),
       groups, today: m.today, zone: m.zone, dateTime: m.dt.resolved, projectMap: m.projectMap, labelMap: m.labelMap, progress: m.progress, hidden: m.display?.hidden, deadlineDates,
       readOnly: m.projectReadOnly,
       folds: m.treeView,
       sectionAdd: m.sectionsEditable,
-      // Process, as the phone's bar offers it while the Inbox holds tasks (native-lists-polish D1).
-      ...(list === 'inbox' && m.ownRows.length > 0 ? { primary: { label: t('Process'), icon: 'inbox', route: routePath({ view: 'triage' }) } } : {}),
       ...(list === 'project' && project ? { mark: project.color, layouts: true } : {}),
       displayOptions: true,
       // As the phone list's rows (ListGroups): a list of one project, a label's or the Inbox leaves the project out.
@@ -127,7 +124,7 @@ export function useListView(path: string): LiveList {
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
       locked,
     })
-  }, [known, list, project, m, locked, path, inboxCount, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates])
+  }, [known, list, project, m, locked, path, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
     if (section === COMPLETED_SECTION && m.projectId) {

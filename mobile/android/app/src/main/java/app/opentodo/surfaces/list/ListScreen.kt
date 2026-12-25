@@ -158,9 +158,9 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                         Column(
                             Modifier.fillMaxWidth().padding(
                                 start = Tokens.Space.PAGE_GUTTER.dp,
-                                end = 72.dp,
+                                end = 96.dp,
                                 top = 4.dp,
-                                bottom = 10.dp,
+                                bottom = 12.dp,
                             ),
                         ) {
                             BasicText(
@@ -194,13 +194,13 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                             item.section, item.open, m,
                             onToggle = { surface.toggle(item.section.id, folded = item.section.folded == true, open = item.open) },
                             onAction = { item.section.actions?.firstOrNull()?.let { surface.act(it) } },
-                            onMenu = { surface.openMenu(ListMenu.Section(item.section)) },
+                            onMenu = { surface.openMenu(ListMenu.Section(item.section, item.open)) },
                             onAdd = item.section.add?.let { { surface.addWanted(item.section.id) } },
                         )
                         is ListItem.Hint -> BasicText(item.text, m.padding(vertical = 4.dp), style = kit.text(Tokens.Type.META, "muted"))
                         is ListItem.Row -> SwipeRow(
                             item.row,
-                            m.padding(bottom = if (item.last) 6.dp else 2.dp),
+                            m.padding(bottom = if (item.last) 10.dp else 2.dp),
                             rowShape(item.first, item.last),
                             divider = false,
                             onCheck = { ask ->
@@ -240,6 +240,9 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
             if (!rootTab) BackButton("Browse") { surface.open("/projects") }
         }, trailing = {
             view?.primary?.let { b -> PrimaryButton(b.label) { surface.open(b.route) } }
+            view?.menu?.firstOrNull { it.id == "display" }?.let { d ->
+                DisplayOptionsButton(d.label) { surface.act(d) }
+            }
             if (!view?.menu.isNullOrEmpty()) MenuButton(view!!.words.menu) { surface.openMenu(ListMenu.Header) }
         })
         surface.toast?.let { t ->
@@ -253,9 +256,24 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                 surface.closeMenu()
                 surface.act(a, m.section)
             }
-            is ListMenu.Section -> ActionSheet(m.section.actionsLabel ?: m.section.title ?: "", m.section.actions.orEmpty(), onDismiss = { surface.closeMenu() }) { a ->
-                surface.closeMenu()
-                surface.act(a)
+            is ListMenu.Section -> {
+                val built = buildList {
+                    addAll(m.section.actions.orEmpty())
+                    if (m.section.add != null) {
+                        add(ShellRowAction(id = "__section_add__", label = m.section.add, task = app.opentodo.contract.ShellTaskIntent(action = "noop", ids = emptyList())))
+                    }
+                    if ((m.section.count ?: 0L) > 0L) {
+                        add(ShellRowAction(id = "__section_fold__", label = if (m.open) "Collapse section" else "Expand section", task = app.opentodo.contract.ShellTaskIntent(action = "noop", ids = emptyList())))
+                    }
+                }
+                ActionSheet(m.section.actionsLabel ?: m.section.title ?: "", built, onDismiss = { surface.closeMenu() }) { a ->
+                    surface.closeMenu()
+                    when (a.id) {
+                        "__section_add__" -> surface.addWanted(m.section.id)
+                        "__section_fold__" -> surface.toggle(m.section.id, folded = m.section.folded == true, open = m.open)
+                        else -> surface.act(a)
+                    }
+                }
             }
             ListMenu.Header -> if (view != null) ActionSheet(view.title, view.menu, onDismiss = { surface.closeMenu() }) { a ->
                 surface.closeMenu()
@@ -496,9 +514,50 @@ private fun CloseDay(card: ShellListCard, modifier: Modifier, onTap: () -> Unit)
 }
 
 @Composable
+private fun DisplayOptionsButton(label: String, onClick: () -> Unit) {
+    val kit = Kit.current
+    val strokeColor = if (kit.dark) androidx.compose.ui.graphics.Color(0xFFB8B8B8) else androidx.compose.ui.graphics.Color(0xFF666666)
+    val bgColor = if (kit.dark) androidx.compose.ui.graphics.Color(0xFF202020) else androidx.compose.ui.graphics.Color(0xFFF9F7F4)
+    Box(
+        Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+            .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(21.dp)) {
+            val stroke = 1.65.dp.toPx()
+            val boxLeft = size.width * 0.12f
+            val boxTop = size.height * 0.16f
+            val boxW = size.width * 0.72f
+            val boxH = size.height * 0.72f
+            val r = 4.5.dp.toPx()
+            drawRoundRect(
+                color = strokeColor,
+                topLeft = Offset(boxLeft, boxTop),
+                size = androidx.compose.ui.geometry.Size(boxW, boxH),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke),
+            )
+            // Inner horizontal list lines
+            val lx1 = boxLeft + boxW * 0.24f
+            val lx2 = boxLeft + boxW * 0.74f
+            val lx3 = boxLeft + boxW * 0.56f
+            val ly1 = boxTop + boxH * 0.42f
+            val ly2 = boxTop + boxH * 0.66f
+            drawLine(strokeColor, Offset(lx1, ly1), Offset(lx2, ly1), stroke * 0.92f, androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(strokeColor, Offset(lx1, ly2), Offset(lx3, ly2), stroke * 0.92f, androidx.compose.ui.graphics.StrokeCap.Round)
+            // Top-right Todoist indicator dot with clean canvas halo
+            val dotCenter = Offset(boxLeft + boxW - 0.5.dp.toPx(), boxTop + 0.5.dp.toPx())
+            drawCircle(bgColor, 4.2.dp.toPx(), dotCenter)
+            drawCircle(strokeColor, 2.7.dp.toPx(), dotCenter)
+        }
+    }
+}
+
+@Composable
 private fun MenuButton(label: String, onClick: () -> Unit) {
     val kit = Kit.current
-    val dotColor = kit.color("textStrong")
+    val dotColor = if (kit.dark) androidx.compose.ui.graphics.Color(0xFFB8B8B8) else androidx.compose.ui.graphics.Color(0xFF666666)
     Box(
         Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
             .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
@@ -508,9 +567,9 @@ private fun MenuButton(label: String, onClick: () -> Unit) {
         Canvas(Modifier.size(20.dp)) {
             val cx = size.width / 2f
             val r = 1.65.dp.toPx()
-            drawCircle(dotColor, r, Offset(cx, size.height * 0.22f))
+            drawCircle(dotColor, r, Offset(cx, size.height * 0.23f))
             drawCircle(dotColor, r, Offset(cx, size.height * 0.50f))
-            drawCircle(dotColor, r, Offset(cx, size.height * 0.78f))
+            drawCircle(dotColor, r, Offset(cx, size.height * 0.77f))
         }
     }
 }

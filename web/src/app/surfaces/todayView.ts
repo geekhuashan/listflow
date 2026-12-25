@@ -90,8 +90,12 @@ export function todayView(input: TodayInput): ShellListView {
   const speaks = input.briefing?.mode === 'done' || input.briefing?.mode === 'clear'
   return {
     ...base,
-    // Selection is web (design D5): the web Today in selection mode, over which the frame shows the page.
-    menu: [{ id: 'select', label: t('Select'), icon: 'check-square', task: intent('sheet', [], { sheet: 'select', view: 'today' }) }, ...eventsItem('today', input.eventsShown)],
+    // Selection and Display options are web sheets over Today (design D5).
+    menu: [
+      { id: 'select', label: t('Select'), icon: 'check-square', task: intent('sheet', [], { sheet: 'select', view: 'today' }) },
+      { id: 'display', label: t('Display options'), icon: 'sliders-horizontal', task: intent('sheet', [], { sheet: 'display', view: 'today' }) },
+      ...eventsItem('today', input.eventsShown),
+    ],
     tiles: input.glance ? tilesOf(input.glance, input) : [],
     cards: cardsOf(input),
     sections,

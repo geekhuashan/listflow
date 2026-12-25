@@ -241,20 +241,28 @@ internal fun BackButton(label: String, onClick: () -> Unit) {
 }
 
 /**
- * A group's heading (Todoist phone style): clean bold section title on the left, plain coral-red
- * Reschedule action on the right, without heavy count pills.
+ * A group's heading (Todoist phone style):
+ * - Named project/Inbox sections (`section.id.startsWith("section:")` or `onAdd != null`): 16sp Bold left title,
+ *   airy 48dp row rhythm, no count pill or `+` button, and a right-aligned vertical `⋮` 3-dots menu button aligned
+ *   with the top header's `⋮`.
+ * - Generated day/priority headings (`Earlier`, `P4`, `Upcoming` days): 15sp Bold left title and plain coral-red
+ *   `Reschedule` text button on `Earlier`.
  */
 @Composable
 internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Modifier, onToggle: () -> Unit, onAction: () -> Unit, onMenu: () -> Unit, onAdd: (() -> Unit)? = null) {
     val kit = Kit.current
     val actions = section.actions.orEmpty()
+    val namedSection = onAdd != null || section.id.startsWith("section:")
+    val dotColor = if (kit.dark) Color(0xFFB8B8B8) else Color(0xFF666666)
     Row(
-        modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp).heightIn(min = 34.dp),
+        modifier.fillMaxWidth()
+            .padding(top = if (namedSection) 6.dp else 14.dp, bottom = if (namedSection) 6.dp else 8.dp)
+            .heightIn(min = if (namedSection) 44.dp else 34.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
-            Modifier.weight(1f).heightIn(min = 34.dp)
+            Modifier.weight(1f).heightIn(min = if (namedSection) 44.dp else 34.dp)
                 .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onToggle)
                 .clearAndSetSemantics {
                     heading()
@@ -269,11 +277,14 @@ internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Mo
             BasicText(
                 section.title ?: "",
                 Modifier.weight(1f, fill = false),
-                style = kit.text(Tokens.Type.PROSE, "textStrong").copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                style = kit.text(Tokens.Type.PROSE, "textStrong").copy(
+                    fontSize = if (namedSection) 16.sp else 15.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (!open) {
+            if (!open && (section.count ?: 0L) > 0L) {
                 Chevron(kit.color("muted"), Modifier.size(12.dp))
             }
         }
@@ -282,12 +293,23 @@ internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Mo
             if (label != null && actions.size > 1) MenuPill(label, onMenu)
             else KitTextButton(actions.first().label, onAction)
         }
-        if (onAdd != null) Box(
-            Modifier.size(36.dp).clip(CircleShape)
-                .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onAdd)
-                .semantics { contentDescription = section.add ?: "" },
-            contentAlignment = Alignment.Center,
-        ) { GlyphIcon(Glyph.PLUS, kit.color("muted"), Modifier.size(18.dp)) }
+        if (namedSection && (onAdd != null || actions.isNotEmpty() || (section.count ?: 0L) > 0L)) {
+            // Right-edge vertical 3-dots aligned with the PageHeader MenuButton (`8dp + 22dp = 30dp` from right edge).
+            Box(
+                Modifier.size(width = 28.dp, height = 40.dp).clip(RoundedCornerShape(8.dp))
+                    .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onMenu)
+                    .semantics { contentDescription = section.add ?: section.title ?: "" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(Modifier.size(20.dp)) {
+                    val cx = size.width / 2f
+                    val r = 1.65.dp.toPx()
+                    drawCircle(dotColor, r, Offset(cx, size.height * 0.23f))
+                    drawCircle(dotColor, r, Offset(cx, size.height * 0.50f))
+                    drawCircle(dotColor, r, Offset(cx, size.height * 0.77f))
+                }
+            }
+        }
     }
 }
 

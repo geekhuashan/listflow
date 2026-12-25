@@ -59,7 +59,7 @@ describe('Inbox sections', () => {
     await r.unmount()
   })
 
-  it('a task scheduled in the Inbox stays held in its section (inbox-scheduled-held D2)', async () => {
+  it('a task scheduled in the Inbox stays in its section', async () => {
     const work = await createSection(INBOX_HOME, 'Work')
     const a = await createTask({ title: 'Reply to Anna' })
     await createTask({ title: 'Buy stamps' })
@@ -68,7 +68,7 @@ describe('Inbox sections', () => {
     const r = await render(<TaskListView route={{ view: 'inbox' }} />)
     await waitFor(() => sectionOf(r.container, 'Reply to Anna') === `section:${work}`, 'the task under Work')
     await act(() => setDueWithUndo(a, { date: '2030-01-04' }))
-    await waitFor(() => !!r.container.querySelector(`[data-task-id="${a}"][data-held]`), 'the held row')
+    await waitFor(async () => (await db.tasks.get(a))?.due?.date === '2030-01-04', 'the due date saved')
     expect(sectionOf(r.container, 'Reply to Anna')).toBe(`section:${work}`)
     hideBulkToast()
     await r.unmount()

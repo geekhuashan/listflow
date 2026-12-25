@@ -21,9 +21,9 @@ export function isScheduled(task: Pick<Task, 'due'> & { start?: string | null; s
   return !!task.due || !!(task.start ?? null) || !!task.sector
 }
 
-/** A project or a schedule: the task has a place outside the Inbox. */
+/** A project places the task outside the Inbox (Todoist container model: tasks without a project remain in Inbox even when scheduled). */
 export function isPlaced(task: Pick<InboxFields, 'project_id' | 'due' | 'start' | 'sector'>): boolean {
-  return task.project_id !== null || isScheduled(task)
+  return task.project_id !== null
 }
 
 /**

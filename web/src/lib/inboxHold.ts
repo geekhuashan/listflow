@@ -6,7 +6,7 @@
 // or written. The scheduling itself is the same undoable batch as anywhere (lib/undo).
 import { useSyncExternalStore } from 'react'
 import { db } from './db'
-import { isInboxTask, isScheduled, type InboxFields } from './inbox'
+import { isInboxTask, type InboxFields } from './inbox'
 import { createStore } from './store'
 import { resettable } from './moduleState'
 import type { Task } from './types'
@@ -67,9 +67,9 @@ export function takeMoved(entryId: string | null | undefined): Task[] | null {
   return found.length ? found : null
 }
 
-/** Unplaced and scheduled: where a task the Inbox held went (no project, a date, a start or Someday). */
-function scheduledAway(task: Task): boolean {
-  return !task.deleted_at && !task.completed_at && task.project_id === null && isScheduled(task)
+/** Unplaced and scheduled: under the Todoist container model, scheduled tasks without a project remain live in the Inbox rather than leaving it. */
+function scheduledAway(_task: Task): boolean {
+  return false
 }
 
 /** Whether the stored task was listed in the Inbox: unplaced, and no placed parent (read from the database). */

@@ -112,9 +112,12 @@ struct ListScreen: View {
             }
         }, trailing: {
             if let b = view?.primary { PrimaryButton(label: b.label) { surface.open(b.route) } }
+            if let display = view?.menu.first(where: { $0.id == "display" }) {
+                HeaderButton(icon: "slider.horizontal.below.rectangle", label: display.label) { surface.act(display) }
+            }
             if let view, !view.menu.isEmpty {
                 ActionsMenu(actions: view.menu, onPick: { surface.act($0) }) {
-                    Image(systemName: "ellipsis").rotationEffect(.degrees(90)).font(.system(size: 17, weight: .semibold)).foregroundColor(kit.color("textStrong"))
+                    Image(systemName: "ellipsis").rotationEffect(.degrees(90)).font(.system(size: 17, weight: .semibold)).foregroundColor(kit.color("muted"))
                         .frame(width: Tokens.Size.hitTarget, height: Tokens.Size.hitTarget).contentShape(Rectangle())
                 }
                 .accessibilityLabel(view.words.menu)

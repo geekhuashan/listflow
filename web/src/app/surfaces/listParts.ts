@@ -141,7 +141,8 @@ export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
   const earlier = g.key === 'earlier' && input.earlierActions
   const fold = groupFold(g, { ...input.fold, ...noFoldWrites })
   const events = input.eventsFor?.(g.key)?.slice(0, 6)
-  const title = g.heading ?? (g.section !== undefined && input.fold.sectioned ? t('No section') : undefined)
+  // Todoist 1:1 parity: unsectioned top tasks (g.section === null) sit directly under Inbox/Project without a "No section" heading.
+  const title = g.section === null ? undefined : g.heading ?? undefined
   return {
     id: g.key, rows, reorderable: !input.readOnly && input.reorderable(g),
     ...(title ? { title, count, a11y: headingA11y(title, count) } : {}),
@@ -151,7 +152,7 @@ export function sectionOf(g: ListGroup, input: SectionInput): ShellListSection {
     ...(g.key === 'done' && input.logWin ? { actions: [{ id: 'win', label: t('Log a win'), icon: 'plus', task: intent('sheet', [], { sheet: 'win' }) }] } : {}),
     ...(g.hint ? { hint: g.hint } : {}),
     ...(events?.length ? { events: events.map((e) => ({ title: e.title, when: e.when })) } : {}),
-    ...(input.sectionAdd && !input.readOnly && g.section !== undefined && title ? { add: t('Add a task to {title}', { title }) } : {}),
+    ...(input.sectionAdd && !input.readOnly && g.section && title ? { add: t('Add a task to {title}', { title }) } : {}),
   }
 }
 

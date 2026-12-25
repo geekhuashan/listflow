@@ -37,9 +37,9 @@ func Scheduled(t Task) bool {
 	return t.HasDue || t.Start != "" || t.Sector != ""
 }
 
-// Placed reports a project or a schedule: the task has a place outside the Inbox.
+// Placed reports whether the task belongs to a project outside the Inbox.
 func Placed(t Task) bool {
-	return t.ProjectID != "" || Scheduled(t)
+	return t.ProjectID != ""
 }
 
 // IsTask reports whether the task is in the Inbox. With parentOf, a subtask is left
