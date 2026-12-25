@@ -3667,8 +3667,12 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
 
 @media screen and (width < 48rem) {
   [data-app-shell] > main[data-app-frame],
-  [data-app-shell] [data-phone-screen] {
+  [data-app-shell] [data-phone-screen]:not([data-phone-screen="browse"]) {
     background-color: var(--ot-surface);
+  }
+
+  [data-app-shell] [data-phone-screen="browse"] {
+    background-color: var(--ot-canvas);
   }
 
   /* Todoist mobile Settings is a full-height two-step surface. The list and
