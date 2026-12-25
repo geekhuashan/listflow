@@ -64,15 +64,37 @@ class ListSurface(
     /** The sheet open now; while one is, the frame hides its tab bar and Back closes it. */
     var menu by mutableStateOf<ListMenu?>(null)
         private set
+    /** True while the open Display sheet is playing its slide-down exit animation. */
+    var menuClosing by mutableStateOf(false)
+        private set
+    /** Optional intercept for sub-navigation inside an open sheet (e.g. Display sub-picker -> main Display). */
+    var menuBackIntercept: (() -> Boolean)? = null
     /** Called when a sheet opens or closes. */
     var menuChanged: () -> Unit = {}
 
-    fun openMenu(m: ListMenu) { menu = m; menuChanged() }
+    fun openMenu(m: ListMenu) {
+        menuClosing = false
+        menu = m
+        menuChanged()
+    }
 
-    /** Closes the open sheet; false when none was open (Back goes on as usual). */
+    /** Animated dismiss for interactive user actions (Done, scrim tap, drag release, system Back). */
+    fun requestCloseMenu(): Boolean {
+        val current = menu ?: return false
+        if (menuBackIntercept?.invoke() == true) return true
+        if (current == ListMenu.Display) {
+            if (!menuClosing) menuClosing = true
+            return true
+        }
+        return closeMenu()
+    }
+
+    /** Immediately finishes closing the open sheet; false when none was open. */
     fun closeMenu(): Boolean {
-        if (menu == null) return false
+        if (menu == null && !menuClosing) return false
         menu = null
+        menuClosing = false
+        menuBackIntercept = null
         menuChanged()
         return true
     }

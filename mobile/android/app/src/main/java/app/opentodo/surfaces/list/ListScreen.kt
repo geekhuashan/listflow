@@ -278,9 +278,14 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                 surface.closeMenu()
                 if (a.id == "display") surface.openMenu(ListMenu.Display) else surface.act(a)
             }
-            ListMenu.Display -> DisplayOptionsSheet(surface, onDismiss = { surface.closeMenu() })
-            null -> {}
+            ListMenu.Display, null -> {}
         }
+        DisplayOptionsSheetHost(
+            surface = surface,
+            open = surface.menu == ListMenu.Display && !surface.menuClosing,
+            onRequestClose = { surface.requestCloseMenu() },
+            onClosed = { if (surface.menuClosing) surface.closeMenu() },
+        )
     }
 }
 

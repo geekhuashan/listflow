@@ -1,8 +1,11 @@
 package app.opentodo.frame
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -132,7 +135,11 @@ fun FrameTabBar(
     val minimised = ui.minimised && !reduceMotion
     val barName = stringResource(R.string.frame_tabs)
     val tabs = FrameUi.order(ui.tabs, ui.projects, ui.search)
-    Column(modifier.fillMaxWidth()) {
+    val enterAlpha = remember { Animatable(if (reduceMotion) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (!reduceMotion) enterAlpha.animateTo(1f, tween(160))
+    }
+    Column(modifier.fillMaxWidth().graphicsLayer { alpha = enterAlpha.value }) {
         if (ui.add && !minimised) {
             Box(
                 Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 10.dp),

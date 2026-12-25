@@ -42,6 +42,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -188,6 +190,11 @@ fun Sheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, dismissible: Boo
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
+    val enter = remember { Animatable(if (reduced) 1f else 0f) }
+    var sheetH by remember { mutableFloatStateOf(with(density) { 360.dp.toPx() }) }
+    LaunchedEffect(Unit) {
+        if (!reduced) enter.animateTo(1f, tween(230, easing = CubicBezierEasing(0.18f, 0.9f, 0.22f, 1.0f)))
+    }
     var travel by remember { mutableFloatStateOf(0f) }
     var lastMove by remember { mutableLongStateOf(0L) }
     val dismiss by rememberUpdatedState(onDismiss)
@@ -209,14 +216,17 @@ fun Sheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, dismissible: Boo
     )
     Box(Modifier.fillMaxSize()) {
         Box(
-            Modifier.fillMaxSize().background(kit.color("scrim"))
+            Modifier.fillMaxSize()
+                .graphicsLayer { alpha = enter.value }
+                .background(kit.color("scrim"))
                 .clickable(remember { MutableInteractionSource() }, null, enabled = dismissible, onClick = { dismiss() }),
         )
         Column(
             modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .graphicsLayer { translationY = with(density) { offset.value.dp.toPx() } }
+                .onSizeChanged { if (it.height > 0) sheetH = it.height.toFloat() }
+                .graphicsLayer { translationY = (1f - enter.value) * sheetH + with(density) { offset.value.dp.toPx() } }
                 .background(kit.color("surface"), shape)
                 .navigationBarsPadding()
                 .imePadding(),

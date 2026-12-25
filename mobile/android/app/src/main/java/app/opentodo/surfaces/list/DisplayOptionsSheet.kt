@@ -1,9 +1,20 @@
 package app.opentodo.surfaces.list
 
 import android.os.SystemClock
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,6 +44,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -53,6 +65,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -71,7 +85,11 @@ import app.opentodo.kit.Tokens
 import app.opentodo.kit.rememberReducedMotion
 import kotlinx.coroutines.launch
 
-private val DISPLAY_SPRING = Tokens.Ease.SPRING.let { CubicBezierEasing(it.x1, it.y1, it.x2, it.y2) }
+private val ENTER_EASE = CubicBezierEasing(0.18f, 0.9f, 0.22f, 1.0f)
+private val EXIT_EASE = CubicBezierEasing(0.32f, 0.0f, 0.67f, 0.0f)
+private val SNAP_SPRING = Tokens.Ease.SPRING.let { CubicBezierEasing(it.x1, it.y1, it.x2, it.y2) }
+private const val ENTER_MS = 280
+private const val EXIT_MS = 210
 
 private enum class DisplaySubPicker { NONE, GROUPING, SORTING, DATE, PRIORITY }
 
@@ -143,19 +161,77 @@ private val PRIO_OPTIONS = listOf(
 )
 
 /**
- * 1:1 Todoist Native Compose `Display` bottom sheet rendered directly over [ListScreen],
- * guaranteeing instant 0-ms response on tap without hiding the native list layer.
+ * Persistent animation host for [DisplayOptionsSheet]: keeps the sheet mounted during its
+ * slide-down + scrim fade-out exit transition when [open] becomes false, and mounts nothing while idle.
  */
 @Composable
-internal fun DisplayOptionsSheet(surface: ListSurface, onDismiss: () -> Unit) {
+internal fun DisplayOptionsSheetHost(
+    surface: ListSurface,
+    open: Boolean,
+    onRequestClose: () -> Unit,
+    onClosed: () -> Unit,
+) {
+    val reduced = rememberReducedMotion()
+    var mounted by remember { mutableStateOf(open) }
+    val enterProgress = remember { Animatable(if (open) 1f else 0f) }
+    val dragOffsetDp = remember { Animatable(0f) }
+
+    LaunchedEffect(open) {
+        if (open) {
+            val wasMounted = mounted
+            mounted = true
+            dragOffsetDp.snapTo(0f)
+            if (reduced) {
+                enterProgress.snapTo(1f)
+            } else {
+                if (!wasMounted) enterProgress.snapTo(0f)
+                enterProgress.animateTo(1f, tween(ENTER_MS, easing = ENTER_EASE))
+            }
+        } else if (mounted) {
+            if (reduced) {
+                enterProgress.snapTo(0f)
+            } else {
+                enterProgress.animateTo(0f, tween(EXIT_MS, easing = EXIT_EASE))
+            }
+            dragOffsetDp.snapTo(0f)
+            mounted = false
+            onClosed()
+        }
+    }
+
+    if (!open && !mounted) return
+
+    DisplayOptionsSheet(
+        surface = surface,
+        open = open,
+        progress = enterProgress.value,
+        dragOffsetDp = dragOffsetDp,
+        onDismiss = onRequestClose,
+    )
+}
+
+/**
+ * 1:1 Todoist Native Compose `Display` bottom sheet rendered directly over [ListScreen],
+ * with smooth 120Hz slide-up/down, scrim fade, drag-to-dismiss, and shared-axis sub-picker transitions.
+ */
+@Composable
+private fun DisplayOptionsSheet(
+    surface: ListSurface,
+    open: Boolean,
+    progress: Float,
+    dragOffsetDp: Animatable<Float, *>,
+    onDismiss: () -> Unit,
+) {
     val kit = Kit.current
     val dark = kit.dark
     val reduced = rememberReducedMotion()
     val density = LocalDensity.current
+    val config = LocalConfiguration.current
     val scope = rememberCoroutineScope()
-    val offset = remember { Animatable(0f) }
     var travel by remember { mutableFloatStateOf(0f) }
     var lastMove by remember { mutableLongStateOf(0L) }
+    val fallbackHeightPx = with(density) { (config.screenHeightDp.dp * 0.94f).toPx() }
+    var sheetHeightPx by remember { mutableFloatStateOf(fallbackHeightPx) }
 
     val effectiveRoute = surface.route ?: "/today"
     val kind = remember(effectiveRoute) { viewKindOf(effectiveRoute) }
@@ -168,6 +244,20 @@ internal fun DisplayOptionsSheet(surface: ListSurface, onDismiss: () -> Unit) {
     }
 
     var picker by remember { mutableStateOf(DisplaySubPicker.NONE) }
+    LaunchedEffect(open) {
+        if (open) picker = DisplaySubPicker.NONE
+    }
+    DisposableEffect(surface, open, picker) {
+        surface.menuBackIntercept = if (open && picker != DisplaySubPicker.NONE) {
+            {
+                picker = DisplaySubPicker.NONE
+                true
+            }
+        } else null
+        onDispose {
+            if (surface.menuBackIntercept != null && !open) surface.menuBackIntercept = null
+        }
+    }
 
     fun sendPatch(patch: String) {
         surface.send(
@@ -200,36 +290,46 @@ internal fun DisplayOptionsSheet(surface: ListSurface, onDismiss: () -> Unit) {
 
     val drag = Modifier.draggable(
         rememberDraggableState { delta ->
+            if (!open) return@rememberDraggableState
             travel += with(density) { delta.toDp().value }
             lastMove = SystemClock.uptimeMillis()
-            if (!reduced) scope.launch { offset.snapTo(Gestures.Sheet.offset(travel)) }
+            if (!reduced) scope.launch { dragOffsetDp.snapTo(Gestures.Sheet.offset(travel)) }
         },
         Orientation.Vertical,
+        enabled = open,
         onDragStarted = { travel = 0f },
         onDragStopped = { velocity ->
             val speed = with(density) { velocity.toDp().value } / 1000f
             if (Gestures.Sheet.closes(travel, speed, SystemClock.uptimeMillis() - lastMove)) onDismiss()
-            else offset.animateTo(0f, tween(Tokens.Duration.EMPHASIS, easing = DISPLAY_SPRING))
+            else dragOffsetDp.animateTo(0f, tween(Tokens.Duration.EMPHASIS, easing = SNAP_SPRING))
         },
     )
+
+    val dragPx = with(density) { dragOffsetDp.value.dp.toPx() }.coerceAtLeast(0f)
+    val dragFade = (1f - (dragPx / sheetHeightPx.coerceAtLeast(1f)) * 0.85f).coerceIn(0f, 1f)
+    val scrimAlpha = (0.45f * progress * dragFade).coerceIn(0f, 0.45f)
 
     Box(Modifier.fillMaxSize()) {
         Box(
             Modifier.fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.45f))
-                .clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss),
+                .graphicsLayer { alpha = scrimAlpha }
+                .background(Color.Black)
+                .clickable(remember { MutableInteractionSource() }, null, enabled = open, onClick = onDismiss),
         )
         Column(
             Modifier.align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .fillMaxHeight(0.94f)
-                .graphicsLayer { translationY = with(density) { offset.value.dp.toPx() } }
+                .onSizeChanged { if (it.height > 0) sheetHeightPx = it.height.toFloat() }
+                .graphicsLayer {
+                    translationY = (1f - progress) * sheetHeightPx + dragPx
+                }
                 .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                 .background(sheetBg)
-                .clickable(remember { MutableInteractionSource() }, null) {}
+                .clickable(remember { MutableInteractionSource() }, null, enabled = open) {}
                 .navigationBarsPadding(),
         ) {
-            // Drag handle + Header
+            // Drag handle + Animated Header
             Column(drag) {
                 Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), contentAlignment = Alignment.Center) {
                     Box(Modifier.width(36.dp).height(4.dp).background(handleColor, CircleShape))
@@ -239,36 +339,51 @@ internal fun DisplayOptionsSheet(surface: ListSurface, onDismiss: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    if (picker != DisplaySubPicker.NONE) {
-                        Row(
-                            Modifier.clip(RoundedCornerShape(8.dp))
-                                .clickable { picker = DisplaySubPicker.NONE }
-                                .padding(vertical = 4.dp, horizontal = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            BackGlyph(textStrong)
+                    AnimatedContent(
+                        targetState = picker,
+                        transitionSpec = {
+                            if (reduced) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                            else if (targetState != DisplaySubPicker.NONE) {
+                                (fadeIn(tween(180)) + slideInHorizontally(tween(220, easing = ENTER_EASE)) { it / 4 }) togetherWith
+                                    (fadeOut(tween(140)) + slideOutHorizontally(tween(180)) { -it / 5 })
+                            } else {
+                                (fadeIn(tween(180)) + slideInHorizontally(tween(220, easing = ENTER_EASE)) { -it / 5 }) togetherWith
+                                    (fadeOut(tween(140)) + slideOutHorizontally(tween(180)) { it / 4 })
+                            }
+                        },
+                        label = "display-header",
+                    ) { currentPicker ->
+                        if (currentPicker != DisplaySubPicker.NONE) {
+                            Row(
+                                Modifier.clip(RoundedCornerShape(8.dp))
+                                    .clickable { picker = DisplaySubPicker.NONE }
+                                    .padding(vertical = 4.dp, horizontal = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                BackGlyph(textStrong)
+                                BasicText(
+                                    when (currentPicker) {
+                                        DisplaySubPicker.GROUPING -> "Grouping"
+                                        DisplaySubPicker.SORTING -> "Sorting"
+                                        DisplaySubPicker.DATE -> "Date"
+                                        DisplaySubPicker.PRIORITY -> "Priority"
+                                        DisplaySubPicker.NONE -> "Display"
+                                    },
+                                    style = TextStyle(color = textStrong, fontSize = 19.sp, fontWeight = FontWeight.Bold),
+                                )
+                            }
+                        } else {
                             BasicText(
-                                when (picker) {
-                                    DisplaySubPicker.GROUPING -> "Grouping"
-                                    DisplaySubPicker.SORTING -> "Sorting"
-                                    DisplaySubPicker.DATE -> "Date"
-                                    DisplaySubPicker.PRIORITY -> "Priority"
-                                    DisplaySubPicker.NONE -> "Display"
-                                },
-                                style = TextStyle(color = textStrong, fontSize = 19.sp, fontWeight = FontWeight.Bold),
+                                "Display",
+                                Modifier.padding(vertical = 4.dp).semantics { heading() },
+                                style = TextStyle(color = textStrong, fontSize = 20.sp, fontWeight = FontWeight.Bold),
                             )
                         }
-                    } else {
-                        BasicText(
-                            "Display",
-                            Modifier.semantics { heading() },
-                            style = TextStyle(color = textStrong, fontSize = 20.sp, fontWeight = FontWeight.Bold),
-                        )
                     }
                     Box(
                         Modifier.size(38.dp).clip(CircleShape)
-                            .clickable(role = Role.Button) {
+                            .clickable(role = Role.Button, enabled = open) {
                                 onDismiss()
                                 surface.open("/help")
                             }
@@ -280,224 +395,209 @@ internal fun DisplayOptionsSheet(surface: ListSurface, onDismiss: () -> Unit) {
                 }
             }
 
-            // Scrollable sheet body
-            Column(
-                Modifier.weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                when (picker) {
-                    DisplaySubPicker.GROUPING -> {
-                        OptionListCard(
-                            options = groupChoices,
-                            selected = state.group,
-                            cardBg = cardBg,
-                            textStrong = textStrong,
-                            coral = coral,
-                        ) { chosen ->
-                            state = state.copy(group = chosen)
-                            sendPatch("group=$chosen")
-                            picker = DisplaySubPicker.NONE
-                        }
+            // Animated Scrollable Sheet Body (shared-axis X slide between main Display and sub-pickers)
+            AnimatedContent(
+                targetState = picker,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                transitionSpec = {
+                    if (reduced) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                    else if (targetState != DisplaySubPicker.NONE) {
+                        (fadeIn(tween(200)) + slideInHorizontally(tween(240, easing = ENTER_EASE)) { it / 4 }) togetherWith
+                            (fadeOut(tween(150)) + slideOutHorizontally(tween(200)) { -it / 8 })
+                    } else {
+                        (fadeIn(tween(200)) + slideInHorizontally(tween(240, easing = ENTER_EASE)) { -it / 8 }) togetherWith
+                            (fadeOut(tween(150)) + slideOutHorizontally(tween(200)) { it / 4 })
                     }
-                    DisplaySubPicker.SORTING -> {
-                        OptionListCard(
-                            options = sortChoices,
-                            selected = state.sort,
-                            cardBg = cardBg,
-                            textStrong = textStrong,
-                            coral = coral,
-                        ) { chosen ->
-                            val nextDir = if (chosen == "priority") "desc" else "asc"
-                            state = state.copy(sort = chosen, dir = nextDir)
-                            sendPatch("sort=$chosen;dir=$nextDir")
-                            picker = DisplaySubPicker.NONE
-                        }
-                        if (state.sort != "position") {
-                            val dirOptions = if (state.sort == "priority") {
-                                listOf("desc" to "Priority 1 → 4", "asc" to "Priority 4 → 1")
-                            } else {
-                                listOf("asc" to "Ascending", "desc" to "Descending")
-                            }
+                },
+                label = "display-body",
+            ) { currentPicker ->
+                Column(
+                    Modifier.fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    when (currentPicker) {
+                        DisplaySubPicker.GROUPING -> {
                             OptionListCard(
-                                options = dirOptions,
-                                selected = state.dir,
+                                options = groupChoices,
+                                selected = state.group,
                                 cardBg = cardBg,
                                 textStrong = textStrong,
                                 coral = coral,
-                            ) { dir ->
-                                state = state.copy(dir = dir)
-                                sendPatch("dir=$dir")
+                            ) { chosen ->
+                                state = state.copy(group = chosen)
+                                sendPatch("group=$chosen")
                                 picker = DisplaySubPicker.NONE
                             }
                         }
-                    }
-                    DisplaySubPicker.DATE -> {
-                        OptionListCard(
-                            options = DATE_OPTIONS,
-                            selected = state.date,
-                            cardBg = cardBg,
-                            textStrong = textStrong,
-                            coral = coral,
-                        ) { chosen ->
-                            state = state.copy(date = chosen)
-                            sendPatch("date=$chosen")
-                            picker = DisplaySubPicker.NONE
-                        }
-                    }
-                    DisplaySubPicker.PRIORITY -> {
-                        OptionListCard(
-                            options = PRIO_OPTIONS,
-                            selected = state.prio,
-                            cardBg = cardBg,
-                            textStrong = textStrong,
-                            coral = coral,
-                        ) { chosen ->
-                            state = state.copy(prio = chosen)
-                            sendPatch("prio=$chosen")
-                            picker = DisplaySubPicker.NONE
-                        }
-                    }
-                    DisplaySubPicker.NONE -> {
-                        // 1. Layout section
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            BasicText(
-                                "Layout",
-                                Modifier.padding(horizontal = 4.dp),
-                                style = TextStyle(color = textStrong, fontSize = 14.5.sp, fontWeight = FontWeight.Bold),
-                            )
-                            Row(
-                                Modifier.fillMaxWidth()
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(cardBg)
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                horizontalArrangement = Arrangement.SpaceEvenly,
-                            ) {
-                                LayoutWireframeOption(
-                                    kind = "list",
-                                    label = "List",
-                                    active = state.layout == "list",
-                                    coral = coral,
-                                    muted = textMuted,
-                                    Modifier.weight(1f),
-                                ) {
-                                    state = state.copy(layout = "list")
-                                    if (isProject) {
-                                        surface.send(ShellTaskIntent(action = "layout", ids = emptyList(), layout = "list", route = effectiveRoute))
-                                    }
-                                }
-                                LayoutWireframeOption(
-                                    kind = "board",
-                                    label = "Board",
-                                    active = state.layout == "board",
-                                    coral = coral,
-                                    muted = textMuted,
-                                    Modifier.weight(1f),
-                                ) {
-                                    if (isProject) {
-                                        onDismiss()
-                                        surface.send(ShellTaskIntent(action = "layout", ids = emptyList(), layout = "board", route = effectiveRoute))
-                                    } else {
-                                        val grp = if (kind == "today") "project" else "section"
-                                        state = state.copy(group = grp)
-                                        sendPatch("group=$grp")
-                                        onDismiss()
-                                    }
-                                }
-                                LayoutWireframeOption(
-                                    kind = "calendar",
-                                    label = "Calendar",
-                                    active = state.layout == "calendar",
-                                    coral = coral,
-                                    muted = textMuted,
-                                    Modifier.weight(1f),
-                                ) {
-                                    onDismiss()
-                                    if (isProject) {
-                                        surface.send(ShellTaskIntent(action = "layout", ids = emptyList(), layout = "calendar", route = effectiveRoute))
-                                    } else {
-                                        val target = when (kind) {
-                                            "today" -> "/day"
-                                            "upcoming" -> "/week"
-                                            else -> "/month"
-                                        }
-                                        surface.open(target)
-                                    }
-                                }
+                        DisplaySubPicker.SORTING -> {
+                            OptionListCard(
+                                options = sortChoices,
+                                selected = state.sort,
+                                cardBg = cardBg,
+                                textStrong = textStrong,
+                                coral = coral,
+                            ) { chosen ->
+                                val nextDir = if (chosen == "priority") "desc" else "asc"
+                                state = state.copy(sort = chosen, dir = nextDir)
+                                sendPatch("sort=$chosen;dir=$nextDir")
+                                picker = DisplaySubPicker.NONE
                             }
-                        }
-
-                        // 2. Completed tasks switch card
-                        if (kind == "inbox" || kind == "today" || isProject) {
-                            Row(
-                                Modifier.fillMaxWidth()
-                                    .heightIn(min = 56.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(cardBg)
-                                    .clickable {
-                                        val next = !state.completed
-                                        state = state.copy(completed = next)
-                                        sendPatch("completed=${if (next) "1" else "0"}")
-                                    }
-                                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                ) {
-                                    CompletedCircleGlyph(iconMuted)
-                                    BasicText(
-                                        "Completed tasks",
-                                        style = TextStyle(color = textStrong, fontSize = 15.5.sp, fontWeight = FontWeight.Medium),
-                                    )
+                            if (state.sort != "position") {
+                                val dirOptions = if (state.sort == "priority") {
+                                    listOf("desc" to "Priority 1 → 4", "asc" to "Priority 4 → 1")
+                                } else {
+                                    listOf("asc" to "Ascending", "desc" to "Descending")
                                 }
-                                TodoistPillSwitch(checked = state.completed, coral = coral, dark = dark)
-                            }
-                        }
-
-                        // 3. Sort section
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            BasicText(
-                                "Sort",
-                                Modifier.padding(horizontal = 4.dp),
-                                style = TextStyle(color = textStrong, fontSize = 14.5.sp, fontWeight = FontWeight.Bold),
-                            )
-                            Column(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                if (groupChoices.isNotEmpty()) {
-                                    DisplaySettingRow(
-                                        title = "Grouping",
-                                        value = groupLabel,
-                                        cardBg = cardBg,
-                                        textStrong = textStrong,
-                                        textMuted = textMuted,
-                                        icon = { GroupingGlyph(iconMuted) },
-                                        onClick = { picker = DisplaySubPicker.GROUPING },
-                                    )
-                                }
-                                DisplaySettingRow(
-                                    title = "Sorting",
-                                    value = sortLabel,
+                                OptionListCard(
+                                    options = dirOptions,
+                                    selected = state.dir,
                                     cardBg = cardBg,
                                     textStrong = textStrong,
-                                    textMuted = textMuted,
-                                    icon = { SortingGlyph(iconMuted) },
-                                    onClick = { picker = DisplaySubPicker.SORTING },
-                                )
+                                    coral = coral,
+                                ) { dir ->
+                                    state = state.copy(dir = dir)
+                                    sendPatch("dir=$dir")
+                                    picker = DisplaySubPicker.NONE
+                                }
                             }
                         }
-
-                        // 4. Filter section
-                        if (kind != "label") {
+                        DisplaySubPicker.DATE -> {
+                            OptionListCard(
+                                options = DATE_OPTIONS,
+                                selected = state.date,
+                                cardBg = cardBg,
+                                textStrong = textStrong,
+                                coral = coral,
+                            ) { chosen ->
+                                state = state.copy(date = chosen)
+                                sendPatch("date=$chosen")
+                                picker = DisplaySubPicker.NONE
+                            }
+                        }
+                        DisplaySubPicker.PRIORITY -> {
+                            OptionListCard(
+                                options = PRIO_OPTIONS,
+                                selected = state.prio,
+                                cardBg = cardBg,
+                                textStrong = textStrong,
+                                coral = coral,
+                            ) { chosen ->
+                                state = state.copy(prio = chosen)
+                                sendPatch("prio=$chosen")
+                                picker = DisplaySubPicker.NONE
+                            }
+                        }
+                        DisplaySubPicker.NONE -> {
+                            // 1. Layout section
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 BasicText(
-                                    "Filter",
+                                    "Layout",
+                                    Modifier.padding(horizontal = 4.dp),
+                                    style = TextStyle(color = textStrong, fontSize = 14.5.sp, fontWeight = FontWeight.Bold),
+                                )
+                                Row(
+                                    Modifier.fillMaxWidth()
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(cardBg)
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    horizontalArrangement = Arrangement.SpaceEvenly,
+                                ) {
+                                    LayoutWireframeOption(
+                                        kind = "list",
+                                        label = "List",
+                                        active = state.layout == "list",
+                                        coral = coral,
+                                        muted = textMuted,
+                                        reduced = reduced,
+                                        Modifier.weight(1f),
+                                    ) {
+                                        state = state.copy(layout = "list")
+                                        if (isProject) {
+                                            surface.send(ShellTaskIntent(action = "layout", ids = emptyList(), layout = "list", route = effectiveRoute))
+                                        }
+                                    }
+                                    LayoutWireframeOption(
+                                        kind = "board",
+                                        label = "Board",
+                                        active = state.layout == "board",
+                                        coral = coral,
+                                        muted = textMuted,
+                                        reduced = reduced,
+                                        Modifier.weight(1f),
+                                    ) {
+                                        if (isProject) {
+                                            onDismiss()
+                                            surface.send(ShellTaskIntent(action = "layout", ids = emptyList(), layout = "board", route = effectiveRoute))
+                                        } else {
+                                            val grp = if (kind == "today") "project" else "section"
+                                            state = state.copy(group = grp)
+                                            sendPatch("group=$grp")
+                                            onDismiss()
+                                        }
+                                    }
+                                    LayoutWireframeOption(
+                                        kind = "calendar",
+                                        label = "Calendar",
+                                        active = state.layout == "calendar",
+                                        coral = coral,
+                                        muted = textMuted,
+                                        reduced = reduced,
+                                        Modifier.weight(1f),
+                                    ) {
+                                        onDismiss()
+                                        if (isProject) {
+                                            surface.send(ShellTaskIntent(action = "layout", ids = emptyList(), layout = "calendar", route = effectiveRoute))
+                                        } else {
+                                            val target = when (kind) {
+                                                "today" -> "/day"
+                                                "upcoming" -> "/week"
+                                                else -> "/month"
+                                            }
+                                            surface.open(target)
+                                        }
+                                    }
+                                }
+                            }
+
+                            // 2. Completed tasks switch card
+                            if (kind == "inbox" || kind == "today" || isProject) {
+                                Row(
+                                    Modifier.fillMaxWidth()
+                                        .heightIn(min = 56.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(cardBg)
+                                        .clickable(
+                                            interactionSource = remember { MutableInteractionSource() },
+                                            indication = kit.ripple,
+                                        ) {
+                                            val next = !state.completed
+                                            state = state.copy(completed = next)
+                                            sendPatch("completed=${if (next) "1" else "0"}")
+                                        }
+                                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                    ) {
+                                        CompletedCircleGlyph(iconMuted)
+                                        BasicText(
+                                            "Completed tasks",
+                                            style = TextStyle(color = textStrong, fontSize = 15.5.sp, fontWeight = FontWeight.Medium),
+                                        )
+                                    }
+                                    TodoistPillSwitch(checked = state.completed, coral = coral, dark = dark, reduced = reduced)
+                                }
+                            }
+
+                            // 3. Sort section
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                BasicText(
+                                    "Sort",
                                     Modifier.padding(horizontal = 4.dp),
                                     style = TextStyle(color = textStrong, fontSize = 14.5.sp, fontWeight = FontWeight.Bold),
                                 )
@@ -505,28 +605,64 @@ internal fun DisplayOptionsSheet(surface: ListSurface, onDismiss: () -> Unit) {
                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)),
                                     verticalArrangement = Arrangement.spacedBy(2.dp),
                                 ) {
+                                    if (groupChoices.isNotEmpty()) {
+                                        DisplaySettingRow(
+                                            title = "Grouping",
+                                            value = groupLabel,
+                                            cardBg = cardBg,
+                                            textStrong = textStrong,
+                                            textMuted = textMuted,
+                                            icon = { GroupingGlyph(iconMuted) },
+                                            onClick = { picker = DisplaySubPicker.GROUPING },
+                                        )
+                                    }
                                     DisplaySettingRow(
-                                        title = "Date",
-                                        value = dateLabel,
+                                        title = "Sorting",
+                                        value = sortLabel,
                                         cardBg = cardBg,
                                         textStrong = textStrong,
                                         textMuted = textMuted,
-                                        icon = { DateFilterGlyph(iconMuted) },
-                                        onClick = { picker = DisplaySubPicker.DATE },
-                                    )
-                                    DisplaySettingRow(
-                                        title = "Priority",
-                                        value = prioLabel,
-                                        cardBg = cardBg,
-                                        textStrong = textStrong,
-                                        textMuted = textMuted,
-                                        icon = { PriorityFlagGlyph(iconMuted) },
-                                        onClick = { picker = DisplaySubPicker.PRIORITY },
+                                        icon = { SortingGlyph(iconMuted) },
+                                        onClick = { picker = DisplaySubPicker.SORTING },
                                     )
                                 }
                             }
+
+                            // 4. Filter section
+                            if (kind != "label") {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    BasicText(
+                                        "Filter",
+                                        Modifier.padding(horizontal = 4.dp),
+                                        style = TextStyle(color = textStrong, fontSize = 14.5.sp, fontWeight = FontWeight.Bold),
+                                    )
+                                    Column(
+                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        DisplaySettingRow(
+                                            title = "Date",
+                                            value = dateLabel,
+                                            cardBg = cardBg,
+                                            textStrong = textStrong,
+                                            textMuted = textMuted,
+                                            icon = { DateFilterGlyph(iconMuted) },
+                                            onClick = { picker = DisplaySubPicker.DATE },
+                                        )
+                                        DisplaySettingRow(
+                                            title = "Priority",
+                                            value = prioLabel,
+                                            cardBg = cardBg,
+                                            textStrong = textStrong,
+                                            textMuted = textMuted,
+                                            icon = { PriorityFlagGlyph(iconMuted) },
+                                            onClick = { picker = DisplaySubPicker.PRIORITY },
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
                         }
-                        Spacer(Modifier.height(8.dp))
                     }
                 }
             }
@@ -544,7 +680,12 @@ internal fun DisplayOptionsSheet(surface: ListSurface, onDismiss: () -> Unit) {
                     Modifier.heightIn(min = 40.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(resetBg)
-                        .clickable(role = Role.Button) {
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = kit.ripple,
+                            enabled = open,
+                            role = Role.Button,
+                        ) {
                             state = ParsedDisplayState(group = defaultGroup)
                             sendPatch("reset=1")
                             picker = DisplaySubPicker.NONE
@@ -561,7 +702,13 @@ internal fun DisplayOptionsSheet(surface: ListSurface, onDismiss: () -> Unit) {
                     Modifier.heightIn(min = 40.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(Color(0xFFD1453B))
-                        .clickable(role = Role.Button, onClick = onDismiss)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = kit.ripple,
+                            enabled = open,
+                            role = Role.Button,
+                            onClick = onDismiss,
+                        )
                         .padding(horizontal = 20.dp, vertical = 9.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -584,6 +731,7 @@ private fun OptionListCard(
     coral: Color,
     onSelect: (String) -> Unit,
 ) {
+    val kit = Kit.current
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)),
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -594,7 +742,10 @@ private fun OptionListCard(
                 Modifier.fillMaxWidth()
                     .heightIn(min = 50.dp)
                     .background(cardBg)
-                    .clickable { onSelect(id) }
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = kit.ripple,
+                    ) { onSelect(id) }
                     .padding(horizontal = 16.dp, vertical = 12.dp)
                     .semantics { role = Role.RadioButton; this.selected = active },
                 verticalAlignment = Alignment.CenterVertically,
@@ -624,17 +775,23 @@ private fun DisplaySettingRow(
     icon: @Composable () -> Unit,
     onClick: () -> Unit,
 ) {
+    val kit = Kit.current
     Row(
         Modifier.fillMaxWidth()
             .heightIn(min = 58.dp)
             .background(cardBg)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = kit.ripple,
+                role = Role.Button,
+                onClick = onClick,
+            )
             .padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         icon()
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             BasicText(title, style = TextStyle(color = textStrong, fontSize = 15.5.sp, fontWeight = FontWeight.Medium))
             BasicText(value, style = TextStyle(color = textMuted, fontSize = 13.5.sp))
         }
@@ -642,10 +799,25 @@ private fun DisplaySettingRow(
 }
 
 @Composable
-private fun TodoistPillSwitch(checked: Boolean, coral: Color, dark: Boolean) {
-    val borderColor = if (checked) coral else if (dark) Color(0xFF8E8E8E) else Color(0xFF73726E)
-    val bgColor = if (checked) coral else Color.Transparent
-    val knobColor = if (checked) Color.White else if (dark) Color(0xFF9E9E9E) else Color(0xFF605F5B)
+private fun TodoistPillSwitch(checked: Boolean, coral: Color, dark: Boolean, reduced: Boolean) {
+    val targetBorder = if (checked) coral else if (dark) Color(0xFF8E8E8E) else Color(0xFF73726E)
+    val targetBg = if (checked) coral else Color.Transparent
+    val targetKnob = if (checked) Color.White else if (dark) Color(0xFF9E9E9E) else Color(0xFF605F5B)
+
+    val borderColor by animateColorAsState(targetBorder, tween(if (reduced) 0 else 180), label = "sw-border")
+    val bgColor by animateColorAsState(targetBg, tween(if (reduced) 0 else 180), label = "sw-bg")
+    val knobColor by animateColorAsState(targetKnob, tween(if (reduced) 0 else 180), label = "sw-knob")
+    val knobX by animateDpAsState(
+        if (checked) 24.dp else 7.dp,
+        if (reduced) tween(0) else spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
+        label = "sw-x",
+    )
+    val knobSize by animateDpAsState(
+        if (checked) 22.dp else 15.dp,
+        if (reduced) tween(0) else spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
+        label = "sw-size",
+    )
+
     Box(
         Modifier.size(width = 52.dp, height = 32.dp)
             .clip(CircleShape)
@@ -654,8 +826,8 @@ private fun TodoistPillSwitch(checked: Boolean, coral: Color, dark: Boolean) {
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(
-            Modifier.offset(x = if (checked) 24.dp else 7.dp)
-                .size(if (checked) 22.dp else 15.dp)
+            Modifier.offset(x = knobX)
+                .size(knobSize)
                 .background(knobColor, CircleShape),
         )
     }
@@ -668,14 +840,26 @@ private fun LayoutWireframeOption(
     active: Boolean,
     coral: Color,
     muted: Color,
+    reduced: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val stroke = if (active) coral else Color(0xFFB5B3AE)
-    val radioBorder = if (active) coral else Color(0xFF73726E)
+    val kit = Kit.current
+    val stroke by animateColorAsState(if (active) coral else Color(0xFFB5B3AE), tween(if (reduced) 0 else 180), label = "wf-stroke")
+    val radioBorder by animateColorAsState(if (active) coral else Color(0xFF73726E), tween(if (reduced) 0 else 180), label = "wf-radio")
+    val dotScale by animateFloatAsState(
+        if (active) 1f else 0f,
+        if (reduced) tween(0) else spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium),
+        label = "wf-dot",
+    )
     Column(
         modifier.clip(RoundedCornerShape(10.dp))
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = kit.ripple,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
             .semantics { this.selected = active }
             .padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -684,9 +868,9 @@ private fun LayoutWireframeOption(
         Canvas(Modifier.size(width = 54.dp, height = 82.dp)) {
             val kx = size.width / 54f
             val ky = size.height / 82f
-            if (active) {
+            if (dotScale > 0.01f) {
                 drawRoundRect(
-                    color = coral.copy(alpha = 0.08f),
+                    color = coral.copy(alpha = 0.08f * dotScale),
                     topLeft = Offset(3f * kx, 3f * ky),
                     size = Size(48f * kx, 76f * ky),
                     cornerRadius = CornerRadius(8f * kx, 8f * ky),
@@ -748,7 +932,13 @@ private fun LayoutWireframeOption(
             Modifier.size(22.dp).border(2.dp, radioBorder, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            if (active) Box(Modifier.size(11.dp).background(coral, CircleShape))
+            if (dotScale > 0.01f) {
+                Box(
+                    Modifier.size(11.dp)
+                        .graphicsLayer { scaleX = dotScale; scaleY = dotScale }
+                        .background(coral, CircleShape),
+                )
+            }
         }
     }
 }

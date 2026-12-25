@@ -500,7 +500,7 @@ class Frame(private val activity: Activity, private val root: FrameLayout, priva
             if (quickAdd.tool != null) quickAdd.closeTool() else quickAdd.close()
             return true
         }
-        return todayLayer.visibility == View.VISIBLE && current?.closeMenu() == true
+        return todayLayer.visibility == View.VISIBLE && current?.requestCloseMenu() == true
     }
 
     private fun showChrome() {

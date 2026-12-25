@@ -168,6 +168,10 @@ private fun FloatingQuickAddCard(
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
+    val enter = remember { Animatable(if (reduced) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (!reduced) enter.animateTo(1f, tween(220, easing = CubicBezierEasing(0.18f, 0.9f, 0.22f, 1.0f)))
+    }
     var travel by remember { mutableFloatStateOf(0f) }
     var lastMove by remember { mutableLongStateOf(0L) }
     val cardShape = RoundedCornerShape(24.dp)
@@ -192,6 +196,7 @@ private fun FloatingQuickAddCard(
     Box(Modifier.fillMaxSize()) {
         Box(
             Modifier.fillMaxSize()
+                .graphicsLayer { alpha = enter.value }
                 .background(Color.Black.copy(alpha = if (kit.dark) 0.48f else 0.28f))
                 .clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss),
         )
@@ -202,7 +207,10 @@ private fun FloatingQuickAddCard(
                 .imePadding()
                 .padding(horizontal = 8.dp, vertical = 8.dp)
                 .fillMaxWidth()
-                .graphicsLayer { translationY = with(density) { offset.value.dp.toPx() } }
+                .graphicsLayer {
+                    translationY = (1f - enter.value) * with(density) { 120.dp.toPx() } + with(density) { offset.value.dp.toPx() }
+                    alpha = enter.value
+                }
                 .shadow(18.dp, cardShape)
                 .clip(cardShape)
                 .background(cardBg, cardShape)

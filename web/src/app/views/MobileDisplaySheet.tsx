@@ -237,7 +237,19 @@ type SubPicker = null | 'grouping' | 'sorting' | 'date' | 'priority'
 function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; route: Route; onClose: () => void }) {
   const panelRef = useRef<HTMLDivElement>(null)
   const overlayRoot = useOverlayRoot()
-  useOverlay({ panel: panelRef, onClose, modal: true, blocking: true })
+  const [entered, setEntered] = useState(false)
+  const [closing, setClosing] = useState(false)
+  const requestClose = () => {
+    if (closing) return
+    setClosing(true)
+    setEntered(false)
+    window.setTimeout(onClose, 210)
+  }
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setEntered(true))
+    return () => cancelAnimationFrame(id)
+  }, [])
+  useOverlay({ panel: panelRef, onClose: requestClose, modal: true, blocking: true })
 
   const [picker, setPicker] = useState<SubPicker>(null)
   useEffect(() => {
@@ -363,9 +375,9 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
       data-overlay-root
       data-mobile-display-sheet
       data-route={routePath(route)}
-      className="fixed inset-0 z-dialog flex flex-col justify-end bg-black/45"
+      className={`fixed inset-0 z-dialog flex flex-col justify-end transition-colors duration-220 ease-out motion-reduce:transition-none ${entered && !closing ? 'bg-black/45' : 'bg-black/0'}`}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
+        if (e.target === e.currentTarget) requestClose()
       }}
     >
       <div
@@ -374,7 +386,7 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
         aria-modal="true"
         aria-label={t('Display')}
         tabIndex={-1}
-        className="flex h-[calc(100dvh-2.25rem)] max-h-[95dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-[#F9F7F4] text-[#202020] shadow-2xl outline-none dark:bg-[#202020] dark:text-[#F5F5F5]"
+        className={`flex h-[calc(100dvh-2.25rem)] max-h-[95dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-[#F9F7F4] text-[#202020] shadow-2xl outline-none transition-transform duration-280 ease-[cubic-bezier(0.18,0.9,0.22,1)] motion-reduce:transition-none dark:bg-[#202020] dark:text-[#F5F5F5] ${entered && !closing ? 'translate-y-0' : 'translate-y-full'}`}
       >
         {/* Drag handle */}
         <div className="flex justify-center pt-2.5 pb-1">
@@ -710,7 +722,7 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
             type="button"
             data-display-done
             style={{ minHeight: 40 }}
-            onClick={onClose}
+            onClick={requestClose}
             className="rounded-[10px] bg-[#D1453B] px-5 py-2 text-[14.5px] font-semibold text-white transition-opacity active:opacity-85"
           >
             {t('Done')}
