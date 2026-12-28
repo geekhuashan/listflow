@@ -134,4 +134,9 @@
     <string name="widget_menu_refreshing">Atualizando widget…</string>
     <string name="widget_menu_configure">Configurações do widget</string>
     <string name="widget_menu_open">Abrir no Listflow</string>
+    <string name="widget_list_pick">Escolher lista</string>
+    <string name="widget_list_projects">Projetos</string>
+    <string name="widget_list_labels">Etiquetas</string>
+    <string name="widget_list_filters">Filtros</string>
+    <string name="quick_added_open">Mostrar</string>
 </resources>
