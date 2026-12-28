@@ -19,7 +19,7 @@
   "tokens": {
     "text-strong": "#282828",
     "muted": "#665c54",
-    "faint": "oklch(0.5005 0.0234 62.57)",
+    "faint": "oklch(0.498 0.0234 62.57)",
     "selected": "#ebdbb2",
     "hue-red": "#9d0006",
     "hue-orange": "#af3a03",

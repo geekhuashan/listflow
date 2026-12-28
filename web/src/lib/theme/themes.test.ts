@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import css from '../../index.css?raw'
-import { generatedFiles, opentodoDocument } from './generate'
+import { generatedFiles, modeTokens, opentodoDocument } from './generate'
 import { validateTheme, type ThemeDocument } from './format'
 import { THEME_TOKENS } from './tokens'
 
@@ -37,7 +37,7 @@ describe('generated theme files', () => {
 
   it('names the token when the stylesheet changes and the documents are not regenerated', () => {
     const stored = opentodoDocument(css, 'dark')
-    const changed = css.replaceAll('--ot-muted: oklch(0.75 0.018 260);', '--ot-muted: oklch(0.70 0.018 260);')
+    const changed = css.replaceAll(`--ot-muted: ${modeTokens(css, 'dark').muted};`, '--ot-muted: oklch(0.72 0 0);')
     expect(changed).not.toBe(css)
     expect(staleTokens(stored, opentodoDocument(changed, 'dark'))).toEqual(['muted'])
   })

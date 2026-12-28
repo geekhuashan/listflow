@@ -61,7 +61,7 @@ describe('appearance.js', () => {
     boot()
     expect(root().hasAttribute('data-accent')).toBe(false)
     expect(prop('--ot-al-accent')).toBe('')
-    expect(metas()).toEqual([['#b8492e', '']])
+    expect(metas()).toEqual([['#dc4c3e', '']])
   })
 
   it('survives bad JSON', () => {
@@ -153,7 +153,7 @@ describe('appearance.js with a cached theme', () => {
 
   it('under system, picks the side of the system scheme and gives each side its bar', () => {
     const light = palette('light')
-    localStorage.setItem('ot.appearance', JSON.stringify({ mode: 'system', accent: 'coral', bar: '#b8492e' }))
+    localStorage.setItem('ot.appearance', JSON.stringify({ mode: 'system', accent: 'coral', bar: '#dc4c3e' }))
     localStorage.setItem('ot.theme', JSON.stringify({ light }))
     boot()
     // happy-dom reports a light scheme.

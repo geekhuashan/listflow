@@ -9,7 +9,7 @@
   "seeds": {
     "canvas": "#eee8d5",
     "surface": "#fdf6e3",
-    "text": "oklch(0.5032 0.0285 221.9)",
+    "text": "oklch(0.4982 0.0285 221.9)",
     "accent": "oklch(0.5049 0.1269 244.93)",
     "success": "oklch(0.5094 0.1193 118.6)",
     "warning": "oklch(0.5095 0.1044 85.72)",
@@ -17,8 +17,8 @@
     "info": "oklch(0.4937 0.0861 187.38)"
   },
   "tokens": {
-    "text-strong": "oklch(0.503 0.0283 219.14)",
-    "faint": "oklch(0.5029 0.0159 196.79)",
+    "text-strong": "oklch(0.5005 0.0283 219.14)",
+    "faint": "oklch(0.5004 0.0159 196.79)",
     "selected": "#eee8d5",
     "hue-red": "#dc322f",
     "hue-orange": "#cb4b16",

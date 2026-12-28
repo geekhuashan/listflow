@@ -130,7 +130,7 @@ describe('applyAppearance', () => {
     const root = document.documentElement
     expect(root.hasAttribute('data-theme')).toBe(false)
     expect(root.hasAttribute('data-accent')).toBe(false)
-    expect(metas()).toEqual([['#b8492e', '(prefers-color-scheme: light)'], ['#0e1217', '(prefers-color-scheme: dark)']])
+    expect(metas()).toEqual([['#dc4c3e', '(prefers-color-scheme: light)'], ['#0e1217', '(prefers-color-scheme: dark)']])
   })
 })
 
@@ -194,7 +194,7 @@ describe('custom accent', () => {
   it('a custom accent without derived values shows the default accent', () => {
     applyAppearance({ mode: 'light', accent: 'custom', custom: '#1f6feb' })
     expect(root().hasAttribute('data-accent')).toBe(false)
-    expect(metas()).toEqual([['#b8492e', '']])
+    expect(metas()).toEqual([['#dc4c3e', '']])
   })
 
   it('a malformed cache is not used', () => {

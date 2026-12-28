@@ -37,7 +37,7 @@ export const CATALOGUE: readonly CatalogueTheme[] = [
     "swatches": {
       "canvas": "#eee8d5",
       "surface": "#fdf6e3",
-      "text": "#536870",
+      "text": "#51676e",
       "accent": "#006aa7",
       "hues": [
         "#009942",

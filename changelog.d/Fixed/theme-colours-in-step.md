@@ -1,0 +1,1 @@
+- The Android and iPhone apps start in the web app's own light colours (the coral accent and the warm canvas), and the widgets' priority 2 mark is the same orange as in the lists.

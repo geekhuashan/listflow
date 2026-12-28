@@ -2,7 +2,7 @@
 <resources>
     <color name="background">#FFFFFFFF</color>
     <!-- The launch screen: the web app's default canvas (shell-first-paint). -->
-    <color name="launch_background">#FFFAF7F2</color>
+    <color name="launch_background">#FFFCFAF8</color>
     <color name="text">#FF1B1F24</color>
     <color name="text_muted">#FF5B6470</color>
     <color name="accent">#FFE44332</color>
@@ -19,6 +19,6 @@
     <color name="site_bar">#FFEEF1F5</color>
     <!-- The rows' priority circles: the web app's priority tokens ot-p1 to ot-p3 in web/src/index.css (widget-rows-like-app D3). -->
     <color name="priority_1">#FFDC2626</color>
-    <color name="priority_2">#FFEA580C</color>
+    <color name="priority_2">#FFC44000</color>
     <color name="priority_3">#FF2563EB</color>
 </resources>

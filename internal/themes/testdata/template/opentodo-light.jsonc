@@ -1,7 +1,7 @@
 // OpenTodo theme template.
 // Lines that start with // are notes.
 {
-  "$schema": "https://raw.githubusercontent.com/OpenTodoApp/OpenTodo/main/docs/themes/opentodo-theme.schema.json",
+  "$schema": "https://raw.githubusercontent.com/geekhuashan/listflow/main/docs/themes/opentodo-theme.schema.json",
   "opentodoTheme": 1, // Keep 1.
   "id": "opentodo-light", // An id.
   "name": "Listflow Light", // A name.
@@ -11,10 +11,10 @@
   "kind": "light", // light or dark.
   "seeds": {
     // Base colours.
-    "canvas": "oklch(0.977 0.008 80)", // The canvas seed.
+    "canvas": "oklch(0.9861 0.0034 67.78)", // The canvas seed.
     "surface": "oklch(1 0 0)", // The surface seed.
-    "text": "oklch(0.19 0.018 65)", // The text seed.
-    "accent": "oklch(0.55 0.15 35)", // The accent seed.
+    "text": "oklch(0.2435 0 0)", // The text seed.
+    "accent": "oklch(0.6131 0.1823 28.97)", // The accent seed.
     // Status colours.
     // "success": "#047857", // The success seed.
     // "warning": "#8a5200", // The warning seed.
@@ -24,29 +24,29 @@
   "tokens": {
     // Every other colour.
     // — surfaces —
-    // "raised": "#fcfaf6", // raised
-    // "sunken": "#f4f1eb", // sunken
-    // "pop": "#fffefc", // pop
-    // "hover": "#f9f6f0", // hover
-    // "selected": "#f8e9e4", // selected
-    // "selected-row": "#faf3ec", // selected-row
-    // "sidebar": "#faf7f2", // sidebar
+    // "raised": "#ffffff", // raised
+    // "sunken": "#f5f3f0", // sunken
+    // "pop": "#ffffff", // pop
+    // "hover": "#f2efec", // hover
+    // "selected": "#ffefe5", // selected
+    // "selected-row": "#f7f5f3", // selected-row
+    // "sidebar": "#fcfaf8", // sidebar
     // — text —
-    // "text-strong": "#19120b", // text-strong
-    // "muted": "#6b6159", // muted
-    // "faint": "#615952", // faint
+    // "text-strong": "#202020", // text-strong
+    // "muted": "#666666", // muted
+    "faint": "#808080", // faint
     // — lines —
-    // "border": "#dfdad2", // border
-    // "border-soft": "#e9e4dd", // border-soft
-    // "border-input": "#8b796c", // border-input
-    // "line-strong": "#dbd5cd", // line-strong
+    // "border": "#e6e6e6", // border
+    "border-soft": "#f0f0f0", // border-soft
+    "border-input": "#b8b8b8", // border-input
+    // "line-strong": "#d9d5cf", // line-strong
     // — accent —
-    // "accent-hover": "#963a24", // accent-hover
+    "accent-hover": "#b43d31", // accent-hover
     // "on-accent": "#ffffff", // on-accent
-    // "accent-text": "#b8492e", // accent-text
-    // "accent-soft": "#faede9", // accent-soft
-    // "accent-soft-text": "#88341f", // accent-soft-text
-    // "focus": "#c6664e", // focus
+    "accent-text": "#dc4c3e", // accent-text
+    "accent-soft": "#ffefe5", // accent-soft
+    "accent-soft-text": "#a3362c", // accent-soft-text
+    "focus": "#e56b5c", // focus
     // — status —
     // "success-soft": "#ecfdf5", // success-soft
     // "success-soft-text": "#065f46", // success-soft-text
@@ -59,7 +59,7 @@
     // — priorities —
     // "p1": "#dc2626", // p1
     // "p1-soft": "#fef2f2", // p1-soft
-    // "p2": "#ea580c", // p2
+    // "p2": "#c44000", // p2
     // "p2-soft": "#fff7ed", // p2-soft
     // "p3": "#2563eb", // p3
     // "p3-soft": "#eff6ff", // p3-soft
@@ -82,12 +82,13 @@
     // "scrim": "oklch(0.1288 0.0406 264.7 / 0.35)", // scrim
     // "highlight": "#fde68a", // highlight
     // "highlight-text": "#0f172a", // highlight-text
-    // "chart-base": "#b8492e", // chart-base
-    // "chart-seq-1": "#e4e3e1", // chart-seq-1
-    // "chart-seq-2": "#e2a798", // chart-seq-2
-    // "chart-seq-3": "#d58975", // chart-seq-3
-    // "chart-seq-4": "#c86c55", // chart-seq-4
-    // "chart-seq-5": "#b8492e", // chart-seq-5
+    "chart-base": "#dc4c3e", // chart-base
+    "chart-seq-1": "#eaeaea", // chart-seq-1
+    "chart-seq-2": "#f5aba0", // chart-seq-2
+    "chart-seq-3": "#ef8e80", // chart-seq-3
+    "chart-seq-4": "#e77162", // chart-seq-4
+    "chart-seq-5": "#dc4c3e", // chart-seq-5
+    "accent": "#dc4c3e", // accent
   },
   "bar": "#b8492e", // Bar.
   // "shape": {"radius":{"chip":6,"control":7,"card":8,"surface":10,"popover":12}}, // Corners.

@@ -446,7 +446,7 @@ struct PriorityCircle: View {
 /// Android app's `priority_1` to `priority_3`; P4 is the system's secondary colour. `overdue` is the
 /// Android widgets' `overdue` pair, readable as small text on the widget (4.5:1), unlike the system red.
 enum PriorityColour {
-    static let light: [Int: UInt32] = [1: 0xDC2626, 2: 0xEA580C, 3: 0x2563EB]
+    static let light: [Int: UInt32] = [1: 0xDC2626, 2: 0xC44000, 3: 0x2563EB]
     static let dark: [Int: UInt32] = [1: 0xF87171, 2: 0xFB923C, 3: 0x60A5FA]
     static let overdueLight: UInt32 = 0xBF3530
     static let overdueDark: UInt32 = 0xFF7A73

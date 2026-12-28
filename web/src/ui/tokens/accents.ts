@@ -5,7 +5,7 @@
 // appearance option, and no accent is named red so it is not confused with
 // priority 1 or danger.
 export const ACCENTS = [
-  { id: 'coral', label: 'Coral', bar: '#b8492e' },
+  { id: 'coral', label: 'Coral', bar: '#dc4c3e' },
   { id: 'emerald', label: 'Emerald', bar: '#047857' },
   { id: 'blue', label: 'Blue', bar: '#1d4ed8' },
   { id: 'indigo', label: 'Indigo', bar: '#4338ca' },
@@ -25,9 +25,9 @@ export const DARK_BAR = '#0e1217'
 
 /**
  * The colour a native shell's bars take in light mode: the light canvas (oklch
- * 0.9789 0.0029 264.54), which the page draws under the status bar (GitHub issue 2259).
+ * 0.9861 0.0034 67.78), which the page draws under the status bar (GitHub issue 2259).
  */
-export const LIGHT_BAR = '#fdfaf6'
+export const LIGHT_BAR = '#fcfaf8'
 
 /**
  * The custom accent (OpenSpec change accent-colour, design D1): the user's own

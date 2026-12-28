@@ -61,7 +61,7 @@ export default defineConfig({
         name: 'Listflow',
         short_name: 'Listflow',
         description: 'Your tasks, your server. Open-source, local-first task manager.',
-        theme_color: '#b8492e',
+        theme_color: '#dc4c3e',
         // The dark canvas (DARK_BAR in src/ui/tokens/accents.ts): a manifest has one splash
         // colour, and a bright flash on a phone in dark mode is worse than a dark splash
         // before a light app. appearance.test.ts pins it to DARK_BAR.

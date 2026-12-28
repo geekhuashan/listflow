@@ -125,8 +125,8 @@
       document.head.appendChild(el)
     }
     if (a.mode === 'dark') add(darkBar)
-    else if (a.mode === 'light') add(lightBar || '#b8492e')
-    else if (lightBar || dark) { add(lightBar || '#b8492e', '(prefers-color-scheme: light)'); add(darkBar, '(prefers-color-scheme: dark)') }
+    else if (a.mode === 'light') add(lightBar || '#dc4c3e')
+    else if (lightBar || dark) { add(lightBar || '#dc4c3e', '(prefers-color-scheme: light)'); add(darkBar, '(prefers-color-scheme: dark)') }
   } catch (e) {
     // Blocked storage or bad JSON: the defaults apply.
   }
