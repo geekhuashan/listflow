@@ -90,7 +90,7 @@ describe('the option', () => {
     await createTask({ title: 'Write the report', due: { date: TOMORROW } })
     const r = await openUpcoming()
     await click(menu())
-    await waitFor(() => !!document.querySelector('[data-briefing-toggle]'))
+    await waitFor(() => !!document.querySelector('[data-upcoming-today-toggle]'))
     expect(toggle()).toBeNull()
     // eslint-disable-next-line test-hygiene/no-fixed-wait -- a request not made leaves no signal; give a wrong request time to go out
     await flush(10)

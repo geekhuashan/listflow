@@ -1,12 +1,12 @@
 // The menu of a list's page (OpenSpec change phone-lists, design D3): the list's own
-// items (the briefing, calendar events, the parts of the day, the Today limit, Replan,
+// items (calendar events, the parts of the day, the Today limit, Replan,
 // Away, Brief me, Upcoming's Start with Today and projections, tasks assigned to
 // others), the Inbox's and a label's own menu, and Print. The desktop header and the
 // phone list both build their menu here, so an item added to a list is in both.
 import { type ReactNode } from 'react'
 import { t } from '../../lib/i18n'
 import { useMemberships, useUserPrefsRow } from '../../lib/localData'
-import { briefingHidden, othersTasksShown, setBriefingShown, setOthersTasksShown, setTodayEventsShown, setUpcomingEventsShown, setUpcomingStartsWithToday, upcomingStartsWithToday } from '../../lib/userPrefs'
+import { othersTasksShown, setOthersTasksShown, setTodayEventsShown, setUpcomingEventsShown, setUpcomingStartsWithToday, upcomingStartsWithToday } from '../../lib/userPrefs'
 import { useMe } from '../../lib/sharing'
 import { hiddenCount, showHiddenEvents, useHiddenEvents } from '../../lib/hiddenEvents'
 import type { Label } from '../../lib/types'
@@ -38,15 +38,9 @@ export function useListMenu(route: ListRoute, { items, label, agenda, upcomingEv
   /** Upcoming's calendar events option: undefined when not offered, else whether it is on. */
   upcomingEvents?: boolean
 }): { menu: ReactNode; overflow: ReactNode } {
-  // The briefing under a day page's title (OpenSpec change briefing), unless the account hid it (briefing-links D4).
   const day = route.view === 'today' || route.view === 'upcoming'
-  const hidden = briefingHidden(useUserPrefsRow())
   const menu = route.view === 'label' && label ? <LabelMenu label={label} extra={phoneGroups(items)} />
     : route.view === 'inbox' ? <InboxMenu extra={items.length > 0 ? <PhoneMenuItems items={items} /> : undefined} /> : undefined
-  const toggle = day && (
-    <MenuItem icon={hidden ? 'eye' : 'eye-off'} label={hidden ? t('Show briefing') : t('Hide briefing')} data-briefing-toggle
-      onSelect={() => act(setBriefingShown(hidden))} />
-  )
   // Day parts (day-parts D4): offered here in the method modes; Settings has it in every mode.
   const prefs = useUserPrefsRow()
   const mode = readMethodMode(prefs)
@@ -77,7 +71,7 @@ export function useListMenu(route: ListRoute, { items, label, agenda, upcomingEv
       onSelect={() => act(setUpcomingEventsShown(!upcomingEvents))} />
   )
   // Show tasks assigned to others (others-tasks-toggle D3): the personal lists, in a shared workspace; checked while on.
-  // Off, its subject (people); on, the kit's check. No eye: beside it the briefing's eye names an action (others-tasks-toggle-icon D1).
+  // Off, its subject (people); on, the kit's check.
   const me = useMe()
   const shared = useMemberships().some((ms) => (ms.members ?? []).some((u) => !!me && !!u.userId && u.userId !== me))
   const othersShown = othersTasksShown(prefs)
@@ -101,7 +95,7 @@ export function useListMenu(route: ListRoute, { items, label, agenda, upcomingEv
   const phoneItems = route.view !== 'inbox' && route.view !== 'label' && items.length > 0 ? <PhoneMenuItems items={items} /> : null
   // First task per project (fewer-destinations D1): Anytime's choice of each project's next action.
   const firstItem = route.view === 'anytime' && <AnytimeFirstItem on={false} />
-  const own = phoneItems || toggle || othersItem || firstItem ? <>{phoneItems}{displayItem}{(phoneItems || displayItem) && (toggle || othersItem || firstItem) && <MenuSeparator />}{firstItem}{toggle}{othersItem}{startItem}{route.view === 'upcoming' && <ProjectionsMenuItem surface="upcoming" />}{upcomingItem}{agendaItem}{hiddenItem}{partsItem}{closedItems}{route.view === 'today' && <><ReplanTodayItem /><AwayMenuItems /></>}{briefItem}</> : briefItem || null
+  const own = phoneItems || day || othersItem || firstItem ? <>{phoneItems}{displayItem}{(phoneItems || displayItem) && (day || othersItem || firstItem) && <MenuSeparator />}{firstItem}{othersItem}{startItem}{route.view === 'upcoming' && <ProjectionsMenuItem surface="upcoming" />}{upcomingItem}{agendaItem}{hiddenItem}{partsItem}{closedItems}{route.view === 'today' && <><ReplanTodayItem /><AwayMenuItems /></>}{briefItem}</> : briefItem || null
   // Print… ends every list's menu (print-lists); the Inbox and a label have their own menu.
   return { menu, overflow: menu || (!own && !canPrint()) ? undefined : <>{own}{own && canPrint() && <MenuSeparator />}<PrintMenuItem /></> }
 }

@@ -10,7 +10,8 @@ import { useMembershipMap, useProjects, useSidebarRowsLoaded, useUserPrefsRow } 
 import { logicalToday } from '../lib/dates'
 import { SidebarFooter } from './SidebarFooter'
 import { NotificationBell } from './NotificationBell'
-import { useCurrentWorkspace, WorkspaceControl, WorkspaceMark } from './WorkspaceControl'
+import { WorkspaceMark } from './WorkspaceMark'
+import { useCurrentWorkspace } from './WorkspaceMenuItems'
 import { buildProjectTree, useCollapsedProjects, visibleProjects } from '../lib/projects'
 import type { User } from '../lib/types'
 import { isDashboard } from '../lib/views'
@@ -154,7 +155,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onToggleSidebar, onS
           {!collapsed && <BrandWordmark className="text-body" />}
         </button>
         {/* Todoist desktop sidebar header: collapse toggle on the left, search icon on the right, then Add task.
-            User identity lives exclusively in the bottom-left footer row. Mobile drawer keeps the workspace control. */}
+            User identity lives exclusively in the bottom-left footer row. The tablet's drawer also names the workspace. */}
         {!drawer && !collapsed ? (
           <div data-sidebar-header className="mb-2 flex min-w-0 flex-col gap-1.5">
             <div data-sidebar-workspace-row className="flex min-h-9 min-w-0 items-center justify-between gap-1 px-0.5">
@@ -196,7 +197,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onToggleSidebar, onS
             )}
           </div>
         ) : (
-          <SidebarHeader left={<WorkspaceControl route={route} user={user} />} rail={<WorkspaceMark workspace={workspace.workspace} all={workspace.all} size={24} />} railLabel={workspace.name}
+          <SidebarHeader left={<><WorkspaceMark workspace={workspace.workspace} all={workspace.all} /><span className="user-text min-w-0 flex-1 truncate text-body font-semibold text-strong" data-workspace-name>{workspace.name}</span></>} rail={<WorkspaceMark workspace={workspace.workspace} all={workspace.all} size={24} />} railLabel={workspace.name}
             collapsed={collapsed} onAdd={space === 'tasks' && !drawer ? onAddTask : undefined} addLabel={t('Add task')} addShortcut={keysOf('list.quick-add')} addVariant="primary" addSlot={!drawer}
             onSearch={onSearch} searchLabel={t('Search and commands')} searchShortcut={keysOf('global.palette')}
             nav={!drawer ? <>

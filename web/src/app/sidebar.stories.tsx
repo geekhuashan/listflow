@@ -285,8 +285,8 @@ async function seedWorkspaces(): Promise<void> {
   await createTask({ title: 'Buy a birthday present' })
 }
 
-/** The header as the workspace control (workspaces D6, sidebar-brand-and-row-grid D1): the current workspace's picture and name, no new row. */
-export const WorkspaceControl: StoryObj = {
+/** Two workspaces (workspaces D6): the account menu at the lower left switches between them, no new row. */
+export const Workspaces: StoryObj = {
   ...withSeed(seedWorkspaces),
   render: () => <Column><Sidebar route={{ view: 'inbox' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} /></Column>,
 }
@@ -297,12 +297,10 @@ export const AllWorkspaces: StoryObj = {
   render: () => <Column><Sidebar route={{ view: 'today' }} user={storyUser} onSearch={noop} onAddTask={noop} onShortcuts={noop} /></Column>,
 }
 
-// Only once the seeded workspaces are loaded (the trigger names the current one, Family):
-// opened earlier, the menu has no rows yet and focus lands on New workspace.
-const workspaceTrigger = (root: HTMLElement) => {
-  const el = root.querySelector<HTMLElement>('[data-workspace-trigger]')
-  return el?.querySelector('[data-workspace-name]')?.textContent === 'Family' ? el : null
-}
+// Only once the seeded workspace's project is listed: opened earlier, the menu has no rows yet
+// and focus lands on Activity.
+const workspaceTrigger = (root: HTMLElement) =>
+  root.querySelector('[data-project-id]') ? root.querySelector<HTMLElement>('[data-account-menu]') : null
 const press = (el: HTMLElement) => el.click()
 /** The switcher open: the workspaces with their Inbox and Today counts, the current one checked, New workspace and Manage workspaces. */
 export const SwitcherOpen: StoryObj = {

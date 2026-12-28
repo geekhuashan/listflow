@@ -2,7 +2,7 @@
 // Close the day on screen (OpenSpec changes close-the-day, close-the-day-v2 and
 // close-the-day-redesign): the entry points, the three steps (Done, What moves,
 // Tomorrow's first thing), nothing written before the close, the close as one batch
-// with one Undo, Reopen, the Today row and yesterday's note.
+// with one Undo, Reopen and yesterday's note.
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -62,15 +62,19 @@ const toMoves = async () => {
 }
 
 describe('Close the day is reachable', () => {
-  it('From the end of Today: the row follows the last task and opens the first step with focus on its title', async () => {
-    for (let i = 1; i <= 5; i++) await createTask({ title: `Task ${i}`, due: { date: TODAY } })
+  // The row under Today is gone (f43f1bb98, the phone apps' in 77a1c8ac9): the palette, g Shift+D and Review lead here.
+  it('Today has no row for it; the palette opens the first step with focus on its title', async () => {
+    await createTask({ title: 'Task', due: { date: TODAY } })
     const r = await shell({ view: 'today' })
-    await waitFor(() => document.querySelectorAll('[data-task-id]').length === 5 && !!document.querySelector('[data-close-day]'))
-    const row = document.querySelector('[data-close-day]')!
-    const tasks = [...document.querySelectorAll('[data-task-id]')]
-    expect(tasks[tasks.length - 1].compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(row.getAttribute('data-close-day')).toBe('open')
-    await click(row.querySelector('button')!)
+    await waitFor(() => document.querySelectorAll('[data-task-id]').length === 1, 'Today')
+    expect(document.querySelector('[data-close-day]')).toBeNull()
+    await key(document.body, 'k', { ctrlKey: true })
+    const field = () => document.querySelector<HTMLInputElement>('[role="dialog"] input')
+    await waitFor(() => !!field(), 'the palette')
+    await type(field()!, 'Close the day')
+    const option = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent?.includes('Close the day'))
+    await waitFor(() => !!option(), 'the command')
+    await click(option()!)
     await waitFor(() => location.pathname === '/review/close' && stepOf() === 'done')
     await waitFor(() => document.activeElement === titleEl())
     expect(titleEl()!.textContent).toBe('What got done')
@@ -84,18 +88,6 @@ describe('Close the day is reachable', () => {
     await key(document.body, 'D', { shiftKey: true })
     await waitFor(() => location.pathname === '/review/close')
     expect(SHORTCUTS.find((s) => s.id === 'go.close')).toMatchObject({ keys: ['g Shift+D'], section: 'go', scope: 'global' })
-    await r.unmount()
-  })
-
-  it('Already closed today: the row reads "Day closed, 18:42" and still opens the screen', async () => {
-    await db.review.put({ ...REVIEW_DEFAULTS, id: 'me', closed_at: NOW.getTime(), _clock: {} })
-    const r = await shell({ view: 'today' })
-    await waitFor(() => document.querySelector('[data-close-day]')?.getAttribute('data-close-day') === 'closed')
-    const row = document.querySelector('[data-close-day]')!
-    expect(row.textContent).toMatch(/Day closed, (18:42|6:42\sPM)/)
-    expect(row.querySelector('[data-reopen-day]')).not.toBeNull()
-    await click([...row.querySelectorAll('button')].find((b) => b.textContent?.includes('Close again'))!)
-    await waitFor(() => location.pathname === '/review/close')
     await r.unmount()
   })
 })
@@ -223,12 +215,12 @@ describe('Close the day is the viewer’s (issue 2127)', () => {
     await createTask({ title: 'Theirs', project_id: family, due: { date: TODAY }, assignee_id: 'u2' })
     await createTask({ title: 'Free', project_id: family, due: { date: TODAY } })
     const r = await shell({ view: 'today' })
-    await waitFor(() => document.querySelectorAll('[data-task-id]').length === 2 && !!document.querySelector('[data-close-day]'))
+    await waitFor(() => document.querySelectorAll('[data-task-id]').length === 2)
     // Every planned figure the screen ever shows, from its first frame.
     const planned = new Set<string>()
     const seen = new MutationObserver(() => { const n = figure('planned'); if (n) planned.add(n) })
     seen.observe(document.body, { subtree: true, childList: true, characterData: true })
-    await click(document.querySelector('[data-close-day] button')!)
+    navigate({ view: 'review', step: 'close' })
     await waitFor(() => figure('planned') === '2')
     await key(document.body, ']')
     await waitFor(() => stepOf() === 'moves' && rows().length === 2)
@@ -249,8 +241,8 @@ describe('Close the day is the viewer’s (issue 2127)', () => {
     const theirs = await createTask({ title: 'Theirs', project_id: family, due: { date: TODAY }, assignee_id: 'u2' })
     await createTask({ title: 'Free', project_id: family, due: { date: TODAY } })
     const r = await shell({ view: 'today' })
-    await waitFor(() => !!document.querySelector(`[data-task-id="${theirs}"]`) && !!document.querySelector('[data-close-day]'))
-    await click(document.querySelector('[data-close-day] button')!)
+    await waitFor(() => !!document.querySelector(`[data-task-id="${theirs}"]`))
+    navigate({ view: 'review', step: 'close' })
     await waitFor(() => figure('planned') === '2')
     await key(document.body, ']')
     await waitFor(() => stepOf() === 'moves' && rows().length === 2)
@@ -522,7 +514,7 @@ describe('Closing the day', () => {
     return input
   }
 
-  it('Close with a note: the review row holds the time and the trimmed note; Done for today; Back to Today ends with "Day closed"', async () => {
+  it('Close with a note: the review row holds the time and the trimmed note; Done for today; Back returns to Today', async () => {
     const r = await shell({ view: 'review', step: 'close' })
     await waitFor(() => stepOf() === 'done')
     expect(document.querySelector<HTMLInputElement>('[data-close-note-input]')).toBeNull()
@@ -533,7 +525,6 @@ describe('Closing the day', () => {
     expect(document.activeElement).toBe(document.querySelector('[data-day-done-back]'))
     await click(document.querySelector('[data-day-done-back]')!)
     await waitFor(() => location.pathname === '/today')
-    await waitFor(() => /Day closed, (18:42|6:42\sPM)/.test(document.querySelector('[data-close-day]')?.textContent ?? ''))
     await r.unmount()
   })
 
@@ -688,11 +679,11 @@ describe('Reopen the day (ux-feedback-2)', () => {
     expect((await db.review.get('me'))?.carry_over).toBe('')
   })
 
-  it('Reopen after the toast is gone: tasks back in Today, the row offers Close the day, the note is kept', async () => {
+  it('Reopen after the toast is gone: tasks back in Today, the note is kept', async () => {
     const ids = await Promise.all(['One', 'Two', 'Three', 'Four'].map((title) => createTask({ title, due: { date: TODAY } })))
     await carry(ids, 'Start with the invoice')
     hideBulkToast()
-    const r = await shell({ view: 'today' })
+    const r = await shell({ view: 'review', step: 'close' })
     await waitFor(() => !!document.querySelector('[data-reopen-day]'))
     await click(document.querySelector('[data-reopen-day]')!)
     await waitFor(() => toast().includes('Day reopened, 4 tasks back in Today'))
@@ -700,8 +691,7 @@ describe('Reopen the day (ux-feedback-2)', () => {
     for (const id of ids) expect((await task(id)).due).toEqual({ date: TODAY })
     const row = await db.review.get('me')
     expect([row?.closed_at, row?.carry_over, row?.tomorrow_note]).toEqual([0, '', 'Start with the invoice'])
-    await waitFor(() => document.querySelector('[data-close-day]')?.getAttribute('data-close-day') === 'open')
-    expect(document.querySelector('[data-reopen-day]')).toBeNull()
+    await waitFor(() => !document.querySelector('[data-reopen-day]'), 'Reopen gone')
     await r.unmount()
   })
 
@@ -715,12 +705,12 @@ describe('Reopen the day (ux-feedback-2)', () => {
     expect((await task(ids[0])).due).toEqual({ date: TODAY })
   })
 
-  it('Next morning: no Reopen for yesterday, and the row offers Close the day', async () => {
+  it('Next morning: no Reopen for yesterday, and the screen offers its first step', async () => {
     await closeDay('', '2026-10-13', new Date(2026, 9, 13, 21, 0).getTime())
     expect(canReopenDay(await db.review.get('me'), TODAY)).toBe(false)
     expect((await reopenDay(TODAY)).entry).toBeNull()
-    const r = await shell({ view: 'today' })
-    await waitFor(() => document.querySelector('[data-close-day]')?.getAttribute('data-close-day') === 'open')
+    const r = await shell({ view: 'review', step: 'close' })
+    await waitFor(() => stepOf() === 'done')
     expect(document.querySelector('[data-reopen-day]')).toBeNull()
     await r.unmount()
   })

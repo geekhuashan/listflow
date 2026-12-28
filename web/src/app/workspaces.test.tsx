@@ -6,14 +6,22 @@ import { db, getMeta } from '../lib/db'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import type { User, Workspace, WorkspaceEntry } from '../lib/types'
 import { CURRENT_WORKSPACE_KEY, storeWorkspaces, switchTo } from '../lib/workspaces'
-import { click, render, visibleText, waitFor } from '../ui/test-utils'
+import { click, render, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
 import { offerMoveToWorkspace, routeAfterSwitch } from './workspaceNav'
 import { bulkToast, hideBulkToast } from './bulk/toastStore'
 import { undoBatch } from '../lib/undo'
 import type { ListState } from './listActions'
 import { Sidebar } from './Sidebar'
+import { WorkspaceMark } from './WorkspaceMark'
 import { commands } from './palette/registry'
+
+// Unread updates by project, as the feed answers them.
+const unread = vi.hoisted(() => ({ byProject: new Map<string, number>() }))
+vi.mock('../lib/feed', async (original) => {
+  const feed = await original<typeof import('../lib/feed')>()
+  return { ...feed, useUnreadCounts: () => ({ ...feed.useUnreadCounts(), byProject: unread.byProject }) }
+})
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 
@@ -26,50 +34,64 @@ beforeEach(async () => {
   resetDeviceId()
   localStorage.clear()
   resetPanel()
+  unread.byProject = new Map()
 })
 afterEach(() => { vi.unstubAllGlobals() })
 
 
 describe('the workspace control', () => {
   // Workspace picture (sidebar-brand-and-row-grid D1, app-shell "Workspace picture").
-  const trigger = (root: ParentNode) => root.querySelector<HTMLElement>('[data-workspace-trigger]')!
-  const mark = (root: ParentNode) => trigger(root).querySelector<HTMLElement>('[data-workspace-mark]')!
-
-  it('Default workspace without an icon: "P" on the neutral surface and "Personal" on one line, no app mark', async () => {
-    await storeWorkspaces([entry('w-p', { default: true, name: 'Personal' })])
-    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} onSearch={() => {}} />)
-    await waitFor(() => visibleText(trigger(r.container)).includes('Personal'))
-    expect(mark(r.container).querySelector('[data-initial]')!.getAttribute('data-initial')).toBe('P')
-    expect(mark(r.container).getAttribute('data-hue')).toBeNull()
-    expect(mark(r.container).className).toContain('bg-sunken')
-    expect(mark(r.container).className).toContain('size-5')
-    expect(trigger(r.container).querySelector('[data-workspace-name]')!.textContent).toBe('Personal')
-    expect(trigger(r.container).querySelector('[data-workspace-name]')!.className).toMatch(/\btruncate\b/)
-    expect(visibleText(trigger(r.container))).not.toContain('OpenTodo')
-    expect(trigger(r.container).querySelector('[data-brand-mark]')).toBeNull()
-    expect(trigger(r.container).getAttribute('aria-label')).toBe('Workspace: Personal')
+  const picture = async (workspace?: Workspace) => {
+    const r = await render(<WorkspaceMark workspace={workspace} />)
+    const mark = r.container.querySelector<HTMLElement>('[data-workspace-mark]')!
+    const out = { kind: mark.getAttribute('data-workspace-mark'), hue: mark.getAttribute('data-hue'), className: mark.className,
+      initial: mark.querySelector('[data-initial]')?.getAttribute('data-initial') ?? null, svg: !!mark.querySelector('svg') }
     await r.unmount()
+    return out
+  }
+
+  it('Default workspace without an icon: "P" on the neutral surface', async () => {
+    const p = await picture(entry('w-p', { default: true, name: 'Personal' }) as unknown as Workspace)
+    expect(p).toMatchObject({ kind: 'initial', initial: 'P', hue: null })
+    expect(p.className).toContain('bg-sunken')
+    expect(p.className).toContain('size-5')
   })
 
-  it('Chosen icon and colour: the briefcase on blue and "Work"', async () => {
-    await storeWorkspaces([entry('w-p', { default: true, name: 'Personal' }), entry('w-work', { name: 'Work', icon: 'briefcase', color: '#3b82f6' })])
-    await switchTo('w-work')
-    const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} onSearch={() => {}} />)
-    await waitFor(() => visibleText(trigger(r.container)).includes('Work'))
-    expect(mark(r.container).getAttribute('data-workspace-mark')).toBe('icon')
-    expect(mark(r.container).getAttribute('data-hue')).toBe('blue')
-    expect(mark(r.container).querySelector('svg')).not.toBeNull()
-    expect(trigger(r.container).querySelector('[data-workspace-name]')!.textContent).toBe('Work')
-    await r.unmount()
+  it('Chosen icon and colour: the briefcase on blue', async () => {
+    expect(await picture(entry('w-work', { name: 'Work', icon: 'briefcase', color: '#3b82f6' }) as unknown as Workspace)).toMatchObject({ kind: 'icon', hue: 'blue', svg: true })
   })
 
   it('A colour without an icon: the initial on that colour', async () => {
-    await storeWorkspaces([entry('w-p', { default: true, name: 'Personal' }), entry('w-home', { name: 'home', color: '#22c55e' })])
-    await switchTo('w-home')
+    expect(await picture(entry('w-home', { name: 'home', color: '#22c55e' }) as unknown as Workspace)).toMatchObject({ initial: 'H', hue: 'green' })
+  })
+
+  // The switcher is in the account menu at the lower left (the owner, 2026-12-29), on a wide sidebar and on the rail.
+  it('the account menu lists the workspaces before Settings, the current one checked, with New and Manage', async () => {
+    await storeWorkspaces([entry('w-p', { default: true, name: 'Personal' }), entry('w-work', { name: 'Work' })])
+    for (const collapsed of [false, true]) {
+      const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} onSearch={() => {}} collapsed={collapsed} />)
+      await waitFor(() => !!r.container.querySelector('[data-account-menu]'), 'the account control')
+      expect(r.container.querySelector('[data-workspace-updates]')).toBeNull()
+      await click(r.container.querySelector('[data-account-menu]')!)
+      await waitFor(() => !!document.querySelector('[data-workspace-item="w-work"]'), 'the workspaces')
+      const labels = [...document.querySelectorAll('[role="menu"] [data-menu-label]')].map((i) => i.getAttribute('data-menu-label'))
+      expect(labels.slice(0, 7)).toEqual(['All workspaces', 'Personal', 'Work', 'Activity', 'New workspace', 'Manage workspaces', 'Settings'])
+      expect(document.querySelector('[data-workspace-item="w-p"]')!.getAttribute('aria-checked')).toBe('true')
+      expect(document.querySelector('[data-workspace-item="w-work"]')!.getAttribute('aria-checked')).toBe('false')
+      await r.unmount()
+    }
+  })
+
+  it('a dot on the account control names the other workspace with updates', async () => {
+    await storeWorkspaces([entry('w-p', { default: true, name: 'Personal' }), entry('w-work', { name: 'Work' })])
+    await switchTo('w-work')
+    unread.byProject = new Map([[await createProject({ name: 'Website' }), 2]])
+    await switchTo('w-p')
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} onSearch={() => {}} />)
-    await waitFor(() => visibleText(trigger(r.container)).includes('home'))
-    expect(mark(r.container).querySelector('[data-initial]')!.getAttribute('data-initial')).toBe('H')
-    expect(mark(r.container).getAttribute('data-hue')).toBe('green')
+    await waitFor(() => !!r.container.querySelector('[data-account-menu] [data-workspace-updates]'), 'the dot')
+    await click(r.container.querySelector('[data-account-menu]')!)
+    await waitFor(() => !!document.querySelector('[data-workspace-item="w-work"] [data-menu-marker]'), 'the marked workspace')
+    expect(document.querySelector('[data-workspace-item="w-p"] [data-menu-marker]')).toBeNull()
     await r.unmount()
   })
 
@@ -92,7 +114,7 @@ describe('the workspace control', () => {
     const r = await render(<Sidebar route={{ view: 'today' }} user={user} onSearch={() => {}} />)
     await waitFor(() => r.container.textContent!.includes('Garden'))
     expect(r.container.textContent).not.toContain('Website')
-    await click(r.container.querySelector('[data-workspace-trigger]')!)
+    await click(r.container.querySelector('[data-account-menu]')!)
     await waitFor(() => !!document.querySelector('[data-workspace-item="w-work"]'))
     await click(document.querySelector('[data-workspace-item="w-work"]')!)
     await waitFor(() => r.container.textContent!.includes('Website'))

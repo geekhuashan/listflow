@@ -102,7 +102,7 @@ describe('from a project and from Today', () => {
     const r2 = await render(<TaskListView route={{ view: 'today' }} />)
     await waitFor(() => !!r2.container.querySelector('[data-page-header] button[aria-label="More actions"]'), 'the header menu')
     await click(r2.container.querySelector('[data-page-header] button[aria-label="More actions"]')!)
-    await waitFor(() => !!document.querySelector('[role="menu"] [data-briefing-toggle]'), 'the menu')
+    await waitFor(() => !!document.querySelector('[role="menu"] [data-away-item]'), 'the menu')
     expect(document.querySelector('[role="menu"] [data-assistant-brief]')).toBeNull()
     await r2.unmount()
   })

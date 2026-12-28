@@ -181,6 +181,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   // A v2 ciphertext stamped before the field's current value (e2ee-rollback D3).
   stale_ciphertext: msg('This item changed in the meantime. Try again.'),
   own_key_missing: msg('Add your own OpenAI or Gemini key to transcribe with it.'),
+  gemini_not_configured: msg('Turning speech into tasks needs a Google Gemini key. Add one in Settings, under AI.'),
+  ramble_failed: msg('The speech service did not answer. Try again, or type the task.'),
   stt_not_configured: msg('This server has no speech service. Use this browser’s recognition instead.'),
   stt_unavailable: msg('The speech service did not answer. Try again, or type the task.'),
   sso_required: msg('This server requires signing in with single sign-on.'),

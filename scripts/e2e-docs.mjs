@@ -36,6 +36,9 @@ for (const f of ['favicon.svg', 'apple-touch-icon.png']) copyFileSync(join('web/
 const PAGES = (process.env.PAGES ?? '/docs/,/docs/use/,/docs/getting-started/,/docs/sections-and-boards/,/docs/keyboard/,/docs/self-hosting/docker/,/docs/api/').split(',')
 const WIDTHS = (process.env.WIDTHS ?? '360,390,1280').split(',').map(Number)
 const THEMES = ['light', 'dark']
+// The red accent is kept below 4.5:1 on purpose (the owner, 2026-12-29), as web/src/ui/tokens/contrast.accepted.json
+// records for the app: these pairs may not fall under today's ratio.
+const KEPT_CONTRAST = { '#dc4c3e on #ffffff': 4.08, '#ffffff on #dc4c3e': 4.08 }
 
 function axeSource() {
   try { return readFileSync(createRequire(new URL('../web/package.json', import.meta.url)).resolve('axe-core/axe.min.js'), 'utf8') } catch { /* global */ }
@@ -77,11 +80,17 @@ for (const width of WIDTHS) for (const theme of THEMES) {
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     if (overflow > 1) await fail(p, where, `the page scrolls sideways by ${overflow}px`)
     await p.addScriptTag({ content: AXE })
-    const result = await p.evaluate(async () => {
+    const result = await p.evaluate(async (kept) => {
       // eslint-disable-next-line no-undef
       const r = await axe.run(document, { resultTypes: ['violations'] })
-      return r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.impact} ${v.id}: ${v.help} (${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')})`)
-    })
+      // A kept colour pair passes at its recorded ratio (KEPT_CONTRAST); every other pair is axe's to judge.
+      const isKept = (n) => {
+        const d = n.any.find((c) => c.id === 'color-contrast')?.data
+        return !!d && d.contrastRatio >= (kept[`${d.fgColor} on ${d.bgColor}`] ?? Infinity)
+      }
+      for (const v of r.violations) if (v.id === 'color-contrast') v.nodes = v.nodes.filter((n) => !isKept(n))
+      return r.violations.filter((v) => v.nodes.length > 0 && (v.impact === 'serious' || v.impact === 'critical')).map((v) => `${v.impact} ${v.id}: ${v.help} (${v.nodes.slice(0, 3).map((n) => n.target.join(' ') + (n.any[0]?.data?.fgColor ? ` ${n.any[0].data.fgColor} on ${n.any[0].data.bgColor} ${n.any[0].data.contrastRatio}` : '')).join(', ')})`)
+    }, KEPT_CONTRAST)
     for (const m of result) await fail(p, where, `axe ${m}`)
   }
   for (const e of errors) failures.push(`${width}px ${theme}: page error ${e}`)

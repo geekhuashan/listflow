@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Away on screen (OpenSpec change away-periods, "While away" and "Set an away
-// period"): Today's meta, End now, the dialog's preview and Set away with one
+// period"): End now in Today's menu, the dialog's preview and Set away with one
 // Undo, and the palette command.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -43,18 +43,21 @@ async function openMenu() {
 }
 
 describe('While away', () => {
-  it('Today reads "Away until Friday", and End now clears the period and keeps the skips', async () => {
+  // Today's header counts its tasks only (f43f1bb98): the menu's End now says a period is on.
+  it('Today\'s menu offers End now, which clears the period and keeps the skips', async () => {
     const stretch = await createTask({ title: 'Stretch', due: { date: '2026-11-24' }, recurrence: 'every day' })
     await updateTask(stretch, { habit: true })
     await mutate('task', occurrenceId(stretch, '2026-11-24'), { title: 'Stretch', series_id: stretch, occurrence_date: '2026-11-24', due: { date: '2026-11-24' }, completed_at: 1, skipped: true })
     await mutate('user_prefs', USER_PREFS_ID, { away: '2026-11-24..2026-11-27 quiet' })
     const r = await render(<TaskListView route={{ view: 'today' }} />)
-    await waitFor(() => !!header()?.textContent?.includes('Away until Friday'), 'the meta')
+    await waitFor(() => !!header(), 'the header')
     await openMenu()
+    await waitFor(() => !!document.querySelector('[data-away-end]'), 'End now')
     await click(document.querySelector('[data-away-end]')!)
     await waitFor(async () => (await away()) === '', 'the period cleared')
     expect((await db.tasks.get(occurrenceId(stretch, '2026-11-24')))?.skipped).toBe(true)
-    await waitFor(() => !header()?.textContent?.includes('Away until'), 'the meta gone')
+    await openMenu()
+    expect(document.querySelector('[data-away-end]')).toBeNull()
     await r.unmount()
   })
 

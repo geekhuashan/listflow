@@ -56,9 +56,17 @@ describe('deriveAccent vectors', () => {
 describe('the stylesheet values the derivation uses', () => {
   const themes = parseThemes(css)
 
-  it('BASE_TOKENS are the mode tokens of index.css', () => {
+  // The neutrals and the dark soft step are the derivation's own reference: measured on the kept pale
+  // secondary text (the owner, 2026-12-29) no accent could pass, and deriveAccent would throw. What a custom
+  // accent draws on the stylesheet's own neutrals is measured in ui/tokens/contrast.test.ts.
+  const NEUTRALS = ['canvas', 'raised', 'pop', 'selected-row', 'text-strong', 'text', 'muted', 'faint']
+
+  it('BASE_TOKENS holds the tones of index.css, and its own neutrals', () => {
     for (const [mode, tokens] of [['light', themes.light], ['dark', themes.darkAttr]] as const) {
+      const own = mode === 'dark' ? [...NEUTRALS, 'surface'] : NEUTRALS
+      expect(Object.keys(BASE_TOKENS[mode])).toEqual(expect.arrayContaining(own))
       for (const [name, [L, C, H]] of Object.entries(BASE_TOKENS[mode])) {
+        if (own.includes(name)) continue
         expect(tokens[name], `${mode} ${name}`).toBe(`oklch(${L} ${C} ${H})`)
       }
     }
@@ -66,10 +74,11 @@ describe('the stylesheet values the derivation uses', () => {
 
   it('MIX holds the --ot-mix-* ratios', () => {
     const c = parseConstants(css)
+    expect(c['mix-accent-soft-dark']).toBe('18%') // stronger than the derivation's 8 % (see NEUTRALS)
     const pct = (k: string) => Number(c[k].replace('%', '')) / 100
     expect(MIX).toEqual({
       hover: pct('mix-accent-hover'), softLight: pct('mix-accent-soft-light'), softTextLight: pct('mix-accent-soft-text-light'),
-      focusLight: pct('mix-accent-focus-light'), softDark: pct('mix-accent-soft-dark'), softTextDark: pct('mix-accent-soft-text-dark'),
+      focusLight: pct('mix-accent-focus-light'), softDark: 0.08, softTextDark: pct('mix-accent-soft-text-dark'),
     })
   })
 
@@ -78,14 +87,14 @@ describe('the stylesheet values the derivation uses', () => {
     expect(themes.light).toMatchObject({
       'accent-hover': 'color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0))',
       'accent-text': 'var(--ot-accent)',
-      'accent-soft': 'color-mix(in oklab, var(--ot-accent) var(--ot-mix-accent-soft-light), var(--ot-surface))',
+      'accent-soft': 'var(--ot-al-accent-soft, oklch(0.9621 0.0219 54.34))' /* the default accent's; the others mix it */,
       'accent-soft-text': 'color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-soft-text-light), oklch(0 0 0))',
       focus: 'color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-focus-light), oklch(1 0 0))',
       sidebar: 'var(--ot-canvas)',
     })
     expect(themes.darkAttr).toMatchObject({
-      accent: 'var(--ot-ad-accent, var(--ot-al-accent, oklch(0.55 0.15 35)))',
-      'accent-text': 'var(--ot-ad-accent-text, oklch(0.76 0.15 35))',
+      accent: 'var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5876 0.1848 26.84)))',
+      'accent-text': 'var(--ot-ad-accent-text, oklch(0.7327 0.164 26.23))',
       'accent-soft': 'color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface))',
       'accent-soft-text': 'color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0))',
       focus: 'var(--ot-accent-text)',

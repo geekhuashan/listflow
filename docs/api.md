@@ -1856,7 +1856,7 @@ A [task page](#task-pages) with its map shared serves the same map without a sig
 
 ### Speech to text
 
-Voice capture sends a recorded phrase through the server to the owner's OpenAI-compatible transcription service (guides: [speech to text](self-hosting/speech-to-text.md), [quick add](quick-add.md)). The audio and the text stay in memory for the request: never stored, logged or audited. `GET /api/v1/me` carries `speech: {connected, host?, own?}` for every user; `own` is `openai` or `gemini` when a saved [voice note](voice-notes.md#the-words) can be written down with the user's own key.
+Voice capture sends a recorded phrase through the server to the owner's OpenAI-compatible transcription service (guides: [speech to text](self-hosting/speech-to-text.md), [quick add](quick-add.md)). Without that service, a phrase goes to Google Gemini when a Gemini key is set (Settings → AI, or the server's environment). The audio and the text stay in memory for the request: never stored, logged or audited. `GET /api/v1/me` carries `speech: {connected, host?, own?}` for every user; `own` is `openai` or `gemini` when a saved [voice note](voice-notes.md#the-words) can be written down with the user's own key.
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
@@ -1864,6 +1864,8 @@ Voice capture sends a recorded phrase through the server to the owner's OpenAI-c
 | PUT | `/api/v1/settings/stt` | owner, credential | any of `{url, model, key}` (`""` clears; a model is needed while a URL is set) → the same shape; `400 invalid_input` names a bad field; connecting or disconnecting is audited as `settings.changed` (`stt.connected`) |
 | POST | `/api/v1/settings/stt/test` | owner, credential | optional draft `{url, model, key}`: sends a built-in sample with the draft or the stored values → `{ok: true, text}` or `{ok: false, error}`; `409 stt_not_configured` without a service |
 | POST | `/api/v1/voice/transcribe` | session or `full` token | the raw audio (`Content-Type` `audio/webm`, `audio/ogg`, `audio/mp4` or `audio/wav`; at most 5 MB and 60 seconds, `?seconds=` as recorded), optional `?language=de` → `{text}`; `?via=own` writes it down with the caller's own OpenAI or Gemini key instead (only while the owner allows member keys; Gemini takes `audio/wav`), `409 own_key_missing` without one; 30 phrases a minute per account (`429 rate_limited`), `409 stt_not_configured`, `502 stt_unavailable` |
+| GET | `/api/v1/voice/ramble/status` | session | whether a spoken or written list can be turned into tasks → `{ready, host, model}`: `ready` when a Gemini key is set in Settings → AI, as a member's own key or in the server's environment |
+| POST | `/api/v1/voice/ramble` | session or `full` token | a recording or a text of several tasks, read by Google Gemini: `{audio_base64, mime_type}` or `{text}`, with `{today, weekday?, timezone?, language?, default_project_id?, projects?, labels?}`; at most 10 MB → `{transcript, tasks: [{title, description?, due_date?, due_time?, priority?, project_id?, section_id?, labels?, subtasks?}], model?}`. It writes nothing: the app adds the tasks the person keeps. `409 gemini_not_configured` without a key, `400 invalid_input` for a body that is not such JSON or is too large, `502 ramble_failed` when nothing was sent, Gemini does not answer or its answer is unreadable, `429 rate_limited` |
 
 The settings routes and the transcription are refused on a demo instance.
 
@@ -3039,6 +3041,8 @@ Every error answers `{"error":{"code","message"}}`; some validation errors add `
 | `maps_unavailable` | 502 | the map provider did not answer |
 | `own_key_missing` | 409 | a voice note written down with `?via=own` while the caller has no own OpenAI or Gemini key in use |
 | `stt_not_configured` | 409 | dictation while no [speech-to-text](#speech-to-text) service is connected |
+| `gemini_not_configured` | 409 | `POST /api/v1/voice/ramble` without a Gemini key |
+| `ramble_failed` | 502 | Gemini did not answer `POST /api/v1/voice/ramble`, or its answer could not be read |
 | `stt_unavailable` | 502 | the speech-to-text service did not answer or refused the audio |
 | `page_invalid` | 404 | an unknown, expired or revoked [task page](#task-pages) |
 | `page_not_encrypted` | 409 | sending a snapshot for a task page that is served live |

@@ -51,7 +51,7 @@ class ListModelTest {
         val v = view("today-seeded.json")
         val items = ListModel.items(v)
         assertEquals(
-            listOf("card:briefing:${v.cards[0].title}", "tiles", "head:earlier", "row:late", "row:call", "row:plain", "card:close-day:${v.cards.last().title}"),
+            listOf("tiles", "head:earlier", "row:late", "row:call", "row:plain"),
             keys(items),
         )
         val late = items.filterIsInstance<ListItem.Row>().first()
@@ -65,11 +65,11 @@ class ListModelTest {
 
     @Test
     fun emptyLockedAndPaged() {
-        assertEquals(listOf("empty", "card:close-day:Close the day"), keys(ListModel.items(view("today-empty.json"))))
+        assertEquals(listOf("empty"), keys(ListModel.items(view("today-empty.json"))))
         assertEquals(emptyList<String>(), keys(ListModel.items(view("today-locked.json"))))
         // A long Earlier arrives folded: its heading alone, until the person opens it.
         val paged = view("today-paged.json")
-        assertEquals(listOf("tiles", "head:earlier", "card:close-day:Close the day"), keys(ListModel.items(paged)))
+        assertEquals(listOf("tiles", "head:earlier"), keys(ListModel.items(paged)))
         val open = ListModel.items(paged, opened = setOf("earlier"))
         assertEquals(200, open.count { it is ListItem.Row })
         assertEquals(ListItem.More("earlier", 50), open.filterIsInstance<ListItem.More>().single())
@@ -134,7 +134,7 @@ class ListModelTest {
     fun aProjectDrawsItsNoteItsSectionsAndItsCompletedFolded() {
         val v = view("list-project.json")
         assertEquals("#64748b", v.hue)
-        assertEquals(listOf("card:note:Moving checklist", "head:section:", "row:call", "row:late", "head:section:s-later", "head:completed"), keys(ListModel.items(v)))
+        assertEquals(listOf("card:note:Moving checklist", "row:call", "row:late", "head:section:s-later", "head:completed"), keys(ListModel.items(v)))
     }
 
     @Test
@@ -145,7 +145,7 @@ class ListModelTest {
         assertEquals("50% done", v.subtitle)
         assertEquals(listOf("select", "display", "layout:board", "layout:timeline", "layout:calendar"), v.menu.map { it.id })
         assertEquals("layout", v.menu.last().task.action)
-        assertEquals(listOf("Add a task to No section", "Add a task to Later", null), v.sections.map { it.add })
+        assertEquals(listOf(null, "Add a task to Later", null), v.sections.map { it.add })
         // The parent carries its fold; its subtask none.
         val rows = ListModel.items(v).filterIsInstance<ListItem.Row>()
         assertEquals(listOf(true, null), rows.map { it.open })

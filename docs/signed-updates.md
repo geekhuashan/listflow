@@ -1,6 +1,6 @@
 ---
 title: Signed updates
-summary: What Settings → About says about the app's code, and what to do when an update didn't pass the check.
+summary: How the app checks its own code against a signed list, and what to do when an update didn't pass the check.
 audience: user
 section: Reference
 specs: [web-app]
@@ -11,20 +11,7 @@ order: 95
 
 Your server sends the app's code to your browser. For every release, Listflow publishes a list of the app's files with a fingerprint of each one, and signs that list. Before an update runs, the app compares what your server sent with the signed list.
 
-**For now, the check only reports.** An update that doesn't pass is still installed, and Settings → About says what went wrong. A later release turns refusal on: from then on, an update that doesn't pass is not installed, and the app keeps the version it has.
-
-## What Settings → About shows
-
-The **App code** row says who signed the code your device runs:
-
-| It says | What it means |
-| --- | --- |
-| **Signed by Listflow** | A release key of Listflow signed the list. **Verify key** opens the published keys on the website, to compare with the one shown. The app sends nothing to the website. |
-| **Signed with this server's key** | Whoever built this server signed it with their own key. |
-| **Self-built** | The server was built without a key. Updates are not signature-checked. |
-| **Preview build** | A test build of the next release. Updates are not signature-checked. |
-
-When the last update didn't pass the check, a note under the row names the likely cause, with **What to do**, which opens this page. **Copy diagnostics** copies one line (the version, the key, the result) that you can paste into an issue or send to whoever runs your server. It holds no account data.
+**For now, the check only reports.** An update that doesn't pass is still installed. This version has no screen that shows the result. A later release turns refusal on: from then on, an update that doesn't pass is not installed, and the app keeps the version it has.
 
 ## A proxy or the server changed the app's files
 

@@ -5,7 +5,7 @@
 // row, the rows (TaskRow) and the bodies for the list, the board and the timeline.
 import { Suspense, useRef, useState, type CSSProperties } from 'react'
 import { dayGroup } from '../lib/dayGroup'
-import { preloadable } from '../lib/lazy'
+import { lazy, preloadable } from '../lib/lazy'
 import { ProjectCalendarLayout } from './task-list/listExtras'
 import { t } from '../lib/i18n'
 import { completedOpenKey, flatRow, subProjectLead } from '../lib/listGroups'
@@ -61,6 +61,8 @@ const NO_DONE: Map<string, Task[]> = new Map()
 
 // The Completed view's controls load with the view (completed-view-review: bundle budget).
 // A project's timeline layout loads with it (fetched ahead by the shell once idle).
+// Only an account with Habits on needs it, so it stays out of the first load (bundle-budget).
+const TodayStrip = lazy(() => import('./habits/TodayStrip').then((m) => ({ default: m.TodayStrip })))
 const TimelineView = preloadable(() => import('./TimelineView').then((m) => ({ default: m.TimelineView })))
 // A project's board layout loads with it too (fetched ahead by the shell once idle).
 const BoardView = preloadable(() => import('./BoardView').then((m) => ({ default: m.BoardView })))
@@ -153,6 +155,13 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
             </div>
           )}
           {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}
+          {/* Habits leave Today's rows for this strip (useListModel todayHabits): without it a habit due today is nowhere. */}
+          {m.todayHabits && (
+            // The strip's own height is held while it loads, so the list below stays put.
+            <Suspense fallback={m.allTasks.some((x) => x.habit && !x.completed_at) ? <div aria-hidden className="mb-4 h-21" /> : null}>
+              <TodayStrip tasks={m.allTasks} projects={m.projects} today={today} />
+            </Suspense>
+          )}
 
           <SelectionBar ids={ticked} onClear={selection.clear} menuOpen={actions.forTicked}
             onMenuOpenChange={actions.onOpenChange} startPicker={actions.picker} onDone={selectMode ? () => setSelectMode(false) : undefined} />

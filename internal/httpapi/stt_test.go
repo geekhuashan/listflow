@@ -65,6 +65,10 @@ func (f *fakeSTT) count() int {
 // sttEnv is an owner environment whose server log is captured.
 func sttEnv(t *testing.T) (*env, *Server, *bytes.Buffer) {
 	t.Helper()
+	// A Gemini key in the machine's environment would answer for the missing speech service, over the network.
+	for _, k := range []string{"OPENTODO_GEMINI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"} {
+		t.Setenv(k, "")
+	}
 	var logs bytes.Buffer
 	var srv *Server
 	e := newEnvWith(t, false, func(s *Server) {

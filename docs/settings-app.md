@@ -16,7 +16,7 @@ The **How you work** group of [Settings](settings.md) is about how the app behav
 
 ## Tasks
 
-- **Start view and briefing**: the view this device opens on, including **Display: Today** and **Display: Upcoming** for a wall panel. See [Views](views.md#choose-where-the-app-opens) and [Display mode](display-mode.md). **Show the briefing**: the sentence under Today's title.
+- **Start view and briefing**: the view this device opens on, including **Display: Today** and **Display: Upcoming** for a wall panel. See [Views](views.md#choose-where-the-app-opens) and [Display mode](display-mode.md). **Show the briefing**: the [sentence](briefing.md) under Upcoming's title in the phone apps.
 - **Keyboard** (this device) · **Show shortcut hints**, **Single-key shortcuts** (turn off for voice input) and **Vim keybindings**. See [Keyboard shortcuts](keyboard.md#vim-keybindings). **Show details** still [expands a row](expand-a-row.md).
 - **Click a task to** (Appearance → Task details): **Select, then edit the title**, **Open details** (opens, never edits) or the owner's default.
 - **Priorities**: [your names](priorities.md) for each level.

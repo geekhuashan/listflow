@@ -252,7 +252,7 @@ The person turned on end-to-end encryption and does not trust the server, its op
 - A project's scope is decided on the device; personal projects stay sealed until the person turns encryption off there.
 - Serving a key record with a derivation weaker than the 600,000 PBKDF2 iterations the app writes, or one that would hang the device.
 - Serving a `v2` ciphertext inside an operation with another timestamp than the one it was sealed for: devices, `ot vault` and the Obsidian plugin refuse it and keep their value, and Settings says how many items were kept.
-- Serving changed or older web app files to an installed app: the app checks every update against a file list signed by a key it trusts, with every file's hash. **Report-only for now:** the app checks and records the result in Settings → About, but still installs an update that fails. Refusal is switched on in a later release ([Signed app code](signed-app.md)).
+- Serving changed or older web app files to an installed app: the app checks every update against a file list signed by a key it trusts, with every file's hash. **Report-only for now:** the app checks and records the result on the device, but still installs an update that fails. Refusal is switched on in a later release ([Signed app code](signed-app.md)).
 
 **Mechanism.**
 - The signed file list `app-manifest.json` and its check in the service worker: `internal/websign`, `web/src/lib/appInstall.ts`, `web/src/sw.ts`. The worker writes the page's script policy from the signed build (`web/src/lib/pagePolicy.ts`).

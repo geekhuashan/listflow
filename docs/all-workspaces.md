@@ -11,7 +11,7 @@ order: 72
 
 <picture><source srcset="images/all-workspaces-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/all-workspaces-light.webp" alt="Today in All workspaces: tasks of Personal and Family together, Family's tasks marked with its picture, and a sidebar with Today, Upcoming and Calendar only."></picture>
 
-With two or more workspaces, the switcher starts with **All workspaces**. It shows **Today**, **Upcoming** and the **Calendar** with the tasks of every workspace at once, and the sidebar lists only those three. Each task's project shows its workspace's picture before the name, and a task without a project shows its workspace's name.
+With two or more workspaces, the [workspace list](workspaces.md#switch) in the account menu starts with **All workspaces**. It shows **Today**, **Upcoming** and the **Calendar** with the tasks of every workspace at once, and the sidebar lists only those three. Each task's project shows its workspace's picture before the name, and a task without a project shows its workspace's name.
 
 Changes work as usual and a task never changes workspace by being edited here. A task you add without a project goes to the Inbox of your default workspace. Opening a project, a label or a task's page switches to its workspace, and so does the Inbox.
 

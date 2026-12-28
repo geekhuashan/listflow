@@ -1185,22 +1185,22 @@ describe('quiet sidebar (quiet-sidebar 1.2-1.4, 2.1)', () => {
 
 // sidebar-v2 D1, D8: the header row is the brand slot; the column takes the tinted sidebar colour.
 describe('the brand header and the sidebar colour', () => {
-  it('Header at rest: the workspace picture and name, no app mark, search and Add task after them, one row of at most 40 px (sidebar-brand-and-row-grid, sidebar-room D1)', async () => {
+  it('Header at rest: no workspace and no app mark (the account row holds the workspaces, 7bdfe64a5), search, then Add task, one row of at most 40 px (sidebar-brand-and-row-grid, sidebar-room D1)', async () => {
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} onSearch={() => {}} onAddTask={() => {}} />)
     await waitFor(() => !!r.container.querySelector('[data-sidebar-header] [data-palette-button]'), 'the header')
     const header = r.container.querySelector('[data-sidebar-header]')!
-    expect(header.querySelector('[data-workspace-mark]')).not.toBeNull()
+    expect(header.querySelector('[data-workspace-mark]')).toBeNull()
     expect(header.querySelector('[data-brand-mark]')).toBeNull()
     expect(header.querySelector('[data-brand-wordmark]')).toBeNull()
     expect(r.container.querySelector('img')).toBeNull()
     expect(header.querySelector('[data-palette-button]')).not.toBeNull()
-    // Search, then Add task at the row's end, and no Add task row under the header.
+    // Search ends the row; Add task is the line under it, once.
     const order = [...header.querySelectorAll('[data-workspace-mark], [data-add-task-button], [data-palette-button]')]
       .map((e) => e.hasAttribute('data-add-task-button') ? 'add' : e.hasAttribute('data-palette-button') ? 'search' : 'workspace')
-    expect(order).toEqual(['workspace', 'add', 'search'])
+    expect(order).toEqual(['search', 'add'])
     expect(r.container.querySelectorAll('[data-add-task-button]')).toHaveLength(1)
     // 32 px with a fine pointer (min-h-8), never wrapping: one flex row.
-    expect(header.querySelector('[data-sidebar-workspace-row]')!.className).toContain('pointer-fine:min-h-8')
+    expect(header.querySelector('[data-sidebar-workspace-row]')!.className).toContain('min-h-9')
     expect(header.className).not.toContain('flex-wrap')
     await r.unmount()
   })

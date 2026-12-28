@@ -15,9 +15,9 @@ Today (<kbd>g</kbd> <kbd>t</kbd>) and Upcoming (<kbd>g</kbd> <kbd>u</kbd>) are t
 
 ## Plan your day with Today
 
-Today sits under its [briefing](briefing.md). A task you add here with [quick add](quick-add.md) is due today. Tasks planned for an earlier day sit in **Earlier** at the top. **Move all to today** and **Reschedule…** in its header move the whole group at once, with Undo. Below are today's tasks, sorted by time; a timed task shows only its time.
+A task you add here with [quick add](quick-add.md) is due today. Tasks planned for an earlier day sit in **Overdue** at the top. **Move all to today** and **Reschedule…** in its header move the whole group at once, with Undo. Below are today's tasks, sorted by time; a timed task shows only its time.
 
-A task whose [deadline](tasks-and-projects.md#deadlines) is today shows up in Today even without a due date or when planned for later; past its deadline and not planned for today, it sits under **Earlier**.
+A task whose [deadline](tasks-and-projects.md#deadlines) is today shows up in Today even without a due date or when planned for later; past its deadline and not planned for today, it sits under **Overdue**.
 
 A task whose start date has come shows up in Today too, with a **Started** chip, and stays until you complete it, give it a date or defer it again. Deferred and parked tasks stay out of Today, unless their due date or deadline has come: a hard date always wins. **This Evening** tasks get their own group below the day's tasks; [day parts](day-parts.md) add Morning and Afternoon.
 
@@ -29,7 +29,7 @@ Your appointments can show on Today and on each Upcoming day: [Calendar events i
 
 A task assigned to someone else stays in its project and [Waiting](method/place.md#waiting), not here.
 
-At the end of the list, **Close the day** walks you through the evening ritual ([Close the day](method/rhythms.md#close-the-day)); afterwards it reads **Day closed** with the time.
+In the evening, press <kbd>g</kbd> <kbd>Shift+D</kbd> or use the command palette to [close the day](method/rhythms.md#close-the-day). With [Habits](habits.md) on, the habits due today sit above the list.
 
 ## Plan your week with Upcoming
 
@@ -47,7 +47,7 @@ One list for both: [Start with Today](upcoming-with-today.md).
 
 ## Where planned tasks go
 
-The Inbox holds tasks with no project and no plan. A due date, a start date or Someday takes a task out; clear it and the task comes back. Subtasks leave with their parent. A deadline alone doesn't. Planned tasks without a project are in Today or Upcoming, and Filter with `no project` lists them all.
+The Inbox holds every open task without a project, planned or not: a task with a date is in Today or Upcoming and in the Inbox too. Moving it to a project takes it out, and its subtasks go with it.
 
 Date a task while the Inbox is open and its row stays, dimmed, until you leave, to give it a project. It no longer counts as one to sort; the toast says where it went, with **Open** and **Undo**.
 

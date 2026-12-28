@@ -1,6 +1,6 @@
 // What's new (OpenSpec `whats-new`, design D2): two device-local flags, the same kind as the
 // Vim preference. Nothing here is an op and nothing is sent to the server, so the marks do not
-// sync: a second device shows the dot until its own card is opened.
+// sync: a second device shows the dot until About is opened there.
 //
 //   ot:news-notify  "1" or absent: version notices on; "0": off.
 //   ot:news-seen    the version this device last read What's new for.
@@ -31,14 +31,9 @@ export function newsDotShown(serverVersion: string | null, notices: boolean, see
   return notices && serverVersion !== null && NEWS_VERSIONS.includes(serverVersion) && serverVersion !== seen
 }
 
-/** The version that reading the card records: the server's, or the newest entry's when the server's is unknown. */
+/** The version that opening About records: the server's, or the newest entry's when the server's is unknown. */
 export function newsVersionToRecord(serverVersion: string | null): string | null {
   return serverVersion ?? NEWS_LATEST
-}
-
-/** The changelog of one version on GitHub, opened in a new tab only when chosen. */
-export function releaseUrl(version: string): string {
-  return `https://github.com/geekhuashan/listflow/releases/tag/v${version}`
 }
 
 /** The dot, read live: it leaves as soon as this device records the version. */

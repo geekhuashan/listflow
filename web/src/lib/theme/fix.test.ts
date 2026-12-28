@@ -27,6 +27,9 @@ describe('fixPair', () => {
   it('moves the background only when no lightness of the foreground can pass, and says so', () => {
     // Muted is set and must read on the light canvas and on a dark surface at once: no lightness can.
     let doc = withToken(LIGHT, 'muted', 'oklch(0.5 0.08 250)')
+    // Tones that read on a light surface: Listflow's own faint text and red stay below the minimum there (contrast.accepted.json).
+    doc = withToken(doc, 'faint', 'oklch(0.5 0 0)')
+    doc = { ...doc, seeds: { ...doc.seeds, accent: 'oklch(0.5 0.15 29)' } }
     doc = withToken(doc, 'surface', 'oklch(0.3 0 0)')
     const resolved = deriveTheme(doc)
     const f = checkTheme(resolved).find((x) => x.fg === 'muted' && x.bg === 'surface')!

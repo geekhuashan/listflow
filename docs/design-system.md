@@ -79,7 +79,7 @@ Rules for code under `web/src/ui/`:
 | Overlay scrim, search highlight | `bg-scrim`, `bg-highlight` |
 
 A token switches between light and dark by itself, so a screen needs no `dark:` partner for colour.
-- Before using a new foreground and background combination, add it to `src/ui/tokens/pairs.ts`. `contrast.test.ts` recomputes every pair from `index.css` in both themes and every accent and fails with the pair, theme and ratio.
+- Before using a new foreground and background combination, add it to `src/ui/tokens/pairs.ts`. `contrast.test.ts` recomputes every pair from `index.css` in both themes and every accent and fails with the pair, theme and ratio. The pairs kept under their minimum on purpose are listed with their ratio in `contrast.accepted.json`: none may get lower, and a pair that passes again must leave the list (`UPDATE_ACCEPTED_CONTRAST=1 npx vitest run src/ui/tokens/contrast.test.ts` rewrites it, for a deliberate colour change only). The list also names pairs of a custom accent on its own soft background. A theme is still measured against the full minimums.
 - **Tones, not opacity.** To make text or an icon quieter, step down one tone: `text-strong`, `text-default`, `text-muted`, `text-faint`. An icon takes the tone of its text (`currentColor`). An `opacity-*` utility or an alpha suffix (`text-default/70`, `border-soft/50`) on text or a border fails the lint; show and hide (`opacity-0`, `opacity-100`) and disabled states are fine, and a dragged ghost, a fading row or the scrim carry `tone-lint-allow` on the line with the reason. Every number (a time, a count, a duration) goes through a primitive that sets `tabular-nums`.
 
 ### Colour in OKLCH

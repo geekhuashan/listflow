@@ -1,0 +1,4 @@
+- **Habits show in Today again.** Habits due today sit above the list: check them in there on a computer, or tap the row to open **Habits** on a phone; before, they were in no list at all.
+- **Phones**: every list has its **⋯** menu again, with filters, **Select tasks** and the list's own items.
+- The new-version dot next to **About** goes away once you have opened it.
+- The AI tools, the command line and the MCP server describe the Inbox as it works now: every open task without a project, dated or not.

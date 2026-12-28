@@ -76,6 +76,8 @@ A test reads the code and fails when a variable is read but missing here, or lis
 | `OPENTODO_STT_URL` | unset, off (locks) | `http://speaches:8000` | [Speech to text](speech-to-text.md) |
 | `OPENTODO_STT_MODEL` | unset (locks) | `Systran/faster-whisper-small` | [Speech to text](speech-to-text.md) |
 | `OPENTODO_STT_KEY_FILE` | unset (locks) | `/run/secrets/stt_key` | [Speech to text](speech-to-text.md) |
+| `OPENTODO_GEMINI_API_KEY` | unset | a Google Gemini API key | Reads spoken lists into tasks when no Gemini key is set in **Settings → AI**, and transcribes when no speech service is set. `GEMINI_API_KEY` and `GOOGLE_API_KEY` are read too |
+| `OPENTODO_GEMINI_MODEL` | the model of **Settings → AI**, else the built-in one | a Gemini model id | The model used with `OPENTODO_GEMINI_API_KEY` |
 
 ## Outgoing email
 

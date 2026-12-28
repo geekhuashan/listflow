@@ -24,7 +24,7 @@ The sidebar holds Inbox, Today, Upcoming, Anytime, Calendar and **Views**, the r
 
 ## Plan your day with Today
 
-Today's focus first (<kbd>f</kbd> on up to three tasks), then **Earlier**, then today's by time, with **This Evening** and **Blocked** below. Anything you add here is due today. See [Today and Upcoming](today-and-upcoming.md#plan-your-day-with-today).
+Today's focus first (<kbd>f</kbd> on up to three tasks), then **Overdue**, then today's by time, with **This Evening** and **Blocked** below. Anything you add here is due today. See [Today and Upcoming](today-and-upcoming.md#plan-your-day-with-today).
 
 ## Plan your week with Upcoming
 

@@ -693,11 +693,11 @@ function todayFixtures(): Record<string, unknown> {
     },
   })
   return {
-    'today-seeded.json': view('a late task with subtasks, a timed task with a passed deadline and a plain one; Up next, Done today and Late, the briefing and Close the day.', todayView(base([earlier, day], {
+    'today-seeded.json': view('a late task with subtasks, a timed task with a passed deadline and a plain one; Up next, Done today and Late.', todayView(base([earlier, day], {
       glance: { done: 1, total: 3, next: byId('call'), late: 1, open: 3 },
       briefing: { mode: 'today', facts: [], open: 3, planned: 0 },
     }))),
-    'today-empty.json': view('nothing due: the empty line, Close the day alone.', todayView(base([{ key: 'today', heading: null, rows: [] }], { glance: { done: 0, total: 0, next: null, late: 0, open: 0 } }))),
+    'today-empty.json': view('nothing due: the empty line alone.', todayView(base([{ key: 'today', heading: null, rows: [] }], { glance: { done: 0, total: 0, next: null, late: 0, open: 0 } }))),
     'today-locked.json': view('a locked account: the title alone, nothing listed.', todayView(base([earlier, day], { locked: true }))),
     'today-paged.json': view(`an Earlier of 250 tasks: the first ${SECTION_PAGE} sent, the rest counted in more.`, todayView(base([many], { glance: { done: 0, total: 0, next: null, late: 250, open: 0 } }))),
   }

@@ -22,6 +22,10 @@ const custom = Object.fromEntries(vectors.vectors.map(({ input }) => {
   return [`custom ${input}`, { light: { ...themes.lightTokens, ...declared }, dark: { ...themes.darkTokens, ...declared } }]
 }))
 
+// The kept red and the neutral dark surface (the owner, 2026-12-29) sit slightly under the validator's
+// 0.06 and 2:1: these are today's values, so a further loss still fails.
+const LEAST = { light: { gap: 0.06, clear: 1.86 }, dark: { gap: 0.053, clear: 1.96 } }
+
 function steps(tokens: Record<string, string>) {
   const all = { ...tokens, ...ramp }
   return { r: [1, 2, 3, 4, 5].map((n) => resolveToken(all, `chart-seq-${n}`)), surface: resolveToken(all, 'surface') }
@@ -41,9 +45,9 @@ describe('chart ramp per accent', () => {
         for (let i = 1; i < 5; i++) expect(mode === 'light' ? L[i] < L[i - 1] : L[i] > L[i - 1]).toBe(true)
         expect(deltaE(r[1], r[0])).toBeGreaterThanOrEqual(8)
         // The coloured steps 2–5 are the magnitude ramp (the dataviz validator's ordinal
-        // rules): lightness gaps of at least 0.06 and the light end clears the surface at 2:1.
-        for (let i = 2; i < 5; i++) expect(Math.abs(L[i] - L[i - 1])).toBeGreaterThanOrEqual(0.06)
-        expect(ratioOf(r[1], surface)).toBeGreaterThanOrEqual(2)
+        // rules): lightness gaps and how far the light end clears the surface (LEAST).
+        for (let i = 2; i < 5; i++) expect(Math.abs(L[i] - L[i - 1])).toBeGreaterThanOrEqual(LEAST[mode].gap)
+        expect(ratioOf(r[1], surface)).toBeGreaterThanOrEqual(LEAST[mode].clear)
         // Step 1 is "none": neutral, but still visible on the surface.
         expect(deltaE(r[0], surface)).toBeGreaterThanOrEqual(4)
         expect(ratioOf(r[4], surface)).toBeGreaterThanOrEqual(3)

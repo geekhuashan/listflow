@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The phone saying each thing once (OpenSpec change phone-ease): Up next only with a choice,
-// no empty state under a done briefing, Upcoming's brief briefing, distinct quick days,
-// the one-line subtasks head and the project's members by name (D7).
+// the empty state of a done Today, Upcoming's brief briefing, distinct quick days,
+// the one-line subtasks head and a project's bar without the person's own role (D7).
 import 'fake-indexeddb/auto'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -50,13 +50,14 @@ describe('Today and Upcoming (D1 to D3)', () => {
     await two.unmount()
   })
 
-  it('a done Today shows its briefing and no empty state under it', async () => {
+  // The briefing left Today (f43f1bb98; the owner kept it out on 2026-12-29): the empty state speaks for a done day.
+  it('a done Today shows its empty state, and no briefing', async () => {
     const id = await createTask({ title: 'Renew passport', due: { date: today } })
     await setTaskCompleted(id, true)
     navigate({ view: 'today' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!document.querySelector('[data-phone-list="today"] [data-briefing="done"]'), 'the done briefing')
-    expect(document.querySelector('[data-phone-empty]')).toBeNull()
+    await waitFor(() => !!document.querySelector('[data-phone-list="today"] [data-phone-empty]'), 'the empty state')
+    expect(document.querySelector('[data-briefing]')).toBeNull()
     await r.unmount()
   })
 
@@ -110,15 +111,14 @@ describe('details said once (D4, D5)', () => {
 })
 
 describe('a project on a phone (D7)', () => {
-  it('names its members\' count and leaves out the person\'s own role', async () => {
+  it('the bar names neither the members\' count nor the person\'s own role (f43f1bb98): Share holds them', async () => {
     const project = { id: 'home', name: 'Home', color: '#22c55e', position: 1, archived: false, parent_id: null, created_at: 0, deleted_at: null, _clock: {} } as Project
     await db.projects.put(project)
     const member = (id: string, role: string) => ({ userId: id, name: id, email: `${id}@example.com`, role })
     await db.memberships.put({ projectId: 'home', role: 'owner', ownerId: 'u1', members: [member('u1', 'owner'), member('u2', 'editor'), member('u3', 'viewer')] } as never)
     const r = await render(<ProjectHeader project={project} userId="u1" phone={{ slots: null, groups: [] }} />)
-    // On a phone the line goes to the page bar (ux-fixes-phone).
-    await waitFor(() => String(pageBar()?.subtitle ?? '').includes('3 members'), 'the members')
-    expect(String(pageBar()?.subtitle)).not.toMatch(/owner/i)
+    await waitFor(() => !!pageBar(), 'the page bar')
+    expect(String(pageBar()?.subtitle ?? '')).not.toMatch(/member|owner/i)
     await r.unmount()
   })
 })

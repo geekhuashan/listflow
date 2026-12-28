@@ -34,7 +34,7 @@ From 1024 px, click or use <kbd>j</kbd> and <kbd>k</kbd> to select a task and sh
 | <kbd>Enter</kbd> | Open the task's panel to edit anything else; <kbd>Esc</kbd> comes back |
 | <kbd>Tab</kbd> | Edit the title. The decision keys wait; <kbd>Tab</kbd>, <kbd>Enter</kbd> or a click away saves, and <kbd>Esc</kbd> puts the old title back |
 
-Every decision moves on to the next task and shows **Undo**. Delegating needs a project you share; until then, the button says so. A task you date, move or park has a place, so it leaves the Inbox ([where planned tasks go](today-and-upcoming.md#where-planned-tasks-go)).
+Every decision moves on to the next task and shows **Undo**. Delegating needs a project you share; until then, the button says so. A task you move to a project leaves the Inbox; one you only date or park stays in it ([where planned tasks go](today-and-upcoming.md#where-planned-tasks-go)).
 
 ## Schedule
 

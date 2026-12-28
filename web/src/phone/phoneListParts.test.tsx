@@ -488,11 +488,12 @@ describe('calendar events, Start with Today and the sample offer in the phone li
     await waitFor(() => rowIds().join() === next && groupKeys().join() === tomorrow, 'Upcoming from tomorrow')
     await choose('data-upcoming-today-toggle')
     await waitFor(() => rowIds().join() === [now, next].join(), 'Today\'s task first')
-    expect(headings()).toEqual(['Today', 'Tomorrow'])
+    // A day's heading names its date, day and weekday (f43f1bb98).
+    expect(headings().map((h) => /‧ (Today|Tomorrow) ‧/.exec(h)?.[1])).toEqual(['Today', 'Tomorrow'])
     expect(groupKeys().at(-1)).toBe(tomorrow)
     expect((await db.userPrefs.toArray())[0]?.upcoming_today).toBe('on')
     await choose('data-upcoming-today-toggle')
-    await waitFor(() => rowIds().join() === next && headings().join() === 'Tomorrow', 'Upcoming from tomorrow again')
+    await waitFor(() => rowIds().join() === next && groupKeys().join() === tomorrow, 'Upcoming from tomorrow again')
     await r.unmount()
   })
 

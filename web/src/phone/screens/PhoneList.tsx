@@ -31,6 +31,7 @@ import { useListScreen } from '../../app/task-list/useListScreen'
 import { UrgencyContext } from '../../app/useUrgency'
 import { t } from '../../lib/i18n'
 import { PhoneChrome } from '../PhoneChrome'
+import { TodayHabitsRow } from '../components/TodayHabitsRow'
 import { doneToday } from '../components/TodayGlance'
 import { useDayClosed } from '../dayClosed'
 import { WeekStrip } from '../../ui/WeekStrip'
@@ -118,6 +119,7 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
               group.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }} />}
           {agenda.toggle && <TodayAgenda cal={agenda.cal} today={today} zone={m.zone} />}
+          {m.todayHabits && <TodayHabitsRow tasks={m.allTasks} projects={m.projects} today={today} />}
 
           {/* Close ends the selection whole (phone-lists "Selecting tasks"): nothing stays ticked behind rows that show their checks again. */}
           <SelectionBar ids={ticked} onClear={selection.clear} menuOpen={actions.forTicked}

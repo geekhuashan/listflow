@@ -11,7 +11,7 @@ order: 44
 
 The server delivers the web app's code. For an end-to-end encrypted account, a server that changed that code could capture the passphrase on the next load. Signed app code lets an installed app check that the code it runs is the code Listflow released (OpenSpec change `signed-web-app`).
 
-**Report-only mode is on.** The app runs every check and records the result in Settings → About, but still installs an update that fails. A later release turns refusal on, after real setups (PikaPods, servers behind Cloudflare) have been seen to pass. Until then the check protects nothing; it shows whether it would.
+**Report-only mode is on.** The app runs every check and records the result on the device, but still installs an update that fails. A later release turns refusal on, after real setups (PikaPods, servers behind Cloudflare) have been seen to pass. Until then the check protects nothing; it shows whether it would.
 
 ## What is signed
 
@@ -34,7 +34,7 @@ The official public keys are in `internal/websign/release-keys.json`: a release 
 
 Created on 2026-11-21. Releases before 1.6.0 are unsigned and read **Self-built**.
 
-A key's fingerprint is the SHA-256 of its SubjectPublicKeyInfo. About shows the first 16 characters in four groups (`3F2A 9C41 7B0D E615`). **Verify key** opens [the keys above](#the-keys) on the website's copy of this page, to compare with the fingerprint About shows. It is a link the person opens, not a request the app makes.
+A key's fingerprint is the SHA-256 of its SubjectPublicKeyInfo. It is written as its first 16 characters in four groups (`3F2A 9C41 7B0D E615`). The app has no screen that shows it at present.
 
 ## How a device checks
 

@@ -64,7 +64,7 @@ describe('the brand line', () => {
     await r.unmount()
   })
 
-  it('Branded: the logo and "Acme Tasks 0.22.0" in the line, the workspace picture in the header', async () => {
+  it('Branded: the logo and "Acme Tasks 0.22.0" in the line, no brand in the header', async () => {
     newsSeen.set('0.22.0')
     rememberServerVersion('0.22.0')
     setBranding({ name: 'Acme Tasks', logoVersion: 2 })
@@ -73,7 +73,6 @@ describe('the brand line', () => {
     expect(visibleText(line(r.container))).toBe('Acme Tasks 0.22.0')
     expect(line(r.container).querySelector('img[data-instance-logo]')!.getAttribute('src')).toBe('/branding/logo-32.png?v=2')
     const header = r.container.querySelector('[data-sidebar-header]')!
-    expect(header.querySelector('[data-workspace-mark]')).not.toBeNull()
     expect(header.querySelector('img')).toBeNull()
     expect(visibleText(header)).not.toContain('Acme Tasks')
     await r.unmount()

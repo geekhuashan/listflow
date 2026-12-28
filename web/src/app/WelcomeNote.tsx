@@ -18,7 +18,7 @@ function LinkRow({ href, icon, title, detail }: { href: string; icon: IconName; 
   )
 }
 
-/** The note itself, opened from Settings → About. */
+/** The note itself. About no longer opens it (0523a806e); its links also serve the setup. @internal */
 export function WelcomeNote({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title={t('Thanks for installing Listflow')} onClose={onClose} size="md" testId="welcome">

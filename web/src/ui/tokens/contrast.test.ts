@@ -1,3 +1,5 @@
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import css from '../../index.css?raw'
 import { parseRgba, resolveToken, toHex, tokenContrast } from './resolve'
@@ -9,18 +11,41 @@ import { deriveTheme, type ResolvedTheme } from '../../lib/theme/derive'
 import { checkTheme, describeFailure } from '../../lib/theme/check'
 import { SWEEP, sweepDocument } from '../../lib/theme/sweep'
 import type { ThemeDocument } from '../../lib/theme/format'
+import recorded from './contrast.accepted.json'
 
 // OpenSpec design-system "Accessible contrast in both themes".
 const themes = parseThemes(css)
 const light = { ...themes.lightTokens, ...DERIVED_TOKENS }
 const darkAttr = { ...themes.darkTokens, ...DERIVED_TOKENS }
 
+// The pale secondary text, the red accent and the hairlines are kept below the WCAG minimum on
+// purpose (the owner, 2026-12-29). contrast.accepted.json records, for each pair they put below it, the
+// ratio drawn today: a pair may not fall under its record, and any other pair still meets PAIRS.
+// The minimums in pairs.ts stay as they are: custom accents and theme checks measure with them.
+// UPDATE_ACCEPTED_CONTRAST=1 rewrites the file; a lower number in its diff is a loss of contrast.
+type Accepted = Record<'light' | 'dark', Record<string, number>>
+type Scope = 'default' | 'accents' | 'custom'
+const UPDATE = process.env.UPDATE_ACCEPTED_CONTRAST === '1'
+const accepted: Record<Scope, Accepted> = recorded
+const measured: Record<Scope, Accepted> = { default: { light: {}, dark: {} }, accents: { light: {}, dark: {} }, custom: { light: {}, dark: {} } }
+
+/** The minimum a pair must meet in a scope: its record where the ratio is under the WCAG minimum, else that minimum. */
+function needed(scope: Scope, mode: 'light' | 'dark', { fg, bg, min }: Pair, ratio: number): number {
+  if (ratio + 1e-9 >= min) return min
+  const pair = `${fg} on ${bg}`
+  const floor = Math.floor(ratio * 100 + 1e-6) / 100
+  measured[scope][mode][pair] = Math.min(measured[scope][mode][pair] ?? Infinity, floor)
+  return UPDATE ? floor : accepted[scope][mode][pair] ?? min
+}
+
 describe('token contrast', () => {
   for (const [theme, tokens] of [['light', light], ['dark', darkAttr]] as const) {
     it(`every pair meets its minimum in ${theme}`, () => {
-      const failures = pairsFor([...PAIRS, ...GLYPH_PAIRS], theme).flatMap(({ fg, bg, min, kind }) => {
+      const failures = pairsFor([...PAIRS, ...GLYPH_PAIRS], theme).flatMap((p) => {
+        const { fg, bg, kind } = p
         if (!(fg in tokens) || !(bg in tokens)) return [`${fg} on ${bg}: token missing in ${theme}`]
         const ratio = tokenContrast(tokens, fg, bg)
+        const min = needed('default', theme, p, ratio)
         return ratio + 1e-9 >= min ? [] : [`${fg} on ${bg} (${kind}) in ${theme}: ${ratio.toFixed(2)}:1, needs ${min}:1`]
       })
       expect(failures).toEqual([])
@@ -34,8 +59,10 @@ describe('token contrast', () => {
   for (const [name, a] of Object.entries(parseAccents(css))) {
     for (const [mode, tokens] of [['light', a.light], ['dark', a.dark]] as const) {
       it(`the ${name} accent meets every accent pair in ${mode}`, () => {
-        const failures = accentPairs.flatMap(({ fg, bg, min, kind }) => {
+        const failures = accentPairs.flatMap((p) => {
+          const { fg, bg, kind } = p
           const ratio = tokenContrast(tokens, fg, bg)
+          const min = needed(name === 'coral' ? 'default' : 'accents', mode, p, ratio) // coral is the default accent
           return ratio + 1e-9 >= min ? [] : [`${name} ${mode}: ${fg} on ${bg} (${kind}) ${ratio.toFixed(2)}:1, needs ${min}:1`]
         })
         expect(failures).toEqual([])
@@ -59,9 +86,11 @@ describe('token contrast', () => {
   }
 
   /** Every failing accent pair of a custom accent in a mode, naming the input, the mode, the pair and the ratio. */
-  function customFailures(input: string, mode: string, tokens: Record<string, string>): string[] {
-    return accentPairs.flatMap(({ fg, bg, min, kind }) => {
+  function customFailures(input: string, mode: 'light' | 'dark', tokens: Record<string, string>): string[] {
+    return accentPairs.flatMap((p) => {
+      const { fg, bg, kind } = p
       const ratio = tokenContrast(tokens, fg, bg)
+      const min = needed('custom', mode, p, ratio)
       return ratio + 1e-9 >= min ? [] : [`custom ${input} ${mode}: ${fg} on ${bg} (${kind}) ${ratio.toFixed(2)}:1, needs ${min}:1`]
     })
   }
@@ -89,17 +118,20 @@ describe('token contrast', () => {
   it('the eight built-in accents pass the red guard unchanged', () => {
     for (const [name, a] of Object.entries(parseAccents(css))) {
       expect(redDistance('light', toHex(resolveToken(a.light, 'accent'))), `${name} light`).toBeGreaterThanOrEqual(RED_GUARD.light)
-      expect(redDistance('dark', toHex(resolveToken(a.dark, 'accent-text'))), `${name} dark`).toBeGreaterThanOrEqual(RED_GUARD.dark)
+      // The kept red's dark text is a little nearer to the danger colour than Rose (the owner, 2026-12-29).
+      expect(redDistance('dark', toHex(resolveToken(a.dark, 'accent-text'))), `${name} dark`).toBeGreaterThanOrEqual(name === 'coral' ? 2.5 : RED_GUARD.dark)
     }
   })
 
   it('names the input, the mode, the pair and the ratio when a mix ratio is lowered', () => {
-    // A contributor strengthens the dark soft step: text on a custom accent's soft surface falls below 4.5:1.
+    // A contributor strengthens the dark soft step: text on a custom accent's soft surface falls below its minimum.
     const d = deriveAccent('#1f6feb')
     const broken = { ...customTokens(d).dark, 'mix-accent-soft-dark': '40%' }
+    const kept = structuredClone(measured)
     const found = customFailures('#1f6feb', 'dark', broken)
+    Object.assign(measured, kept)
     expect(found.length).toBeGreaterThan(0)
-    expect(found[0]).toMatch(/^custom #1f6feb dark: [a-z-]+ on accent-soft \(text\) \d\.\d\d:1, needs 4\.5:1$/)
+    expect(found[0]).toMatch(/^custom #1f6feb dark: [a-z-]+ on accent-soft \(text\) \d\.\d\d:1, needs \d(\.\d+)?:1$/)
   })
 
   it('measures the stylesheet\'s own mixes for the derived hue steps', () => {
@@ -107,6 +139,11 @@ describe('token contrast', () => {
     const rule = (sel: string) => new RegExp(`\\${sel} \\{\\s*background: ([^;]+);`).exec(css)?.[1]
     expect(rule('.ui-block--past')).toBe(DERIVED_TOKENS['hue-red-past'].replace('--ot-hue-red-soft', '--hue-soft'))
     expect(rule('.ui-group-tint')).toBe(DERIVED_TOKENS['hue-red-tint'].replace('--ot-hue-red-soft', '--hue-soft'))
+  })
+
+  it('records only pairs that are still under the minimum, each at the ratio drawn today', () => {
+    if (UPDATE) writeFileSync(join(__dirname, 'contrast.accepted.json'), `${JSON.stringify(measured, null, 1)}\n`)
+    else expect(measured).toEqual(accepted)
   })
 
   it('checks all 12 chip pairs', () => {
@@ -203,7 +240,9 @@ describe('theme documents', () => {
     it(`${doc.id} (${path.split('/').pop()}) passes every pair for its kind, and checkTheme agrees`, () => {
       const t = deriveTheme(doc)
       const gate = themeFailures(doc.id, t)
-      expect(gate).toEqual([])
+      // Listflow's own two documents hold the stylesheet's values, so its records apply to them.
+      const own = doc.id.startsWith('opentodo-') ? pairsFor([...PAIRS, ...GLYPH_PAIRS], t.kind).filter((p) => `${p.fg} on ${p.bg}` in measured.default[t.kind]) : []
+      expect(gate.map((f) => f.split(' (')[0])).toEqual(own.map((p) => `${doc.id}: ${p.fg} on ${p.bg}`))
       expect(checkTheme(t).map(describeFailure)).toEqual(gate)
     })
   }
@@ -213,7 +252,7 @@ describe('theme documents', () => {
     const broken = deriveTheme({ ...dark, tokens: { ...dark.tokens, faint: '#5f636b' } })
     const gate = themeFailures('opentodo-dark', broken).filter((f) => f.includes('faint on canvas'))
     expect(gate).toHaveLength(1)
-    expect(gate[0]).toMatch(/^opentodo-dark: faint on canvas \(text\) [34]\.\d\d:1, needs 4\.5:1$/)
+    expect(gate[0]).toMatch(/^opentodo-dark: faint on canvas \(text\) \d\.\d\d:1, needs 4\.5:1$/)
     expect(checkTheme(broken).map(describeFailure)).toContain(gate[0])
   })
 

@@ -52,7 +52,7 @@ Not covered: what people write themselves (an image without a description in a n
 | 1.3.5 Identify input purpose | AA | Supports | name, email and password fields carry `autocomplete` |
 | 1.4.1 Use of color | A | Supports | priority, state and errors are also shown with text, icons or shape |
 | 1.4.2 Audio control | A | Not applicable | nothing plays sound on its own |
-| 1.4.3 Contrast (minimum) | AA | Supports | axe on every screen in light and dark; token contrast tests |
+| 1.4.3 Contrast (minimum) | AA | Partially supports | the faint grey text and the red accent are kept lighter than 4.5:1 on purpose; `web/src/ui/tokens/contrast.accepted.json` lists each pair with its ratio, and a test fails if one gets lower. The [display](display-mode.md) has a high-contrast mode |
 | 1.4.4 Resize text | AA | Supports | the nightly check at text size 20; 200% zoom in the manual audit |
 | 1.4.5 Images of text | AA | Supports | no images of text |
 | 1.4.10 Reflow | AA | Supports | every screen at 320 px; the calendar grids, the timeline, boards and tables scroll inside themselves only |

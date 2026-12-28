@@ -145,7 +145,7 @@ Every command acts on one [workspace](workspaces.md): the account's default work
 ```bash
 ot today                       # due today or earlier, overdue first
 ot today --all                 # with a Today limit: every task, no "Waiting for a slot" section
-ot inbox                       # the Inbox: no project and no date
+ot inbox                       # the Inbox: no project
 ot upcoming                    # due after today
 ot list                        # every open task, soonest first
 ot list --project Home         # one project (name or id), subtasks under their parent

@@ -1,0 +1,1 @@
+- **Switch workspaces from the account menu.** Your name at the bottom left of the sidebar opens a menu that starts with your workspaces, their counts, **New workspace** and **Manage workspaces**; on a phone it is the arrow beside your name in **Browse**. A dot beside the name means another workspace has updates.

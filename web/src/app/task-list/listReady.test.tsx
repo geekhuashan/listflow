@@ -12,7 +12,15 @@ import { LIST_READY } from '../../lib/perfMarks'
 import type { AppNotification } from '../../lib/types'
 import { setBriefingShown } from '../../lib/userPrefs'
 import { flush, mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
+import { BriefingText } from '../Briefing'
 import { TaskListView } from '../TaskListView'
+import { useListReady } from './useListReady'
+
+// The day pages draw no briefing any more (f43f1bb98); its sentence and links are checked beside the list.
+function Lead({ view }: { view: 'today' | 'upcoming' }) {
+  const b = useListReady({ view }, true, false).briefing
+  return b ? <div data-page-briefing><BriefingText briefing={b} /></div> : null
+}
 
 // The notifications as the page reads them: undefined (still being read) until the test hands them over.
 const held = vi.hoisted(() => {
@@ -65,7 +73,7 @@ describe('a day page opens in place', () => {
     await createTask({ title: 'Water the plants', due: { date: '2026-10-28' } })
     await createTask({ title: 'Call the dentist', due: { date: TODAY } })
     const watch = briefingsBesideRows()
-    const r = await render(<TaskListView route={{ view: 'today' }} />)
+    const r = await render(<><Lead view="today" /><TaskListView route={{ view: 'today' }} /></>)
     // The tasks are read by now, the notifications are not: the page holds its place, empty.
     await flush(50) // eslint-disable-line test-hygiene/no-fixed-wait -- checks that nothing is drawn meanwhile
     expect(r.container.querySelector('[data-list-loading]')).not.toBeNull()
@@ -81,7 +89,7 @@ describe('a day page opens in place', () => {
     await createTask({ title: 'Renew the passport', due: { date: '2026-10-31' } })
     held.set([])
     const shown = briefingsBesideRows()
-    const r = await render(<TaskListView route={{ view: 'upcoming' }} />)
+    const r = await render(<><Lead view="upcoming" /><TaskListView route={{ view: 'upcoming' }} /></>)
     await waitFor(() => r.container.querySelectorAll('[data-task-id]').length === 1, 'the row')
     shown.stop()
     expect([...shown.seen]).toEqual(['One task in the next seven days. Every day still has room. Tomorrow starts with one task; the first is Renew the passport.'])
@@ -89,7 +97,7 @@ describe('a day page opens in place', () => {
 
     await setBriefingShown(false)
     const hidden = briefingsBesideRows()
-    const again = await render(<TaskListView route={{ view: 'upcoming' }} />)
+    const again = await render(<><Lead view="upcoming" /><TaskListView route={{ view: 'upcoming' }} /></>)
     await waitFor(() => again.container.querySelectorAll('[data-task-id]').length === 1, 'the row')
     hidden.stop()
     expect([...hidden.seen]).toEqual([null])

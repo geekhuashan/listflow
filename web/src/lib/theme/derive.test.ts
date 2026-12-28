@@ -33,14 +33,24 @@ function withinOneSrgbChannel(a: string, b: string): boolean {
   return [1, 3, 5].every((i) => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) <= 1)
 }
 
+// The stylesheet keeps its pale secondary text, red accent and hairlines below the minimums (the owner,
+// 2026-12-29; ui/tokens/contrast.accepted.json), and the derivation moves such a value until it passes:
+// exactly these tokens differ from their seeds' derivation, the rest are reproduced.
+const ACCENT_STEPS = ['accent-text', 'accent-soft-text', 'focus', 'chart-base', 'chart-seq-1', 'chart-seq-2', 'chart-seq-3', 'chart-seq-4', 'chart-seq-5']
+const KEPT = {
+  light: ['faint', 'border-soft', 'border-input', 'accent', 'accent-hover', 'accent-soft', ...ACCENT_STEPS],
+  dark: ['muted', 'faint', 'border-soft', 'danger', 'danger-soft', 'danger-soft-text', 'info', 'info-soft-text', ...ACCENT_STEPS],
+}
+
 describe('derivation from seeds', () => {
   for (const kind of ['light', 'dark'] as const) {
-    it(`OpenTodo's ${kind} seeds reproduce every default token of index.css`, () => {
+    it(`OpenTodo's ${kind} seeds reproduce every default token of index.css but the kept ones`, () => {
       const got = deriveTheme(seedsOnly(kind))
       const sheet = modeTokens(css, kind)
       const diff = CSS_TOKENS.filter((n) => !withinOneSrgbChannel(drawn(got.tokens, n), drawn(sheet, n))).map((n) => `${n}: derived ${drawn(got.tokens, n)} (${got.tokens[n]}), stylesheet ${drawn(sheet, n)}`)
-      expect(diff).toEqual([])
-      expect(got.adjusted).toEqual([])
+      expect(diff.filter((d) => !KEPT[kind].includes(d.split(':')[0]))).toEqual([])
+      expect(diff.map((d) => d.split(':')[0]).sort()).toEqual([...KEPT[kind]].sort())
+      expect(got.adjusted.filter((n) => !KEPT[kind].includes(n))).toEqual([])
     })
   }
 

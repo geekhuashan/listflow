@@ -14,7 +14,7 @@ If you plan today and the next few days together, you don't have to switch betwe
 
 ## What Upcoming shows
 
-Upcoming then opens with Today's own groups, picked and grouped exactly as Today does it: **Earlier**, **Today** (with Morning and Afternoon if you use [day parts](day-parts.md)), **This Evening** and **Blocked**. **Tomorrow** and the following days come after them, as before.
+Upcoming then opens with Today's own groups, picked and grouped exactly as Today does it: **Overdue**, **Today** (with Morning and Afternoon if you use [day parts](day-parts.md)), **This Evening** and **Blocked**. **Tomorrow** and the following days come after them, as before.
 
 Each task is listed once. A task due tomorrow whose deadline has passed is under Earlier, as in Today, and not again under Tomorrow. Without filters, the Today part holds the same tasks as Today, so the numbers agree with Today and the sidebar. Upcoming's filters apply to the whole list.
 

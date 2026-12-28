@@ -29,7 +29,7 @@ Moving and assigning show the changes first, task by task, because they change w
 
 ## A whole group at once
 
-Today's **Earlier** group has two actions in its header: **Move all to today** and **Reschedule…** (today, tomorrow, next week or a day you pick). They change every task of the group as one batch, with the same Undo, and leave your ticked tasks alone. A task you can only view is left as it is and counted ("3 of 4 tasks moved to today"). The palette offers both as **Move earlier tasks to today** and **Reschedule earlier tasks…**.
+Today's **Overdue** group has two actions in its header: **Move all to today** and **Reschedule…** (today, tomorrow, next week or a day you pick). They change every task of the group as one batch, with the same Undo, and leave your ticked tasks alone. A task you can only view is left as it is and counted ("3 of 4 tasks moved to today"). The palette offers both as **Move earlier tasks to today** and **Reschedule earlier tasks…**.
 
 ## Drop on the sidebar
 

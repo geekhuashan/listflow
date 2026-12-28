@@ -15,7 +15,7 @@ A workspace's **Activity** lists every change in its projects and its Inbox, by 
 
 ## Open it
 
-Open the workspace menu, at the top of the sidebar, and choose **Activity**. It shows the workspace you are in. Opening it marks nothing as seen: the unread counts of [Updates](comments-and-activity.md#see-what-others-changed) stay as they were.
+Open the account menu at the bottom left of the sidebar (on a phone, the arrow beside your name in **Browse**) and choose **Activity**. It shows the workspace you are in. Opening it marks nothing as seen: the unread counts of [Updates](comments-and-activity.md#see-what-others-changed) stay as they were.
 
 You see what you can read: your own projects and Inbox tasks in the workspace, and the shared projects of the workspace you are a member of. Another member's personal projects, and shared projects you are not in, never appear.
 

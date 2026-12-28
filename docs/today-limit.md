@@ -25,7 +25,7 @@ Slots are filled by priority, then first come, first served:
 
 1. [today's focus](method/rhythms.md#todays-focus);
 2. the tasks you let in with **Take a slot**, in the order you took them;
-3. the others by priority, P1 first; within a priority, **Earlier** tasks oldest first, then the oldest created.
+3. the others by priority, P1 first; within a priority, **Overdue** tasks oldest first, then the oldest created.
 
 A P1 added to a full day takes a slot and the last task waits. A time never reshuffles the slots, nor do [Display options](arrange-built-in-views.md). The Waiting group keeps this order: its first task comes in when you finish one.
 

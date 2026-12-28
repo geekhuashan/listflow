@@ -160,7 +160,7 @@ describe('the phone Today', () => {
     await r.unmount()
   })
 
-  it('keeps the Today limit: its line under the date, the rest folded under Waiting for a slot, which opens', async () => {
+  it('keeps the Today limit: its slots listed, the rest folded under Waiting for a slot, which opens', async () => {
     await createTask({ title: 'One', due: { date: today } })
     await createTask({ title: 'Two', due: { date: today } })
     await createTask({ title: 'Three', due: { date: today } })
@@ -168,7 +168,8 @@ describe('the phone Today', () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     const waiting = () => [...document.querySelectorAll<HTMLElement>('[data-group-toggle]')].find((el) => el.textContent?.includes('Waiting for a slot'))
     await waitFor(() => rowIds().length === 2 && !!waiting(), 'two slots and a folded group')
-    expect(document.querySelector('[data-phone-summary]')!.textContent).toContain('2 of 2')
+    // The lead line counts what is listed (f43f1bb98), not the slots.
+    expect(document.querySelector('[data-phone-summary]')!.textContent).toBe('2 tasks')
     const fold = waiting()!
     expect(fold.textContent).toContain('Waiting for a slot')
     expect(fold.getAttribute('aria-expanded')).toBe('false')

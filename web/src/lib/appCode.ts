@@ -78,7 +78,7 @@ export async function fingerprint(spki: string): Promise<string> {
   return sha256Hex(base64Decode(spki))
 }
 
-/** "3F2A 9C41 7B0D E615": the first 16 characters, upper case, in four groups. */
+/** "3F2A 9C41 7B0D E615": the first 16 characters, upper case, in four groups. @internal */
 export function shortFingerprint(full: string): string {
   const s = full.slice(0, 16).toUpperCase()
   return s.length < 16 ? s : `${s.slice(0, 4)} ${s.slice(4, 8)} ${s.slice(8, 12)} ${s.slice(12, 16)}`

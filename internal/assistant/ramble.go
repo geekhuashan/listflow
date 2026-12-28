@@ -121,9 +121,7 @@ func normalizeGeminiModel(m string) string {
 
 func (s *Service) geminiNativeRoot() string {
 	if b := strings.TrimRight(s.GeminiBaseURL, "/"); b != "" {
-		if strings.HasSuffix(b, "/openai") {
-			return strings.TrimSuffix(b, "/openai")
-		}
+		b, _ = strings.CutSuffix(b, "/openai")
 		return b
 	}
 	return GeminiNativeBaseURL

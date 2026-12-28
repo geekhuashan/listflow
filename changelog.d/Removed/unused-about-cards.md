@@ -1,0 +1,1 @@
+- The pages for release notes and app code details, which no screen had opened since **About** was simplified, are gone from the app.

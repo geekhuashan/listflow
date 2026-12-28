@@ -59,28 +59,28 @@ async function seed(family: Partial<Workspace> = {}) {
   return { garden, house, mow, call, boiler, bins }
 }
 
-const trigger = (root: ParentNode) => root.querySelector<HTMLElement>('[data-workspace-trigger]')!
+const trigger = (root: ParentNode) => root.querySelector<HTMLElement>('[data-account-menu]')!
 
 describe('the switcher (D1)', () => {
   it('offers All workspaces first with two or more workspaces, and choosing it keeps Today', async () => {
     await seed()
     const r = await render(<Sidebar route={{ view: 'today' }} user={user} onSearch={() => {}} />)
-    await waitFor(() => visibleText(trigger(r.container)).includes('Family'))
+    await waitFor(() => !!trigger(r.container), 'the account control')
     await click(trigger(r.container))
     await waitFor(() => !!document.querySelector(`[data-workspace-item="${ALL_WORKSPACES}"]`))
     const items = [...document.querySelectorAll('[data-workspace-item]')].map((i) => i.getAttribute('data-workspace-item'))
     expect(items).toEqual([ALL_WORKSPACES, 'w-p', 'w-family'])
     await click(document.querySelector(`[data-workspace-item="${ALL_WORKSPACES}"]`)!)
-    await waitFor(() => visibleText(trigger(r.container)).includes('All workspaces'))
-    expect(await getMeta(CURRENT_WORKSPACE_KEY, '')).toBe(ALL_WORKSPACES)
-    expect(trigger(r.container).querySelector('[data-workspace-mark="all"]')).not.toBeNull()
+    await waitFor(async () => (await getMeta(CURRENT_WORKSPACE_KEY, '')) === ALL_WORKSPACES, 'the switch')
+    await click(trigger(r.container))
+    await waitFor(() => document.querySelector(`[data-workspace-item="${ALL_WORKSPACES}"]`)?.getAttribute('aria-checked') === 'true', 'All workspaces checked')
     await r.unmount()
   })
 
   it('offers no All workspaces with one workspace', async () => {
     await db.workspaces.bulkPut([PERSONAL])
     const r = await render(<Sidebar route={{ view: 'today' }} user={user} onSearch={() => {}} />)
-    await waitFor(() => visibleText(trigger(r.container)).includes('Personal'))
+    await waitFor(() => !!trigger(r.container), 'the account control')
     await click(trigger(r.container))
     await waitFor(() => !!document.querySelector('[data-workspace-item="w-p"]'))
     expect(document.querySelector(`[data-workspace-item="${ALL_WORKSPACES}"]`)).toBeNull()
@@ -102,8 +102,7 @@ describe('the sidebar in All workspaces (D8)', () => {
     await seed()
     await switchTo(ALL_WORKSPACES)
     const r = await render(<Sidebar route={{ view: 'today' }} user={user} onSearch={() => {}} />)
-    await waitFor(() => visibleText(trigger(r.container)).includes('All workspaces'))
-    await waitFor(() => r.container.querySelector('[data-destination="today"]') !== null)
+    await waitFor(() => r.container.querySelectorAll('[data-sidebar-primary] [data-destination]').length === 3, 'the three destinations')
     const destinations = [...r.container.querySelectorAll('[data-sidebar-primary] [data-destination]')].map((d) => d.getAttribute('data-destination'))
     // Today, Upcoming and the Calendar (its last mode), nothing else.
     expect(destinations).toHaveLength(3)

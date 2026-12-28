@@ -19,6 +19,8 @@ import { mockFetch, render, waitFor } from '../ui/test-utils'
 import { AboutSection } from './AboutSection'
 import { COFFEE_URL, DISCORD_URL, ISSUES_URL, REPO_URL, SPONSORS_URL } from './WelcomeDialog'
 import { WelcomeNote } from './WelcomeNote'
+import { newsSeen } from '../lib/whatsNew'
+import { lastServerVersion } from '../lib/serverVersion'
 
 const member: User = { id: 'u2', email: 'ada@example.com', name: 'Ada', role: 'member', createdAt: Date.now() - 60_000 }
 
@@ -62,5 +64,16 @@ describe('Settings → About', () => {
     expect(document.querySelector('[data-about-welcome]')).toBeNull()
     await waitFor(() => document.body.textContent!.includes('Listflow v0.7.2'))
     await r.unmount()
+  })
+
+  // The dot leads to About, whose card of release notes is gone: leaving About still clears it.
+  it('records the version on leaving, so the new-version dot goes', async () => {
+    newsSeen.set(null)
+    const r = await render(<AboutSection user={member} />)
+    await waitFor(() => document.body.textContent!.includes('Listflow v0.7.2'))
+    expect(newsSeen.get()).toBeNull()
+    await r.unmount()
+    expect(newsSeen.get()).toBe(lastServerVersion.get())
+    expect(newsSeen.get()).not.toBeNull()
   })
 })

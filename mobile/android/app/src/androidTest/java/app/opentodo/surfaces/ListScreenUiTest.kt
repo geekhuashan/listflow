@@ -85,7 +85,6 @@ class ListScreenUiTest {
         assertEquals("today", sent.first { it.optString("kind") == "subscribe" }.getString("name"))
         compose.onNodeWithContentDescription("Earlier, ", substring = true).assertIsDisplayed()
         compose.onNodeWithContentDescription("Überweisung «Miete», Oct 20, 1/2, Zuhause, Priority 2", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("Close the day").assertExists()
     }
 
     @Test
@@ -160,8 +159,8 @@ class ListScreenUiTest {
         compose.waitForIdle()
         assertEquals("date", intents("task").last().getJSONObject("args").getString("sheet"))
 
-        for (name in listOf("Up next, 09:30, Call the plumber ☎", "Done today, 1/3", "Close the day")) {
-            // At 200% the end card is below the fold: the list scrolls to it as a screen reader does.
+        for (name in listOf("Up next, 09:30, Call the plumber ☎", "Done today, 1/3")) {
+            // At 200% a tile can be below the fold: the list scrolls to it as a screen reader does.
             compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription(name, substring = true))
             val n = compose.onNodeWithContentDescription(name, substring = true).fetchSemanticsNode()
             assertEquals(name, Role.Button, n.config.getOrNull(SemanticsProperties.Role))

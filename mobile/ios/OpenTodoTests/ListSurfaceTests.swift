@@ -38,7 +38,7 @@ final class ListSurfaceTests: XCTestCase {
     func testTheSeededDayInThePhonesOrder() throws {
         let v = try view("today-seeded.json")
         let items = ListModel.items(v)
-        XCTAssertEqual(keys(items), ["card:briefing:\(v.cards[0].title)", "tiles", "head:earlier", "row:late", "row:call", "row:plain", "card:close-day:\(v.cards.last!.title)"])
+        XCTAssertEqual(keys(items), ["tiles", "head:earlier", "row:late", "row:call", "row:plain"])
         let r = rows(items)
         XCTAssertFalse(r[0].reorderable, "Earlier is not reordered")
         XCTAssertTrue(r.last!.reorderable)
@@ -48,16 +48,16 @@ final class ListSurfaceTests: XCTestCase {
         XCTAssertEqual(today.map(\.last), [false, true])
         XCTAssertTrue(r[0].first && r[0].last)
         // A section's rows are one block, which a drag reorders.
-        XCTAssertEqual(ListModel.blocks(items).map(\.id), ["card:briefing:\(v.cards[0].title)", "tiles", "head:earlier", "rows:earlier", "rows:today", "card:close-day:\(v.cards.last!.title)"])
-        XCTAssertEqual(ListModel.blocks(items)[4].rowIds, ["call", "plain"])
+        XCTAssertEqual(ListModel.blocks(items).map(\.id), ["tiles", "head:earlier", "rows:earlier", "rows:today"])
+        XCTAssertEqual(ListModel.blocks(items)[3].rowIds, ["call", "plain"])
     }
 
     func testEmptyLockedAndPaged() throws {
-        XCTAssertEqual(keys(ListModel.items(try view("today-empty.json"))), ["empty", "card:close-day:Close the day"])
+        XCTAssertEqual(keys(ListModel.items(try view("today-empty.json"))), ["empty"])
         XCTAssertEqual(keys(ListModel.items(try view("today-locked.json"))), [])
         // A long Earlier arrives folded: its heading alone, until the person opens it.
         let paged = try view("today-paged.json")
-        XCTAssertEqual(keys(ListModel.items(paged)), ["tiles", "head:earlier", "card:close-day:Close the day"])
+        XCTAssertEqual(keys(ListModel.items(paged)), ["tiles", "head:earlier"])
         let open = ListModel.items(paged, opened: ["earlier"])
         XCTAssertEqual(rows(open).count, 200)
         XCTAssertEqual(open.filter { if case .more = $0 { return true } else { return false } }, [.more(section: "earlier", count: 50)])
@@ -113,7 +113,7 @@ final class ListSurfaceTests: XCTestCase {
 
     func testAProjectHasItsSectionsAndItsFolds() throws {
         let v = try view("list-project.json")
-        XCTAssertEqual(keys(ListModel.items(v)), ["card:note:Moving checklist", "head:section:", "row:call", "row:late", "head:section:s-later", "head:completed"])
+        XCTAssertEqual(keys(ListModel.items(v)), ["card:note:Moving checklist", "row:call", "row:late", "head:section:s-later", "head:completed"])
         // The parent carries its fold; its subtask none.
         XCTAssertEqual(rows(ListModel.items(v)).map(\.open), [true, nil])
     }

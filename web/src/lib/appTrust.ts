@@ -5,7 +5,7 @@
 // reads it. It lives in its own IndexedDB database, so signing out and the
 // revoked-device wipe (which clear the app's Dexie database) never touch it.
 import type { ManifestFile, SignatureError } from './appCode'
-import { fingerprint, shortFingerprint } from './appCode'
+import { fingerprint } from './appCode'
 import { resettable } from './moduleState'
 
 export const TRUST_DB = 'opentodo-app'
@@ -121,29 +121,6 @@ export function officialFingerprints(keys: readonly string[] = typeof __OFFICIAL
 /** Whether the record trusts a key that isn't one of Listflow's (an own-key build, design D11). */
 export async function trustsOwnKey(r: TrustRecord): Promise<boolean> {
   return r.mode === 'signed' && !!r.signer && !(await officialFingerprints()).includes(r.signer)
-}
-
-/**
- * One line a person can paste into an issue (design D10): the version, the
- * mode, the key, whether refusal is on and the last check. No account data.
- */
-export function diagnosticsLine(r: TrustRecord): string {
-  const parts = [
-    'opentodo-app-code',
-    `version=${r.current?.version ?? 'none'}`,
-    `mode=${r.mode}`,
-    `key=${r.signer ? shortFingerprint(r.signer).replace(/ /g, '') : 'none'}`,
-    `refuse=${r.refuse ? 'on' : 'off'}`,
-  ]
-  const c = r.lastCheck
-  if (c) {
-    parts.push(`check=${c.passed ? 'passed' : c.refused ? 'refused' : 'failed'}`)
-    if (c.cause) parts.push(`cause=${c.cause}`)
-    if (c.path) parts.push(`path=${c.path}`)
-    if (!c.passed) parts.push(`offered=${c.version}`)
-    parts.push(`at=${new Date(c.at).toISOString().replace(/\.\d{3}Z$/, 'Z')}`)
-  }
-  return parts.join(' ')
 }
 
 /**

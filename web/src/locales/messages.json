@@ -1041,7 +1041,7 @@
     "web/src/app/FeedView.tsx",
     "web/src/app/ProjectActivity.tsx",
     "web/src/app/WorkspaceActivity.tsx",
-    "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/WorkspaceMenuItems.tsx",
     "web/src/app/assistant/blocks/ActivityBlock.tsx",
     "web/src/app/menus/useProjectMenu.tsx",
     "web/src/app/task-detail/TaskTimeline.tsx",
@@ -1803,7 +1803,7 @@
   ],
   "All workspaces": [
     "web/src/app/WorkspaceChoice.tsx",
-    "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/WorkspaceMenuItems.tsx",
     "web/src/lib/features.ts"
   ],
   "All-day events on {date}": [
@@ -2157,9 +2157,6 @@
   "App": [
     "web/src/app/AssistantsPanel.tsx",
     "web/src/app/OAuthClients.tsx"
-  ],
-  "App code": [
-    "web/src/app/AppCodeRow.tsx"
   ],
   "App colour": [
     "web/src/app/desk/FormBuilder.tsx"
@@ -3521,6 +3518,7 @@
   ],
   "Check in {title}": [
     "web/src/app/habits/HabitRow.tsx",
+    "web/src/app/habits/TodayStrip.tsx",
     "web/src/lib/assistant.ts",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
@@ -4507,7 +4505,6 @@
     "web/src/lib/copySubtasks.ts"
   ],
   "Copied.": [
-    "web/src/app/AppCodeRow.tsx",
     "web/src/lib/settingsCopy.ts"
   ],
   "Copied. Create a bookmark and paste it as the address.": [
@@ -4552,9 +4549,6 @@
   "Copy configuration": [
     "web/src/app/AgentAccountsSection.tsx",
     "web/src/app/AssistantsPanel.tsx"
-  ],
-  "Copy diagnostics": [
-    "web/src/app/AppCodeRow.tsx"
   ],
   "Copy it now: it will not be shown again.": [
     "web/src/app/desk/FormShareDialog.tsx"
@@ -4602,7 +4596,6 @@
     "web/src/app/CaldavPanel.tsx"
   ],
   "Copying is blocked here; select the text above and copy it.": [
-    "web/src/app/AppCodeRow.tsx",
     "web/src/app/NotificationChannels.tsx",
     "web/src/app/TokensSection.tsx"
   ],
@@ -6209,9 +6202,6 @@
   ],
   "Earlier conversations on this device": [
     "web/src/app/assistant/AssistantPanelBody.tsx"
-  ],
-  "Earlier versions": [
-    "web/src/app/WhatsNew.tsx"
   ],
   "Earlier: {list}": [
     "web/src/app/habits/TargetBar.tsx"
@@ -8493,12 +8483,14 @@
     "web/src/app/SpaceSwitch.tsx",
     "web/src/app/habits/HabitPage.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
+    "web/src/app/habits/TodayStrip.tsx",
     "web/src/app/review/ReviewHabits.tsx",
     "web/src/app/surfaces/todayView.ts",
     "web/src/lib/features.ts",
     "web/src/lib/rules/sentence.ts",
     "web/src/lib/settingsCopy.ts",
     "web/src/lib/shortcuts.ts",
+    "web/src/phone/components/TodayHabitsRow.tsx",
     "web/src/phone/screens/PhoneHabits.tsx"
   ],
   "Habits has its own space in the sidebar.": [
@@ -8631,9 +8623,6 @@
   ],
   "Hide all in this series": [
     "web/src/app/calendar/HideEventActions.tsx"
-  ],
-  "Hide briefing": [
-    "web/src/app/task-list/ListMenu.tsx"
   ],
   "Hide calendar events": [
     "web/src/app/surfaces/listParts.ts",
@@ -10879,7 +10868,7 @@
   ],
   "Manage workspaces": [
     "web/src/app/AllWorkspacesEmpty.tsx",
-    "web/src/app/WorkspaceControl.tsx"
+    "web/src/app/WorkspaceMenuItems.tsx"
   ],
   "Manage…": [
     "web/src/app/OAuthClients.tsx"
@@ -11868,9 +11857,6 @@
   "New notes": [
     "web/src/app/NewsDot.tsx"
   ],
-  "New notes for this version": [
-    "web/src/app/WhatsNew.tsx"
-  ],
   "New objective for {period}": [
     "web/src/app/objectives/ObjectiveCards.tsx"
   ],
@@ -11957,7 +11943,7 @@
   ],
   "New workspace": [
     "web/src/app/NewWorkspaceDialog.tsx",
-    "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/WorkspaceMenuItems.tsx",
     "web/src/app/WorkspacesSettings.tsx",
     "web/src/app/palette/registry.ts"
   ],
@@ -13173,9 +13159,6 @@
   ],
   "Nothing more is sent to <span>{url}</span>, and its delivery log is deleted too.": [
     "web/src/app/WebhooksPanel.tsx"
-  ],
-  "Nothing new in this version yet.": [
-    "web/src/app/WhatsNew.tsx"
   ],
   "Nothing old in Someday.": [
     "web/src/app/review/MonthlyLook.tsx"
@@ -14671,8 +14654,8 @@
     "web/src/app/auditFormat.ts"
   ],
   "Personal": [
-    "web/src/app/WorkspaceControl.tsx",
     "web/src/app/WorkspaceMark.tsx",
+    "web/src/app/WorkspaceMenuItems.tsx",
     "web/src/app/routines/Starters.tsx",
     "web/src/lib/templateLibrary.ts",
     "web/src/lib/workspaces.ts"
@@ -14959,9 +14942,6 @@
     "web/src/app/themes/ThemeEditor.tsx",
     "web/src/app/themes/ThemePreview.tsx"
   ],
-  "Preview build": [
-    "web/src/app/AppCodeRow.tsx"
-  ],
   "Preview loading…": [
     "web/src/app/routines/StepCard.tsx"
   ],
@@ -15093,7 +15073,6 @@
     "web/src/lib/assistant.ts"
   ],
   "Priority {n}": [
-    "web/src/app/views/mobileDisplay.ts",
     "web/src/lib/priority.ts"
   ],
   "Priority, applied after 1 s or at the next key (a digit followed by a motion is a count)": [
@@ -15839,9 +15818,6 @@
   ],
   "Relative reminders fire once the task has a due date.": [
     "web/src/app/RemindersField.tsx"
-  ],
-  "Release notes on GitHub": [
-    "web/src/app/WhatsNew.tsx"
   ],
   "Releases and what is being built, on X.": [
     "web/src/lib/settingsCopy.ts"
@@ -17436,9 +17412,6 @@
   "Selected row": [
     "web/src/app/themes/tokenNames.ts"
   ],
-  "Self-built": [
-    "web/src/app/AppCodeRow.tsx"
-  ],
   "Semibold|weight": [
     "web/src/app/themes/EditorSections.tsx"
   ],
@@ -17972,9 +17945,6 @@
   "Show as table": [
     "web/src/app/review/charts.tsx"
   ],
-  "Show briefing": [
-    "web/src/app/task-list/ListMenu.tsx"
-  ],
   "Show calendar events": [
     "web/src/app/calendar/CalendarsToggle.tsx",
     "web/src/app/surfaces/listParts.ts",
@@ -18329,9 +18299,6 @@
   "Sign-up is disabled on this server.": [
     "web/src/lib/i18n/errors.ts"
   ],
-  "Signed by Listflow": [
-    "web/src/app/AppCodeRow.tsx"
-  ],
   "Signed in": [
     "web/src/app/auditFormat.ts"
   ],
@@ -18346,9 +18313,6 @@
   ],
   "Signed out everywhere": [
     "web/src/app/auditFormat.ts"
-  ],
-  "Signed with this server's key": [
-    "web/src/app/AppCodeRow.tsx"
   ],
   "Signing in did not work. Please try again.": [
     "web/src/app/sso.ts"
@@ -20163,9 +20127,6 @@
   "The last four weeks": [
     "web/src/app/review/MonthlyLook.tsx"
   ],
-  "The last update didn't pass the check. It was installed: checks only report for now.": [
-    "web/src/lib/appCodeCopy.ts"
-  ],
   "The licence is set to unknown. Check the theme's licence before you share this file.": [
     "web/src/app/themes/ImportReport.tsx"
   ],
@@ -20907,9 +20868,6 @@
   "These fields go back to this version’s values:": [
     "web/src/app/task-detail/HistoryTab.tsx"
   ],
-  "These notes are in English.": [
-    "web/src/app/WhatsNew.tsx"
-  ],
   "These places could not be looked up right now. Try again in a minute.": [
     "web/src/app/assistant/blocks/MapBlock.tsx"
   ],
@@ -21646,9 +21604,6 @@
   ],
   "This server requires single sign-on for your account. Use the \"Sign in with\" button instead.": [
     "web/src/app/AuthScreen.tsx"
-  ],
-  "This server runs {version}": [
-    "web/src/app/AppCodeRow.tsx"
   ],
   "This server uses single sign-on for every account.": [
     "web/src/app/AuthScreen.tsx"
@@ -22552,6 +22507,9 @@
   "Turning on…": [
     "web/src/app/EncryptionPanel.tsx"
   ],
+  "Turning speech into tasks needs a Google Gemini key. Add one in Settings, under AI.": [
+    "web/src/lib/i18n/errors.ts"
+  ],
   "Turning these on needs a connection to your server.": [
     "web/src/app/MoreFeaturesEntry.tsx",
     "web/src/app/Setup.tsx"
@@ -22939,6 +22897,7 @@
     "web/src/app/habits/HabitsOverview.tsx",
     "web/src/app/habits/HabitsScreen.tsx",
     "web/src/app/habits/HabitsSidebar.tsx",
+    "web/src/app/habits/TodayStrip.tsx",
     "web/src/app/notes/NoteRow.tsx",
     "web/src/app/notes/NoteTasks.tsx",
     "web/src/app/objectives/ObjectiveCards.tsx",
@@ -23126,15 +23085,12 @@
   "Updates": [
     "web/src/app/AppearanceSection.tsx",
     "web/src/app/FeedView.tsx",
-    "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/WorkspaceMenuItems.tsx",
     "web/src/app/sidebarDestinations.tsx",
     "web/src/lib/shortcuts.ts"
   ],
-  "Updates are not signature-checked.": [
-    "web/src/app/AppCodeRow.tsx"
-  ],
   "Updates in {names}": [
-    "web/src/app/WorkspaceControl.tsx"
+    "web/src/app/WorkspaceMenuItems.tsx"
   ],
   "Upload a file": [
     "web/src/app/RestoreSection.tsx",
@@ -23353,9 +23309,6 @@
     "web/src/app/AuthScreen.tsx",
     "web/src/app/RestoreSection.tsx"
   ],
-  "Verify key": [
-    "web/src/app/AppCodeRow.tsx"
-  ],
   "Verify your email address to use this": [
     "web/src/lib/rules/catalogue.ts"
   ],
@@ -23368,11 +23321,7 @@
     "web/src/app/palette/registry.ts"
   ],
   "Version notices": [
-    "web/src/app/WhatsNew.tsx",
     "web/src/lib/settingsCopy.ts"
-  ],
-  "Version {version}": [
-    "web/src/app/AppCodeRow.tsx"
   ],
   "Version, documentation, website, feedback and support": [
     "web/src/app/settingsSections.ts"
@@ -23473,6 +23422,7 @@
     "web/src/app/notes/VoiceNoteDialog.tsx"
   ],
   "Voice to Todo List": [
+    "web/src/app/QuickAddSheet.tsx",
     "web/src/app/Shell.tsx",
     "web/src/app/Sidebar.tsx",
     "web/src/app/VoiceRambleDialog.tsx"
@@ -23983,9 +23933,10 @@
   ],
   "Workspaces": [
     "web/src/app/WorkspaceChoice.tsx",
-    "web/src/app/WorkspaceControl.tsx",
+    "web/src/app/WorkspaceMenuItems.tsx",
     "web/src/app/WorkspacesSettings.tsx",
-    "web/src/app/settingsSections.ts"
+    "web/src/app/settingsSections.ts",
+    "web/src/phone/screens/PhoneProjects.tsx"
   ],
   "Workspaces need a connection to your server. The lists below are from this device.": [
     "web/src/app/WorkspaceGeneral.tsx",
@@ -27193,7 +27144,8 @@
     "web/src/app/calendar/WeekAgenda.tsx",
     "web/src/app/notes/NotesHome.tsx",
     "web/src/app/surfaces/todayView.ts",
-    "web/src/app/task-detail/Subtasks.tsx"
+    "web/src/app/task-detail/Subtasks.tsx",
+    "web/src/phone/components/TodayHabitsRow.tsx"
   ],
   "{done} of {total} done": [
     "web/src/lib/slots.ts"
@@ -27304,7 +27256,7 @@
     "web/src/ui/Combobox/Combobox.tsx"
   ],
   "{inbox} in Inbox · {today} today": [
-    "web/src/app/WorkspaceControl.tsx"
+    "web/src/app/WorkspaceMenuItems.tsx"
   ],
   "{inviter} invited you to the workspace {name} as {role}.": [
     "web/src/app/WorkspaceInviteScreen.tsx"
@@ -27313,7 +27265,8 @@
     "web/src/app/vim/VimLayer.tsx"
   ],
   "{kept} of last {of}": [
-    "web/src/app/habits/HabitSection.tsx"
+    "web/src/app/habits/HabitSection.tsx",
+    "web/src/app/habits/TodayStrip.tsx"
   ],
   "{kept} of {due} today": [
     "web/src/app/habits/useHabitsModel.ts"
@@ -27637,6 +27590,9 @@
   ],
   "{n, plural, one {# more file was left out: a share takes at most 10.} other {# more files were left out: a share takes at most 10.}}": [
     "web/src/app/ShareCapture.tsx"
+  ],
+  "{n, plural, one {# more habit} other {# more habits}}": [
+    "web/src/app/habits/TodayStrip.tsx"
   ],
   "{n, plural, one {# more matches, keep typing} other {# more match, keep typing}}": [
     "web/src/ui/Combobox/Combobox.tsx"
@@ -28813,7 +28769,7 @@
     "web/src/app/connections/ConnectionsGraph.tsx"
   ],
   "{today} today": [
-    "web/src/app/WorkspaceControl.tsx"
+    "web/src/app/WorkspaceMenuItems.tsx"
   ],
   "{token} asks to read this with {tool}:": [
     "web/src/app/RelayConfirm.tsx"

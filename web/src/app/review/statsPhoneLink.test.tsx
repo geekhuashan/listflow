@@ -11,7 +11,7 @@ import { setCurrentUserId } from '../../lib/sharing'
 import { logTime } from '../../lib/timeEntries'
 import { createTask } from '../../lib/ops'
 import type { User } from '../../lib/types'
-import { click, minWidthPx, render, waitFor } from '../../ui/test-utils'
+import { minWidthPx, render, waitFor } from '../../ui/test-utils'
 import { navigate } from '../router'
 import { Shell } from '../Shell'
 
@@ -33,30 +33,24 @@ beforeEach(async () => {
 })
 afterEach(() => { window.matchMedia = original; vi.unstubAllGlobals(); vi.useRealTimers() })
 
-describe('Today header link on a phone', () => {
-  it('a tap on the tracked total opens Statistics on Today with the day\'s entries; Back returns to Today', async () => {
+describe('Statistics on Today, on a phone', () => {
+  it('opens with the day\'s entries, and Back returns to Today, whose header counts tasks only (f43f1bb98)', async () => {
     await setCurrentUserId(user.id)
     const today = logicalToday()
     const a = await createTask({ title: 'Write the report', due: { date: today }, estimate_minutes: 120 })
     await logTime(a, Date.now() - 20 * 60_000, Date.now() - 2 * 60_000, 'first draft')
     navigate({ view: 'today' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    const link = () => document.querySelector<HTMLAnchorElement>('[data-phone-screen="list"] [data-phone-head] [data-phone-summary] [data-tracked-link]')
-    await waitFor(() => !!link(), 'the link in the phone lead line')
-    expect(link()!.textContent).toBe('18m tracked')
-    expect(link()!.getAttribute('href')).toBe('/stats?period=today')
-    // Its 44 px box on touch is not clipped: no ancestor truncates or hides overflow.
-    for (let el: HTMLElement | null = link()!.parentElement; el && el !== document.body; el = el.parentElement) {
-      expect(el.className.toString().split(/\s+/)).not.toContain('truncate')
-      if (el.closest('[data-phone-head]') === el) break
-    }
-    await click(link()!)
+    const lead = () => document.querySelector('[data-phone-screen="list"] [data-phone-head] [data-phone-summary]')
+    await waitFor(() => lead()?.textContent === '1 task', 'the count in the phone lead line')
+    expect(lead()!.querySelector('[data-tracked-link]')).toBeNull()
+    navigate({ view: 'stats', period: 'today' })
     await waitFor(() => !!document.querySelector('[data-stats-page] [data-panel="entries"] [data-entry-id]'), 'Statistics on Today with its entries')
     expect(location.pathname + location.search).toBe('/stats?period=today')
     expect(document.querySelector('[data-period-chooser]')!.textContent).toContain('Today')
     expect(document.querySelector('[data-panel="entries"]')!.textContent).toContain('Write the report')
     history.back()
-    await waitFor(() => location.pathname === '/today' && !!link(), 'back on Today')
+    await waitFor(() => location.pathname === '/today' && !!lead(), 'back on Today')
     await r.unmount()
   })
 })

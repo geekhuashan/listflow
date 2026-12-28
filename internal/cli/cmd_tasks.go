@@ -44,7 +44,7 @@ type listOptions struct {
 }
 
 func (o *listOptions) bind(fs *flag.FlagSet) {
-	fs.BoolVar(&o.inbox, "inbox", false, "the Inbox: tasks without a project that are not scheduled")
+	fs.BoolVar(&o.inbox, "inbox", false, "the Inbox: tasks without a project")
 	fs.BoolVar(&o.today, "today", false, "due today or earlier, overdue first")
 	fs.BoolVar(&o.upcoming, "upcoming", false, "due after today")
 	fs.BoolVar(&o.completed, "completed", false, "completed tasks, most recent first")

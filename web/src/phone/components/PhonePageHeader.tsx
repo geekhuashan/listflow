@@ -44,7 +44,6 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
   const route = useRoute()
   const view = route.view
   const day = view === 'today' || view === 'upcoming'
-  const showOverflow = !day && view !== 'inbox'
   const showHelp = !['inbox', 'today', 'upcoming', 'project', 'label', 'place', 'anytime', 'someday', 'assigned', 'completed'].includes(view)
   const showDisplay = PHONE_DISPLAY_VIEWS.has(view)
   const rootTab = view === 'inbox' || view === 'today' || view === 'upcoming' || view === 'projects'
@@ -77,7 +76,7 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
               </svg>
             </button>
           )}
-          <PageActions actions={barActions ? actions : undefined} overflow={showOverflow ? overflow : undefined} menu={menu} help={showHelp ? help : undefined} helpInMenu />
+          <PageActions actions={barActions ? actions : undefined} overflow={overflow} menu={menu} help={showHelp ? help : undefined} helpInMenu />
         </>} />
       <div className={titleInBody ? 'sr-only' : `px-0 ${day ? 'pb-1 pt-4' : 'pb-4 pt-4'}`} data-phone-head data-day-head={day || undefined}>
         <div ref={head} className="flex min-w-0 items-center gap-2">

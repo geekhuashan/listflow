@@ -40,7 +40,7 @@ const PHONE_MAY_IMPORT = [
   'task-list/useListScreen', 'task-list/ListGroups', 'task-list/ListHeader', 'task-list/ListChrome', 'task-list/TaskListRow', 'task-list/rowHold', 'task-list/rowDraw', 'task-list/belowLine', 'listDrop',
   'bulk/BulkActions', 'useUrgency', 'ProjectHeader', 'ProjectNote', 'Markdown', 'Sections', 'routines/InboxSlot', 'calendar/UpcomingAgenda', 'completed/CompletedBar', 'views/mobileDisplay', 'task-detail/TaskPath',
   // Browse (the Todoist layout): the favourites, built-in views and bell the desktop sidebar also shows.
-  'useFavourites', 'builtinViews', 'ViewMark', 'NotificationBell',
+  'useFavourites', 'builtinViews', 'ViewMark', 'NotificationBell', 'WorkspaceMenuItems',
 ]
 
 export default [

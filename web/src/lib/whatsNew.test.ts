@@ -1,6 +1,6 @@
 // What's new dot rules (OpenSpec whats-new, design D2): a pure function over the device flags.
 import { describe, expect, it, vi } from 'vitest'
-import { newsDotShown, newsVersionToRecord, releaseUrl } from './whatsNew'
+import { newsDotShown, newsVersionToRecord } from './whatsNew'
 
 vi.mock('../generated/newsIndex.json', () => ({ default: { latest: '0.20.0', versions: ['0.20.0', '0.19.1'] } }))
 
@@ -18,13 +18,9 @@ describe('newsDotShown', () => {
   })
 })
 
-describe('recording and links', () => {
+describe('recording', () => {
   it('records the server version, or the newest entry when the server version is unknown', () => {
     expect(newsVersionToRecord('0.19.1')).toBe('0.19.1')
     expect(newsVersionToRecord(null)).toBe('0.20.0')
-  })
-
-  it('links to the GitHub release of the version', () => {
-    expect(releaseUrl('0.20.0')).toBe('https://github.com/geekhuashan/listflow/releases/tag/v0.20.0')
   })
 })

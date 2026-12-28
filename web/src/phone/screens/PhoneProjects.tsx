@@ -10,6 +10,7 @@ import { NamePrompt } from '../../app/NamePrompt'
 import { NotificationBell } from '../../app/NotificationBell'
 import { ProjectMark } from '../../app/ProjectMark'
 import { ViewMark } from '../../app/ViewMark'
+import { useWorkspaceUpdates, WorkspaceMenuItems } from '../../app/WorkspaceMenuItems'
 import { navigate } from '../../app/router'
 import { useFavourites } from '../../app/useFavourites'
 import type { Favourite } from '../../lib/favourites'
@@ -20,7 +21,7 @@ import { useProjects, useProjectsLoaded } from '../../lib/localData'
 import { createProject } from '../../lib/ops'
 import { buildProjectTree, rollUpCounts, visibleProjects, type ProjectNode } from '../../lib/projects'
 import type { Project, User } from '../../lib/types'
-import { Button, EmptyState, hueFor, Icon, type IconName, Skeleton } from '../../ui'
+import { Button, EmptyState, hueFor, Icon, type IconName, Menu, Skeleton, StatusDot } from '../../ui'
 import { openPhoneSearch, useOwnBar } from '../chrome'
 
 export interface ProjectListRow {
@@ -53,6 +54,7 @@ const CARD_ROW_BG_CLASS = 'bg-white dark:bg-[#282828]'
 const UTILITY_ICON_CLASS = 'flex size-6 shrink-0 items-center justify-center text-[#DC4C3E] dark:text-[#E2554F]'
 
 export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | 'email'>; onSearch?: () => void }) {
+  const updates = useWorkspaceUpdates()
   useOwnBar()
   const notesOn = useFeature('notes')
   const projects = useProjects()
@@ -135,6 +137,12 @@ export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | '
           <h1 className="truncate text-[1.125rem] font-bold leading-6 tracking-[-0.01em] text-strong" data-page-title>
             {displayName}
           </h1>
+          {/* The workspaces, which the desktop's account menu holds at the lower left. */}
+          <Menu kind="menu" label={updates ? `${t('Workspaces')}, ${updates}` : t('Workspaces')} triggerProps={{ 'data-workspace-menu': true }}
+            triggerClassName="touch-target relative flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-hover hover:text-strong"
+            trigger={<><Icon name="chevron-down" size={21} />{updates && <span className="absolute end-0.5 top-0.5 flex"><StatusDot label={updates} /></span>}</>}>
+            <WorkspaceMenuItems route={{ view: 'projects' }} />
+          </Menu>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <NotificationBell always phoneHeader />

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Time tracking in the lists and the shell (OpenSpec change time-tracking, tasks
-// 3.2, 3.3 and 5.2): the tracked figure on rows, the `y` key, Today's totals and
+// 3.2, 3.3 and 5.2): the tracked figure on rows, the `y` key, Today's header and
 // the running indicator.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -113,37 +113,13 @@ describe('the y key in Today (time-tracking "Start and stop from the web app")',
     expect(r.container.querySelector('[data-tracking-announcer]')!.textContent).toBe('Tracking stopped')
   })
 
-  it('Today totals: the header reads planned and tracked, counting only entries that started today', async () => {
-    const a = await createTask({ title: 'Plan', due: { date: '2026-10-14' }, estimate_minutes: 120 })
-    await createTask({ title: 'Call', due: { date: '2026-10-14' }, estimate_minutes: 60 })
-    await logTime(a, new Date(2026, 9, 13, 23, 30).getTime(), new Date(2026, 9, 13, 23, 59).getTime())
-    await logTime(a, new Date(2026, 9, 14, 9, 0).getTime(), new Date(2026, 9, 14, 10, 20).getTime())
-    const r = await render(<TaskListView route={{ view: 'today' }} />)
-    // The header reads "0m tracked" until the entries have loaded: wait for the figure itself.
-    await waitFor(() => !!r.container.querySelector('[data-page-meta]')?.textContent?.includes('1h 20m tracked'), 'the tracked figure')
-    expect(r.container.querySelector('[data-page-meta]')!.textContent).toContain('3h planned · 1h 20m tracked')
-  })
-
-  it("Today's tracked total is a link to Statistics on Today; the planned half stays text (statistics-time-entries D7)", async () => {
+  // Statistics keeps the totals; Today's header counts its tasks only (f43f1bb98).
+  it("Today's header counts the tasks, with no planned or tracked total and no link", async () => {
     const a = await createTask({ title: 'Plan', due: { date: '2026-10-14' }, estimate_minutes: 180 })
+    await createTask({ title: 'Call', due: { date: '2026-10-14' }, estimate_minutes: 60 })
     await logTime(a, new Date(2026, 9, 14, 9, 0).getTime(), new Date(2026, 9, 14, 10, 20).getTime())
     const r = await render(<TaskListView route={{ view: 'today' }} />)
-    await waitFor(() => !!r.container.querySelector('[data-page-meta] [data-tracked-link]'), 'the link')
-    const link = r.container.querySelector<HTMLAnchorElement>('[data-page-meta] [data-tracked-link]')!
-    expect(r.container.querySelector('[data-page-meta]')!.textContent).toContain('3h planned · 1h 20m tracked')
-    expect(link.textContent).toBe('1h 20m tracked')
-    expect(link.getAttribute('href')).toBe('/stats?period=today')
-    expect(link.className).toContain('lead-link')
-    expect(r.container.querySelectorAll('[data-page-meta] a')).toHaveLength(1)
-    await click(link)
-    expect(location.pathname + location.search).toBe('/stats?period=today')
-    await r.unmount()
-  })
-
-  it('No link while nothing is tracked today', async () => {
-    await createTask({ title: 'Plan', due: { date: '2026-10-14' }, estimate_minutes: 180 })
-    const r = await render(<TaskListView route={{ view: 'today' }} />)
-    await waitFor(() => !!r.container.querySelector('[data-page-meta]')?.textContent?.includes('3h planned'), 'the planned figure')
+    await waitFor(() => r.container.querySelector('[data-page-meta]')?.textContent === '2 tasks', 'the count')
     expect(r.container.querySelector('[data-tracked-link]')).toBeNull()
     await r.unmount()
   })

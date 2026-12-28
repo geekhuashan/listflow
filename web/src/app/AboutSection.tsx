@@ -1,6 +1,7 @@
 // Settings → About: clean personal self-hosted Listflow status card (native app
 // version & server origin, server build version, native bridge channel, Help,
 // Feedback, and GitHub repository), without upstream Discord/X/Coffee/English-news clutter.
+import { useEffect, useRef } from 'react'
 import { Badge, Button, LinkButton, Notice, SettingRow, SettingsSection } from '../ui'
 
 import { t } from '../lib/i18n'
@@ -11,6 +12,7 @@ import { openFeedback } from '../lib/feedbackRequest'
 import { cardCopy } from '../lib/settingsCopy'
 import { shell, shellOutdated, type OpenTodoShell } from '../lib/shell'
 import { useServerVersion } from '../lib/serverVersion'
+import { newsSeen, newsVersionToRecord } from '../lib/whatsNew'
 import { ChannelRow } from './ChannelRow'
 import { useChannelState } from '../lib/shellChannelState'
 import { channelOffered } from './ShellChannelGate'
@@ -46,6 +48,11 @@ export function AboutSection({ user: _user }: { user: User }) {
   const cleanVersion = rawVersion && rawVersion !== 'dev' ? rawVersion : (s?.app ?? rawVersion)
   const app = s ? { platform: s.platform, version: s.app, outdated: shellOutdated(), server: window.location.origin } : null
   const channel = useChannelState()
+  // The new-version dot leads here: leaving About records the version, so the dot goes (whats-new D2).
+  // The server may answer late: the last version wins.
+  const news = useRef(newsVersionToRecord(rawVersion))
+  news.current = newsVersionToRecord(rawVersion)
+  useEffect(() => () => { if (news.current) newsSeen.set(news.current) }, [])
 
   return (
     <SettingsSection {...cardCopy('about', { variant: cleanVersion ? 'version' : 'plain', values: { version: cleanVersion } })}>

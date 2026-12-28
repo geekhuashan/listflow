@@ -17,7 +17,7 @@ import { useAction } from '../lib/useAction'
 import type { User, Workspace, WorkspaceMember } from '../lib/types'
 import { workspaceApi } from '../lib/workspaceApi'
 import { WorkspaceColours } from './NewWorkspaceDialog'
-import { WorkspaceMark } from './WorkspaceControl'
+import { WorkspaceMark } from './WorkspaceMark'
 import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import { manages } from './workspaceRoles'
 
