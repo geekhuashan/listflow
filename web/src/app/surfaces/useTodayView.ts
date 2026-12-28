@@ -24,7 +24,7 @@ import { useListModel } from '../task-list/useListModel'
 import { groupFold } from '../task-list/groupFold'
 import { useTodayLead } from '../task-list/useTodayLead'
 import type { ShellListView } from '../../generated/bridge'
-import { encodeDisplayState } from '../views/MobileDisplaySheet'
+import { encodeDisplayState } from '../views/mobileDisplay'
 import { todayView, type TodayEvent } from './todayView'
 
 const TODAY = { view: 'today' } as const

@@ -21,7 +21,8 @@ import { ProjectRowMenu } from './ProjectRowMenu'
 import { navigateFromSidebar, type Route } from './router'
 import { openTasksLabel } from './useSidebarCounts'
 import { ProjectMark } from './ProjectMark'
-import { ViewMark, ViewMenu } from './ViewsView'
+import { ViewMark } from './ViewMark'
+import { ViewMenu } from './ViewsView'
 import { BUILTIN_VIEW_ICON, builtinViewName } from './builtinViews'
 
 const keyOf = (f: Pick<Favourite, 'kind' | 'id'>) => `${f.kind}:${f.id}`

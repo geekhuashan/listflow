@@ -39,7 +39,7 @@ import { shellCounts, useTabCounts } from './tabCounts'
 import { useToday } from './useViews'
 import { launchOpens, launchPending, launchRoute } from './startView'
 import { runShortcut } from './shortcuts/dispatch'
-import { openVoiceRamble } from './VoiceRambleDialog'
+import { openVoiceRamble } from './voiceRamble'
 
 const FRAME_TABS: ShellCounts['tabs'] = ['inbox', 'today', 'upcoming']
 
@@ -128,7 +128,7 @@ function openSheet(sheet: NonNullable<ShellTaskIntent['sheet']>, ids: readonly s
     if (targetPath && typeof location !== 'undefined' && location.pathname !== targetPath) {
       navigate(parseRoute(targetPath), { replace: true })
     }
-    void import('./views/MobileDisplaySheet').then((m) => m.openMobileDisplaySheet(targetPath))
+    void import('./views/mobileDisplay').then((m) => m.openMobileDisplaySheet(targetPath))
   }
 }
 
@@ -239,7 +239,7 @@ export default function ShellChannelHost() {
     })
     const fold = (route: string | undefined, section: string, open: boolean) => (route === undefined ? today : route === 'sidebar' ? sidebar : lists.get(route))?.fold(section, open) ?? false
     const setDisplay = (r: string | undefined, v: string | undefined, patch: string) =>
-      import('./views/MobileDisplaySheet').then((m) => m.applyNativeDisplayPatch(r, v, patch))
+      import('./views/mobileDisplay').then((m) => m.applyNativeDisplayPatch(r, v, patch))
     const ctx = { tasks: () => liveRef.current ?? NO_TASKS, dayOrder: () => today.dayOrder, openSheet, fold, foldRow: (id: string, open: boolean) => toggleCollapsed(id, !open), layout: saveLayout, setDisplay }
     ch.intent('task', (args) => import('../lib/intents/tasks').then((m) => m.runTaskIntent(args as unknown as ShellTaskIntent, ctx)))
     ch.intent('undo', (args) => import('../lib/intents/tasks').then((m) => m.runUndo(args as unknown as ShellUndo)))

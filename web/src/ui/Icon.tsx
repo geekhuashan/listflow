@@ -23,7 +23,7 @@ export type IconSize = keyof typeof SIZES | number
  * - Inbox: hollow upper squircle + solid-filled lower tray with smooth concave center notch
  * - Today: smooth squircle (no protruding prongs) + solid-filled top header cap + bold live day numeral
  * - Upcoming: smooth squircle + solid-filled top header cap + 3+2 rounded-square dot matrix
- * - Filters & Labels: four 6.75×6.75 rounded squares (rx=2) spanning 3.75..20.25
+ * - Filters & Labels: four 6.75×6.75 round-cornered squares (rx=2) spanning 3.75..20.25
  * - Reporting: smooth squircle + wall-to-wall ECG pulse connecting left & right borders
  * - Project #: nearly upright 1.6px round-capped hashtag
  */
@@ -43,7 +43,7 @@ function customIconMarkup(name: IconName, px: number): { html: string; strokeWid
     }
     case 'calendar-days':
       // Inline task row & subtask date badges (12–14px, e.g. "Dec 11" / "Dec 17") use Todoist's
-      // minimal rounded square with a single lower-left dot; navigation (16px+) uses Upcoming's 3+2 grid.
+      // minimal round-cornered square with a single lower-left dot; navigation (16px+) uses Upcoming's 3+2 grid.
       if (px <= 14) {
         return {
           strokeWidth: 1.8,

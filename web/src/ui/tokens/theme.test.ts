@@ -12,7 +12,7 @@ describe('theme blocks', () => {
   const { light, darkMedia, darkAttr, lightTokens, darkTokens } = parseThemes(css)
 
   it('data-theme="dark" resolves the dark surface', () => {
-    expect(darkAttr.surface).toBe('oklch(0.215 0.014 260)')
+    expect(darkAttr.surface).toBe('oklch(0.2768 0 0)') // #282828, the neutral grey surface (4084fd4ca)
     expect(toHex(resolveToken(lightTokens, 'surface'))).toBe('#ffffff')
   })
 
@@ -36,10 +36,11 @@ describe('theme blocks', () => {
   const DECLARED = ['al-accent', 'ad-accent-text', 'a-on-accent']
   /**
    * Derived accent steps replaced by an explicit value (tokens-v2 D4), each next to a
-   * comment in index.css naming the pair: graphite's dark buttons. Raise this only
+   * comment in index.css naming why: coral's peach selected fill and darker dark buttons
+   * (73c06c63c, 4084fd4ca), graphite's dark buttons. Raise this only
    * together with that comment.
    */
-  const ACCENT_OVERRIDES = ['graphite ad-accent']
+  const ACCENT_OVERRIDES = ['coral al-accent-soft', 'coral ad-accent', 'graphite ad-accent']
 
   it('the CSS defines exactly the accents of accents.ts, in order, coral first and no red', () => {
     expect(Object.keys(accents)).toEqual(ACCENTS.map((a) => a.id))
@@ -82,8 +83,12 @@ describe('theme blocks', () => {
     const map = parseAccentMapping(css)
     const accentKeys = Object.keys(map.light)
     expect(accentKeys.length).toBeGreaterThanOrEqual(7)
+    // Coral is the one accent whose selected fill is declared, not mixed: the root falls back to
+    // it, while another accent on [data-accent] falls back to its own tint.
+    expect(light['accent-soft']).toBe('var(--ot-al-accent-soft, oklch(0.9621 0.0219 54.34))')
+    expect(map.light['accent-soft']).toBe('var(--ot-al-accent-soft, color-mix(in oklab, var(--ot-accent) var(--ot-mix-accent-soft-light), var(--ot-surface)))')
     for (const k of accentKeys) {
-      expect(map.light[k], k).toBe(light[k])
+      if (k !== 'accent-soft') expect(map.light[k], k).toBe(light[k])
       expect(map.darkAttr[k], k).toBe(darkAttr[k])
     }
     expect(map.darkMedia).toEqual(map.darkAttr)

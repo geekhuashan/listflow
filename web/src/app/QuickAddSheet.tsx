@@ -23,7 +23,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { addManyToList, addToList } from './reuseAdd'
 import { openedByLaunch } from './startView'
 import { isReusable } from '../lib/reusable'
-import { openVoiceRamble } from './VoiceRambleDialog'
+import { openVoiceRamble } from './voiceRamble'
 
 // An empty view's "Add a task" on a touch device opens this sheet (lean-chrome D7,
 // task-list-presentation "Empty views"): the Shell registers the opener; without a
@@ -155,7 +155,7 @@ export function QuickAddSheet({ open, onClose, anchor, route, userId, context }:
             type="button"
             data-ramble-sheet-button
             onClick={() => { onClose(); openVoiceRamble({ projectId: listId }) }}
-            className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-hint font-semibold text-accent transition-colors hover:opacity-90"
+            className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-hint font-semibold text-accent transition-colors hover:text-on-accent-soft"
           >
             <Icon name="audio-lines" size={14} />
             <span>语音拆单</span>

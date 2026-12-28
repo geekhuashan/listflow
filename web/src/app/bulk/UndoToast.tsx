@@ -67,7 +67,8 @@ export async function redoToast(redoId: string, opts: StepOptions = {}): Promise
 }
 
 const TOAST_DOCK_ATTR = 'data-toast-docked'
-const TOAST_CLASS = 'ui-toast pointer-events-auto flex min-h-12 items-center gap-2.5 rounded-xl border border-white/10 bg-[#262626] px-3.5 py-2 text-[0.90625rem] font-medium text-[#F5F5F5] shadow-3 dark:border-[#4C4C4C] dark:bg-[#353535]'
+/** Drawn on the dark side's tokens in both modes (`data-theme="dark"`), so it stands out from the page and follows the dark theme. */
+const TOAST_CLASS = 'ui-toast pointer-events-auto flex min-h-12 items-center gap-2.5 rounded-popover border border-strong bg-hover px-3.5 py-2 text-prose font-medium text-strong shadow-3'
 
 function isPositiveToast(message: string): boolean {
   const lower = message.toLowerCase()
@@ -141,9 +142,9 @@ export function UndoToast() {
     const text = leaving ? (leaving.result ?? leaving.label) : ''
     return leaving && (
       <ToastRegion label={t('Last action')} side={side} regionRef={region}>
-        <div aria-hidden="true" inert data-closing="" className={TOAST_CLASS}>
+        <div aria-hidden="true" inert data-theme="dark" data-closing="" className={TOAST_CLASS}>
           {isPositiveToast(text) && (
-            <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-[#F5F5F5]">
+            <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-(--ot-line-strong) text-strong">
               <Icon name="check" size="xs" />
             </span>
           )}
@@ -155,7 +156,7 @@ export function UndoToast() {
   const messageText = toast.result ?? toast.label
   return (
     <ToastRegion label={t('Last action')} side={side} regionRef={region}>
-      <div key={toast.key} className={TOAST_CLASS} data-bulk-toast
+      <div key={toast.key} data-theme="dark" className={TOAST_CLASS} data-bulk-toast
         onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}
         onFocus={(e) => {
           setFocused(true)
@@ -165,27 +166,27 @@ export function UndoToast() {
         onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false) }}
         onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dismiss(toast.key) } }}>
         {isPositiveToast(messageText) && (
-          <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-[#F5F5F5]">
+          <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-(--ot-line-strong) text-strong">
             <Icon name="check" size="xs" />
           </span>
         )}
         <p role="status" className="min-w-0 flex-1">{messageText}</p>
         {toast.undoId && (
           <Tooltip label={t('Undo')} shortcut="Ctrl+Z">
-            <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-[#FF7A6E] hover:bg-white/10 hover:text-[#FF948A]" data-toast-undo onClick={() => void undoToast(toast.undoId!)}>{t('Undo')}</Button>
+            <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-accent hover:bg-(--ot-line-strong) hover:text-on-accent-soft" data-toast-undo onClick={() => void undoToast(toast.undoId!)}>{t('Undo')}</Button>
           </Tooltip>
         )}
         {toast.action && !toast.result && (
-          <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-[#FF7A6E] hover:bg-white/10 hover:text-[#FF948A]" data-toast-action
+          <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-accent hover:bg-(--ot-line-strong) hover:text-on-accent-soft" data-toast-action
             onClick={() => { toast.action!.run(); hideBulkToast(toast.key) }}>{toast.action.label}</Button>
         )}
         {toast.second && !toast.result && (
-          <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-[#FF7A6E] hover:bg-white/10 hover:text-[#FF948A]" data-toast-second
+          <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-accent hover:bg-(--ot-line-strong) hover:text-on-accent-soft" data-toast-second
             onClick={() => toast.second!.run()}>{toast.second.label}</Button>
         )}
         {/* Dismiss is not one of the toast's two actions: it only closes it (app-shell "Notices are toasts"). */}
         <Tooltip label={t('Dismiss')} shortcut="Esc">
-          <Button variant="ghost" size="sm" className="-me-1 px-1 py-1 text-white/60 hover:bg-white/10 hover:text-white" aria-label={t('Dismiss')} data-toast-dismiss
+          <Button variant="ghost" size="sm" className="-me-1 px-1 py-1 text-muted hover:bg-(--ot-line-strong) hover:text-strong" aria-label={t('Dismiss')} data-toast-dismiss
             onClick={() => dismiss(toast.key)}><Icon name="x" size="sm" /></Button>
         </Tooltip>
       </div>

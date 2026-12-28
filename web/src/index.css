@@ -215,7 +215,7 @@
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
   --ot-accent-text: var(--ot-accent);
   --ot-accent-soft: var(--ot-al-accent-soft, oklch(0.9621 0.0219 54.34));
-  --ot-sidebar: oklch(0.9861 0.0034 67.78);
+  --ot-sidebar: var(--ot-canvas);
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-soft-text-light), oklch(0 0 0));
   --ot-chart-base: var(--ot-accent);
   --ot-focus: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-focus-light), oklch(1 0 0));
@@ -469,7 +469,7 @@
    so a nested tile gets its own steps. A derived step that misses its contrast
    minimum may be overridden here next to a comment naming the pair; theme.test.ts
    counts the overrides. */
-[data-accent="coral"] { --ot-al-accent: oklch(0.6131 0.1823 28.97); --ot-al-accent-soft: oklch(0.9621 0.0219 54.34); --ot-ad-accent-text: oklch(0.76 0.15 35); --ot-a-on-accent: oklch(1 0 0); }
+[data-accent="coral"] { --ot-al-accent: oklch(0.6131 0.1823 28.97); --ot-ad-accent-text: oklch(0.7327 0.164 26.23); --ot-a-on-accent: oklch(1 0 0); /* override: the peach fill of a selected row, not the tint mixed from the accent */ --ot-al-accent-soft: oklch(0.9621 0.0219 54.34); /* override: dark buttons a step darker than the light accent, so white text on them passes 4.5:1 */ --ot-ad-accent: oklch(0.5876 0.1848 26.84); }
 [data-accent="emerald"] { --ot-al-accent: oklch(0.5081 0.1049 165.61); --ot-ad-accent-text: oklch(0.7834 0.1521 161.93); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="blue"] { --ot-al-accent: oklch(0.4882 0.2172 264.38); --ot-ad-accent-text: oklch(0.7137 0.1434 254.62); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="indigo"] { --ot-al-accent: oklch(0.4568 0.2146 277.02); --ot-ad-accent-text: oklch(0.6801 0.1583 276.93); --ot-a-on-accent: oklch(1 0 0); }
@@ -482,7 +482,7 @@
    inline properties on the root (or on a preview). A built-in theme tile under a
    custom root must not inherit the custom dark button, so the themes without their
    own override drop it. */
-[data-accent]:where(:not([data-accent="graphite"], [data-accent="custom"])) { --ot-ad-accent: initial; }
+[data-accent]:where(:not([data-accent="coral"], [data-accent="graphite"], [data-accent="custom"])) { --ot-ad-accent: initial; }
 :root[data-accent], [data-accent] {
   --ot-accent: var(--ot-al-accent, oklch(0.6131 0.1823 28.97));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
@@ -496,10 +496,10 @@
 }
 @media (prefers-color-scheme: dark) {
   :root[data-accent]:where(:not([data-theme="light"])), [data-accent]:where(:not([data-theme="light"], [data-theme="light"] *)) {
-    --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.55 0.15 35)));
+    --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5876 0.1848 26.84)));
     --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
     --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.76 0.15 35));
+    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7327 0.164 26.23));
     --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
     --ot-sidebar: var(--ot-canvas);
     --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -509,10 +509,10 @@
 }
 :root[data-accent][data-theme="dark"],
 [data-accent]:where([data-theme="dark"], [data-theme="dark"] *):where(:not([data-theme="dark"] [data-theme="light"], [data-theme="dark"] [data-theme="light"] *)) {
-    --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.55 0.15 35)));
+    --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5876 0.1848 26.84)));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.76 0.15 35));
+  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7327 0.164 26.23));
   --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
   --ot-sidebar: var(--ot-canvas);
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
@@ -1407,7 +1407,7 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
   border-radius: 0.4375rem;
   padding-inline-start: 0.4375rem;
   color: var(--ot-text-strong);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 2px var(--ot-shadow-near);
 }
 .ui-block--event [data-event-time] {
   color: var(--ot-muted);
@@ -1476,7 +1476,7 @@ html:root[data-contrast="high"] .ui-block--projected:not(:focus-visible) { backg
 .ui-column { @apply bg-transparent p-0; }
 /* A board dragged by its background with a mouse (board-drag-pan D1): the closed hand, no text selected on the way. */
 [data-board][data-panning], [data-board][data-panning] * { cursor: grabbing; user-select: none; }
-/* The board's "Add section" button follows Todoist's compact rounded bar at the top of the trailing column. */
+/* The board's "Add section" button follows Todoist's compact round-cornered bar at the top of the trailing column. */
 .ui-column-add { @apply flex w-[88vw] shrink-0 snap-start snap-always flex-col items-stretch gap-2 rounded-control bg-sunken/70 p-2 text-meta text-muted sm:w-64; }
 button.ui-column-add { @apply h-11 flex-row items-center justify-start gap-2 rounded-control bg-sunken/70 px-3.5 py-2 text-body text-muted hover:bg-sunken hover:text-default focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus; }
 .ui-drop-placeholder {

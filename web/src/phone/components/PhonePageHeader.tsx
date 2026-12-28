@@ -10,7 +10,7 @@ import { t } from '../../lib/i18n'
 import { Icon, IconButton, PageActions, type PageHeaderProps } from '../../ui'
 import { useOwnBar } from '../chrome'
 import { navigate, routePath, useRoute } from '../../app/router'
-import { openMobileDisplaySheet } from '../../app/views/MobileDisplaySheet'
+import { openMobileDisplaySheet } from '../../app/views/mobileDisplay'
 import { PhoneHeader } from './PhoneHeader'
 
 /** What scrolls `el`: the nearest ancestor that scrolls, or null for the window. */
@@ -58,7 +58,7 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
             ? null
             : <div className="flex min-w-0 items-center">
                 <IconButton icon="arrow-left" label={t('Browse')} onClick={() => navigate({ view: 'projects' })} className="touch-target" data-page-back />
-                {breadcrumb && <div className="todoist-phone-project-breadcrumb" data-phone-project-breadcrumb aria-label={t('Project path')}>{breadcrumb}</div>}
+                {breadcrumb && <nav className="todoist-phone-project-breadcrumb" data-phone-project-breadcrumb aria-label={t('Project path')}>{breadcrumb}</nav>}
               </div>}
         trailing={<>
           {showDisplay && (

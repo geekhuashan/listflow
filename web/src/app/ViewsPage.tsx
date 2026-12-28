@@ -14,7 +14,8 @@ import { pinItem } from './menus/pinItem'
 import { t } from '../lib/i18n'
 import { act } from './actionError'
 import type { View } from '../lib/types'
-import { ViewMark, ViewMenu } from './ViewsView'
+import { ViewMark } from './ViewMark'
+import { ViewMenu } from './ViewsView'
 
 export function ViewsView() {
   const { views, ctx } = useViewData()

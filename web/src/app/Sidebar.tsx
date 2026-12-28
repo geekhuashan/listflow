@@ -1,5 +1,5 @@
 import { Fragment, Suspense, useMemo, useRef, useState } from 'react'
-import { BrandMark, BrandWordmark, hueFor, Icon, ReadAs, SidebarGroup, SidebarGroupAction, SidebarHeader, SidebarItem, useMediaQuery, useScrollEdges } from '../ui'
+import { BrandMark, BrandWordmark, hueFor, Icon, ReadAs, SidebarGroup, SidebarGroupAction, SidebarHeader, SidebarItem, Tooltip, useMediaQuery, useScrollEdges } from '../ui'
 // ProjectHeader imports through this re-export to preserve the entry chunk split (see the bundle budget).
 export { ProjectMark } from './ProjectMark'
 import { keysOf } from '../lib/shortcuts'
@@ -15,7 +15,8 @@ import { buildProjectTree, useCollapsedProjects, visibleProjects } from '../lib/
 import type { User } from '../lib/types'
 import { isDashboard } from '../lib/views'
 import { LabelRow, NewLabelForm, useLabelData, useLabelDrag } from './LabelsView'
-import { ViewMark, ViewMenu } from './ViewsView'
+import { ViewMark } from './ViewMark'
+import { ViewMenu } from './ViewsView'
 import { FavouritesGroup } from './FavouritesGroup'
 import { useFavourites } from './useFavourites'
 import { useViews } from './useViews'
@@ -35,7 +36,7 @@ import { openTasksLabel, useSidebarCounts } from './useSidebarCounts'
 import { useSidebarFind } from './useSidebarFind'
 import { type GroupId, useSidebarGroups } from './useSidebarGroups'
 import { requestSettingsFocus } from './settingsIndex'
-import { openVoiceRamble } from './VoiceRambleDialog'
+import { openVoiceRamble } from './voiceRamble'
 
 // The Resurface row's dot (notes-resurface D2): its own chunk, loaded with the Notes space.
 const ResurfaceDot = lazy(() => import('./notes/ResurfaceDot').then((m) => ({ default: m.ResurfaceDot })))
@@ -180,16 +181,17 @@ export function Sidebar({ route, user, onSearch, onAddTask, onToggleSidebar, onS
                   <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><Icon name="plus" size={13} /></span>
                   <span className="truncate">{t('Add task')}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => openVoiceRamble({ projectId: route.view === 'project' ? route.id : null })}
-                  aria-label={t('Voice to Todo List')}
-                  title={t('Voice to Todo List')}
-                  data-ramble-sidebar-button
-                  className="flex size-8 shrink-0 items-center justify-center rounded-control text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-focus"
-                >
-                  <Icon name="audio-lines" size="md" />
-                </button>
+                <Tooltip label={t('Voice to Todo List')}>
+                  <button
+                    type="button"
+                    onClick={() => openVoiceRamble({ projectId: route.view === 'project' ? route.id : null })}
+                    aria-label={t('Voice to Todo List')}
+                    data-ramble-sidebar-button
+                    className="flex size-8 shrink-0 items-center justify-center rounded-control text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-focus"
+                  >
+                    <Icon name="audio-lines" size="md" />
+                  </button>
+                </Tooltip>
               </div>
             )}
           </div>

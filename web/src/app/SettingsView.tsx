@@ -20,8 +20,8 @@ import { useServerVersion } from '../lib/serverVersion'
 import { useNewsDot } from '../lib/whatsNew'
 import { NewsDot } from './NewsDot'
 import { composing } from '../lib/composeKey'
+import { useOwnBar } from '../lib/ownBar'
 import { useProfile } from './profile/ProfileSection'
-import { useOwnBar } from '../phone/chrome'
 
 export { followLink }
 
@@ -142,8 +142,8 @@ function MobileAccountContent({ user, onLogout }: { user: User; onLogout: () => 
         <div className="flex items-center gap-3.5 py-2">
           <PersonAvatar id={me.id} name={me.name || me.email} size="lg" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[17px] font-bold text-strong">{me.name || t('No name')}</p>
-            <p className="truncate text-[14px] text-muted">{me.email}</p>
+            <p className="truncate text-title text-strong">{me.name || t('No name')}</p>
+            <p className="truncate text-body text-muted">{me.email}</p>
           </div>
         </div>
       </section>
@@ -162,7 +162,7 @@ function MobileAccountContent({ user, onLogout }: { user: User; onLogout: () => 
           type="button"
           data-mobile-account-logout
           onClick={onLogout}
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control border border-soft bg-surface px-4 py-2.5 text-[15px] font-semibold text-danger transition-colors hover:bg-hover"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control border border-soft bg-surface px-4 py-2.5 text-prose font-semibold text-danger transition-colors hover:bg-hover"
         >
           <Icon name="log-out" size={20} />
           <span>{t('Log out')}</span>

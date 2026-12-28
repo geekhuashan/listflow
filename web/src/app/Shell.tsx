@@ -21,8 +21,9 @@ import type { ListRoute } from './task-list/useListModel'
 import { SIDEBAR_DEFAULT_REM, SIDEBAR_MAX_REM, SIDEBAR_MIN_REM, setSidebarCollapsed, setSidebarWidth } from './sidebarLayout'
 import { Sidebar } from './Sidebar'
 import { SidebarEdgeToggle } from './SidebarEdgeToggle'
-import { openVoiceRamble, VoiceRambleHost } from './VoiceRambleDialog'
-import { MobileDisplaySheetHost } from './views/MobileDisplaySheet'
+import { openVoiceRamble } from './voiceRamble'
+import { VoiceRambleHost } from './VoiceRambleHost'
+import { MobileDisplaySheetHost } from './views/MobileDisplaySheetHost'
 import { preloadLayouts, TaskListView } from './TaskListView'
 import { ReminderToasts } from './ReminderToasts'
 import { WorkspaceHost } from './NewWorkspaceDialog'
@@ -447,7 +448,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
         {!tabletUi && !sidebar.collapsed && <SidebarResizer width={sidebar.width} />}
       </aside>}
       {!framed.sidebar && !tabletUi && <SidebarEdgeToggle collapsed={sidebar.collapsed} onToggle={toggleSidebar} controls="sidebar" />}
-      {/* From 768 px the workspace uses Todoist's borderless #FCFAF8 sidebar beside a crisp #FFFFFF main surface. */}
+      {/* From 768 px the workspace uses Todoist's borderless warm sidebar beside a crisp white main surface. */}
       <main ref={frame} className={`flex min-w-0 flex-1 flex-col md:!pb-0 md:overflow-hidden md:bg-surface ${tabletUi && !framed.sidebar ? 'ms-[calc(5.25rem+var(--safe-start))]' : ''}`} data-app-frame data-phone-chrome={phoneChrome || undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
 >
         {/* Below 768 px: the bar with the menu button, the page's title and its actions (app-shell "No desktop top bar"). */}

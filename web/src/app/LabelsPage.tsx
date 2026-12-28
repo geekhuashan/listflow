@@ -8,7 +8,8 @@ import { t } from '../lib/i18n'
 import type { Route } from './router'
 import { navigate } from './router'
 import { LabelRow, NewLabelForm, duplicatePair, mergeConfirm, useLabelData, useLabelDrag } from './LabelsView'
-import { ViewMark, ViewMenu } from './ViewsView'
+import { ViewMark } from './ViewMark'
+import { ViewMenu } from './ViewsView'
 import { useViewData } from './useViews'
 
 /** The `g l` overview (labels-and-menus 5.3): a list you manage. */

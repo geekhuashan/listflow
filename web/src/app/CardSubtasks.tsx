@@ -32,7 +32,7 @@ export default function CardSubtasks({ taskId, readOnly }: { taskId: string; rea
               className="group/subcheck inline-flex size-5 shrink-0 items-center justify-center rounded-full"
             >
               <span className={`flex size-4.5 items-center justify-center rounded-full border-2 transition-colors ${PRIORITY_RING[sub.priority]} group-hover/subcheck:bg-success-soft`}>
-                <Icon name="check" size={10} className="opacity-0 transition-opacity group-hover/subcheck:opacity-60" />
+                <Icon name="check" size={10} className="text-muted opacity-0 transition-opacity group-hover/subcheck:opacity-100" />
               </span>
             </button>
             <button

@@ -27,7 +27,7 @@ function UpcomingLayoutPicker({ detailed, onList, onTable }: { detailed: boolean
   return (
     <div className="space-y-1.5" data-upcoming-layout-picker>
       <div className="text-meta font-semibold text-strong">{t('Layout')}</div>
-      <div className="grid grid-cols-4 gap-1 rounded-xl bg-sunken p-1" role="group" aria-label={t('Layout')}>
+      <div className="grid grid-cols-4 gap-1 rounded-surface bg-sunken p-1" role="group" aria-label={t('Layout')}>
         {items.map((item) => (
           <button
             key={item.id}
@@ -35,7 +35,7 @@ function UpcomingLayoutPicker({ detailed, onList, onTable }: { detailed: boolean
             aria-pressed={item.active}
             data-upcoming-layout={item.id}
             onClick={item.onClick}
-            className={`flex flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-hint font-medium transition-colors ${item.active ? 'bg-surface text-strong shadow-1' : 'text-muted hover:text-strong'}`}
+            className={`flex flex-col items-center justify-center gap-1 rounded-card px-1 py-2 text-hint font-medium transition-colors ${item.active ? 'bg-surface text-strong shadow-1' : 'text-muted hover:text-strong'}`}
           >
             <Icon name={item.icon} size="md" />
             <span className="truncate">{item.label}</span>

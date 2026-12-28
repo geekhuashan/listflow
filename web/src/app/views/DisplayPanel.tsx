@@ -100,7 +100,7 @@ const OPEN_EVENT = 'opentodo:display-options'
 export function requestDisplayOptions(targetPath?: unknown): void {
   const path = typeof targetPath === 'string' ? targetPath : undefined
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && !window.matchMedia(DESKTOP_HEADER_QUERY).matches) {
-    void import('./MobileDisplaySheet').then((m) => m.openMobileDisplaySheet(path))
+    void import('./mobileDisplay').then((m) => m.openMobileDisplaySheet(path))
     return
   }
   // After the menu that asked has closed and given focus back.

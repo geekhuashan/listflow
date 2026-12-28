@@ -821,6 +821,25 @@ function rowDeadline(task: Task, off: boolean, asDate: boolean, resolved: Resolv
   return { deadline: asDate ? { ...countdown, label: formatDate(task.deadline!, 'compact', resolved) } : countdown, deadlineLabel }
 }
 
+/** A row's estimate, or the time tracked against it. */
+function rowEstimate(task: Task, tracked: number | undefined): MetaValues['estimate'] {
+  const planned = task.estimate_minutes
+  if (tracked !== undefined) return { text: planned ? <TrackedPair tracked={tracked} estimate={planned} /> : trackedText(tracked, null), label: trackedLabel(tracked, planned ?? null), tracked: true }
+  return planned ? { text: formatMinutes(planned), label: t('Estimate {minutes}', { minutes: formatMinutes(planned) }), tracked: false } : null
+}
+
+/**
+ * Where the task came from (task-origin D7), quiet; an import's id is never shown (row-title-first-on-phones),
+ * nor a note's title, which the task's own title already repeats (note-tasks D2). Without an origin, the task's
+ * first link attachment takes its place, opening the page itself (row-link D1).
+ */
+function useOriginChip(task: Task, hidden: boolean): ReactNode {
+  const origin = hidden ? null : rowOrigin(originOf(task))
+  const link = useRowLink(task.id)
+  if (origin) return <OriginChip origin={origin} quiet iconOnly={origin.kind === 'import' || origin.kind === 'note'} />
+  return link && !hidden ? <OriginChip origin={linkOrigin(link)} quiet attached /> : null
+}
+
 function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
@@ -867,15 +886,8 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const fieldDefs = useFieldDefs()
   const fieldsOf = useApplicableFields()
   // Tracked time joins the estimate: one item, `35m / 1h`, the tracked figure in the danger tone once over (time-tracking).
-  const estimate = hides('estimate') ? null : tracked !== undefined
-    ? { text: task.estimate_minutes ? <TrackedPair tracked={tracked} estimate={task.estimate_minutes} /> : trackedText(tracked, null), label: trackedLabel(tracked, task.estimate_minutes ?? null), tracked: true }
-    : task.estimate_minutes ? { text: formatMinutes(task.estimate_minutes), label: t('Estimate {minutes}', { minutes: formatMinutes(task.estimate_minutes) }), tracked: false } : null
-  // Where the task came from (task-origin D7), quiet; an import's id is never shown (row-title-first-on-phones), nor a note's title, which the task's own title already repeats (note-tasks D2).
-  const origin = hides('origin') ? null : rowOrigin(originOf(task))
-  // Without an origin, the task's first link attachment takes its place, opening the page itself (row-link D1).
-  const link = useRowLink(task.id)
-  const originChip = origin ? <OriginChip origin={origin} quiet iconOnly={origin.kind === 'import' || origin.kind === 'note'} />
-    : link && !hides('origin') ? <OriginChip origin={linkOrigin(link)} quiet attached /> : null
+  const estimate = hides('estimate') ? null : rowEstimate(task, tracked)
+  const originChip = useOriginChip(task, hides('origin'))
   // In All workspaces the chip carries the task's workspace: its mark before the project, its name without one (all-workspaces D8).
   const workspace = useTaskWorkspace(task, showProject && !hides('project') && !space)
   const projectName = showProject && !hides('project') ? project?.name ?? (workspace ? workspaceLabel(workspace.name, workspace.default) : null) : null
