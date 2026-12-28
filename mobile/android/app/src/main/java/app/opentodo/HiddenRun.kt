@@ -10,6 +10,7 @@ import androidx.core.app.NotificationCompat
 import androidx.work.ForegroundInfo
 import androidx.work.OutOfQuotaPolicy
 import android.webkit.ClientCertRequest
+import android.webkit.ServiceWorkerController
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -53,11 +54,14 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         // android-quick-add-notification D4: a reply's run knows its text and the id to create it with.
         val addText = inputData.getString(QUICK_ADD_TEXT)
         val addId = inputData.getString(QUICK_ADD_ID)
-        val origin = Prefs(applicationContext).server ?: return Result.success().also { addFailed(addText, addId, emptySet()) }
-        // android-widget-list D2: a widget run takes every tick queued so far; a later run of the
-        // chain that finds the queue empty has nothing to do.
+        val prefs = Prefs(applicationContext)
+        val origin = prefs.server ?: return Result.success().also { addFailed(addText, addId, emptySet()) }
+        // Older installed jobs have no binding. Read the same queue, without taking it off disk.
         val widgetRun = inputData.getBoolean(WIDGET_RUN, false)
-        val ticks = if (widgetRun) Prefs(applicationContext).takeWidgetQueue().takeIf { it.isNotEmpty() } ?: return Result.success() else emptyList()
+        val binding = inputData.getString(WIDGET_BINDING) ?: if (widgetRun) prefs.widgetBinding() else null
+        val syncOnly = binding != null && !widgetRun
+        val ticks = if (widgetRun) prefs.widgetBatch(requireNotNull(binding)) else emptyList()
+        if (widgetRun && ticks.isEmpty()) return Result.success()
         val path = if (widgetRun) WidgetStore.completePath(ticks)
         else if (addText != null && addId != null) QuickAddNotification.replyPath(addText, addId)
         else inputData.getString("path")?.takeIf { it.startsWith("/") } ?: "/"
@@ -71,13 +75,28 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         var heard = false
         var loadFailed = false
         withContext(Dispatchers.Main) {
+            if (binding != null && (prefs.server != origin || !prefs.isWidgetBinding(binding))) return@withContext
             val web = WebView(applicationContext)
             val timer = Handler(Looper.getMainLooper())
+            val done = CompletableDeferred<Unit>()
             val url = origin + path
+            var worker: ServiceWorkerController? = null
             fun openCopy() {
-                fromCopy.set(true)
+                if (done.isCompleted || !fromCopy.compareAndSet(false, true)) return
+                if (widgetRun && ShellCache.serviceWorkerOrigin(origin)) {
+                    worker = ServiceWorkerController.getInstance()
+                    worker.setServiceWorkerClient(WidgetShellCopy(origin, url, store))
+                }
                 web.stopLoading()
                 web.loadUrl(ShellCache.copyUrl(url, origin, store.paths()))
+            }
+            fun failed() {
+                loadFailed = true
+                if (binding != null) done.complete(Unit)
+            }
+            fun unreachable() {
+                if (!syncOnly && !fromCopy.get() && store.hasShell()) timer.post { openCopy() }
+                else failed()
             }
             web.settings.javaScriptEnabled = true
             web.settings.domStorageEnabled = true
@@ -96,6 +115,13 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
 
                 override fun onPageCommitVisible(view: WebView, url: String?) {
                     answered.set(true)
+                    // WebView can commit its own error document with the requested URL and
+                    // no onReceivedError when a service worker's fetch fails. It did not save a tick.
+                    if (binding == null || done.isCompleted) return
+                    val copy = fromCopy.get()
+                    view.evaluateJavascript("location.protocol === 'chrome-error:'") { error ->
+                        if (error == "true" && !done.isCompleted && copy == fromCopy.get()) unreachable()
+                    }
                 }
 
                 override fun onPageFinished(view: WebView, url: String?) {
@@ -106,12 +132,11 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 // A network failure opens the copy once, when the phone has one.
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                     if (!request.isForMainFrame) return
-                    if (!fromCopy.get() && ShellCache.networkError(error.errorCode) && store.hasShell()) timer.post { openCopy() }
-                    else loadFailed = true
+                    if (ShellCache.networkError(error.errorCode)) unreachable() else failed()
                 }
 
                 override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
-                    if (request.isForMainFrame) loadFailed = true
+                    if (request.isForMainFrame) failed()
                 }
 
                 // The certificate chosen in the app for the server (android-client-certificates D2); a run never asks.
@@ -119,17 +144,40 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
                     ClientCerts.answer(applicationContext, null, request)
                 }
             }
-            val done = CompletableDeferred<Unit>()
-            Bridge(applicationContext, origin, null) { r -> result = r; done.complete(Unit) }.install(web)
-            web.loadUrl(url)
-            // A server that never answers (a home address seen from another network) opens the copy too.
-            timer.postDelayed({ if (!answered.get() && !fromCopy.get() && store.hasShell()) openCopy() }, COPY_DEADLINE_MS)
-            try { heard = awaitBackgroundDone(done, LIMIT_MS) } finally { timer.removeCallbacksAndMessages(null); web.stopLoading(); web.destroy() }
+            try {
+                Bridge(applicationContext, origin, null, binding) { r ->
+                    result = r
+                    heard = true
+                    done.complete(Unit)
+                }.install(web)
+                web.loadUrl(url)
+                timer.postDelayed({
+                    if (!answered.get() && !fromCopy.get() && (binding != null || store.hasShell())) unreachable()
+                }, COPY_DEADLINE_MS)
+                awaitBackgroundDone(done, LIMIT_MS)
+                if (binding != null && !heard && !answered.get()) loadFailed = true
+            } finally {
+                done.cancel()
+                timer.removeCallbacksAndMessages(null)
+                worker?.setServiceWorkerClient(null)
+                web.stopLoading()
+                web.destroy()
+            }
         }
         addFailed(addText, addId, QuickAddNotification.added(result))
-        // #2795: ticks the run did not store go back to the queue, for this run's next try or the next tick.
-        if (widgetRun && notStored(heard, loadFailed, result)) ticks.forEach { Prefs(applicationContext).queueWidgetCompletion(it) }
-        val again = if (widgetRun) retriesWidget(heard, loadFailed, result, runAttemptCount) else retriesAction(path, heard, loadFailed, result, runAttemptCount)
+        if (binding != null) {
+            if (prefs.server != origin || !prefs.isWidgetBinding(binding)) return Result.success()
+            if (widgetRun && !notStored(heard, loadFailed, result)) {
+                prefs.finishWidgetBatch(binding, ticks)
+                // The copy has stored the operation. A connected run opens "/" to flush the
+                // outbox, never the completion URL a second time.
+                if (heard && fromCopy.get()) HiddenRun.syncWidgetChanges(applicationContext, binding)
+            }
+        } else if (path == "/" && heard && !fromCopy.get()) {
+            // A successful scheduled refresh can also recover a batch that exhausted its retries.
+            HiddenRun.resumeWidgets(applicationContext)
+        }
+        val again = if (binding != null) retriesWidget(heard, loadFailed, result, runAttemptCount) else retriesAction(path, heard, loadFailed, result, runAttemptCount)
         return if (again) Result.retry() else Result.success()
     }
 
@@ -163,6 +211,7 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         /** Runs of one notification action at most, the first included (#2183). */
         const val ACTION_ATTEMPTS = 5
         const val WIDGET_RUN = "widget"
+        const val WIDGET_BINDING = "widgetBinding"
         const val QUICK_ADD_TEXT = "quickAddText"
         const val QUICK_ADD_ID = "quickAddId"
         private const val SYNC_CHANNEL = "sync"
@@ -184,7 +233,7 @@ internal suspend fun awaitBackgroundDone(done: Deferred<Unit>, limitMs: Long): B
 internal fun retriesAction(path: String, heard: Boolean, loadFailed: Boolean, result: String?, attempt: Int): Boolean =
     path.startsWith("/?reminder=") && notStored(heard, loadFailed, result) && attempt + 1 < HiddenRunWorker.ACTION_ATTEMPTS
 
-/** #2795: a widget run whose ticks were not stored puts them back in the queue and runs again, as a notification action does. */
+/** #2795: a widget run whose ticks were not stored leaves them in the queue and runs again. */
 internal fun retriesWidget(heard: Boolean, loadFailed: Boolean, result: String?, attempt: Int): Boolean =
     notStored(heard, loadFailed, result) && attempt + 1 < HiddenRunWorker.ACTION_ATTEMPTS
 
@@ -235,18 +284,35 @@ object HiddenRun {
 
     /**
      * A tap on the Today widget's completion circle (android-widget-list D2): a run that completes
-     * every tick queued when it starts (Prefs.takeWidgetQueue), so quick ticks share one
+     * one batch of ticks queued when it starts, so quick ticks share one
      * web view; appended to one chain, so a tick made while a run is going gets the next run, and
      * each id is sent once. Expedited when the system allows, else as soon as it can. Like a
      * notification action, applied locally at once and synced when there is a network.
      */
-    fun enqueueWidgetRun(context: Context) {
-        if (Prefs(context).server == null) return
+    fun enqueueWidgetRun(context: Context, policy: ExistingWorkPolicy = ExistingWorkPolicy.APPEND_OR_REPLACE) {
+        val prefs = Prefs(context)
+        if (prefs.server == null) return
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
-            .setInputData(workDataOf(HiddenRunWorker.WIDGET_RUN to true))
+            .setInputData(workDataOf(HiddenRunWorker.WIDGET_RUN to true, HiddenRunWorker.WIDGET_BINDING to prefs.widgetBinding()))
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(WIDGET, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
+        WorkManager.getInstance(context).enqueueUniqueWork(WIDGET, policy, req)
+    }
+
+    /** Retry an interrupted or exhausted batch on returning to the app, leaving an active run alone. */
+    fun resumeWidgets(context: Context) {
+        if (Prefs(context).hasWidgetQueue()) enqueueWidgetRun(context, ExistingWorkPolicy.KEEP)
+    }
+
+    fun syncWidgetChanges(context: Context, binding: String) {
+        val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
+            .setInputData(workDataOf(HiddenRunWorker.WIDGET_BINDING to binding))
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setInitialDelay(10, TimeUnit.SECONDS)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork("widget-sync", ExistingWorkPolicy.KEEP, req)
     }
 
     /**

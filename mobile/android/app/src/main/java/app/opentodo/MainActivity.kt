@@ -399,6 +399,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     override fun onResume() {
         super.onResume()
         Focus.foreground = true
+        HiddenRun.resumeWidgets(this)
         bridge?.channel?.takeIf { it.connected }?.event("visible")
         // android-urgent-alarms D4: back from one urgent-alarm settings page, the next one (if any).
         if (urgentAsking) { urgentAsking = false; allowUrgentAlarms() }

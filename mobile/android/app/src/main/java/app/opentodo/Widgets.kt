@@ -89,13 +89,7 @@ object WidgetStore {
         HiddenRun.enqueueWidgetRun(context)
     }
 
-    /**
-     * The address one background run completes every queued task at (shared fixture
-     * bridge/actions.json `completePaths`), and empties the queue so each is sent once;
-     * null when nothing is queued (an earlier run of the chain took them).
-     */
-    fun takeCompletePath(context: Context): String? = Prefs(context).takeWidgetQueue().takeIf { it.isNotEmpty() }?.let { completePath(it) }
-
+    /** One background run's queued completions (shared fixture bridge/actions.json `completePaths`). */
     fun completePath(taskIds: List<String>): String =
         "/?" + taskIds.joinToString("&") { "complete=" + java.net.URLEncoder.encode(it, "UTF-8") }
 
