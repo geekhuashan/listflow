@@ -163,6 +163,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   provider_changed: msg('The provider changed. Read the updated disclosure and accept again.'),
   quota_exceeded: msg('This upload would go over your attachment storage.'),
   rate_limited: msg('Too many attempts. Try again later.'),
+  gemini_not_configured: msg('Set up Gemini to use voice capture.'),
+  ramble_failed: msg('Could not process the voice note. Try again.'),
   upstream_failed: msg('The other service could not be reached. Try again.'),
   // iPhone push through the relay (ios-push-relay).
   'relay-off': msg('This is not available on this server.'),

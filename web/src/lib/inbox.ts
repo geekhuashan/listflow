@@ -1,11 +1,7 @@
-// Inbox membership (OpenSpec change inbox-means-unplaced, design D1, D2): a task
-// is in the Inbox while it is open, live, not placed, and none of its parents is
-// placed either: a subtask is part of its parent's plan, so it follows the parent
-// out of the Inbox. Placed means a project or a schedule (a do-on date, a start
-// date, past or future, Someday, or a time sector, OpenSpec time-sectors); a deadline, a reminder or a label alone does
-// not place a task. Derived from synced fields only, so it needs no clock and
-// converges with them. internal/inbox is the Go twin; both read
-// web/src/lib/inbox.vectors.json.
+// Listflow Inbox contains open, live tasks without a project on the task
+// or a known ancestor. Scheduling does not move a task into a project.
+// The rule uses only synced fields. The Go twin in internal/inbox and
+// this module share web/src/lib/inbox.vectors.json.
 import type { Task } from './types'
 
 export type InboxFields = Pick<Task, 'project_id' | 'due' | 'completed_at' | 'deleted_at'> & { start?: string | null; parent_id?: string | null; sector?: string }

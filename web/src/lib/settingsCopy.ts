@@ -596,10 +596,12 @@ export const SETTINGS_COPY = {
     title: msg('About Listflow'),
     icon: 'heart',
     description: {
-      version: msg('Listflow {version} · free and open source · no tracking, no telemetry.'),
+      // Search previews use the first description before the version is known.
       plain: msg('Free and open source · no tracking, no telemetry.'),
+      version: msg('Listflow {version} · free and open source · no tracking, no telemetry.'),
     },
     rows: {
+      updates: { label: msg('Check for updates'), description: msg('Compare installed versions with the latest stable release on GitHub.'), keywords: ['version', 'release', 'android', 'apk', 'github', 'update'] },
       help: { label: msg('Help'), description: msg('The guides of this version, inside the app and offline.') },
       docs: { label: msg('Documentation'), description: msg('The same guides on the website, with setup and self-hosting.') },
       website: { label: msg('Website'), description: msg('News, guides, comparisons and what is new in each release.') },

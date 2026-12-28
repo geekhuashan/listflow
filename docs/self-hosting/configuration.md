@@ -73,6 +73,8 @@ A test reads the code and fails when a variable is read but missing here, or lis
 | `OPENTODO_MAPS` | `on` | `off` | [Maps](maps.md) |
 | `OPENTODO_MAPS_TILES_URL` | `https://tiles.openfreemap.org/styles/liberty` | your own style URL | [Maps](maps.md) |
 | `OPENTODO_MAPS_GEOCODER_URL` | `https://photon.komoot.io` | `http://photon:2322` | [Maps](maps.md) |
+| `OPENTODO_GEMINI_API_KEY` | unset | set through the server environment | Optional Google Gemini credential for voice capture when no configured key is available. |
+| `OPENTODO_GEMINI_MODEL` | configured model or `gemini-3.5-flash` | `gemini-3.5-flash` | Gemini model used with an environment key for voice capture. |
 | `OPENTODO_STT_URL` | unset, off (locks) | `http://speaches:8000` | [Speech to text](speech-to-text.md) |
 | `OPENTODO_STT_MODEL` | unset (locks) | `Systran/faster-whisper-small` | [Speech to text](speech-to-text.md) |
 | `OPENTODO_STT_KEY_FILE` | unset (locks) | `/run/secrets/stt_key` | [Speech to text](speech-to-text.md) |

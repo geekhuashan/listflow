@@ -37,6 +37,22 @@ export function noMotion(): boolean {
   return typeof document !== 'undefined' && document.documentElement.dataset.motion === 'none'
 }
 
+/** How long the new screen may take to appear before the transition goes on with what is there. */
+const SCREEN_WAIT_MS = 250
+const STEP_MS = 16
+
+/**
+ * Wait until `shown` holds, in timer steps. Not animation frames: the browser draws no
+ * frame while a view transition's update runs, so a frame callback would never come.
+ */
+export function waitForScreen(shown: () => boolean, limit = SCREEN_WAIT_MS): Promise<void> {
+  return new Promise((resolve) => {
+    const started = Date.now()
+    const step = () => (shown() || Date.now() - started >= limit ? resolve() : void setTimeout(step, STEP_MS))
+    setTimeout(step, 0)
+  })
+}
+
 // ---- departing rows (motion-v2 D2, D3) ----
 
 /** `leave`: completed, playing its sequence; `restored`: brought back by Undo, fading in. */

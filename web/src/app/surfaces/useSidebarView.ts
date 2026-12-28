@@ -52,6 +52,6 @@ export function useSidebarView(): { view: ShellSidebarView | null; setGroupOpen:
     tree, collapsed, projectCounts: counts.byProject, labels, labelCounts, views, viewCounts,
     open: { more: moreOpen, projects: groupOpen.projects, labels: groupOpen.labels, filters: groupOpen.filters },
     route: routePath(route), locked,
-  }), [ready, primary, rest, favourites, tree, collapsed, counts.byProject, labels, labelCounts, views, viewCounts, moreOpen, groupOpen, route, locked])
+  }), [ready, on, primary, rest, favourites, tree, collapsed, counts.byProject, labels, labelCounts, views, viewCounts, moreOpen, groupOpen, route, locked])
   return { view, setGroupOpen, setMoreOpen }
 }

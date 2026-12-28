@@ -58,13 +58,18 @@ func TestSectorTools(t *testing.T) {
 	if _, err := f.call(c, "list_tasks", map[string]any{"sector": "this week"}); !isArgErr(err) {
 		t.Fatalf("relative filter: %v", err)
 	}
-	// A sector schedules the task: it is in neither the Inbox nor Anytime.
+	// Scheduling affects Anytime. The open task still belongs to Inbox
+	// until it or a parent moves into a project.
 	for _, view := range []string{"inbox", "anytime"} {
 		out := f.mustCall(c, "list_tasks", map[string]any{"view": view})
+		seen := false
 		for _, task := range out["tasks"].([]taskOut) {
 			if task.ID == id {
-				t.Fatalf("%s lists the sectored task", view)
+				seen = true
 			}
+		}
+		if seen != (view == "inbox") {
+			t.Fatalf("%s lists the sectored task: %t", view, seen)
 		}
 	}
 

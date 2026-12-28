@@ -15,7 +15,7 @@ Listflow is free and open source, made by one person in the open. These are the 
 
 [Open an issue on GitHub](https://github.com/geekhuashan/listflow/issues). Say what you did, what you expected and what happened instead, and which version you run (the Help page shows it at the top). Every report is read. Before reporting a problem, the [troubleshooting guide](troubleshooting.md) may already have the fix.
 
-**Something isn't working** (in the account menu under Help, on the phone in the drawer's account row, and in **Settings → About → Feedback and problems**) opens a short form: write what happened, and a hello is welcome too. Below your words it adds a few lines the app already knows: the server's version, the page you were on, your browser's name, the language and whether you were offline. You can edit or delete those lines before you send. Nothing is sent by the app itself. **Open on GitHub** opens a new issue with your text, in your browser; **Send by email** opens a message to the project's feedback address, info@github.com/geekhuashan/listflow. When the text is too long for a link, it is copied instead, and the dialog says so so you can paste it.
+**Something isn't working** (in the account menu under Help, on the phone in the drawer's account row, and in **Settings → About → Feedback**) opens a short form: write what happened, and a hello is welcome too. Below your words it adds a few lines the app already knows: the server's version, the page you were on, your browser's name, the language and whether you were offline. You can edit or delete those lines before you send. Nothing is sent by the app itself. **Open on GitHub** opens a new issue with your text, in your browser; **Send by email** opens a message to the project's feedback address, info@github.com/geekhuashan/listflow. When the text is too long for a link, it is copied instead, and the dialog says so so you can paste it.
 
 If you found a security problem, do not open a public issue: follow `SECURITY.md` in the repository instead.
 
@@ -27,7 +27,9 @@ If something stops you because of how you use a computer or phone (a screen read
 
 ## Follow the news
 
-**Settings → About → What's new** shows, inside the app, a short note for each release: the newest in full, earlier ones behind *Earlier versions*. The notes ship with the version your server runs; the app never fetches them. The notes are in English. A dot appears next to About when your server runs a version whose notes you have not opened yet on this device; **Version notices** turns the dot off, and the notes stay.
+In **Settings → About**, select **Check for updates**. Listflow checks the latest stable [GitHub release](https://github.com/geekhuashan/listflow/releases/latest) when you ask. Select **Release notes on GitHub** to see the changes. A failed check offers **Try again** and a link to GitHub.
+
+The server requests public release information without sending your sign-in details or tasks. It may use a successful result for one minute. The Android app and the server can have different versions. Listflow checks them separately. A direct Android install offers **Download APK** when the release has a newer package. A Google Play install links to the store. Installing an update always takes another action.
 
 [Listflow on X](https://x.com/opentodoapp) posts each release and the work in progress in a few lines. Follow it if you want to know what changed without reading the changelog; the longer version is always on the [blog](https://github.com/geekhuashan/listflow/blog/). As with Discord, nothing in the app talks to X: the link opens it in a new tab only when you choose to.
 
@@ -41,8 +43,4 @@ If Listflow saves you a subscription, [a coffee](https://buymeacoffee.com/pixari
 
 ## Settings → About
 
-**Settings → About** has all of these in one place: the version your server runs, Help, the documentation and the website, the issue tracker, the Discord server, the X account as Follow on X, and What's new, the source code, the coffee button and the GitHub Sponsors link.
-
-## The welcome note
-
-The first time the owner opens a new server, a short note thanks them and shows these links. It appears once per account; closing it on one device closes it on all of them. People invited to the server do not see it, and neither does the public demo. The owner can open it again from **Settings → About → Welcome note**.
+To report a problem, include the server version and, if shown, the app version. You can find both on the About page. **Open Help** opens the guides saved with your version. **Feedback** opens the feedback form. **GitHub** opens the Listflow repository.

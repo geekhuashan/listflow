@@ -21,7 +21,7 @@ import { useNewsDot } from '../lib/whatsNew'
 import { NewsDot } from './NewsDot'
 import { composing } from '../lib/composeKey'
 import { useProfile } from './profile/ProfileSection'
-import { useOwnBar } from '../phone/chrome'
+import { useOwnBar } from '../lib/phoneBar'
 
 export { followLink }
 

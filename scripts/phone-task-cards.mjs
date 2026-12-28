@@ -161,6 +161,28 @@ try {
       assert.equal(await page.locator('[data-row-shape=card]:visible').count(), 0)
       await page.locator('[data-group-header] button').first().click()
       await page.locator('[data-row-shape=card]').nth(2).waitFor()
+      // A second column makes a return to the first page distinguishable from
+      // a return to the task. Add it only on the final viewport of this run.
+      if (width === 430) {
+        await post('tasks', { title: 'Release today', due: { date: date(0) }, priority: 1 })
+        const dots = p.locator('[data-board-dot]')
+        await dots.nth(1).waitFor()
+        await dots.nth(1).tap()
+        await p.locator('[data-board-dot]:nth-child(2)[aria-current=true]').waitFor()
+        for (const systemBack of [false, true]) {
+          // The first card's breadcrumb links to its project. System Back
+          // restores Today from that card. The second card links to Today.
+          await page.locator(`[data-task-id="${ids[systemBack ? 0 : 1]}"] [data-row-open]`).tap()
+          await p.locator('[data-phone-screen=task]').waitFor()
+          if (systemBack) await p.goBack()
+          else await p.locator('[data-page-back][data-crumb=origin]').tap()
+          await p.locator('[data-board-dot]:nth-child(2)[aria-current=true]').waitFor()
+          await p.waitForFunction(() => {
+            const box = document.querySelector('[data-column="day:p4"]')?.getBoundingClientRect()
+            return box && Math.abs(box.left + box.width / 2 - innerWidth / 2) < 2
+          })
+        }
+      }
       await page.locator('[data-row-open]').first().click()
       await p.locator('[data-phone-screen=task]').waitFor()
       await p.goto(base + '/project/' + ordinary.id)

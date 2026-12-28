@@ -13,6 +13,12 @@ The phone list and board SHALL give each task a distinct surface and preserve ta
 - **THEN** overdue tasks appear once under their priority with a visible due date and a project path or Inbox when these fields are enabled
 - **AND** custom priority names and separate blocked, waiting and completed groups remain intact
 
+#### Scenario: Return from a card to the phone board
+- **WHEN** a person opens a task in a scrolled column of Today or Inbox and returns using the link to the original list or the system Back action
+- **THEN** the original column and its scroll position are restored after the board loads, even if the list renders first
+- **AND** changes in column order do not move the person to an unrelated group
+- **AND** while the app animates the return it shows the restored column under the sliding detail page
+
 #### Scenario: Switch back to List
 - **WHEN** the person switches to the phone list
 - **THEN** separate task cards retain the original list grouping and swipe actions

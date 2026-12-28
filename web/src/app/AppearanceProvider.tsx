@@ -5,12 +5,13 @@
 // applied at once from the values cached on this device, then from the lazily
 // loaded derivation, which wins if the two differ (a newer app version).
 // The theme of each side (theme-engine D4 to D6): a side whose choice is a theme
-// other tha Listflow's applies the device's cached result at once, then the lazily
+// other than Listflow's applies the device's cached result at once, then the lazily
 // loaded, freshly resolved one; under "system" the app follows the operating
 // system's switch between the two sides.
 import { useEffect, type ReactNode } from 'react'
 import { applyAppearance, cachedCustom, deriveCustom, readAppearance, reapplyAppearance, setAppearanceThemes } from '../lib/appearance'
 import { useUserPrefsRow } from '../lib/localData'
+import { has } from '../lib/shell'
 import { applyFullTitles, fullTitlesOn } from '../lib/fullTitles'
 import { readPriorityCircleStyle } from '../lib/priorityCircleStyle'
 import { readThemeChoices, type SideChoice } from '../lib/theme/choice'
@@ -89,9 +90,10 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     })
     return () => { live = false }
   }, [loaded, lightId, darkId, lightSource, darkSource, stamp, instStamp])
-  // Under "system" with a theme on either side, follow the operating system's switch.
+  // CSS follows the system on its own. Native bars still need the new colour,
+  // even on devices that use the default theme on both sides.
   useEffect(() => {
-    if (mode !== 'system' || (!lightId && !darkId)) return
+    if (mode !== 'system' || (!lightId && !darkId && !has('system-bars'))) return
     const mq = window.matchMedia?.('(prefers-color-scheme: dark)')
     if (!mq) return
     const on = () => reapplyAppearance()

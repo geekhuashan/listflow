@@ -271,14 +271,19 @@ describe('dates in the interface language (D4)', () => {
 })
 
 // Words for tasks that are late (OpenSpec change page-rhythm, task-list-presentation
-// "Words for tasks that are late"): the interface says Earlier, never "overdue". The
-// filter query keyword `overdue` is a language keyword, not a message.
+// "Words for tasks that are late"): retain Earlier except for project health and
+// the two explicit date controls on the phone task board. The filter term is a
+// language keyword and is independent of the heading used in the interface.
 describe('words for tasks that are late (page-rhythm D8)', () => {
   const OLD: Record<string, RegExp> = { de: /überfällig/i, fr: /en retard/i, es: /vencid/i, it: /scadut/i, pt: /atrasad/i, tr: /gecikmiş/i }
 
-  it('no message of the web app uses "overdue", except the project health word', () => {
+  it('limits "Overdue" to project health, the carried-over group and its date filter', () => {
     expect(Object.keys(messages).filter((m) => /overdue/i.test(m))).toEqual(['Overdue'])
-    expect((messages as Record<string, string[]>).Overdue).toEqual(['web/src/app/ProjectsTable.tsx'])
+    expect((messages as Record<string, string[]>).Overdue).toEqual([
+      'web/src/app/ProjectsTable.tsx',
+      'web/src/app/task-list/ListGroups.tsx',
+      'web/src/app/views/MobileDisplaySheet.tsx',
+    ])
   })
 
   it('no translation of the Earlier words uses the old word for overdue', async () => {

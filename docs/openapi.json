@@ -148,6 +148,7 @@
                   "form_expired",
                   "form_invalid",
                   "form_unavailable",
+                  "gemini_not_configured",
                   "google_not_configured",
                   "group_exists",
                   "host_managed",
@@ -230,6 +231,7 @@
                   "provider_changed",
                   "provider_rate_limited",
                   "quota_exceeded",
+                  "ramble_failed",
                   "rate_limited",
                   "reauth_required",
                   "relay-off",
@@ -4504,7 +4506,7 @@
     },
     "/api/v1/auth/oidc/app-session": {
       "post": {
-        "description": "`{code, code_verifier}` from the OpenTodo app's web view, after [single sign-on in the system browser](https://open-todo.app/docs/api/#single-sign-on-in-the-apps): 303 to `/` + cookie, or the link answers of the callback when the web view is signed in; 400 `oidc_state_invalid` for an unknown, spent, expired or mismatched code; 403 `bad_origin` from another site\n\nNo authentication.",
+        "description": "`{code, code_verifier}` from the Listflow app's web view, after [single sign-on in the system browser](https://open-todo.app/docs/api/#single-sign-on-in-the-apps): 303 to `/` + cookie, or the link answers of the callback when the web view is signed in; 400 `oidc_state_invalid` for an unknown, spent, expired or mismatched code; 403 `bad_origin` from another site\n\nNo authentication.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#health-and-authentication"
         },
@@ -29321,7 +29323,7 @@
     },
     "/api/v1/notification-channels/{id}/test": {
       "post": {
-        "description": "send \"Test from OpenTodo\" now: `{delivered, statusCode?, error?}`; at most 12 per account per hour (`429 rate_limited`)",
+        "description": "send \"Test from Listflow\" now: `{delivered, statusCode?, error?}`; at most 12 per account per hour (`429 rate_limited`)",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#notification-channels"
         },
@@ -42324,7 +42326,7 @@
     },
     "/api/v1/settings/branding": {
       "get": {
-        "description": "Owner. `PUT {\"name\": \"…\"}`: up to 40 characters after trimming, no control characters, empty for OpenTodo's own name (400 `invalid_input` otherwise). Answers `{name, logoVersion}`; recorded as `settings.changed` (`branding.name`)\n\nOnly the server's owner.",
+        "description": "Owner. `PUT {\"name\": \"…\"}`: up to 40 characters after trimming, no control characters, empty for Listflow's own name (400 `invalid_input` otherwise). Answers `{name, logoVersion}`; recorded as `settings.changed` (`branding.name`)\n\nOnly the server's owner.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#instance-branding"
         },
@@ -42370,7 +42372,7 @@
         "x-opentodo-policy": "owner-only"
       },
       "put": {
-        "description": "Owner. `PUT {\"name\": \"…\"}`: up to 40 characters after trimming, no control characters, empty for OpenTodo's own name (400 `invalid_input` otherwise). Answers `{name, logoVersion}`; recorded as `settings.changed` (`branding.name`)\n\nOnly the server's owner.",
+        "description": "Owner. `PUT {\"name\": \"…\"}`: up to 40 characters after trimming, no control characters, empty for Listflow's own name (400 `invalid_input` otherwise). Answers `{name, logoVersion}`; recorded as `settings.changed` (`branding.name`)\n\nOnly the server's owner.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#instance-branding"
         },
@@ -44919,7 +44921,7 @@
     },
     "/api/v1/settings/push/apple-relay": {
       "get": {
-        "description": "`{enabled, url, urlFixedBy}`: iPhone push through the OpenTodo relay (off by default) and the relay's address; `urlFixedBy` is `OPENTODO_APPLE_RELAY` when the environment sets it",
+        "description": "`{enabled, url, urlFixedBy}`: iPhone push through the Listflow relay (off by default) and the relay's address; `urlFixedBy` is `OPENTODO_APPLE_RELAY` when the environment sets it",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#administration-owner-and-admins"
         },
@@ -45892,7 +45894,7 @@
     },
     "/api/v1/settings/themes/default": {
       "put": {
-        "description": "Owner. `{light, dark}`, each `\"\"`, `builtin:\u003cid\u003e` or `instance:\u003cid\u003e` of that side's kind (400 `invalid_input` for an unknown id or a theme of the other kind; OpenTodo's own theme is stored as `\"\"`). Answers like the read; recorded as `settings.changed` (`themes.default.light`, `themes.default.dark`, the ids only)\n\nOnly the server's owner.",
+        "description": "Owner. `{light, dark}`, each `\"\"`, `builtin:\u003cid\u003e` or `instance:\u003cid\u003e` of that side's kind (400 `invalid_input` for an unknown id or a theme of the other kind; Listflow's own theme is stored as `\"\"`). Answers like the read; recorded as `settings.changed` (`themes.default.light`, `themes.default.dark`, the ids only)\n\nOnly the server's owner.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#server-themes"
         },
@@ -50337,7 +50339,7 @@
     },
     "/api/v1/themes/instance": {
       "get": {
-        "description": "Signed in (read tokens too). Answers `{version, default: {light, dark}, themes: [{id, kind, doc}]}`: each default is `\"\"` (OpenTodo's), `builtin:\u003cid\u003e` or `instance:\u003cid\u003e`; each `doc` is a theme document (`docs/themes.md`) whose `id` is the server id. 401 `unauthorized` without a session or token",
+        "description": "Signed in (read tokens too). Answers `{version, default: {light, dark}, themes: [{id, kind, doc}]}`: each default is `\"\"` (Listflow's), `builtin:\u003cid\u003e` or `instance:\u003cid\u003e`; each `doc` is a theme document (`docs/themes.md`) whose `id` is the server id. 401 `unauthorized` without a session or token",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#server-themes"
         },
@@ -51706,6 +51708,85 @@
           "Tasks, projects and other synced data"
         ],
         "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/updates/check": {
+      "post": {
+        "description": "`{\"channel\":\"stable\"}` → `{version, android, server}`. On explicit request, check Listflow’s public GitHub release. The response names the stable version, whether that release includes the Android APK, and the running server version. The server reuses successful results for one minute. No account data is sent. Disabled in demo mode.\n\nNeeds a session; tokens are refused.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#health-and-authentication"
+        },
+        "operationId": "postUpdatesCheck",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "channel": "example"
+              },
+              "schema": {
+                "properties": {
+                  "channel": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "channel"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "android": false,
+                  "server": "example",
+                  "version": "example"
+                },
+                "schema": {
+                  "properties": {
+                    "android": {
+                      "type": "boolean"
+                    },
+                    "server": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "android",
+                    "server",
+                    "version"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Updates check",
+        "tags": [
+          "Health and authentication"
+        ],
+        "x-opentodo-policy": "signed-in.session-only"
       }
     },
     "/api/v1/users": {
@@ -53085,6 +53166,168 @@
         "summary": "List view tasks",
         "tags": [
           "Tasks, projects and other synced data"
+        ],
+        "x-opentodo-policy": "signed-in"
+      }
+    },
+    "/api/v1/voice/ramble": {
+      "post": {
+        "description": "Send `text` or `audio_base64` and `mime_type` with `today` and optional timezone, project and label context to Gemini. Returns `{transcript, tasks, model?}` for review. It does not save tasks. The JSON body is limited to 10 MiB.\n\nRefuses read and agent tokens.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#speech-to-text"
+        },
+        "operationId": "postVoiceRamble",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "model": "example",
+                  "tasks": [
+                    {
+                      "description": "example",
+                      "due_date": "2026-11-20",
+                      "due_time": "example",
+                      "labels": [
+                        "example"
+                      ],
+                      "priority": 1,
+                      "project_id": "00000000-0000-4000-8000-000000000001",
+                      "section_id": "00000000-0000-4000-8000-000000000001",
+                      "subtasks": [
+                        "example"
+                      ],
+                      "title": "Buy paint for the fence"
+                    }
+                  ],
+                  "transcript": "example"
+                },
+                "schema": {
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "tasks": {
+                      "items": {
+                        "properties": {
+                          "description": {
+                            "type": "string"
+                          },
+                          "due_date": {
+                            "type": "string"
+                          },
+                          "due_time": {
+                            "type": "string"
+                          },
+                          "labels": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "priority": {
+                            "type": "number"
+                          },
+                          "project_id": {
+                            "type": "string"
+                          },
+                          "section_id": {
+                            "type": "string"
+                          },
+                          "subtasks": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "transcript": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "tasks",
+                    "transcript"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Voice ramble",
+        "tags": [
+          "Speech to text"
+        ],
+        "x-opentodo-policy": "signed-in.full-tokens"
+      }
+    },
+    "/api/v1/voice/ramble/status": {
+      "get": {
+        "description": "`{ready, host, model}` for online voice capture. No key is returned.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#speech-to-text"
+        },
+        "operationId": "getVoiceRambleStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "host": "example",
+                  "model": "example",
+                  "ready": false
+                },
+                "schema": {
+                  "properties": {
+                    "host": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "ready": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "host",
+                    "model",
+                    "ready"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List voice ramble status",
+        "tags": [
+          "Speech to text"
         ],
         "x-opentodo-policy": "signed-in"
       }
@@ -57995,7 +58238,7 @@
       "name": "Agent tokens"
     },
     {
-      "description": "The OpenTodo app signs in through the system's authentication sheet (`ASWebAuthenticationSession` on iOS, a Custom Tab on Android) with an authorization code and PKCE ([RFC 7636](https://www.rfc-editor.org/rfc/rfc7636), S256 only). The sheet shares the browser's cookies and passkeys, so every sign-in method of the web app works, and a browser that is already signed in only confirms. It does not depend on the owner's AI assistants (MCP) switch. A server that has it says so in `GET /api/v1/health` with `\"app_sign_in\": true`.",
+      "description": "The Listflow app signs in through the system's authentication sheet (`ASWebAuthenticationSession` on iOS, a Custom Tab on Android) with an authorization code and PKCE ([RFC 7636](https://www.rfc-editor.org/rfc/rfc7636), S256 only). The sheet shares the browser's cookies and passkeys, so every sign-in method of the web app works, and a browser that is already signed in only confirms. It does not depend on the owner's AI assistants (MCP) switch. A server that has it says so in `GET /api/v1/health` with `\"app_sign_in\": true`.",
       "externalDocs": {
         "url": "https://open-todo.app/docs/api/#app-sign-in"
       },

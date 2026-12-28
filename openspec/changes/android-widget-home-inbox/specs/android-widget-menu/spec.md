@@ -28,3 +28,11 @@ Every Android home widget SHALL display the Listflow launcher mark in its upper 
 #### Scenario: Other header actions
 - **WHEN** a person taps the list title, overflow, microphone or plus alongside the mark
 - **THEN** only that control's action runs
+
+#### Scenario: Opening a task directly after Quick Add
+- **WHEN** a widget opens a new document while the previous one is dismissing Quick Add
+- **THEN** the new document reports its own overlay status, so returning to Inbox restores navigation and the add button when nothing is covering the list
+
+#### Scenario: Restoring the system theme
+- **WHEN** a person switches a previously configured Project widget to Inbox and changes the widget theme back to System
+- **THEN** the existing widget redraws immediately with the current system colors, its Inbox selection and tasks intact, leaving other widgets unchanged

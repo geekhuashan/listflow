@@ -13,3 +13,5 @@ Check the signed APK over an existing installation on a launcher with two widget
 ## Launcher compatibility
 
 The previous signed app showed a count of three alongside two old Inbox rows after a new task synced while a project was displayed. Reusing a per-source service binding let the launcher reuse the old collection. On Android 12 and newer ship all published rows and header together as one RemoteViews update. On older versions use a single persistent adapter per widget that reads the current selection on each change. Use one layout and the same selection rules for the Today, Inbox, Upcoming and Project providers. Only the default and initial configuration depend on the provider. Keep the existing local keys for upgrades.
+
+A widget may load another document before Quick Add sends its closing event. The native frame survives this navigation. Each page reports its initial overlay state, including an uncovered page, then reports changes. The launcher also retains explicit color filters when it reuses a widget. Separate layout identifiers for System and explicit themes refer to the same XML so a theme change clears any cached overrides.

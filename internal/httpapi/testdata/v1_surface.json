@@ -1957,6 +1957,10 @@
       "409",
       "listed"
     ],
+    "gemini_not_configured": [
+      "409",
+      "listed"
+    ],
     "google_not_configured": [
       "409",
       "listed"
@@ -2284,6 +2288,10 @@
     ],
     "quota_exceeded": [
       "403",
+      "listed"
+    ],
+    "ramble_failed": [
+      "502",
       "listed"
     ],
     "rate_limited": [
@@ -8096,6 +8104,17 @@
         "200"
       ]
     },
+    "GET /api/v1/voice/ramble/status": {
+      "policy": "signed-in",
+      "response": {
+        "host": "string",
+        "model": "string",
+        "ready": "boolean"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "GET /api/v1/webhooks": {
       "policy": "signed-in",
       "response": {
@@ -12811,6 +12830,20 @@
         "200"
       ]
     },
+    "POST /api/v1/updates/check": {
+      "policy": "signed-in.session-only",
+      "request": {
+        "channel": "string"
+      },
+      "response": {
+        "android": "boolean",
+        "server": "string",
+        "version": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "POST /api/v1/users/{id}/deactivate": {
       "policy": "admins-only.credential.recent",
       "response": {
@@ -12930,6 +12963,26 @@
         "undated": "string",
         "workspace_id": "nullable_string"
       }
+    },
+    "POST /api/v1/voice/ramble": {
+      "policy": "signed-in.full-tokens",
+      "response": {
+        "model": "string",
+        "tasks": "array",
+        "tasks[].description": "string",
+        "tasks[].due_date": "string",
+        "tasks[].due_time": "string",
+        "tasks[].labels": "array",
+        "tasks[].priority": "number",
+        "tasks[].project_id": "string",
+        "tasks[].section_id": "string",
+        "tasks[].subtasks": "array",
+        "tasks[].title": "string",
+        "transcript": "string"
+      },
+      "statuses": [
+        "200"
+      ]
     },
     "POST /api/v1/voice/transcribe": {
       "policy": "signed-in.full-tokens",

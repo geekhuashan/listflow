@@ -141,10 +141,9 @@ function CoveredReport({ channel }: { channel: ShellChannel }) {
   const depth = useOverlayDepth()
   const selecting = useSelecting()
   const covered = depth > 0 || selecting !== null
-  const sent = useRef(false)
+  // A widget can replace the document before a closing sheet sends its last event.
+  // The native frame outlives that page. Send this page's initial state too.
   useEffect(() => {
-    if (covered === sent.current) return
-    sent.current = covered
     channel.event('covered', { covered })
   }, [channel, covered])
   return null

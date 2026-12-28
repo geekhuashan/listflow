@@ -33,8 +33,8 @@ func TestSectorFlag(t *testing.T) {
 	if out := h.mustRun("list", "--json"); !strings.Contains(out, `"sector": "2026-W42"`) && !strings.Contains(out, `"sector":"2026-W42"`) {
 		t.Fatalf("list --json lacks the sector:\n%s", out)
 	}
-	if out := h.mustRun("list", "--inbox"); strings.Contains(out, "Book the venue") {
-		t.Fatalf("a sectored task is in the Inbox:\n%s", out)
+	if out := h.mustRun("list", "--inbox"); !strings.Contains(out, "Book the venue") || !strings.Contains(out, "Old plan") {
+		t.Fatalf("missing unassigned task in the Inbox:\n%s", out)
 	}
 	h.mustRun("edit", id, "--sector", "2026-Q4")
 	if got := h.task(id); got["sector"] != "2026-Q4" {

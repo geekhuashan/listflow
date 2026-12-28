@@ -3,31 +3,16 @@
 // swipe slide it out. The browser's view transition does the drawing (the keyframes
 // are in index.css, keyed on `data-phone-nav`); this file only says which way and
 // waits for the new screen. Without the API, with reduced motion or in Display
-// mode the screens simply change. The system's Back arrives as a history event that
-// has already happened, so it returns without the slide.
-import { noMotion, prefersReducedMotion } from '../app/motion'
-import { openTaskPage, taskTrail } from '../app/taskTrail'
+// mode the screens simply change. The system's Back goes through the router's
+// page transition instead.
+import { noMotion, prefersReducedMotion, waitForScreen } from '../app/motion'
+import { boardReturn, openTaskPage, taskTrail } from '../app/taskTrail'
 
 export type ScreenDirection = 'push' | 'pop'
 interface Transition { finished: Promise<void>; ready?: Promise<void>; updateCallbackDone?: Promise<void> }
 type StartViewTransition = (update: () => Promise<void>) => Transition
 
-/** How long the new screen may take to appear before the transition goes on with what is there. */
-const SCREEN_WAIT_MS = 250
-const STEP_MS = 16
 const quiet = () => {}
-
-/**
- * Wait until `shown` holds, in timer steps. Not animation frames: the browser draws no
- * frame while a view transition's update runs, so a frame callback would never come.
- */
-function until(shown: () => boolean, limit = SCREEN_WAIT_MS): Promise<void> {
-  return new Promise((resolve) => {
-    const started = Date.now()
-    const step = () => (shown() || Date.now() - started >= limit ? resolve() : void setTimeout(step, STEP_MS))
-    setTimeout(step, 0)
-  })
-}
 
 const screenShown = (name: string) => () => !!document.querySelector(`[data-phone-screen="${name}"]`)
 
@@ -48,7 +33,7 @@ export function withScreenTransition(direction: ScreenDirection, update: () => v
   root.dataset.phoneNav = direction
   try {
     const start = (document as unknown as { startViewTransition: StartViewTransition }).startViewTransition
-    const transition = start.call(document, async () => { await update(); await until(shown) })
+    const transition = start.call(document, async () => { await update(); await waitForScreen(shown) })
     // A transition the browser skips (a hidden tab, another one starting) rejects these; the screen has changed all the same.
     transition.ready?.catch(quiet)
     transition.updateCallbackDone?.catch(quiet)
@@ -97,6 +82,7 @@ export function leaveScreen(back: () => void): void {
   const scroll = taskTrail()?.scroll ?? 0
   // The task that is open, whose row takes the shared title back (phone-delight D2); none without the transition.
   const id = animatesScreens() ? location.pathname.match(/^\/task\/([^/?#]+)/)?.[1] ?? null : null
+  const board = id && boardReturn(decodeURIComponent(id))
   let clear = () => {}
   withScreenTransition('pop', async () => {
     await new Promise<void>((resolve) => {
@@ -107,12 +93,15 @@ export function leaveScreen(back: () => void): void {
       back()
       if (location.pathname + location.search !== before) finish()
     })
-    await until(() => !document.querySelector('[data-phone-screen="task"]'))
+    await waitForScreen(() => !document.querySelector('[data-phone-screen="task"]'))
     const content = document.getElementById('content')
     if (content && scroll > 0) {
-      await until(() => content.scrollHeight - content.clientHeight >= scroll)
+      await waitForScreen(() => content.scrollHeight - content.clientHeight >= scroll)
       content.scrollTop = scroll
     }
+    // The browser holds animation frames until the transition takes its new
+    // picture. Put the board in place before naming the returning row.
+    if (board) await waitForScreen(board)
     // The page's title left the old capture with the name; the row it came from takes it in the new one.
     if (id) clear = nameRow(rowTitle(decodeURIComponent(id)))
   }, undefined, () => clear())

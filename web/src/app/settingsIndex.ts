@@ -172,6 +172,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   about: {
     section: 'about',
     rowAnchors: {
+      updates: 'about-updates',
       help: 'about-help',
       docs: 'about-docs',
       website: 'about-website',

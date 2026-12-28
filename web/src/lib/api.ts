@@ -303,6 +303,7 @@ export function ownerSwitch<Get = { enabled: boolean }, Put = Get>(name: string,
 
 export const api = {
   authStatus: () => request<AuthStatus>('GET', '/api/v1/auth/status'),
+  checkForUpdates: () => request<{ version: string; server: string; android: boolean }>('POST', '/api/v1/updates/check', { channel: 'stable' }),
   /** Hosted servers only: the owner's download of the whole server (multi-tenant-host). */
   downloadServerArchive: () => downloadServerArchive(),
   exportDocument: () => exportDocument(),
