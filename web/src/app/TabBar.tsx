@@ -4,9 +4,8 @@
 // bottom sheet; the drawer opens from the top bar's menu button (precision-phone D3).
 // Both hide while a sheet is open and on the task page; tabs are 56 px tall (`TAB_HEIGHT`)
 // and sit above the bottom safe area. While the list scrolls down the bar drops its
-// labels to 40 px of icons and the button slides out (phone-v2 D6). The current tab
-// is marked in the strong text tone, not the accent, as the sidebar marks its current
-// page (precision-phone D3). The room the shell keeps under the content follows the
+// labels to 40 px of icons and the button slides out (phone-v2 D6). Only the active tab has a pill.
+// Pressing a destination tints its icon. The room the shell keeps under the content follows the
 // bar's real height (`--tab-bar-h`, issue #1908). The bar and the add button stay in
 // place while the page scrolls (calm-steady-bar).
 import { Icon, type IconName } from '../ui'
@@ -123,8 +122,8 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
         const count = active ? 0 : item.id === 'today' ? counts.today : item.id === 'inbox' ? counts.inbox : 0
         return (
           <button key={item.id} type="button" onClick={onClick} {...hold.props(holds[item.id])} data-tab={item.id} data-focus-key={`tab-${item.id}`} aria-current={active ? 'page' : undefined}
-            className={`${TAB_FRAME} text-hint press-selected select-none [-webkit-touch-callout:none] ${TAB_HEIGHT} ${active ? 'text-[#DC4C3E] dark:text-[#E55B55]' : 'text-muted'}`}>
-            <span className={`relative flex h-8 w-16 items-center justify-center rounded-full transition-colors ${active ? 'bg-accent-soft' : ''}`}>
+            className={`${TAB_FRAME} text-hint select-none [-webkit-touch-callout:none] ${TAB_HEIGHT} ${active ? 'text-[#DC4C3E] dark:text-[#E55B55]' : 'text-muted'}`}>
+            <span data-tab-indicator className="relative flex h-8 w-16 items-center justify-center rounded-full">
               <Icon name={active && item.icon === 'browse' ? 'browse-active' : item.icon} size={25} />
               {/* Open tasks there: keep data-tab-count/data-dot for assistive state without drawing an overlapping badge over the glyph. */}
               {count > 0 && <span aria-hidden data-tab-count={count} data-dot className="pointer-events-none absolute top-1 end-3.5 h-1.5 w-1.5 rounded-full bg-accent opacity-0" />}

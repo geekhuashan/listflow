@@ -1288,7 +1288,8 @@ On a touch screen (a coarse pointer) every icon of the icon picker, "No icon" in
 ### Requirement: Designed pressed states on touch
 On a touch screen (a coarse main pointer) the controls a phone uses most SHALL show a pressed colour from the design tokens while a finger is on them, and SHALL return to their resting look at release:
 
-- **The selected surface** for a tab of the tab bar, a row of the drawer or sidebar, a menu item, and a task row's own controls: the checkbox, Show details, the subtask chevron and the grip. A destructive menu item SHALL take the soft danger colour instead.
+- **The default red phone icon** for a pressed bottom destination. Only the selected icon SHALL have the red indicator behind it. The previous indicator SHALL disappear as soon as the selection moves, even on consecutive taps. The rest of its touch target SHALL stay transparent, with no outer ripple, shadow, fill or dimming. The whole tab remains tappable and its label and hold action stay available.
+- **The selected surface** for a row of the drawer or sidebar, a menu item, and a task row's own controls: the checkbox, Show details, the subtask chevron and the grip. A destructive menu item SHALL take the soft danger colour instead.
 - **The darker accent** (the accent's hover colour) for the floating add button.
 - **The selected-row surface** for a task row, while the finger is on the row's body (the part that opens the task). A press on a control inside the row SHALL tint that control and not the row, and the tint of a hold that arms the row's menu SHALL replace the pressed one.
 
@@ -1298,7 +1299,11 @@ The colours SHALL come from the theme's tokens, so light, dark, high-contrast an
 
 #### Scenario: Pressing a tab
 - **WHEN** a person puts a finger on Today in the tab bar on a phone
-- **THEN** the tab shows the selected surface at full opacity while the finger is down, and its resting look when the finger lifts
+- **THEN** the icon takes the default red, the surrounding surface stays unchanged and lifting selects Today with a single red indicator
+
+#### Scenario: Cancelling or repeating a press
+- **WHEN** a person cancels a press or taps the current phone tab again
+- **THEN** only the current tab stays selected, the whole touch target stays free of outer shading and reduced motion requires no animation
 
 #### Scenario: Pressing the add button
 - **WHEN** a person puts a finger on the add button on a phone

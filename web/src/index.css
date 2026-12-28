@@ -2510,7 +2510,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
     /* Pressed (shell-touch D7): with the browser's flash gone, a control that has no
        pressed state of its own dims while a finger is on it, so every tap answers at
        once. It is the fallback: `.ui-btn` has its own pressed colour and keeps it, and
-       tabs, the add button, menu items, drawer rows and a task row's controls name
+       tabs tint their icon, and the add button, menu items, drawer rows and row controls name
        theirs with `press-*` (touch-pressed-states). Zero specificity: a component's own
        `active:` still wins. It waits 60 ms, so a touch that becomes a scroll never
        shows it, and shows on the innermost control only: a row whose button is pressed
@@ -3467,11 +3467,21 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   color: var(--ot-muted);
 }
 
-/* Todoist marks the current mobile destination through its icon and label. A quiet
-   active state leaves more room for the four destinations than a filled pill. */
-[data-tab][aria-current="page"] {
-  background-color: transparent !important;
-  font-weight: 600;
+/* A press tints the phone icon. Only the selected destination has a pill, so
+   the old pill disappears immediately even when switching tabs quickly. */
+[data-tab-bar] [data-tab][aria-current="page"] { font-weight: 600; }
+[data-tab-bar] [aria-current="page"] > [data-tab-indicator] {
+  background-color: #fcebe6;
+  @variant dark { background-color: #472525; }
+  transition: background-color var(--duration-ui);
+}
+@media (pointer: coarse) {
+  [data-tab-bar] [data-tab]:active { animation: none; }
+  [data-tab-bar] [data-tab]:active > [data-tab-indicator] {
+    color: #dc4c3e;
+    @variant dark { color: #e55b55; }
+    transition: color 0s 60ms;
+  }
 }
 
 /* Todoist parity pass 3. The reference workspace uses a warm navigation column beside

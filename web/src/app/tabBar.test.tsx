@@ -51,14 +51,18 @@ describe('the tab bar', () => {
     for (const l of document.querySelectorAll('[data-tab-label]')) expect(l.className).toContain('text-')
     expect(tab('today').getAttribute('aria-current')).toBe('page')
     expect(tab('today').className).toContain('text-[#DC4C3E]')
-    expect(tab('today').firstElementChild?.className).toContain('bg-accent-soft')
+    expect(tab('today').firstElementChild?.hasAttribute('data-tab-indicator')).toBe(true)
     expect(tab('today').querySelector('svg text')?.textContent).toBe(String(new Date().getDate()))
     expect(tab('upcoming').className).toContain('text-muted')
     expect(tab('upcoming').getAttribute('aria-current')).toBeNull()
     // 56 px, important: the touch rule that makes a button at least 44 px would replace it.
     for (const t of document.querySelectorAll('[data-tab]')) expect(t.className).toContain('min-h-14!')
-    // On touch a tab and the add button show their own pressed colour (touch-pressed-states).
-    for (const t of document.querySelectorAll('[data-tab]')) expect(t.className).toContain('press-selected')
+    // Keep the red press inside the icon indicator, including when tapping the label.
+    for (const t of document.querySelectorAll('[data-tab]')) {
+      expect(t.className).not.toContain('press-selected')
+      expect(t.querySelector(':scope > [data-tab-indicator] svg')).not.toBeNull()
+      expect(t.querySelector('[data-tab-indicator] [data-tab-label]')).toBeNull()
+    }
     expect(document.querySelector('[data-add-button]')!.className).toContain('press-accent-hover')
     expect(bar()!.className).toContain('bottom-0')
     expect(bar()!.className).toContain('md:hidden')
@@ -80,7 +84,7 @@ describe('the tab bar', () => {
     try {
       const r = await render(<Shell user={user} onLogout={() => {}} />)
       await waitFor(() => document.querySelectorAll('[data-tab]').length === 4, 'the tab bar')
-      expect([...document.querySelectorAll('[data-tab-label]')].map((t) => t.textContent)).toEqual(['Réception', 'Aujourd’hui', 'À venir', 'Browse'])
+      expect([...document.querySelectorAll('[data-tab-label]')].map((t) => t.textContent)).toEqual(['Réception', 'Aujourd’hui', 'À venir', 'Parcourir'])
       expect(t('Inbox')).toBe('Boîte de réception')
       await r.unmount()
     } finally {

@@ -1,0 +1,1 @@
+- **Phone navigation keeps a single red highlight.** Pressing a tab tints the icon red. Switching tabs leaves the label and surrounding area free of grey flashes.
