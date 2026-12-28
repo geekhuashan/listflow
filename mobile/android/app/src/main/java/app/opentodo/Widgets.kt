@@ -344,9 +344,10 @@ class QuickAddWidget : AppWidgetProvider() {
         fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val prefs = Prefs(context)
             for (id in ids) {
-                val v = RemoteViews(context.packageName, R.layout.widget_quick_add)
+                val theme = prefs.widgetTheme(id)
+                val v = RemoteViews(context.packageName, theme.layout(R.layout.widget_quick_add, R.layout.widget_quick_add_fixed))
                 v.bindListflowLogo(context)
-                WidgetTheme.applyQuickAdd(v, R.id.quick_add, R.id.quick_add_icon, R.id.quick_add_label, null, prefs.widgetTheme(id))
+                WidgetTheme.applyQuickAdd(v, R.id.quick_add, R.id.quick_add_icon, R.id.quick_add_label, null, theme)
                 v.setOnClickPendingIntent(R.id.quick_add, WidgetStore.open(context, ReminderSchedule.QUICK_ADD_PATH, 200))
                 manager.updateAppWidget(id, v)
             }

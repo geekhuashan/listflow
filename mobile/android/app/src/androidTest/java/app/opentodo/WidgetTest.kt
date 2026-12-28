@@ -273,6 +273,28 @@ class WidgetTest {
         }
     }
 
+    @Test fun switchingBackToSystemClearsTheLaunchersCachedWidgetColors() {
+        val manager = AppWidgetManager.getInstance(context)
+        WidgetLists.select(context, manager, widgetId, WidgetSource.Inbox)
+        val prefs = Prefs(context)
+        val normal = context.getColor(R.color.widget_text)
+        val fixed = if (normal == WidgetTheme.DARK_PALETTE.text) WidgetTheme.LIGHT else WidgetTheme.DARK
+        fun expect(theme: WidgetTheme, expected: Int) {
+            prefs.setWidgetTheme(widgetId, theme)
+            WidgetLists.draw(context, manager, intArrayOf(widgetId))
+            waitUntil("Inbox title with $theme colors", 5000) {
+                var correct = false
+                InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                    val title = view.findViewById<TextView>(R.id.widget_title)
+                    correct = title?.currentTextColor == expected && title.text.toString() == context.getString(R.string.widget_inbox)
+                }
+                correct
+            }
+        }
+        expect(fixed, fixed.palette()!!.text)
+        expect(WidgetTheme.SYSTEM, normal)
+    }
+
     @Test fun headerHasTwoIndependentTargetsAndAnUnclippedLogo() {
         WidgetStore.publish(context, """{"updatedAt":1,"locked":false,"count":2,"actions":["complete"],
             "tasks":[{"id":"a","title":"Put empty milk bottles out"},{"id":"b","title":"Test"}]}""")

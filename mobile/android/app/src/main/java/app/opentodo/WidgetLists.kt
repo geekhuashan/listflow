@@ -139,7 +139,11 @@ internal class WidgetList(
     fun views(id: Int, width: Int = 0): RemoteViews {
         // The single-row header needs 190 dp before it has any space for the picker.
         // At two cells keep the full title target alongside the logo, above the actions.
-        val layout = if (width in 1..259) R.layout.widget_list_compact else R.layout.widget_list
+        val layout = if (width in 1..259) {
+            theme.layout(R.layout.widget_list_compact, R.layout.widget_list_compact_fixed)
+        } else {
+            theme.layout(R.layout.widget_list, R.layout.widget_list_fixed)
+        }
         return RemoteViews(context.packageName, layout).apply {
             WidgetTheme.applyListContainer(this, theme)
             bindListflowLogo(context)

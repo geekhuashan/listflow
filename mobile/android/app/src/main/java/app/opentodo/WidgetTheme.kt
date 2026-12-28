@@ -38,6 +38,9 @@ enum class WidgetTheme(val wire: String) {
     DARK("dark"),
     ;
 
+    /** Keep Android's day/night resources live when returning from an explicit theme. */
+    fun layout(system: Int, fixed: Int): Int = if (this == SYSTEM) system else fixed
+
     /** Explicit color palette when overriding system theme; null for [SYSTEM] (use XML defaults). */
     fun palette(): Palette? = when (this) {
         SYSTEM -> null
@@ -130,7 +133,13 @@ enum class WidgetTheme(val wire: String) {
             v.setTextColor(R.id.deadline_late, p.overdue)
             v.setTextColor(R.id.subtasks, p.muted)
             v.setTextColor(R.id.project, p.muted)
-            if (priority !in 1..3) tintIcon(v, R.id.check, p.muted)
+            // A reused row can move between unprioritized and colored tasks.
+            tintIcon(v, R.id.check, when (priority) {
+                1 -> p.priority1
+                2 -> p.priority2
+                3 -> p.priority3
+                else -> p.muted
+            })
         }
 
         /** Themes a Calendar widget container and its weekday header when overriding SYSTEM. */
