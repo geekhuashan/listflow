@@ -1,11 +1,8 @@
 package app.opentodo
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Canvas
@@ -76,7 +73,8 @@ class ProjectPickActivity : ComponentActivity() {
         val prefs = Prefs(this)
         val model = WidgetModel.parse(prefs.widget)
         val projects = model?.pickable().orEmpty()
-        val chosen = prefs.widgetProject(widgetId)
+        val source = prefs.widgetSource(widgetId, ProjectPick.unconfigured)
+        val chosen = (source as? WidgetSource.Collection)?.takeIf { it.kind == CollectionKind.PROJECT }?.id
         val kitTheme = KitTheme(object : ThemeStore {
             override fun load() = prefs.theme
             override fun save(json: String) { prefs.theme = json }
@@ -124,7 +122,7 @@ class ProjectPickActivity : ComponentActivity() {
                                     onSelect = { next ->
                                         selectedTheme = next
                                         prefs.setWidgetTheme(widgetId, next)
-                                        if (chosen != null || projects.isEmpty()) {
+                                        if (ProjectPick.canApplyTheme(source, projects)) {
                                             WidgetLists.draw(this@ProjectPickActivity, manager, intArrayOf(widgetId))
                                             setResult(RESULT_OK, result())
                                         }
@@ -221,21 +219,17 @@ class ProjectPickActivity : ComponentActivity() {
     }
 
     private fun result(): Intent = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-
-    companion object {
-        /** What the widget's title opens: the picker for that widget, one pending intent per widget (the data URI keeps them apart). */
-        fun pending(context: Context, widgetId: Int): PendingIntent = PendingIntent.getActivity(
-            context, 170,
-            Intent(context, ProjectPickActivity::class.java)
-                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                .setData(Uri.parse("opentodo-widget-project-pick:$widgetId")),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-    }
 }
 
 /** The picker's pure part, for tests. */
 object ProjectPick {
+    val unconfigured = WidgetSource.Collection("", CollectionKind.PROJECT)
+
+    // A placed Project widget can now show Inbox, Today, Upcoming, a label or a filter.
+    // Only a first-time configuration with projects still needs an explicit choice.
+    fun canApplyTheme(source: WidgetSource, projects: List<WidgetModel.Project>): Boolean =
+        source != unconfigured || projects.isEmpty()
+
     /** The position of the widget's [chosen] project among [projects], -1 when none is checked. */
     fun checked(projects: List<WidgetModel.Project>, chosen: String?): Int = projects.indexOfFirst { it.id == chosen }
 }

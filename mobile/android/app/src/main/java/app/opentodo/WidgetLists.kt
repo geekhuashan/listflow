@@ -34,7 +34,7 @@ internal object WidgetLists {
         TodayWidget::class.java to WidgetSource.Today,
         InboxWidget::class.java to WidgetSource.Inbox,
         UpcomingWidget::class.java to WidgetSource.Upcoming,
-        ProjectWidget::class.java to WidgetSource.Collection("", CollectionKind.PROJECT),
+        ProjectWidget::class.java to ProjectPick.unconfigured,
     )
     val providers get() = defaults.keys
 
