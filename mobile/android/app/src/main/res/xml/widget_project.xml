@@ -3,7 +3,7 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:configure="app.opentodo.ProjectPickActivity"
     android:description="@string/widget_project_description"
-    android:initialLayout="@layout/widget_project"
+    android:initialLayout="@layout/widget_list"
     android:previewLayout="@layout/widget_preview_list"
     android:minWidth="250dp"
     android:minHeight="110dp"

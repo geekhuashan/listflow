@@ -144,10 +144,8 @@ class WidgetMenuActivity : ComponentActivity() {
 
         val manager = AppWidgetManager.getInstance(this)
         val info = if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) manager.getAppWidgetInfo(widgetId) else null
-        val listProvider = info?.provider?.let {
-            it == ComponentName(this, TodayWidget::class.java) || it == ComponentName(this, InboxWidget::class.java)
-        } == true
-        val chooseList = listProvider && intent.getBooleanExtra(EXTRA_CHOOSE_LIST, false)
+        val fallback = info?.provider?.let { WidgetLists.defaultFor(this, it) }
+        val chooseList = intent.getBooleanExtra(EXTRA_CHOOSE_LIST, false)
         val configureComponent: ComponentName? = info?.configure?.takeIf { it.packageName == packageName }
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -165,17 +163,13 @@ class WidgetMenuActivity : ComponentActivity() {
             ComposeView(this).apply {
                 setContent {
                     ProvideKit(theme) {
-                        if (chooseList) {
-                            val selected = when {
-                                openPath == "/inbox" -> WidgetSource.Inbox
-                                openPath == "/upcoming" -> WidgetSource.Upcoming
-                                prefs.widgetProject(widgetId) != null -> prefs.widgetProject(widgetId)?.let { WidgetSource.Collection(it, prefs.widgetKind(widgetId)) }
-                                else -> WidgetSource.Today
-                            }
+                        if (chooseList && fallback != null) {
+                            val selected = prefs.widgetSource(widgetId, fallback)
                             WidgetListPicker(model, selected, onDismiss = { finish() }) { choice ->
-                                prefs.setWidgetSource(widgetId, choice)
-                                WidgetStore.redraw(applicationContext)
-                                finish()
+                                if (!isFinishing) {
+                                    WidgetLists.select(applicationContext, manager, widgetId, choice)
+                                    finish()
+                                }
                             }
                         } else WidgetMenuPopover(
                             title = title,

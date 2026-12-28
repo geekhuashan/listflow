@@ -17,11 +17,13 @@ The app comes from Google Play or GitHub, and soon from F-Droid. Pick the one yo
 
 - **Google Play**: search for **Listflow** in the Play Store, or open [play.google.com/store/apps/details?id=app.opentodo](https://play.google.com/store/apps/details?id=app.opentodo). Play updates it by itself.
 - **F-Droid** (coming: the app is waiting for its first F-Droid build): search for **Listflow** in the F-Droid app, or open [f-droid.org/packages/app.opentodo](https://f-droid.org/packages/app.opentodo/). F-Droid builds every version from the source code and publishes it only when its build matches the project's (see [below](#check-what-you-installed)), so a new version appears there a few days after the release.
-- **GitHub**: download `opentodo-android-<version>.apk` from the [latest release](https://github.com/geekhuashan/listflow/releases/latest) and open it on the phone (Android asks you to allow installing from your browser or file manager once). You update it the same way; tools such as Obtainium can follow the releases for you.
+- **GitHub**: download `Listflow-v<version>-android-release.apk` from the [latest release](https://github.com/geekhuashan/listflow/releases/latest) and open it on the phone (Android asks you to allow installing from your browser or file manager once). You update it the same way; tools such as Obtainium can follow the releases for you.
 
 Release candidates (`-rc` versions) are only on GitHub, never in the stores.
 
 ### Switching between Google Play, F-Droid and GitHub
+
+In **Settings → About**, tap **Check for updates**. Listflow compares the latest stable GitHub release with your Android app and your server separately. For a GitHub install, tap **Download APK** if a newer package is available. You decide whether to install it. The check contacts GitHub from the server only when requested, sends no account or task data and may reuse a result for one minute.
 
 **Between GitHub and F-Droid** you can switch without uninstalling: both carry the same certificate, so install the app from the other source over the one you have, and Android treats it as an update. The server, your offline copy, reminders, widgets and fingerprint unlock stay. Install a version at least as new as the one on the phone; Android refuses to go back to an older one. Afterwards, updates come from where you installed last (in F-Droid you may need to tap **Update** once).
 
@@ -217,11 +219,13 @@ Seven home-screen widgets: **Today**, **Upcoming**, **Inbox**, **Project**, **Ca
 
 **Today** lists your tasks for [Today](today-and-upcoming.md) in a list that scrolls: overdue ones under **Earlier** with their date, the rest under **Today**, each with its time and project when it has them. Tap a task to open it, the circle beside it to complete it, and **+** to open quick add. A completed task leaves the widget at once; the app records the completion in the background, as if you had ticked it in the app (a repeating task moves to its next date), and syncs it when the phone is online. Without a connection the completion waits on the phone like any other change. If the completion could not be recorded (an older server, the app could not start in the background, or your session or a [login wall's](#behind-a-login-page-pangolin-authelia-and-others) session has expired), it is not applied and the task comes back after half an hour; open the app, sign in again if it asks, and tick it there. The number beside the title shows how many tasks remain.
 
-**Upcoming** lists what comes after today, as [Upcoming](today-and-upcoming.md) does, under a heading for each day (**Tomorrow**, then the weekday and date), each task with its time and project. It follows the options you chose for Upcoming in the app: with **Start with Today** it begins with today's tasks under **Today**, each day keeps the order chosen in **Display options**, and with **Show repeating occurrences** on this phone the next dates of repeating tasks follow each day's tasks, without a circle. Tap a task to open it, the circle to complete it (as in Today: a repeating task shows again under its next date), **+** for quick add, and the header to open Upcoming.
+**Upcoming** lists what comes after today, as [Upcoming](today-and-upcoming.md) does, under a heading for each day (**Tomorrow**, then the weekday and date), each task with its time and project. It follows the options you chose for Upcoming in the app: with **Start with Today** it begins with today's tasks under **Today**, each day keeps the order chosen in **Display options**, and with **Show repeating occurrences** on this phone the next dates of repeating tasks follow each day's tasks, without a circle. Tap a task to open it, the circle to complete it (as in Today: a repeating task shows again under its next date), and **+** for quick add.
 
 **Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace, in the order you chose for it, with the same circles.
 
-Tap the title of **Today** or **Inbox** to switch lists. Each widget remembers its own choice on this device, even offline. The waveform opens voice capture and **+** opens quick add. Choose **⋯** and **Open in Listflow** to see the selected list in the app.
+Tap the **Listflow logo** in the upper left of any widget to open the app.
+
+Tap the title next to the logo on **Today**, **Inbox**, **Upcoming** or **Project** to choose a list, project, label or filter. Each widget remembers its own choice on this device, even offline. Switching back to **Inbox** shows the latest tasks saved on your phone. The waveform opens voice capture and **+** opens quick add. Choose **⋯** and **Open in Listflow** to see the selected list in the app.
 
 **Project** lists one [project's](projects.md) open tasks in the project's order, each with its date, and the same circles. When you add it, pick the project it shows; to switch, tap the project's name at the top of the widget and pick another, without opening the app. Each Project widget keeps its own project, so you can have one per project. It shows the first 20 tasks; **+ N more** opens the project in the app.
 

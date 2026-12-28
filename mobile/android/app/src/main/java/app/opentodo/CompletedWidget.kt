@@ -43,6 +43,7 @@ class CompletedWidget : AppWidgetProvider() {
             val days = model?.days.orEmpty()
             for (id in ids) {
                 val v = RemoteViews(context.packageName, R.layout.widget_completed)
+                v.bindListflowLogo(context)
                 WidgetTheme.applyCompleted(v, LABEL_IDS, days.size == CompletedModel.DAYS, prefs.widgetTheme(id))
                 v.setOnClickPendingIntent(R.id.completed_root, WidgetStore.open(context, "/stats", 300))
                 v.setTextViewText(R.id.completed_count, model?.today?.toString() ?: "")

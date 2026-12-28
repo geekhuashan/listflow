@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="40dp"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/more"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:contentDescription="@string/widget_menu"
+        android:padding="10dp"
+        android:src="@drawable/ic_more_horiz"
+        android:tint="@color/widget_muted"
+        tools:ignore="UseAppTint" />
+
+    <ImageView
+        android:id="@+id/ramble"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:contentDescription="@string/widget_voice_ramble_label"
+        android:padding="9dp"
+        android:src="@drawable/widget_ramble"
+        android:tint="@color/widget_accent"
+        tools:ignore="UseAppTint" />
+
+    <ImageView
+        android:id="@+id/add"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:contentDescription="@string/widget_quick_add_label"
+        android:padding="8dp"
+        android:src="@drawable/ic_add"
+        android:tint="@color/widget_accent"
+        tools:ignore="UseAppTint" />
+</LinearLayout>

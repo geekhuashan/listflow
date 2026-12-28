@@ -84,7 +84,7 @@ class ProjectPickActivity : ComponentActivity() {
 
         if (projects.isEmpty()) {
             setResult(RESULT_OK, result())
-            ProjectWidget.draw(this, manager, intArrayOf(widgetId))
+            WidgetLists.draw(this, manager, intArrayOf(widgetId))
         }
 
         setContentView(
@@ -125,7 +125,7 @@ class ProjectPickActivity : ComponentActivity() {
                                         selectedTheme = next
                                         prefs.setWidgetTheme(widgetId, next)
                                         if (chosen != null || projects.isEmpty()) {
-                                            ProjectWidget.draw(this@ProjectPickActivity, manager, intArrayOf(widgetId))
+                                            WidgetLists.draw(this@ProjectPickActivity, manager, intArrayOf(widgetId))
                                             setResult(RESULT_OK, result())
                                         }
                                     },
@@ -180,9 +180,9 @@ class ProjectPickActivity : ComponentActivity() {
                                                         kit.ripple,
                                                         role = Role.Button,
                                                         onClick = {
-                                                            prefs.setWidgetProject(widgetId, project.id)
                                                             prefs.setWidgetTheme(widgetId, selectedTheme)
-                                                            ProjectWidget.draw(this@ProjectPickActivity, manager, intArrayOf(widgetId))
+                                                            WidgetLists.select(this@ProjectPickActivity, manager, widgetId,
+                                                                WidgetSource.Collection(project.id, CollectionKind.PROJECT))
                                                             setResult(RESULT_OK, result())
                                                             finish()
                                                         },

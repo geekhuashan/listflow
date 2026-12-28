@@ -102,31 +102,16 @@ enum class WidgetTheme(val wire: String) {
             v.setInt(viewId, "setColorFilter", color)
         }
 
-        /** Themes a list widget container (Today, Upcoming, Inbox, Project, View, Habits) when overriding SYSTEM. */
-        fun applyListContainer(
-            v: RemoteViews,
-            theme: WidgetTheme,
-            titleId: Int,
-            hasAdd: Boolean = true,
-            moreId: Int? = null,
-            ring: Boolean = false,
-        ) {
+        /** All list sources use the same header. The full-color app icon keeps its brand colors. */
+        fun applyListContainer(v: RemoteViews, theme: WidgetTheme) {
             val p = applySurface(v, R.id.widget_root, theme) ?: return
-            v.setTextColor(titleId, p.text)
+            v.setTextColor(R.id.widget_title, p.text)
             v.setTextColor(R.id.count, p.muted)
-            v.setTextColor(R.id.updated, p.muted)
             v.setTextColor(R.id.message, p.muted)
-            // The Today widget's ring (widget-ring-dial D1).
-            if (ring) {
-                v.setTextColor(R.id.ring_count, p.text)
-                tintIcon(v, R.id.ring_track, p.track)
-                tintIcon(v, R.id.ring, p.accent)
-            }
-            if (hasAdd) {
-                tintIcon(v, R.id.add, p.accent)
-                tintIcon(v, R.id.ramble, p.accent)
-            }
-            if (moreId != null) tintIcon(v, moreId, p.muted)
+            tintIcon(v, R.id.widget_chevron, p.muted)
+            tintIcon(v, R.id.more, p.muted)
+            tintIcon(v, R.id.add, p.accent)
+            tintIcon(v, R.id.ramble, p.accent)
         }
 
         /** Themes a list heading row when overriding SYSTEM. */

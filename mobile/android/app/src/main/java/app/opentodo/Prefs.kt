@@ -117,28 +117,28 @@ class Prefs(context: Context) {
     fun setCalendarOffset(widgetId: Int, offset: Int) =
         p.edit().apply { if (offset == 0) remove("calendarOffset:$widgetId") else putInt("calendarOffset:$widgetId", offset) }.apply()
 
-    /** The project a Project widget shows (android-project-widget D2): this home screen's choice, never synced; null removes it. */
-    fun widgetProject(widgetId: Int): String? = p.getString("widgetProject:$widgetId", null)
+    /** All four keys were used by installed widgets. Read one snapshot, including after an upgrade. */
+    fun widgetSource(widgetId: Int, fallback: WidgetSource): WidgetSource {
+        val saved = p.all
+        val id = saved["widgetProject:$widgetId"] as? String
+        if (id != null) {
+            val kind = CollectionKind.entries.firstOrNull { it.route == saved["widgetKind:$widgetId"] }
+            return WidgetSource.Collection(id, kind ?: CollectionKind.PROJECT)
+        }
+        if (saved["widgetUpcoming:$widgetId"] == true) return WidgetSource.Upcoming
+        return when (saved["widgetInbox:$widgetId"]) {
+            true -> WidgetSource.Inbox
+            false -> WidgetSource.Today
+            else -> fallback
+        }
+    }
+
+    fun widgetProject(widgetId: Int): String? =
+        (widgetSource(widgetId, WidgetSource.Today) as? WidgetSource.Collection)
+            ?.takeIf { it.kind == CollectionKind.PROJECT }?.id
 
     fun setWidgetProject(widgetId: Int, projectId: String?) =
-        p.edit().apply { if (projectId == null) remove("widgetProject:$widgetId") else putString("widgetProject:$widgetId", projectId) }.apply()
-
-    /** Every Project widget's choice (WidgetStore.clear: signing out). */
-    fun clearWidgetProjects() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetProject:") }.forEach { remove(it) } }.apply()
-
-    /** Only an explicit selection overrides the provider the launcher added. */
-    fun widgetShowsInbox(widgetId: Int, defaultInbox: Boolean): Boolean =
-        p.getBoolean("widgetInbox:$widgetId", defaultInbox)
-
-    fun setWidgetInbox(widgetId: Int, inbox: Boolean?) =
-        p.edit().apply {
-            if (inbox == null) remove("widgetInbox:$widgetId") else putBoolean("widgetInbox:$widgetId", inbox)
-        }.apply()
-
-    fun widgetKind(widgetId: Int): CollectionKind =
-        CollectionKind.entries.firstOrNull { it.route == p.getString("widgetKind:$widgetId", null) } ?: CollectionKind.PROJECT
-
-    fun widgetUpcoming(widgetId: Int) = p.getBoolean("widgetUpcoming:$widgetId", false)
+        setWidgetSource(widgetId, projectId?.let { WidgetSource.Collection(it, CollectionKind.PROJECT) })
 
     // Commit the whole choice together. Older widgets still read their original Inbox flag.
     fun setWidgetSource(widgetId: Int, source: WidgetSource?) {
@@ -156,7 +156,10 @@ class Prefs(context: Context) {
         }.apply()
     }
 
-    fun clearWidgetLists() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetInbox:") || it.startsWith("widgetUpcoming:") || it.startsWith("widgetKind:") }.forEach { remove(it) } }.apply()
+    fun clearWidgetLists() = p.edit().apply {
+        val keys = setOf("widgetProject", "widgetKind", "widgetInbox", "widgetUpcoming")
+        p.all.keys.filter { it.substringBefore(':') in keys }.forEach { remove(it) }
+    }.apply()
 
     /** Per-widget theme override (android-widget-theme): system (default), light, or dark. */
     fun widgetTheme(widgetId: Int): WidgetTheme = WidgetTheme.parse(p.getString("widgetTheme:$widgetId", null))
