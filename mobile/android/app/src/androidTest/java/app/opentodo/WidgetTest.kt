@@ -316,6 +316,34 @@ class WidgetTest {
         }
     }
 
+    @Test fun inboxTitleFitsThreeColumnsWithAThreeDigitCountInChineseAndEnglish() {
+        val model = WidgetModel.parse("""{"updatedAt":1,"locked":false,"inbox":{"count":123,"tasks":[]}}""")
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            for (language in listOf("zh-CN", "en-US")) {
+                val config = android.content.res.Configuration(context.resources.configuration).apply {
+                    setLocale(java.util.Locale.forLanguageTag(language))
+                    fontScale = 1f
+                }
+                val local = context.createConfigurationContext(config)
+                val scale = local.resources.displayMetrics.density
+                val inbox = WidgetList(local, WidgetSource.Inbox, model, emptySet(), WidgetTheme.SYSTEM)
+                for ((width, height) in listOf(260 to 180, 266 to 320, 300 to 240, 312 to 200, 266 to 110)) {
+                    val root = inbox.views(widgetId, width, height).apply(local, view)
+                    root.measure(View.MeasureSpec.makeMeasureSpec((width * scale).toInt(), View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec((height * scale).toInt(), View.MeasureSpec.EXACTLY))
+                    root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+                    val title = root.findViewById<TextView>(R.id.widget_title)
+                    assertEquals(if (language == "zh-CN") "收件箱" else "Inbox", title.text.toString())
+                    assertEquals("title at $width x $height dp in $language", 0, title.layout.getEllipsisCount(0))
+                    val count = root.findViewById<TextView>(R.id.count)
+                    assertEquals(if (height == 110) View.GONE else View.VISIBLE, count.visibility)
+                    assertTrue(root.findViewById<View>(R.id.header).contentDescription.contains("123"))
+                    assertTrue((root.findViewById<View>(R.id.list).parent as View).height >= (48 * scale).toInt())
+                }
+            }
+        }
+    }
+
     @Test fun resizingEvenTheNarrowestProjectKeepsItsListPickerAndAllActions() {
         val model = WidgetModel.parse("""{"updatedAt":1,"locked":false,"inbox":{"count":4,"tasks":[]}}""")
         val inbox = WidgetList(context, WidgetSource.Inbox, model, emptySet(), WidgetTheme.SYSTEM)

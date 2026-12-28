@@ -63,8 +63,12 @@ internal object WidgetLists {
         for (id in ids) {
             val source = source(context, manager, id) ?: continue
             val list = WidgetList(context, source, model, pending, prefs.widgetTheme(id))
-            val width = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-            val views = list.views(id, width)
+            val options = manager.getAppWidgetOptions(id)
+            val views = list.views(
+                id,
+                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
+                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
+            )
             // A reused ListView keeps the old list’s offset. Scroll only for an explicit
             // source change, never for a background sync or a resize.
             if (resetScroll) views.setScrollPosition(R.id.list, 0)
@@ -136,10 +140,13 @@ internal class WidgetList(
         })
     }
 
-    fun views(id: Int, width: Int = 0): RemoteViews {
-        // The single-row header needs 190 dp before it has any space for the picker.
-        // At two cells keep the full title target alongside the logo, above the actions.
-        val layout = if (width in 1..259) {
+    fun views(id: Int, width: Int = 0, height: Int = 0): RemoteViews {
+        // Logo, actions and padding use 192 dp. Reserve another 120 dp for the
+        // translated title, chevron and count. A short, three-column widget keeps
+        // one row so a task still fits: announce the count instead of squeezing it in.
+        val shortHeader = width in 260..311 && height in 1..139
+        val stacked = width in 1..311 && !shortHeader
+        val layout = if (stacked) {
             theme.layout(R.layout.widget_list_compact, R.layout.widget_list_compact_fixed)
         } else {
             theme.layout(R.layout.widget_list, R.layout.widget_list_fixed)
@@ -148,8 +155,9 @@ internal class WidgetList(
             WidgetTheme.applyListContainer(this, theme)
             bindListflowLogo(context)
             setTextViewText(R.id.widget_title, title)
+            setTextViewTextSize(R.id.widget_title, android.util.TypedValue.COMPLEX_UNIT_SP, if (shortHeader) 15f else 17f)
             setContentDescription(R.id.header, listOfNotNull(title, count).joinToString(", "))
-            setViewVisibility(R.id.count, if (width in 1..159) View.GONE else View.VISIBLE)
+            setViewVisibility(R.id.count, if (width in 1..159 || shortHeader) View.GONE else View.VISIBLE)
             setTextViewText(R.id.count, count?.toString().orEmpty())
             setTextViewText(R.id.message, message())
             setOnClickPendingIntent(R.id.header, WidgetMenuActivity.pending(context, id, title, path, chooseList = true))
