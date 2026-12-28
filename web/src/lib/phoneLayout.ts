@@ -1,5 +1,16 @@
 import { setMeta, getMeta } from './db'
 import { createStore } from './store'
+import { t } from './i18n'
+import { projectPath } from './projects'
+import type { Project } from './types'
+
+/** A missing project can still be arriving via sync. Only unassigned tasks belong to Inbox. */
+export function phoneDestination(id: string | null | undefined, projects: ReadonlyMap<string, Project>) {
+  if (!id) return t('Inbox')
+  const project = projects.get(id)
+  if (!project) return undefined
+  return project.parent_id ? projectPath(project, projects, ' / ') ?? project.name : project.name
+}
 
 export const INBOX_SHOW_COMPLETED_META = 'display.showCompleted.inbox'
 

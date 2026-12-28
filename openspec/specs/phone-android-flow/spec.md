@@ -5,6 +5,28 @@ Define Listflow phone boards, widget source selection, weekly navigation and tas
 
 ## Requirements
 
+### Requirement: Separate task cards on phones
+The phone list and board SHALL give each task a distinct surface and preserve task gestures, selection, theme and visibility settings.
+
+#### Scenario: Read a priority column
+- **WHEN** Today is grouped by priority on a phone board
+- **THEN** overdue tasks appear once under their priority with a visible due date and a project path or Inbox when these fields are enabled
+- **AND** custom priority names and separate blocked, waiting and completed groups remain intact
+
+#### Scenario: Switch back to List
+- **WHEN** the person switches to the phone list
+- **THEN** separate task cards retain the original list grouping and swipe actions
+
+#### Scenario: Android Back on a phone with the Browse tab
+- **WHEN** the Android host asks whether Back on the first page opens a drawer
+- **THEN** the phone declines and its cards stay interactive
+- **AND** only a touch tablet with a visible drawer control can open a web drawer
+
+#### Scenario: Load the task list on a narrow screen
+- **WHEN** the phone displays the list and the Browse tab
+- **THEN** the hidden desktop sidebar is not mounted or required by the first list
+- **AND** the display sheet can be requested before its controls finish loading
+
 ### Requirement: Phone display and capture
 The app SHALL present grouped phone boards, preserve task data when changing layouts and keep capture reachable in a column.
 #### Scenario: Switch a list

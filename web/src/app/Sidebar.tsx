@@ -1,7 +1,5 @@
 import { Fragment, Suspense, useMemo, useRef, useState } from 'react'
 import { BrandMark, BrandWordmark, hueFor, Icon, ReadAs, SidebarGroup, SidebarGroupAction, SidebarHeader, SidebarItem, useMediaQuery, useScrollEdges } from '../ui'
-// ProjectHeader imports through this re-export to preserve the entry chunk split (see the bundle budget).
-export { ProjectMark } from './ProjectMark'
 import { keysOf } from '../lib/shortcuts'
 import { useShortcutHints } from '../lib/shortcutHints'
 import { lazy } from '../lib/lazy'
@@ -34,7 +32,7 @@ import { ProjectsGroup, useProjectEdits, useRevealProject } from './SidebarProje
 import { openTasksLabel, useSidebarCounts } from './useSidebarCounts'
 import { useSidebarFind } from './useSidebarFind'
 import { type GroupId, useSidebarGroups } from './useSidebarGroups'
-import { requestSettingsFocus } from './settingsIndex'
+import { requestSettingsFocus } from './settingsFocus'
 import { openVoiceRamble } from './VoiceRambleDialog'
 
 // The Resurface row's dot (notes-resurface D2): its own chunk, loaded with the Notes space.

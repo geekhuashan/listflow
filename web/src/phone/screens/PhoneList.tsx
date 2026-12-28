@@ -65,6 +65,7 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
   // A native list over this one steps aside while it selects (native-today-android D5).
   useEffect(() => { reportSelecting(selectMode ? route.view : null); return () => reportSelecting(null) }, [selectMode, route.view])
   const renderRow = useRowRenderer({
+    phone: true,
     view: route.view, labelId: route.view === 'label' ? route.id : undefined, withSubProjectsOf: m.withSubProjects ? m.projectId ?? undefined : undefined, userId, projectMap: m.projectMap, labelMap: m.labelMap, memberMap: m.memberMap, selectedId, progress: m.progress, blocked: m.blocked, flow: m.flow,
     habits: m.habits, isReadOnly, board: paged, manual, ownOrder: !!ownOrder, dayOrderIds: s.dayOrderIds, treeView: m.treeView || m.nested, dropAt: drag.dropAt, draggingId: drag.draggingId, ticked: selection.ticked,
     showCheckbox: selectMode, selectMode, fieldColumns: false, projectFieldDefs: m.projectFieldDefs, siblingPos: m.siblingPos,
@@ -93,7 +94,7 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
   if (!s.ready) return <div className="min-h-full bg-canvas" data-list-loading />
 
   return (
-    <ListReorderContext.Provider value={s.listReorder}><UrgencyContext.Provider value={m.urgency}><PhoneChrome onMenu={onMenu}>
+    <ListReorderContext.Provider value={s.listReorder}><UrgencyContext.Provider value={m.urgency}><PhoneChrome onMenu={onMenu} paged={paged}>
       <div ref={s.room} data-phone-screen="list" data-phone-list={route.view} data-page-project={route.view === 'project' ? '' : undefined} className="relative isolate min-h-full bg-canvas pb-6">
         <div className="px-4" data-phone-list-body>
         {route.view === 'project' && currentProject ? (

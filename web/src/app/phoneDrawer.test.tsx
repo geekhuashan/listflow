@@ -1,8 +1,5 @@
 // @vitest-environment happy-dom
-// The phone drawer (OpenSpec change phone-v2, design D7): below 768 px, under a tab
-// bar with Inbox, Today, Upcoming and Browse, Search lives inside Browse,
-// then More, Favourites, Projects, Labels and Filters as 48 px rows in
-// one scroller, with the account footer pinned; choosing a destination closes it.
+// Phones have Browse. Touch tablets present the same destinations in a drawer.
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -10,7 +7,7 @@ import { db } from '../lib/db'
 import { setMethodMode } from '../lib/method/mode'
 import { createProject, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
-import { click, key, render, minWidthPx, waitFor } from '../ui/test-utils'
+import { click, key, render, minWidthPx, spokenText, waitFor } from '../ui/test-utils'
 import { resetPanel } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
@@ -19,26 +16,28 @@ import { Sidebar } from './Sidebar'
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 const original = window.matchMedia
+let width = 390
 
 beforeEach(async () => {
+  width = 390
   await db.delete()
   await db.open()
   resetDeviceId()
   resetPanel()
   localStorage.clear()
   window.matchMedia = ((q: string) => ({
-    matches: /pointer:\s*fine/.test(q) ? false : /pointer:\s*coarse/.test(q) ? true : minWidthPx(q) <= 390,
+    matches: /pointer:\s*fine/.test(q) ? false : /pointer:\s*coarse/.test(q) ? true
+      : q.includes('min-height') ? minWidthPx(q.replace('height', 'width')) <= 820 : minWidthPx(q) <= width,
     media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
   })) as typeof window.matchMedia
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })))
 })
 afterEach(() => { window.matchMedia = original; vi.unstubAllGlobals() })
 
-// The menu button of the phone header, which every screen has below 768 px (phone-all-screens).
-const menuButton = () => document.querySelector<HTMLButtonElement>('[data-phone-header] button[aria-label="Open menu"]')
-const primary = () => [...document.querySelectorAll('nav[data-sidebar-primary] [data-sidebar-item]')].map((b) => b.textContent ?? '')
+const menuButton = () => document.querySelector<HTMLButtonElement>('[data-rail-menu]')
+const primary = () => [...document.querySelectorAll('nav[data-sidebar-primary] [data-sidebar-item]')].map(spokenText)
 
-describe('the phone drawer at 390 px', () => {
+describe('the sidebar contents at 390 px', () => {
   // Multi-platform parity keeps the same primary destinations in the phone drawer as on desktop.
   it('keeps the full primary navigation in the drawer across modes', async () => {
     for (const mode of ['companion', 'first'] as const) {
@@ -70,7 +69,10 @@ describe('the phone drawer at 390 px', () => {
     expect(footer.className).toContain('shrink-0')
     await r.unmount()
   })
+})
 
+describe('the touch tablet drawer', () => {
+  beforeEach(() => { width = 1024 })
   it('rows are 48 px in the drawer, at most 20 rem and 85 vw wide; Settings from the footer closes it', async () => {
     navigate({ view: 'inbox' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
@@ -78,8 +80,7 @@ describe('the phone drawer at 390 px', () => {
     const aside = document.querySelector('aside[data-sidebar]')!
     expect(aside.className).toContain('w-80')
     expect(aside.className).toContain('max-w-[85vw]')
-    expect(aside.className).toContain('max-md:[&_[data-sidebar-item]]:min-h-12')
-    // The header's menu button opens it.
+    expect(aside.className).toContain('[&_[data-sidebar-item]]:min-h-12')
     await click(menuButton()!)
     expect(aside.className).toContain('translate-x-0')
     await click(document.querySelector<HTMLButtonElement>('[data-account-menu]')!)
@@ -107,7 +108,7 @@ describe('the phone drawer at 390 px', () => {
   it('an open drawer takes focus, holds Tab, hides the page behind it, and Escape gives focus back to the menu button', async () => {
     navigate({ view: 'inbox' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!menuButton() && !!document.querySelector('[data-tab-bar]'), 'the shell with its tab bar')
+    await waitFor(() => !!menuButton(), 'the tablet rail')
     const aside = document.querySelector('aside[data-sidebar]')!
     const frame = document.querySelector('[data-app-frame]')!
     await act(async () => menuButton()!.focus())
@@ -115,9 +116,7 @@ describe('the phone drawer at 390 px', () => {
     await waitFor(() => aside.contains(document.activeElement), 'focus in the drawer')
     expect(aside.hasAttribute('inert')).toBe(false)
     expect(frame.hasAttribute('inert')).toBe(true)
-    // The tab bar and the add button leave the page while the drawer is open.
-    expect(document.querySelector('[data-tab-bar]')).toBeNull()
-    expect(document.querySelector('[data-add-button]')).toBeNull()
+    expect(document.querySelector('[data-overlay-root]')).not.toBeNull()
     // Tab does not leave the drawer.
     const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
     await act(async () => { (document.activeElement ?? document.body).dispatchEvent(tab) })
@@ -165,6 +164,26 @@ describe('Back on the first screen of the Android app', () => {
   const rootBack = () => !window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true }))
   const androidShell = (capabilities: string[]) => { window.opentodoShell = { bridge: 1, platform: 'android', app: '1.9.0', capabilities } as never }
   afterEach(() => { delete window.opentodoShell })
+  beforeEach(() => { width = 1024 })
+
+  it('declines Back at 390 px and keeps Today and Browse responsive', async () => {
+    width = 390
+    androidShell(['root-back'])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const tab = (name: string) => document.querySelector<HTMLButtonElement>(`[data-tab="${name}"]`)
+    await waitFor(() => !!tab('projects') && !!tab('today'), 'the phone tabs')
+    expect(menuButton()).toBeNull()
+    await act(async () => { expect(rootBack()).toBe(false) })
+    expect(document.querySelector('aside[data-sidebar]')!.hasAttribute('inert')).toBe(true)
+    expect(document.querySelector('aside[data-sidebar] [data-sidebar-item]')).toBeNull()
+    expect(document.querySelector('[data-app-frame]')!.hasAttribute('inert')).toBe(false)
+    await click(tab('projects')!)
+    await waitFor(() => location.pathname === '/projects')
+    await click(tab('today')!)
+    await waitFor(() => location.pathname === '/today')
+    await r.unmount()
+  })
 
   it('the first Back opens the drawer without a history entry; Back with that drawer open closes it and lets the app leave', async () => {
     androidShell(['root-back'])

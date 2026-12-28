@@ -20,6 +20,7 @@ import { logWinRequest } from '../signals'
 import { sectionTarget, type BoardColumn } from '../boardShared'
 import { requestQuickAddSheet } from '../QuickAddSheet'
 import { groupKey } from '../collapsedGroups'
+import { phoneDestination } from '../../lib/phoneLayout'
 import { groupFold, summaryOpenKey } from './groupFold'
 import { FieldColumnsRow, FieldColumnsTable } from '../FieldColumns'
 import { AddSection, SectionHeader, SectionQuickAdd } from '../Sections'
@@ -41,6 +42,7 @@ import { keysBetween } from '../../lib/taskDelta'
 const SiblingInput = lazy(() => import('./SiblingInput'))
 
 export interface RowContext {
+  phone?: boolean
   /** Touch rows follow a swipe (phone-v2 D3): coarse pointer, nothing ticked, not select mode. */
   swipe?: boolean
   view: ListRoute['view']
@@ -189,6 +191,7 @@ export function rowRenderer(c: RowContext): RenderRow {
           hasChildren={r.hasChildren}
           collapsed={r.collapsed}
           project={r.task.project_id ? c.projectMap.get(r.task.project_id) : undefined}
+          phoneDestination={c.phone ? phoneDestination(r.task.project_id, c.projectMap) : undefined}
           labelMap={c.labelMap}
           assignee={r.task.assignee_id && r.task.project_id && c.memberMap.has(r.task.project_id)
             ? (r.task.assignee_id === c.userId ? t('You') : memberName(r.task.assignee_id, c.memberMap) ?? t('Former member')) : null}
@@ -638,8 +641,7 @@ type RowList = (children: ReactNode[], extra?: Record<string, string>) => ReactN
 function RowList({ children, extra }: { children: ReactNode[]; extra?: Record<string, string> }) {
   const memory = useRef<{ of: Map<string, string>; on: boolean; next: number; ids: string[]; blocks: RowBlock[] }>({ of: new Map(), on: false, next: 0, ids: [], blocks: [] })
   const m = memory.current
-  // The phone list (its group headings have no fill): the rows of one list are one card. A mark on the
-  // list, not a `:has()` rule over it, which would restyle the list on every change (issue 1179).
+  // Mark the phone list once so its individual cards need no :has() query on every change.
   const card = use(GroupBarContext) ? undefined : ''
   const shown = children.filter(isValidElement) as ReactElement[]
   m.on = shown.length >= BLOCKS_FROM || (m.on && shown.length >= BLOCK_ROWS)

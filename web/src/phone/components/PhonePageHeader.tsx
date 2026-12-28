@@ -57,7 +57,7 @@ export function PhonePageHeader({ title, kind, meta, phoneMeta, subtitle, leadin
         </div>}
         trailing={<>
           {barActions && actions}
-          <IconButton icon="list-box" label={t('Display options')} onClick={() => openMobileDisplaySheet(routePath(route))} data-phone-display-button />
+          <IconButton icon={kind === 'board' ? 'board-box' : 'list-box'} label={t('Display options')} onClick={() => openMobileDisplaySheet(routePath(route))} data-phone-display-button />
           <PageActions overflow={overflow} menu={menu} help={help} helpInMenu />
         </>} />
       {briefing && <div data-page-briefing>{briefing}</div>}

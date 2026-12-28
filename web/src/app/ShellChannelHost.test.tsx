@@ -71,11 +71,12 @@ describe('the channel host', () => {
 
     const call = await createTask({ title: 'Call the plumber', due: { date: DAY, time: '17:30' } })
     await createTask({ title: 'Buy stamps' })
-    await waitFor(() => lastCounts()?.today === 1 && lastCounts()?.inbox === 1, 'added tasks counted')
+    // A date puts the task on Today. It also stays in Inbox until assigned to a project.
+    await waitFor(() => lastCounts()?.today === 1 && lastCounts()?.inbox === 2, 'added tasks counted')
     expect(lastCounts()!.nextTimedToday).toEqual({ id: call, time: '17:30', title: 'Call the plumber' })
 
     await completeTask(call)
-    await waitFor(() => lastCounts()?.today === 0 && !lastCounts()?.nextTimedToday, 'completed task gone')
+    await waitFor(() => lastCounts()?.today === 0 && lastCounts()?.inbox === 1 && !lastCounts()?.nextTimedToday, 'completed task gone')
 
     // A task another device made, arriving by sync.
     const ts = Date.now() + 10_000
@@ -84,7 +85,7 @@ describe('the channel host', () => {
       { id: 'o2', entity: 'task', entityId: 't-sync', field: 'due', value: { date: DAY }, ts, device: 'laptop' },
       { id: 'o3', entity: 'task', entityId: 't-sync', field: 'position', value: 1, ts, device: 'laptop' },
     ])
-    await waitFor(() => lastCounts()?.today === 1, 'synced task counted')
+    await waitFor(() => lastCounts()?.today === 1 && lastCounts()?.inbox === 2, 'synced task counted in both views')
     const pushes = sent.filter((m) => m.kind === 'push')
     expect(pushes.map((m) => m.seq)).toEqual(pushes.map((_, i) => i + 1))
 

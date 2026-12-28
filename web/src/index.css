@@ -1783,7 +1783,7 @@ button.ui-column-add { @apply h-11 flex-row items-center justify-start gap-2 rou
   }
 
   [data-app-shell][data-todoist-route="today"] [data-row-title] {
-    font-size: 0.9375rem;
+    font-size: calc(var(--ot-text-list) + 0.0625rem);
     line-height: 1.25rem;
   }
 
@@ -3121,29 +3121,10 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     white-space: nowrap;
   }
 
-  /* Todoist's mobile project header and task column share the same 278 px inset
-     at 390 px. The section column already uses this inset, so bring the title
-     area and the native phone-row controls onto that same grid. */
-  [data-phone-list="project"] [data-phone-head] {
-    margin-inline: 2.5rem;
-  }
-
-  [data-phone-list="project"] [data-phone-row] [data-phone-check] {
-    width: 1.75rem !important;
-    min-width: 1.75rem !important;
-    padding-inline: 0;
-  }
-
   [data-phone-list="project"] [data-phone-head] [data-hue] {
     width: 1.5rem;
     height: 1.5rem;
     font-size: 1rem;
-  }
-
-  [data-phone-list="project"] [data-phone-row] [data-check-mark] {
-    width: 1rem;
-    height: 1rem;
-    border-width: 1.5px;
   }
 
   /* The reference project page reserves a 56 px phone bar and an 84 px project
@@ -3211,10 +3192,9 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     line-height: 1.3125rem;
   }
 
-  /* Todoist gives each project section its own inset column. The right gutter
-     remains clear for the floating Add task button. */
+  /* The list body already sets both gutters. Keep the heading, cards and
+     in-section capture aligned even on the narrowest phones. */
   [data-phone-list="project"] [data-phone-section] {
-    margin-inline: 2.5rem;
     margin-bottom: 1rem;
   }
 
@@ -3566,7 +3546,7 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   }
 
   [data-app-shell][data-todoist-route="today"] li[data-task-id] [data-row-title] {
-    font-size: 0.875rem;
+    font-size: var(--ot-text-list);
     line-height: 1.25rem;
   }
 

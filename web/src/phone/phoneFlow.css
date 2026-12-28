@@ -3,14 +3,22 @@
 @media (max-width: 767px) {
   [data-app-shell], [data-overlay-root] {
     --phone-paper: color-mix(in srgb, var(--ot-canvas) 78%, var(--ot-surface));
+    --phone-list-gutter: clamp(16px, 4.9vw, 22px);
+    --phone-card-canvas: color-mix(in srgb, var(--ot-canvas) 95%, var(--ot-muted));
   }
-  [data-app-shell] [data-phone-list]:is([data-phone-list="inbox"], [data-phone-list="today"], [data-phone-list="upcoming"]),
+  [data-app-shell] > main[data-app-frame][data-phone-chrome]:has([data-phone-list]) {
+    background: var(--phone-card-canvas);
+  }
+  [data-app-shell] [data-phone-screen="list"][data-phone-list] {
+    --phone-paper: var(--phone-card-canvas);
+    background: var(--phone-paper);
+  }
   [data-app-shell] [data-phone-screen="browse"], [data-app-shell] [data-phone-screen="task"][data-phone-screen] {
     --phone-paper: color-mix(in srgb, var(--ot-canvas) 94%, var(--ot-muted));
     background: var(--phone-paper);
   }
   [data-phone-header]:has([data-list-heading]) {
-    margin-inline: -8px;
+    margin-inline: calc(-1 * var(--phone-list-gutter));
     padding-inline: 8px 0;
     min-height: calc(3.875rem + var(--safe-top));
     background: var(--phone-paper);
@@ -19,29 +27,41 @@
   [data-list-heading] [data-todoist-task-count] svg { display: none; }
   [data-list-heading] [data-phone-summary] { font-size: 0.75rem; }
   [data-phone-header] [data-icon="ellipsis"] { transform: rotate(90deg); }
-  [data-app-shell]:not([data-phone-board]) [data-phone-list]:is([data-phone-list="inbox"], [data-phone-list="today"], [data-phone-list="upcoming"]) [data-phone-list-body] {
-    padding-inline: 8px;
+  [data-app-shell]:not([data-phone-board]) [data-phone-list] [data-phone-list-body] {
+    padding-inline: var(--phone-list-gutter);
   }
+  [data-phone-list="project"] [data-phone-header] > :last-child { margin-inline-start: auto; }
   [data-phone-list-body] [data-group-header] {
     border-bottom: 0;
     min-height: 2.875rem;
     padding-inline: 6px;
   }
   [data-phone-list-body] [data-group-label] { font-size: 0.90625rem; font-weight: 600; }
-  [data-app-shell]:not([data-phone-board]) [data-phone-list-body] [data-phone-rows]:not(:empty) {
+  /* Individual cards keep a visible gutter even when completion or a drag
+     changes the first and last tasks. Swipe layers stay inside each card. */
+  [data-phone-list] [data-phone-list-body] [data-phone-rows] [data-phone-row] {
+    border-radius: 0.6875rem;
+    border: 1px solid color-mix(in srgb, var(--ot-text-strong) 10%, var(--ot-surface));
     background: var(--ot-surface);
-    border-radius: 0.875rem;
     overflow: clip;
   }
-  [data-phone-list-body] [data-phone-rows] [data-phone-row] { background: transparent; }
+  [data-phone-list-body] [data-phone-rows] [data-phone-row]:not(:last-child),
+  [data-phone-list-body] [data-phone-rows] .row-block:not(:last-child) { margin-block-end: 0.5rem; }
+  [data-phone-list-body] [data-phone-rows] [data-phone-row][data-ticked] { background: var(--color-selected-row); }
+  [data-phone-list-body] [data-phone-rows] [data-phone-row]::before,
+  [data-phone-list-body] [data-phone-rows] [data-phone-row]::after { display: none; }
   [data-phone-list-body] [data-phone-row] [data-phone-check] { width: 2.875rem !important; }
   [data-list-heading] + * { margin-inline-start: auto; }
   [data-phone-header] [data-phone-display-button] svg { width: 1.4rem; height: 1.4rem; }
   [data-phone-list-body] [data-phone-row] [data-check-mark] { width: 1.25rem; height: 1.25rem; }
-  [data-phone-list-body] [data-phone-row] [data-row-title] { font-size: 0.9375rem; line-height: 1.375rem; }
+  [data-phone-list-body] [data-phone-row] [data-row-title] { font-size: calc(var(--ot-text-list) + 0.0625rem); line-height: 1.375rem; }
   [data-phone-list-body] [data-phone-facts] { width: 100%; font-size: 0.75rem; }
-  [data-phone-list-body] [data-phone-facts] [data-fact="project"] { margin-inline-start: auto; max-width: 55%; }
-  [data-phone-list-body] [data-phone-row]:last-child::after { display: none; }
+  [data-phone-list-body] [data-phone-row] [data-phone-facts] :is([data-fact="project"], [data-fact="inbox"]) {
+    margin-inline-start: auto;
+    max-width: 58%;
+    order: 1;
+  }
+  [data-phone-facts] :is([data-fact="project"], [data-fact="inbox"]) > :is([data-hue], svg) { order: 1; flex: none; }
   [data-phone-list="upcoming"] [data-week-sticky] {
     margin-inline: -8px;
     top: calc(3.875rem + var(--safe-top));

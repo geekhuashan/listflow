@@ -29,7 +29,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -327,8 +326,5 @@ private fun MenuPill(label: String, onClick: () -> Unit) {
     }
 }
 
-/** The shape of a row on its group's card: 12 dp outer corners, flat inner edges across 2 dp gaps. */
-internal fun rowShape(first: Boolean, last: Boolean): Shape {
-    val r = 12.dp
-    return RoundedCornerShape(topStart = if (first) r else 2.dp, topEnd = if (first) r else 2.dp, bottomStart = if (last) r else 2.dp, bottomEnd = if (last) r else 2.dp)
-}
+/** A task keeps its four corners during insertions, completion and reordering. */
+internal val TASK_CARD_SHAPE = RoundedCornerShape(11.dp)

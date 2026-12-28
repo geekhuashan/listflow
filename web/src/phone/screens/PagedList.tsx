@@ -8,19 +8,21 @@ import type { useListScreen } from '../../app/task-list/useListScreen'
 import { nearestColumn, revealColumn } from '../../app/motion'
 import { AddSection } from '../../app/Sections'
 import { INBOX_HOME } from '../../lib/sections'
+import { priorityColumns } from './priorityColumns'
 
 export function PagedList({ groupBy, requestQuickAddSheet, ...p }: GroupedListProps & { groupBy?: string } & Pick<ReturnType<typeof useListScreen>, 'requestQuickAddSheet'>) {
   const [index, setIndex] = useState(0)
   const scroller = useRef<HTMLDivElement>(null)
   const dots = useRef<HTMLDivElement>(null)
   const inbox = p.view === 'inbox'
-  const columns = p.groups.filter(g => g.laterOf === undefined)
+  const groups = p.groups.filter(g => g.laterOf === undefined)
+  const columns = groupBy === 'priority' ? priorityColumns(groups, p.view === 'today') : groups
   const pages: ListGroup[] = columns.length ? columns : [{ key: 'empty', heading: null, rows: [] }]
   const current = Math.min(index, pages.length - 1)
   const name = (g: ListGroup) => g.heading || (inbox ? t('No section') : t('Today'))
   const sectioned = inbox && groupBy === 'section'
   return <>
-    <div ref={scroller} data-board data-scroll-x data-list-columns
+    <div ref={scroller} data-board data-scroll-x data-list-columns data-grouping={groupBy}
       className="flex snap-x snap-mandatory overflow-x-auto"
       onScroll={e => {
         const next = nearestColumn(e.currentTarget)

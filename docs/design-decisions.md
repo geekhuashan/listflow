@@ -13,6 +13,7 @@ Each row is a design choice the maintainer made, newest first. Read this page be
 
 | Date | Decision | From |
 | --- | --- | --- |
+| 2026-12-28 | Each phone task sits on a separate rounded surface with an 8 dp gap. Today’s priority board keeps overdue tasks under their priority, with the date at the start and the project path or Inbox at the end. | phone-task-cards |
 | 2026-12-28 | Phones use a centred list picker, paged Inbox and Today boards and a compact composer above the keyboard. The supplied Android recording sets the interaction sequence. | phone-android-flow |
 | 2026-12-27 | On a phone, one centred project column shows its neighbours at the edges. The compact header holds the project title, Share, Display and menu. Each section owns its task action. The dots and new section button sit above the tabs. | `phone-project-board` |
 | 2026-12-22 | Todoist-style navigation keeps Inbox, Today, Upcoming, Filters & Labels and Reporting visible on the desktop sidebar, moves Completed and less frequent destinations into More, and uses Browse on phones as a hub for Inbox, Today, Upcoming, Filters & Labels and My Projects. Existing route ids and device fold state stay stable behind the new visible labels. | `todoist-mobile-parity` |
