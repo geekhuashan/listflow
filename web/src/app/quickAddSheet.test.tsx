@@ -16,6 +16,7 @@ import { act } from 'react'
 import { click, key, render, type, minWidthPx, waitFor } from '../ui/test-utils'
 import { navigate } from './router'
 import { Shell } from './Shell'
+import { requestQuickAddSheet } from './QuickAddSheet'
 
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
@@ -62,6 +63,28 @@ describe('the add button', () => {
     tomorrow.setDate(tomorrow.getDate() + 1)
     const tasks = await db.tasks.toArray()
     expect(tasks.map((t) => [t.title, t.due?.date])).toEqual([['Call the plumber', tomorrow.toISOString().slice(0, 10)]])
+    await r.unmount()
+  })
+
+  it('opens from an empty Upcoming day and keeps that date unless the line names another one', async () => {
+    const day = addDaysISO(todayISO(), 3)
+    await createTask({ title: 'Later', due: { date: addDaysISO(day, 1) } })
+    navigate({ view: 'upcoming' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const trigger = () => document.querySelector<HTMLButtonElement>(`[data-upcoming-add="${day}"] button`)
+    await waitFor(() => !!trigger())
+    await click(trigger()!)
+    await waitFor(() => !!field())
+    expect(document.querySelector('[data-quick-add-day]')?.getAttribute('data-quick-add-day')).toBe(day)
+    for (const [index, line] of ['Mail parcel', 'Call 3pm', 'Pack tomorrow'].entries()) {
+      await type(field()!, line)
+      await click(document.querySelector('[data-sheet-send]')!)
+      await waitFor(async () => (await db.tasks.count()) === index + 2 && field()?.value === '', 'the saved task and cleared field')
+    }
+    const tasks = await db.tasks.toArray()
+    expect(tasks.find((t) => t.title === 'Mail parcel')?.due?.date).toBe(day)
+    expect(tasks.map((t) => [t.title, t.due?.date, t.due?.time])).toContainEqual(['Call', day, '15:00'])
+    expect(tasks.find((t) => t.title === 'Pack')?.due?.date).toBe(addDaysISO(todayISO(), 1))
     await r.unmount()
   })
 
@@ -268,8 +291,10 @@ describe('phone task capture', () => {
     await waitFor(() => !!document.querySelector(`[data-section-heading="${section}"]`), 'the section')
     return { ...r, id, section }
   }
-  async function openSection(section: string) {
-    const button = document.querySelector<HTMLButtonElement>(`[data-section-heading="${section}"] button[aria-label="Add a task to Doing"]`)!
+  async function openSection(section: string, board = false) {
+    const control = board ? `[data-column-add="${section}"]` : `[data-section-heading="${section}"] button[aria-label="Add a task to Doing"]`
+    await waitFor(() => !!document.querySelector(control), 'the section capture button')
+    const button = document.querySelector<HTMLButtonElement>(control)!
     await click(button)
     await waitFor(() => !!field(), 'the shared sheet')
     return button
@@ -284,7 +309,7 @@ describe('phone task capture', () => {
   for (const board of [false, true]) {
     it(`uses the sheet for a ${board ? 'board' : 'list'} section, keeping context until closed`, async () => {
       const p = await project(board)
-      const trigger = await openSection(p.section)
+      const trigger = await openSection(p.section, board)
       expect(document.querySelector('[data-quick-add-section]')!.textContent).toContain('Doing')
       expect(document.querySelectorAll('textarea[aria-label="Add a task to Doing"]')).toHaveLength(0)
       await add('First', 1)
@@ -295,7 +320,8 @@ describe('phone task capture', () => {
       await waitFor(() => !field())
       // Focus goes back once the sheet has finished closing, which a loaded runner can take a frame longer for.
       await waitFor(() => document.activeElement === trigger, 'focus back on the section button')
-      await click(document.querySelector('[data-add-button]')!)
+      if (board) await act(async () => { requestQuickAddSheet() })
+      else await click(document.querySelector('[data-add-button]')!)
       await waitFor(() => !!field())
       expect(document.querySelector('[data-quick-add-section]')).toBeNull()
       await add('Global', 3)
@@ -334,9 +360,9 @@ describe('phone task capture', () => {
     await p.unmount()
   })
 
-  it('opens from either board control, including No section', async () => {
+  it('opens from each board column, including No section', async () => {
     const p = await project(true)
-    await openSection(p.section)
+    await openSection(p.section, true)
     await add('In Doing', 1)
     await key(field()!, 'Escape')
     await waitFor(() => !field())

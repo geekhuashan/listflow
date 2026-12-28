@@ -1,4 +1,4 @@
-// The Browse tab on a phone follows Todoist's Browse screen 1:1:
+// Phone Browse keeps common destinations above the project tree.
 // - Full-width top profile bar with avatar, display name, matched 22px bell & settings icons, and bottom hairline
 // - Segmented rounded-xl card stacks with 2px canvas gaps between rows (#282828 rows on #202020 canvas in dark mode)
 // - Primary utility card: Search, Filters & Labels (2x2 grid), Notes, Reporting (ECG squircle) in Todoist coral red
@@ -6,11 +6,12 @@
 // - My Projects tree card with collapsible parent projects (chevron beside open task count)
 import { useMemo, useState } from 'react'
 import { builtinViewName, BUILTIN_VIEW_ICON } from '../../app/builtinViews'
+import { requestTemplateDialog } from '../../app/TemplateDialogHost'
 import { NamePrompt } from '../../app/NamePrompt'
 import { NotificationBell } from '../../app/NotificationBell'
 import { ProjectMark } from '../../app/ProjectMark'
 import { ViewMark } from '../../app/ViewsView'
-import { navigate } from '../../app/router'
+import { navigate, type Route } from '../../app/router'
 import { useFavourites } from '../../app/useFavourites'
 import type { Favourite } from '../../lib/favourites'
 import { useFeature } from '../../lib/features'
@@ -20,7 +21,7 @@ import { useProjects, useProjectsLoaded } from '../../lib/localData'
 import { createProject } from '../../lib/ops'
 import { buildProjectTree, rollUpCounts, visibleProjects, type ProjectNode } from '../../lib/projects'
 import type { Project, User } from '../../lib/types'
-import { Button, EmptyState, hueFor, Icon, type IconName, Skeleton } from '../../ui'
+import { Button, EmptyState, hueFor, Icon, type IconName, MenuItem, PageActions, Skeleton } from '../../ui'
 import { openPhoneSearch, useOwnBar } from '../chrome'
 
 export interface ProjectListRow {
@@ -52,8 +53,14 @@ const CARD_STACK_CLASS =
 const CARD_ROW_BG_CLASS = 'bg-white dark:bg-[#282828]'
 const UTILITY_ICON_CLASS = 'flex size-6 shrink-0 items-center justify-center text-[#DC4C3E] dark:text-[#E2554F]'
 
-export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | 'email'>; onSearch?: () => void }) {
+export function PhoneProjects({ user, onSearch, destinations = [] }: {
+  user?: Pick<User, 'name' | 'email'>
+  onSearch?: () => void
+  destinations?: readonly { id: string; route: Route; label: string; icon: IconName }[]
+}) {
   useOwnBar()
+  const [more, setMore] = useState(false)
+  const primary = ['calendar', 'completed', 'views']
   const notesOn = useFeature('notes')
   const projects = useProjects()
   const loaded = useProjectsLoaded() !== undefined
@@ -111,9 +118,12 @@ export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | '
 
   const utilityItems: { id: string; label: string; icon: IconName; onClick: () => void }[] = [
     { id: 'search', label: t('Search'), icon: 'search', onClick: triggerSearch },
-    { id: 'views', label: t('Filters & Labels'), icon: 'layout-grid', onClick: () => navigate({ view: 'views' }) },
-    ...(notesOn ? [{ id: 'notes', label: t('Notes'), icon: 'notebook-pen' as IconName, onClick: () => navigate({ view: 'notes' }) }] : []),
+    { id: 'labels', label: t('Filters & Labels'), icon: 'layout-grid', onClick: () => navigate({ view: 'labels' }) },
     { id: 'stats', label: t('Reporting'), icon: 'reporting', onClick: () => navigate({ view: 'stats' }) },
+    ...destinations.filter(({ id }) => primary.includes(id) && id !== 'stats').map(({ id, label, icon, route }) => ({ id, label, icon, onClick: () => navigate(route) })),
+    ...(notesOn ? [{ id: 'notes', label: t('Notes'), icon: 'notebook-pen' as IconName, onClick: () => navigate({ view: 'notes' }) }] : []),
+    ...(more ? destinations.filter(({ id }) => !primary.includes(id) && id !== 'stats')
+      .map(({ id, label, icon, route }) => ({ id, label, icon, onClick: () => navigate(route) })) : []),
   ]
 
   return (
@@ -149,7 +159,7 @@ export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | '
         </div>
       </header>
 
-      {/* Primary utility card: Search, Filters & Labels, Notes, Reporting */}
+      {/* Primary utilities and enabled destinations */}
       <section aria-label={t('Browse')} className="mb-5">
         <ul className={CARD_STACK_CLASS}>
           {utilityItems.map((u) => (
@@ -167,6 +177,13 @@ export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | '
               </button>
             </li>
           ))}
+          <li className={CARD_ROW_BG_CLASS}>
+            <button type="button" data-browse-more aria-expanded={more} onClick={() => setMore(!more)}
+              className="flex min-h-12 w-full items-center gap-4 px-4 text-start text-muted active:bg-hover">
+              <Icon name="chevron-down" className={more ? 'rotate-180' : ''} size={24} />
+              {more ? t('Show less') : t('More')}
+            </button>
+          </li>
         </ul>
       </section>
 
@@ -202,7 +219,7 @@ export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | '
       )}
 
       {/* My Projects group */}
-      <section aria-label={t('My Projects')}>
+      <section aria-label={t('My Projects')} data-browse-projects>
         <div className="mb-2 flex min-h-9 items-center justify-between px-1">
           <button
             type="button"
@@ -221,6 +238,10 @@ export function PhoneProjects({ user, onSearch }: { user?: Pick<User, 'name' | '
             >
               <Icon name="plus" size={22} />
             </button>
+            <PageActions help="projects" helpInMenu overflow={<>
+              <MenuItem label={t('From a template…')} icon="copy" onSelect={requestTemplateDialog} />
+              <MenuItem label={t('Archived projects')} icon="archive" onSelect={() => navigate({ view: 'projects', archived: true })} />
+            </>} />
             <button
               type="button"
               aria-label={projectsOpen ? t('Collapse') : t('Expand')}

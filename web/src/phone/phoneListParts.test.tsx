@@ -143,20 +143,18 @@ describe('the Inbox, Upcoming and Completed in the phone list', () => {
     await r.unmount()
   })
 
-  it('a task scheduled in the Inbox keeps its row, dimmed and not counted, until the person leaves (inbox-scheduled-held)', async () => {
+  it('a scheduled task stays active in the Inbox and is listed in Upcoming on its date', async () => {
     const idea = await createTask({ title: 'An idea' })
     await createTask({ title: 'Another thought' })
     const r = await open({ view: 'inbox' })
     await waitFor(() => rowIds().length === 2, 'the Inbox rows')
     expect(document.body.textContent).not.toContain('2 to sort')
     await setDueWithUndo(idea, { date: addDaysISO(today, 2) })
-    await waitFor(() => inList(`[data-phone-row="${idea}"]`)?.hasAttribute('data-held') === true, 'the held row')
-    expect(rowIds()).toHaveLength(2)
-    navigate({ view: 'today' })
-    await waitFor(() => list()?.getAttribute('data-phone-list') === 'today', 'Today')
+    navigate({ view: 'upcoming' })
+    await waitFor(() => !!inList(`[data-group="${addDaysISO(today, 2)}"] [data-phone-row="${idea}"]`), 'the scheduled task on its day')
     navigate({ view: 'inbox' })
-    await waitFor(() => list()?.getAttribute('data-phone-list') === 'inbox' && rowIds().length === 1, 'the Inbox without it')
-    expect(rowIds()).not.toContain(idea)
+    await waitFor(() => list()?.getAttribute('data-phone-list') === 'inbox' && rowIds().length === 2, 'both Inbox tasks after returning')
+    expect(inList(`[data-phone-row="${idea}"]`)?.hasAttribute('data-held')).toBe(false)
     hideBulkToast()
     await r.unmount()
   })
@@ -169,8 +167,9 @@ describe('the Inbox, Upcoming and Completed in the phone list', () => {
     const second = await createTask({ title: 'Book the room', due: { date: days[1] } })
     const first = await createTask({ title: 'Write the notes', due: { date: days[0] } })
     const r = await open({ view: 'upcoming' })
-    await waitFor(() => groupKeys().join() === days.join() && rowIds().length === 3, 'the four days')
-    expect(headings()[0]).toBe('Tomorrow')
+    await waitFor(() => groupKeys().includes(days[3]) && rowIds().length === 3, 'the four scheduled days')
+    expect(groupKeys()).toEqual(Array.from({ length: 9 }, (_, i) => addDaysISO(today, i + 1)))
+    expect(headings()[0]).toContain('Tomorrow')
     expect(rowIds()).toEqual([first, second, third])
     // The fourth day with tasks is a closed bar with its first titles.
     const later = () => inList(`[data-group="${days[3]}"]`)!
@@ -247,7 +246,10 @@ describe('a project in the phone list', () => {
     const s = await project()
     const r = await open({ view: 'project', id: s.work })
     await waitFor(() => rowIds().join() === [s.loose, s.planned].join(), 'the project\'s rows')
-    expect(headings()).toEqual(['No section', 'Backlog', 'Shipped'])
+    // On a phone the unsectioned tasks start immediately, with an accessible list name.
+    expect(headings()).toEqual(['Backlog', 'Shipped'])
+    expect(inList(`[aria-label="No section"] [data-phone-row="${s.loose}"]`)).not.toBeNull()
+    expect(allInList('[data-phone-section] [data-section-add-task]')).toHaveLength(3)
     expect(section(s.backlog).querySelector('[data-group-label]')!.textContent).toBe('Backlog')
     expect(section(s.backlog).querySelector('[data-group-count] [aria-hidden]')!.textContent).toBe('1')
     expect(section(s.backlog).closest('section')!.querySelector(`[data-phone-row="${s.planned}"]`)).not.toBeNull()
@@ -263,7 +265,7 @@ describe('a project in the phone list', () => {
     await waitFor(() => !!section(s.shipped)?.querySelector('[data-reveal-completed]'), 'the Shipped section')
     expect(section(s.shipped).querySelector('[data-group-note]')!.textContent).toBe('1 completedShow')
     expect(inList('[data-hidden-note]')!.textContent).toContain('1 completed task hidden')
-    const add = inList('[data-add-section]')!
+    const add = section(s.shipped).closest('section')!.querySelector('[data-add-section]')!
     expect(add.textContent).toContain('Add section')
     expect(before(allInList('[data-phone-row]').at(-1)!, add)).toBe(true)
     await click(section(s.shipped).querySelector('[data-reveal-completed]')!)
@@ -400,9 +402,8 @@ describe('the remaining parts of each list in the phone list', () => {
     const ids = await createSampleTasks(today)
     const real = await createTask({ title: 'Real task' })
     const r = await open({ view: 'inbox' })
-    // The unplaced samples (the second is due today, so it is Today's) and the third's subtask.
-    await waitFor(() => rowIds().length === 4 && [ids[0], ids[2], real].every((id) => rowIds().includes(id)), 'the sample tasks and the real one')
-    expect(rowIds()).not.toContain(ids[1])
+    // All three samples, including the dated one, plus the third's subtask and the real task.
+    await waitFor(() => rowIds().length === 5 && [...ids, real].every((id) => rowIds().includes(id)), 'the sample tasks and the real one')
     expect(inList(`[data-phone-row="${ids[0]}"] [data-row-title]`)!.textContent).toBe('Tick me off when you have read this')
     await click(inList('[data-phone-header] [data-inbox-menu]')!)
     await waitFor(() => !!document.querySelector('[role="menu"] [data-remove-samples]'), 'Remove sample tasks')
@@ -433,7 +434,8 @@ describe('the remaining parts of each list in the phone list', () => {
     await createTask({ title: 'An idea' })
     const r = await open({ view: 'place', id: place })
     await waitFor(() => rowIds().join() === there && inList('[data-phone-head] [data-page-title]')?.textContent === 'Post office', 'the place with its task and name')
-    expect(inList('[data-phone-header] button')!.getAttribute('aria-label')).toBe('Open menu')
+    await click(inList('[data-phone-header] [data-page-back][aria-label="Browse"]')!)
+    await waitFor(() => !!document.querySelector('[data-phone-projects]'), 'back to Browse')
     await r.unmount()
   })
 })
@@ -485,11 +487,11 @@ describe('calendar events, Start with Today and the sample offer in the phone li
     await waitFor(() => rowIds().join() === next && groupKeys().join() === tomorrow, 'Upcoming from tomorrow')
     await choose('data-upcoming-today-toggle')
     await waitFor(() => rowIds().join() === [now, next].join(), 'Today\'s task first')
-    expect(headings()).toEqual(['Today', 'Tomorrow'])
+    expect(headings()).toEqual([expect.stringContaining('Today'), expect.stringContaining('Tomorrow')])
     expect(groupKeys().at(-1)).toBe(tomorrow)
     expect((await db.userPrefs.toArray())[0]?.upcoming_today).toBe('on')
     await choose('data-upcoming-today-toggle')
-    await waitFor(() => rowIds().join() === next && headings().join() === 'Tomorrow', 'Upcoming from tomorrow again')
+    await waitFor(() => rowIds().join() === next && groupKeys().join() === tomorrow && headings()[0]?.includes('Tomorrow'), 'Upcoming from tomorrow again')
     await r.unmount()
   })
 
@@ -524,11 +526,10 @@ describe('calendar events, Start with Today and the sample offer in the phone li
     await waitFor(() => !!offer(), 'the offer of sample tasks')
     expect(offer()!.textContent).toBe('Start with three sample tasks')
     await click(offer()!)
-    // The unplaced samples and the third's subtask; the one due today is Today's.
-    await waitFor(() => rowIds().length === 3 && !inList('[data-empty-state]'), 'the sample tasks in the phone list')
+    // Three Inbox tasks, one due today, and one subtask.
+    await waitFor(() => rowIds().length === 4 && !inList('[data-empty-state]'), 'the sample tasks in the phone list')
     expect(allInList('[data-phone-row] [data-row-title]').map((el) => el.textContent)).toContain('Tick me off when you have read this')
-    // The Inbox's one number counts the top-level tasks: the third's subtask is under it (count-top-level-tasks).
-    expect(document.body.textContent).not.toContain('2 to sort')
+    expect(list()?.textContent).toContain('Plan today')
     // Taking it finishes the setup.
     await waitFor(() => !offer(), 'the offer gone')
     closeStartGuide()
@@ -539,7 +540,7 @@ describe('calendar events, Start with Today and the sample offer in the phone li
 describe('the page menu of the phone list, for the lists phoneLists.test.tsx leaves out', () => {
   // Every item of the menu, and the bar's controls, sorted.
   const MENU = ['Help', 'Print…', 'Select tasks']
-  const BAR = ['More actions', 'Open menu']
+  const BAR = ['Browse', 'More actions']
   const items = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]')].map((el) => el.textContent?.trim() ?? '').filter(Boolean).sort()
   /** Opens the last menu of a bar (the page's own menu) and returns its items; closes it again. */
   async function menuOf(bar: () => Element | null | undefined): Promise<string[]> {

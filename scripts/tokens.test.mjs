@@ -17,9 +17,9 @@ test('the static tokens are the stylesheet values', () => {
   assert.deepEqual(t.size, { row: 36, 'row-touch': 44, 'phone-row': 48, 'phone-row-compact': 44, 'hit-target': 44 })
   assert.deepEqual(t.duration, { ui: 120, emphasis: 250, moment: 400 })
   assert.deepEqual(t.ease, { calm: [0.2, 0.8, 0.2, 1], spring: [0.22, 1, 0.36, 1] })
-  assert.deepEqual(t.type.body, { size: 13, lineHeight: 20, weight: 400, tracking: 0 })
+  assert.deepEqual(t.type.body, { size: 14, lineHeight: 20, weight: 400, tracking: 0 })
   assert.deepEqual(t.type.hint, { size: 11.5, lineHeight: 16, weight: 500, tracking: 0 })
-  assert.deepEqual(t.type.display, { size: 28, lineHeight: 34, weight: 650, tracking: -0.025 })
+  assert.deepEqual(t.type.display, { size: 26, lineHeight: 32, weight: 700, tracking: -0.02 })
 })
 
 test('a token changed in the stylesheet changes the native one', () => {

@@ -2,7 +2,7 @@
 // Today at a glance and Upcoming's week (OpenSpec change phone-modern-look, design D2):
 // what the tiles count, which task Up next opens, and the days the strip offers.
 import { describe, expect, it, vi } from 'vitest'
-import { addDaysISO, setDateTime } from '../lib/dates'
+import { addDaysISO, currentDateTime, setDateTime, weekStartOf } from '../lib/dates'
 import type { Task } from '../lib/types'
 import { click, render } from '../ui/test-utils'
 import { glanceOf, TodayGlance } from './components/TodayGlance'
@@ -67,15 +67,15 @@ describe('Upcoming\'s week', () => {
     }
   })
 
-  it('offers the next seven days, with a dot for a day with tasks; a day scrolls to its group, an empty one reads Nothing planned (calm-mobile)', async () => {
+  it('offers the current calendar week, with a dot for a day with tasks; a day scrolls to its group, an empty one reads Nothing planned (calm-mobile)', async () => {
     const onDay = vi.fn()
-    const tomorrow = addDaysISO(TODAY, 1)
-    const r = await render(<WeekStrip today={TODAY} counts={new Map([[tomorrow, 5], [addDaysISO(TODAY, 3), 1]])} onDay={onDay} />)
+    const start = weekStartOf(TODAY, currentDateTime())
+    const r = await render(<WeekStrip today={TODAY} counts={new Map([[start, 5], [addDaysISO(start, 2), 1]])} onDay={onDay} />)
     const days = [...r.container.querySelectorAll<HTMLButtonElement>('[data-week-day]')]
-    expect(days.map((d) => d.dataset.weekDay)).toEqual(Array.from({ length: 7 }, (_, i) => addDaysISO(TODAY, i + 1)))
+    expect(days.map((d) => d.dataset.weekDay)).toEqual(Array.from({ length: 7 }, (_, i) => addDaysISO(start, i)))
     expect(days.map((d) => !!d.querySelector('[data-week-dot]'))).toEqual([true, false, true, false, false, false, false])
     await click(days[0])
-    expect(onDay).toHaveBeenCalledWith(tomorrow)
+    expect(onDay).toHaveBeenCalledWith(start)
     expect(days[0].getAttribute('aria-pressed')).toBe('true')
     expect(r.container.querySelector('[data-week-empty]')).toBeNull()
     await click(days[1])

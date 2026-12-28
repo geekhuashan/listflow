@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { keysOf } from '../lib/shortcuts'
 import { evaluateViews, isDashboard } from '../lib/views'
-import { Button, DESKTOP_HEADER_QUERY, EmptyState, Icon, Kbd, ListGroupHeader, PageBody, PageHeader, useConfirm, useMediaQuery } from '../ui'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState, Icon, Kbd, ListGroupHeader, MenuItem, PageBody, PageHeader, useConfirm, useMediaQuery } from '../ui'
 import { t } from '../lib/i18n'
 import type { Route } from './router'
 import { navigate } from './router'
@@ -29,7 +29,8 @@ export function LabelsView({ route }: { route: Route }) {
   const filterCounts = useMemo(() => evaluateViews(filters, ctx, 0), [filters, ctx])
   return (
     <PageBody width="list">
-      <PageHeader title={t('Filters & Labels')} help="labels" />
+      <PageHeader title={t('Filters & Labels')} help="labels"
+        overflow={<MenuItem icon="layout-grid" label={t('Views')} onSelect={() => navigate({ view: 'views' })} />} />
 
       <section aria-labelledby="my-filters-heading" data-filters-section>
         <ListGroupHeader title={t('My Filters')} collapsed={!filtersOpen} onToggle={() => setFiltersOpen((open) => !open)}
@@ -54,7 +55,7 @@ export function LabelsView({ route }: { route: Route }) {
       <section aria-labelledby="labels-heading" data-labels-section>
         <ListGroupHeader title={t('Labels')} collapsed={!labelsOpen} onToggle={() => setLabelsOpen((open) => !open)}
           actions={<button type="button" className="touch-target inline-flex items-center gap-1 rounded-control px-2 text-meta text-muted hover:bg-hover hover:text-default"
-            onClick={() => setAdding(true)} aria-label={t('Add new label')}><Icon name="plus" size="xs" />{desktop && t('New label')}</button>} />
+            onClick={() => { setLabelsOpen(true); setAdding(true) }} aria-label={t('Add new label')}><Icon name="plus" size="xs" />{desktop && t('New label')}</button>} />
         {labelsOpen && <>
           {adding && <NewLabelForm onDone={() => setAdding(false)} className="mb-3 max-w-xs" />}
           {source && target && (

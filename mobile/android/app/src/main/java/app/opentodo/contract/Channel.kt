@@ -122,11 +122,13 @@ enum class ShellIntentStatus(val wire: String) {
 /** The data of an intent's answer when it did not fail. `undo` is the token of the Undo intent, `message` the text of the toast. */
 data class ShellIntentResult(
     val status: ShellIntentStatus,
+    val openTask: String? = null,
     val undo: String? = null,
     val message: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("status", status.wire)
+        openTask?.let { put("openTask", it) }
         undo?.let { put("undo", it) }
         message?.let { put("message", it) }
     }
@@ -135,6 +137,7 @@ data class ShellIntentResult(
         /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
         fun fromJson(o: JSONObject): ShellIntentResult = ShellIntentResult(
             status = ShellIntentStatus.parse(ContractJson.need(o, "status", "ShellIntentResult.status"), "ShellIntentResult.status"),
+            openTask = o.opt("openTask")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellIntentResult.openTask", 0, 2000) },
             undo = o.opt("undo")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellIntentResult.undo", 0, 100) },
             message = o.opt("message")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellIntentResult.message", 0, Int.MAX_VALUE) },
         )
@@ -1419,6 +1422,7 @@ data class ShellQuickAddPreview(
     val chips: List<ShellQuickAddChip>,
     val unmatched: List<ShellQuickAddMiss>,
     val dates: List<ShellQuickAddOption>,
+    val suggestions: ShellQuickAddTool? = null,
     val tools: List<ShellQuickAddTool>,
     val words: ShellQuickAddWords,
     val placeholders: List<ShellQuickAddPlaceholder>? = null,
@@ -1430,6 +1434,7 @@ data class ShellQuickAddPreview(
         put("chips", org.json.JSONArray().also { a -> chips.forEach { a.put(it.toJson()) } })
         put("unmatched", org.json.JSONArray().also { a -> unmatched.forEach { a.put(it.toJson()) } })
         put("dates", org.json.JSONArray().also { a -> dates.forEach { a.put(it.toJson()) } })
+        suggestions?.let { put("suggestions", it.toJson()) }
         put("tools", org.json.JSONArray().also { a -> tools.forEach { a.put(it.toJson()) } })
         put("words", words.toJson())
         placeholders?.let { put("placeholders", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
@@ -1444,6 +1449,7 @@ data class ShellQuickAddPreview(
             chips = ContractJson.list(ContractJson.need(o, "chips", "ShellQuickAddPreview.chips"), "ShellQuickAddPreview.chips", 30) { v, a -> ShellQuickAddChip.fromJson(ContractJson.obj(v, a)) },
             unmatched = ContractJson.list(ContractJson.need(o, "unmatched", "ShellQuickAddPreview.unmatched"), "ShellQuickAddPreview.unmatched", 20) { v, a -> ShellQuickAddMiss.fromJson(ContractJson.obj(v, a)) },
             dates = ContractJson.list(ContractJson.need(o, "dates", "ShellQuickAddPreview.dates"), "ShellQuickAddPreview.dates", 6) { v, a -> ShellQuickAddOption.fromJson(ContractJson.obj(v, a)) },
+            suggestions = o.opt("suggestions")?.takeIf { it != JSONObject.NULL }?.let { ShellQuickAddTool.fromJson(ContractJson.obj(it, "ShellQuickAddPreview.suggestions")) },
             tools = ContractJson.list(ContractJson.need(o, "tools", "ShellQuickAddPreview.tools"), "ShellQuickAddPreview.tools", 8) { v, a -> ShellQuickAddTool.fromJson(ContractJson.obj(v, a)) },
             words = ShellQuickAddWords.fromJson(ContractJson.obj(ContractJson.need(o, "words", "ShellQuickAddPreview.words"), "ShellQuickAddPreview.words")),
             placeholders = o.opt("placeholders")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellQuickAddPreview.placeholders", 4) { v, a -> ShellQuickAddPlaceholder.fromJson(ContractJson.obj(v, a)) } },

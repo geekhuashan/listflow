@@ -70,11 +70,13 @@ export function validateFrontMatter(data) {
 
 // ------------------------------------------------------------------ pages
 
-/** Every Markdown file under docsDir, as paths relative to it, sorted. */
+/** Published Markdown pages under docsDir, as paths relative to it, sorted. */
 export function listMarkdown(docsDir) {
   const out = []
   const walk = (dir) => {
     for (const name of readdirSync(dir).sort()) {
+      // The repository handoff is a work log, outside the site and in-app help.
+      if (dir === docsDir && name === 'HANDOFF.md') continue
       const p = join(dir, name)
       if (statSync(p).isDirectory()) walk(p)
       else if (name.endsWith('.md')) out.push(relative(docsDir, p).split('\\').join('/'))

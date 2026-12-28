@@ -103,6 +103,11 @@ export function requestDisplayOptions(targetPath?: unknown): void {
     void import('./MobileDisplaySheet').then((m) => m.openMobileDisplaySheet(path))
     return
   }
+  requestDisplayPanel()
+}
+
+/** The full panel also exposes row properties omitted from the mobile layout sheet. */
+export function requestDisplayPanel(): void {
   // After the menu that asked has closed and given focus back.
   setTimeout(() => window.dispatchEvent(new Event(OPEN_EVENT)), 0)
 }

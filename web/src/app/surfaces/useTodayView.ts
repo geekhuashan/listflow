@@ -27,6 +27,8 @@ import type { ShellListView } from '../../generated/bridge'
 import { encodeDisplayState } from '../views/MobileDisplaySheet'
 import { todayView, type TodayEvent } from './todayView'
 
+import { usePagedList } from '../../ui/usePagedList'
+
 const TODAY = { view: 'today' } as const
 
 export interface LiveToday {
@@ -43,6 +45,7 @@ export interface LiveToday {
 export function useTodayView(now: number): LiveToday {
   const userId = useCurrentUserId() ?? undefined
   const deadlineDates = useDeadlineDates()
+  const paged = usePagedList('today')
   const m = useListModel(TODAY, userId)
   const briefing = useDayBriefing(TODAY)
   const collapsedGroups = useCollapsedGroups()
@@ -104,5 +107,6 @@ export function useTodayView(now: number): LiveToday {
     f.setOpen(open)
     return true
   }, [groups, collapsedGroups, toggleCollapsed])
-  return { view, dayOrder, tasks: m.allTasks, fold }
+  const shown = useMemo(() => paged && view ? { ...view, native: false } : view, [paged, view])
+  return { view: shown, dayOrder, tasks: m.allTasks, fold }
 }

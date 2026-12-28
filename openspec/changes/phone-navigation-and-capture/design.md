@@ -1,0 +1,1 @@
+Reuse the current settings index and visibility checks, tab bar measurements and feature switches. A recording that reaches the limit stays in memory only until submitted, discarded or closed. Cancel releases the microphone even if permission resolves late.

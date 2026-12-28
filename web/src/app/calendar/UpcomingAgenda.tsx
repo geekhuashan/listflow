@@ -76,18 +76,28 @@ export function groupsWithEventDays(groups: readonly ListGroup[], eventDates: re
 
 /** Todoist keeps the day rhythm visible between the first and last Upcoming date, including empty days with Add task. */
 export function groupsWithDateSlots(groups: readonly ListGroup[], today: string, through: string | null, resolved: ResolvedDateTime): ListGroup[] {
-  if (!through || through < today) return groups as ListGroup[]
-  const byDate = new Map<string, ListGroup>()
-  const lead: ListGroup[] = []
+  if (!through || through <= today) return groups as ListGroup[]
+  // Today can have several groups with the same drop day. Keep them in the
+  // model's order. Only future days need gaps filled, within the agenda window.
+  const cap = addDaysISO(today, UPCOMING_EVENT_DAYS)
+  const end = through < cap ? through : cap
+  const out: ListGroup[] = []
+  let next = addDaysISO(today, 1)
+  function fillUntil(limit: string) {
+    while (next <= end && next < limit) {
+      out.push({ key: next, heading: formatDateHeading(next, today, resolved), rows: [], dropDay: next })
+      next = addDaysISO(next, 1)
+    }
+  }
   for (const group of groups) {
-    if (group.dropDay) byDate.set(group.dropDay, group)
-    else lead.push(group)
+    if (group.dropDay && group.dropDay > today) {
+      fillUntil(group.dropDay)
+      if (group.dropDay === next) next = addDaysISO(next, 1)
+    }
+    out.push(group)
   }
-  const days: ListGroup[] = []
-  for (let date = today; date <= through; date = addDaysISO(date, 1)) {
-    days.push(byDate.get(date) ?? { key: date, heading: formatDateHeading(date, today, resolved), rows: [], dropDay: date })
-  }
-  return [...lead, ...days]
+  fillUntil(addDaysISO(end, 1))
+  return out
 }
 
 export interface UpcomingAgendaState {

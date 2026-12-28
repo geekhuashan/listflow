@@ -1,3 +1,6 @@
+import './phoneBoard.css'
+import { usePagedList } from '../ui/usePagedList'
+import { moreEntriesOf } from './sidebarDestinations'
 import { useFeatures } from '../lib/features'
 import { AllWorkspacesEmpty, useAllWorkspacesNone } from './AllWorkspacesEmpty'
 import { removeItem } from '../lib/deviceStorage'
@@ -7,7 +10,7 @@ import { resettable } from '../lib/moduleState'
 import { openHabitForm, useHabitForm } from './habits/habitFormStore'
 import { useNoteComposer } from './notes/noteComposer'
 import { takeRecordLaunch, useVoiceNote } from './notes/voiceNote'
-import { DESKTOP_HEADER_QUERY, IconButton, PageActions, PageBarTitle, Skeleton, TruncatedText, trapTab, useMediaQuery, useOverlay, pageBar, usePageBar, useOverlayDepth } from '../ui'
+import { DESKTOP_HEADER_QUERY, IconButton, PageActions, PageBarTitle, Skeleton, TruncatedText, trapTab, useMediaQuery, useOverlay, pageBar, usePageBar, useOverlayDepth, useWide } from '../ui'
 import { useCommandBar } from './palette/useCommandBar'
 import { Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { lazy, preloadable } from '../lib/lazy'
@@ -95,8 +98,7 @@ const PhoneHabits = lazy(() => import('../phone/screens/PhoneHabits').then((m) =
 const PhoneProjects = lazy(() => import('../phone/screens/PhoneProjects').then((m) => ({ default: m.PhoneProjects })))
 /** A task list: the phone UI's list below 768 px (phone-lists D7); a project in another layout keeps the present screen. */
 function ListScreen({ route, user, phoneUi, onMenu }: { route: ListRoute; user: User; phoneUi: boolean; onMenu: () => void }) {
-  const layout = useProjectViewMode(phoneUi && route.view === 'project' ? route.id : null)
-  if (!phoneUi || layout !== 'list') return <TaskListView userId={user.id} userRole={user.role} route={route} />
+  if (!phoneUi) return <TaskListView userId={user.id} userRole={user.role} route={route} />
   return <Suspense fallback={null}><PhoneList route={route} userId={user.id} userRole={user.role} onMenu={onMenu} /></Suspense>
 }
 /** The phone UI around the screens below 768 px (phone-all-screens): every page's header is the phone's. */
@@ -304,6 +306,18 @@ function startAdd(kind: 'note' | 'habit' | null): void {
   else if (kind === 'habit') openHabitForm()
 }
 
+// The route's saved layout drives the screen and both versions of the bottom bar.
+// A narrow board has its own per-column capture, even before the first task exists.
+function usePhoneLayout(route: Route, phoneChrome: boolean) {
+  const phoneUi = usePhoneUi()
+  const layout = useProjectViewMode(phoneUi && route.view === 'project' ? route.id : null)
+  const paged = usePagedList(route.view)
+  const phoneBoard = !useWide() && (paged || (route.view === 'project' && layout === 'board'))
+  const habitsOn = useHabitsEnabled()
+  const addRoom = phoneChrome && !phoneBoard && offersQuickAdd(route) && (route.view !== 'habits' || habitsOn)
+  return { phoneUi, phoneList: phoneUi && (route.view !== 'project' || layout === 'list'), phoneBoard, habitsOn, addRoom, screenAdd: screenAddOf(route) }
+}
+
 export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {
   const route = useRoute()
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -377,9 +391,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const sheetOpen = useOverlayDepth() > 0
   const [panelOpen, panelCoversPage] = [!!usePanel(), usePanelCovering()]
   const phoneChrome = !sheetOpen && !panelOpen && hasPhoneChrome(route)
-  // The add button's room at the end of the page: only where the button is.
-  const habitsOn = useHabitsEnabled(), dailyOn = useUserPrefsRow()?.daily_notes === true
-  const addRoom = phoneChrome && offersQuickAdd(route) && (route.view !== 'habits' || habitsOn), screenAdd = screenAddOf(route)
+  const { phoneUi, phoneList, phoneBoard, habitsOn, addRoom, screenAdd } = usePhoneLayout(route, phoneChrome)
+  const dailyOn = useUserPrefsRow()?.daily_notes === true
   // The one keydown listener (keyboard-shortcuts "One shortcut registry with
   // scopes"); the shell owns the `global` scope: the palette, `g` navigation, the
   // cheat sheet, the sidebar toggle and the assistant.
@@ -415,7 +428,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
 
   const openPalette = palette.openSearch
   useEffect(() => { setPhoneSearch(openPalette); return () => setPhoneSearch(null) }, [openPalette])
-  const vim = useVimEnabled(), phoneUi = usePhoneUi(), tabletUi = useTabletUi()
+  const vim = useVimEnabled(), tabletUi = useTabletUi()
   useIdleLoad(phoneUi ? preloadPhoneTask : noLoad)
   const [vimHelp, setVimHelp] = useState<HelpSection | null>(null)
   const helpRequest = useHelpRequest()
@@ -427,11 +440,11 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   // the step's own title takes focus, not the page heading (#2257).
   const focusKey = route.view === 'review' && route.step !== 'monthly' ? 'review' : route
   usePageFocus(focusKey, frame, content)
-  usePhoneChrome(phoneChrome) // the toast sits above the phone's bottom chrome, which stays in place while the page scrolls (phone-v2 D5, calm-steady-bar)
+  usePhoneChrome(phoneChrome, addRoom) // the toast sits above the phone's bottom chrome, which stays in place while the page scrolls (phone-v2 D5, calm-steady-bar)
   const framed = useFrameState() // in the native frame the app draws the bar and the add button (native-chrome-android D3)
 
   return (
-    <div className="flex h-full overflow-x-clip bg-canvas px-safe" data-app-shell data-todoist-route={route.view}>
+    <div className="flex h-full overflow-x-clip bg-canvas px-safe" data-app-shell data-todoist-route={route.view} data-phone-board={phoneBoard || undefined}>
       <SkipLink frame={frame} content={content} />
       {/* The sidebar column: a drawer below 768 px, a column from there, resizable and collapsible from 1024 px (app-shell); its colour, shared by the sticky group headers, is --sidebar-bg: the surface in the drawer, the canvas as a column (precision-tokens D1), where it sits beside the inset content surface without an edge (precision-shell D1). */}
       {tabletUi && drawer.open && !framed.sidebar && <DrawerOverlay panel={drawer.drawer} onClose={() => setSidebarOpen(false)} backToClose={!drawerByBack} />}
@@ -474,7 +487,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
           ) : route.view === 'rules' ? (
             <Suspense fallback={null}>{route.id || route.create ? <RoutinePage route={route} /> : <RoutinesView route={route} />}</Suspense>
           ) : route.view === 'projects' ? (
-            <Suspense fallback={SCREEN_LOADING}>{phoneUi && !route.archived && location.hash !== '#archived' ? <PhoneProjects user={user} onSearch={openPalette} /> : <ProjectsView archived={route.archived} />}</Suspense>
+            <Suspense fallback={SCREEN_LOADING}>{phoneUi && !route.archived && location.hash !== '#archived' ? <PhoneProjects user={user} onSearch={openPalette} destinations={moreEntriesOf({ on, shared: false, ask: false, reviewDot: null, reviewText: '', unreadBadge: null, unreadTotal: 0 })} /> : <ProjectsView archived={route.archived} />}</Suspense>
           ) : route.view === 'filter' ? (
             <Suspense fallback={SCREEN_LOADING}><FilterView key={route.q ?? ''} initialQuery={route.q} /></Suspense>
           ) : route.view === 'views' ? (
@@ -513,7 +526,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <Suspense fallback={null}>{route.view === 'month' ? <MonthView date={route.date} /> : route.view === 'quarter' ? <QuarterView date={route.date} /> : <PlanView date={route.date} />}</Suspense>
           ) : (
             // App renders the invite, reset, capture and display screens itself; a stray /invite, /reset, /share or /display route inside the shell falls back to the Inbox.
-            <ListScreen route={route.view === 'invite' || route.view === 'project-invite' || route.view === 'workspace-invite' || route.view === 'reset' || route.view === 'confirm-email' || route.view === 'forgot' || route.view === 'verify' || route.view === 'public' || route.view === 'share' || route.view === 'display' ? { view: 'inbox' } : route} user={user} phoneUi={phoneUi} onMenu={openDrawer} />
+            <ListScreen route={route.view === 'invite' || route.view === 'project-invite' || route.view === 'workspace-invite' || route.view === 'reset' || route.view === 'confirm-email' || route.view === 'forgot' || route.view === 'verify' || route.view === 'public' || route.view === 'share' || route.view === 'display' ? { view: 'inbox' } : route} user={user} phoneUi={phoneList} onMenu={openDrawer} />
           )}
           </PhoneOr></PanelBoundary>}
         </div>
@@ -528,7 +541,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <PanelBoundary><PanelHost user={user} /></PanelBoundary>
       {framed.hosted && <FramedChrome onSearch={openPalette} onDrawer={openDrawer} onQuickAdd={() => (screenAdd ? startAdd(screenAdd) : requestQuickAddSheet())} chrome={{ shown: phoneChrome, minimised: false, add: addRoom, addTask: addRoom && !screenAdd }} insetBottom={framed.insetBottom} />}
       {phoneChrome && !framed.hosted && <TabBar route={route} onSearch={openPalette} withAdd={addRoom || addOpen} />}{tabletUi && !framed.sidebar && !framed.hosted && <TabletRail route={route} onMenu={openDrawer} onSearch={openPalette} onAdd={palette.quickAdd} />}
-      {(addRoom || addOpen) && !framed.hosted && <AddButton ref={addButton} open={addOpen} kind={addOpen ? 'task' : screenAdd ?? 'task'}
+      {!phoneBoard && (addRoom || addOpen) && !framed.hosted && <AddButton ref={addButton} open={addOpen} kind={addOpen ? 'task' : screenAdd ?? 'task'}
         onClick={() => (screenAdd && !addOpen ? startAdd(screenAdd) : addOpen ? closeAdd() : requestQuickAddSheet())} />}
       <QuickAddSheet open={addOpen} onClose={closeAdd} anchor={addRequest?.trigger ? { current: addRequest.trigger } : addButton} route={addRoute} userId={user.id} context={addRequest} />
       {showHelp && <PanelBoundary><Suspense fallback={null}><ShortcutHelp onClose={() => setShowHelp(false)} vim={vim} extraSections={vim && vimHelp ? [vimHelp] : []}

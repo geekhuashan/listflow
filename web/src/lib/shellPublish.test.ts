@@ -3,9 +3,9 @@
 // scheduled on the device", "Widgets", and external links in "The bridge is optional").
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installShellLinks, type OpenTodoShell } from './shell'
-import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, shellWithdrawals, widgetTasks } from './shellPublish'
+import { widgetCollections, inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, shellWithdrawals, widgetTasks } from './shellPublish'
 import { progressMap } from './subtasks'
-import type { Reminder, Task, Workspace } from './types'
+import type { Reminder, Task, Workspace, Label, View } from './types'
 import type { WorkspaceState } from './workspaces'
 
 const NOW = Date.UTC(2026, 9, 22, 12, 0)
@@ -326,8 +326,10 @@ describe('the Inbox widget (inbox-widget D1)', () => {
   it('lists the app\'s Inbox in its order, each subtask after its parent, with title and priority only', () => {
     const i = shellInbox(tasks, tasks, false)
     expect(i).toEqual({
-      count: 3,
+      count: 5,
       tasks: [
+        { id: 'dated', title: 'Task dated', priority: 4 },
+        { id: 'someday', title: 'Task someday', priority: 4 },
         { id: 'a', title: 'Task a', priority: 1 },
         { id: 'b', title: 'Task b', priority: 4 },
         { id: 'sub', title: 'Task sub', priority: 4 },
@@ -336,15 +338,15 @@ describe('the Inbox widget (inbox-widget D1)', () => {
   })
 
   it('follows the Inbox\'s Order by, subtasks staying under their parent', () => {
-    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'position', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['b', 'sub', 'a'])
-    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'title', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['b', 'sub', 'a'])
-    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'priority', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['a', 'b', 'sub'])
+    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'position', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['b', 'sub', 'a', 'dated', 'someday'])
+    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'title', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['someday', 'dated', 'b', 'sub', 'a'])
+    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'priority', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['a', 'dated', 'someday', 'b', 'sub'])
   })
 
   it('walks a subtask\'s parents among every stored row, also ones the widgets leave out', () => {
     // The project of "filed" is archived, so the widgets' task set drops it; its subtask is still placed.
     const open = tasks.filter((t) => t.id !== 'filed')
-    expect(shellInbox(open, tasks, false).tasks.map((r) => r.id)).toEqual(['a', 'b', 'sub'])
+    expect(shellInbox(open, tasks, false).tasks.map((r) => r.id)).toEqual(['dated', 'someday', 'a', 'b', 'sub'])
   })
 
   it('at most 50 rows, the count of all', () => {
@@ -356,7 +358,7 @@ describe('the Inbox widget (inbox-widget D1)', () => {
   })
 
   it('a locked encrypted account publishes the count only', () => {
-    expect(shellInbox(tasks, tasks, true)).toEqual({ count: 3, tasks: [] })
+    expect(shellInbox(tasks, tasks, true)).toEqual({ count: 5, tasks: [] })
   })
 
   it('lists the current workspace\'s Inbox only, a subtask following its parent\'s workspace', () => {
@@ -585,5 +587,17 @@ describe('external links in a shell', () => {
     expect(window.open('https://sso.example/login', '_blank')).toBeNull()
     expect(openExternal).toHaveBeenCalledWith('https://sso.example/login')
     off()
+  })
+})
+
+describe('launcher list picker', () => {
+  it('publishes matching open rows and omits the entire picker when locked', () => {
+    const tasks = [task('a', { labels: ['l'], priority: 1 }), task('b', { labels: [] })]
+    const ctx = { tasks, projects: [], labels: [{ id: 'l', name: 'Calls' } as Label], today: '2026-12-28' }
+    const views = [{ id: 'v', name: 'High', query: 'p1' } as View]
+    const lists = widgetCollections(ctx, views, new Map(), false)
+    expect(lists.labelLists?.[0].tasks.map(t => t.id)).toEqual(['a'])
+    expect(lists.filterLists?.[0].tasks.map(t => t.id)).toEqual(['a'])
+    expect(widgetCollections(ctx, views, new Map(), true)).toEqual({})
   })
 })

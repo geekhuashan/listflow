@@ -710,7 +710,7 @@ function SectionGroup({ g, later, first, last, rowList, project, ...p }: Omit<Gr
         { 'data-revealed-completed': '' },
       )}
       {later && <SectionLater g={later} rowList={rowList} renderRow={p.renderRow} onToggle={() => p.toggleCollapsed(later.openKey!)} />}
-      {project && <div data-section-add-section><AddSection projectId={project.id} layout="list" /></div>}
+      {project && p.editable && <div data-section-add-section><AddSection projectId={project.id} layout="list" /></div>}
     </section>
   )
 }
@@ -751,17 +751,11 @@ function HeadedGroup({ g, rowList, view, today, collapsedGroups, toggleCollapsed
   // Todoist calls tasks carried over from an earlier date Overdue in Today. Keep the
   // internal group key stable so device collapse state and existing list logic survive.
   const heading = earlier ? t('Overdue') : g.heading
-  const upcomingHeading = view === 'upcoming' && g.dropDay
+  const upcomingHeading = view === 'upcoming' && g.dropDay && (g.key === 'today' || g.key === g.dropDay)
     ? [formatDateParts(g.dropDay, { month: 'short', day: 'numeric' }),
         g.dropDay === today ? t('Today') : g.dropDay === addDaysISO(today ?? g.dropDay, 1) ? t('Tomorrow') : null,
         weekday(g.dropDay)].filter(Boolean).join(' ‧ ')
     : null
-  const phoneHeading = upcomingHeading ? (
-    <>
-      <span data-desktop-group-heading>{upcomingHeading}</span>
-      <span data-phone-group-heading>{upcomingHeading}</span>
-    </>
-  ) : heading
   // A summarised later day (sidebar-brand-and-row-grid D8) is closed until this device opens it.
   const summary = !earlier && !!summarised?.has(g.key)
   // The heading's fold, as a native list folds it too (groupFold).
@@ -781,7 +775,7 @@ function HeadedGroup({ g, rowList, view, today, collapsedGroups, toggleCollapsed
           actions={view === 'today' && g.key === 'done' ? <LogWinAction /> : undefined}
           actionsAlwaysVisible={g.key === 'done'} />
       ))) : heading && inTable(fieldColumns, barDrop(g.dropPart && `part:${g.dropPart}`, (
-        <ListGroupHeader title={phoneHeading} count={g.note || (events && liveRows(g.rows) === 0) ? undefined : liveRows(g.rows)} note={activeTodayDrop === g.key ? t('Move to {project}', { project: heading }) : g.note} kind={g.named ? 'named' : 'generated'}
+        <ListGroupHeader title={upcomingHeading ?? heading} count={g.note || (events && liveRows(g.rows) === 0) ? undefined : liveRows(g.rows)} note={activeTodayDrop === g.key ? t('Move to {project}', { project: heading }) : g.note} kind={g.named ? 'named' : 'generated'}
           icon={project?.icon} countLabel={view === 'completed' ? completedCount : undefined}
           collapsed={collapsed} onToggle={toggle} detail={closedDay ? <SummaryTitles rows={g.rows} /> : undefined}
           actions={earlier ? earlierActions?.(g.rows.filter((r) => !isGhost(r.task)).map((r) => r.task.id)) : undefined} actionsAlwaysVisible={earlier} />
@@ -810,7 +804,10 @@ function HeadedGroup({ g, rowList, view, today, collapsedGroups, toggleCollapsed
         <div className="mt-1 px-1" data-upcoming-add={g.dropDay}>
           {renderDayAdd && dayAddDate === g.dropDay
             ? renderDayAdd(g.dropDay)
-            : <button type="button" className="group inline-flex items-center gap-2 rounded-control px-1.5 py-1 text-prose text-muted hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus" onClick={() => onOpenDayAdd?.(g.dropDay!)}>
+            : <button type="button" className="group inline-flex items-center gap-2 rounded-control px-1.5 py-1 text-prose text-muted hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus" onClick={(e) => {
+                if (onOpenDayAdd) onOpenDayAdd(g.dropDay!)
+                else requestQuickAddSheet({ day: g.dropDay!, trigger: e.currentTarget })
+              }}>
               <span className="flex size-5 items-center justify-center rounded-full border border-current text-accent" aria-hidden="true">+</span>
               <span>{t('Add task')}</span>
             </button>}

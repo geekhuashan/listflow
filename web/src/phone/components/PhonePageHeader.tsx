@@ -10,7 +10,7 @@ import { t } from '../../lib/i18n'
 import { Icon, IconButton, PageActions, type PageHeaderProps } from '../../ui'
 import { useOwnBar } from '../chrome'
 import { navigate, routePath, useRoute } from '../../app/router'
-import { openMobileDisplaySheet } from '../../app/views/MobileDisplaySheet'
+import { openMobileDisplaySheet } from '../../lib/phoneLayout'
 import { PhoneHeader } from './PhoneHeader'
 
 /** What scrolls `el`: the nearest ancestor that scrolls, or null for the window. */
@@ -22,7 +22,7 @@ export function scrollParent(el: HTMLElement): HTMLElement | null {
   return null
 }
 
-export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, icon, actions, barActions = false, overflow, menu, help, briefing, children, breadcrumb, back, titleInBody = false, onMenu: _onMenu }: PageHeaderProps & {
+export function PhonePageHeader({ title, kind, meta, phoneMeta, subtitle, leading, icon, actions, barActions = false, overflow, menu, help, briefing, children, breadcrumb, back, titleInBody = false, onMenu: _onMenu }: PageHeaderProps & {
   /** Opens the drawer (unused in Todoist phone layout where Browse owns navigation). */
   onMenu: () => void
 }) {
@@ -44,10 +44,39 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
   const route = useRoute()
   const view = route.view
   const day = view === 'today' || view === 'upcoming'
-  const showOverflow = !day && view !== 'inbox'
-  const showHelp = !['inbox', 'today', 'upcoming', 'project', 'label', 'place', 'anytime', 'someday', 'assigned', 'completed'].includes(view)
   const showDisplay = ['inbox', 'today', 'upcoming', 'project', 'label'].includes(view)
   const rootTab = view === 'inbox' || view === 'today' || view === 'upcoming' || view === 'projects'
+  // The board's column scrolls inside the page. Keep the project and its actions
+  // on a single line, with the same rename, share and menu controls as the list.
+  if (view === 'today' || view === 'inbox' || view === 'upcoming') return (
+    <>
+      <PhoneHeader bleed leadWide
+        lead={<div className="min-w-0 ps-1.5" data-phone-head data-list-heading>
+          <h1 className="truncate text-lg font-semibold text-strong" data-page-title>{title}</h1>
+          {lead && <div className="truncate text-meta text-muted" data-page-meta data-phone-summary>{lead}</div>}
+        </div>}
+        trailing={<>
+          {barActions && actions}
+          <IconButton icon="list-box" label={t('Display options')} onClick={() => openMobileDisplaySheet(routePath(route))} data-phone-display-button />
+          <PageActions overflow={overflow} menu={menu} help={help} helpInMenu />
+        </>} />
+      {briefing && <div data-page-briefing>{briefing}</div>}
+      {actions && !barActions && <div className="flex flex-wrap" data-page-actions>{actions}</div>}
+      {children && <div data-page-secondary>{children}</div>}
+    </>
+  )
+  if (kind === 'board') return (
+    <PhoneHeader bleed leadWide
+      lead={<>
+        <IconButton icon="arrow-left" label={t('Browse')} onClick={() => navigate({ view: 'projects' })} className="touch-target" data-page-back />
+        <h1 className="flex min-w-0 flex-1 items-center text-lg font-semibold text-strong" data-page-title>{title}</h1>
+      </>}
+      trailing={<>
+        {actions}
+        <IconButton icon="board-box" label={t('Display options')} onClick={() => openMobileDisplaySheet(routePath(route))} data-phone-display-button />
+        <PageActions overflow={overflow} menu={menu} help={help} helpInMenu />
+      </>} />
+  )
   return (
     <>
       <PhoneHeader bleed title={typeof title === 'string' ? title : undefined} shown={titled}
@@ -58,7 +87,7 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
             ? null
             : <div className="flex min-w-0 items-center">
                 <IconButton icon="arrow-left" label={t('Browse')} onClick={() => navigate({ view: 'projects' })} className="touch-target" data-page-back />
-                {breadcrumb && <div className="todoist-phone-project-breadcrumb" data-phone-project-breadcrumb aria-label={t('Project path')}>{breadcrumb}</div>}
+                {breadcrumb && <div role="group" className="todoist-phone-project-breadcrumb" data-phone-project-breadcrumb aria-label={t('Project path')}>{breadcrumb}</div>}
               </div>}
         trailing={<>
           {showDisplay && (
@@ -66,7 +95,6 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
               type="button"
               onClick={() => openMobileDisplaySheet(routePath(route))}
               aria-label={t('Display options')}
-              title={t('Display options')}
               data-phone-display-button
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus"
             >
@@ -77,7 +105,7 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
               </svg>
             </button>
           )}
-          <PageActions actions={barActions ? actions : undefined} overflow={showOverflow ? overflow : undefined} menu={menu} help={showHelp ? help : undefined} helpInMenu />
+          <PageActions actions={barActions ? actions : undefined} overflow={overflow} menu={menu} help={help} helpInMenu />
         </>} />
       <div className={titleInBody ? 'sr-only' : `px-0 ${day ? 'pb-1 pt-4' : 'pb-4 pt-4'}`} data-phone-head data-day-head={day || undefined}>
         <div ref={head} className="flex min-w-0 items-center gap-2">

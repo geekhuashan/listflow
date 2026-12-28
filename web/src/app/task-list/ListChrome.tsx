@@ -15,7 +15,7 @@ import { useTodayAsk } from '../assistant/AskEntry'
 import { openAssistant } from '../../lib/assistantStatus'
 import { AssigneePicker } from '../AssigneePicker'
 import { DEFAULT_DISPLAY_OPTIONS } from '../display/displayOptions'
-import { DisplayInMenuContext, requestDisplayOptions } from '../views/DisplayPanel'
+import { DisplayInMenuContext, requestDisplayPanel } from '../views/DisplayPanel'
 import { LabelPickerDialog } from '../LabelPicker'
 import { Dialog } from '../../ui'
 import { navigate } from '../router'
@@ -137,7 +137,7 @@ export function usePhoneListActions({ route, userRole, rowCount, onSelectMode, f
   }
   if (route.view === 'inbox' && process) items.push({ id: 'process', label: t('Process the Inbox'), icon: 'inbox', onSelect: () => navigate({ view: 'triage' }) })
   if (ask) items.push({ id: 'assistant', label: t('Ask the assistant'), icon: 'message-circle', onSelect: () => openAssistant() })
-  if (displayInMenu && phone) items.push({ id: 'display-options', label: t('Display options'), icon: 'sliders-horizontal', onSelect: requestDisplayOptions })
+  if (displayInMenu && phone) items.push({ id: 'display-options', label: t('Display options'), icon: 'sliders-horizontal', onSelect: requestDisplayPanel })
   // Filter… opens the Filter sheet (Custom…, Edit quick filters…); the quick filters the person shows stay one tap away (quick-filters D7).
   const quick = useShownQuickFilters()
   if (filterKey) {

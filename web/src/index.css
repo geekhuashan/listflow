@@ -1956,9 +1956,6 @@ li[data-task-id][data-touch-hold] { background-color: color-mix(in oklab, var(--
 :root[data-selection-docked] #content { padding-bottom: 5rem; }
 /* The phone's add button steps aside while the bar stands in its place: out of sight, out of the tab order and the accessibility tree. */
 :root[data-selection-docked] [data-add-button]:not([aria-expanded="true"]) { visibility: hidden; translate: 0 calc(100% + 6rem); }
-/* While the undo toast occupies the slot above the tab bar, the centered + button steps aside smoothly without overlapping it. */
-[data-add-button] { transition: opacity 150ms var(--ease-calm), scale 180ms var(--ease-spring), visibility 150ms; }
-:root[data-toast-docked] [data-add-button]:not([aria-expanded="true"]) { opacity: 0; scale: 0.82; pointer-events: none; visibility: hidden; }
 /* Completion feedback (task-list-presentation; motion-v2 D3). The op is written at
    once; the list keeps the row as a departing row (`data-departing`) for the moment:
    0-250 ms the check mark pops, 60-260 ms the strike draws and the text fades to half,
@@ -4035,19 +4032,24 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
 
   [data-week-strip-mode="phone"] [data-week-strip] {
     width: 100%;
-    height: 1.75rem;
-    margin: 0.75rem 0 0;
+    margin: 0.25rem 0;
+    padding-inline: 0.5rem;
   }
 
   [data-week-strip-mode="phone"] [data-week-day] {
-    width: 1.75rem;
-    min-width: 1.75rem !important;
-    height: 1.75rem;
-    min-height: 1.75rem !important;
+    width: 100%;
+    min-width: 0 !important;
+    min-height: 2.75rem;
+    justify-content: center;
     padding: 0;
   }
 
-  [data-week-strip-mode="phone"] [data-week-day] > span {
+  [data-week-strip-mode="phone"] [data-week-strip] > li {
+    flex: 1;
+  }
+
+  [data-week-strip-mode="phone"] [data-week-day] > span:first-child {
+    white-space: nowrap;
     width: 1.75rem;
     height: 1.75rem;
   }
@@ -4103,10 +4105,6 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     display: none;
   }
 
-  [data-desktop-group-heading] { display: none; }
-  [data-phone-group-heading] { display: none; }
-  [data-phone-list="upcoming"] [data-phone-group-heading] { display: inline; }
-
   [data-phone-today-add] {
     margin-inline-start: 0;
   }
@@ -4135,8 +4133,6 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
 }
 
 @media screen and (min-width: 48rem) {
-  [data-desktop-group-heading] { display: inline; }
-  [data-phone-group-heading],
   [data-phone-today-add] {
     display: none;
   }

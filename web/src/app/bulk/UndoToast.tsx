@@ -6,7 +6,7 @@
 // into it by itself, Ctrl/⌘+Z outside a text field undoes. It never covers the focused
 // element (useToastClearance). It slides up 8 px as it enters and fades out as it
 // leaves (web-app "Overlay motion", motion-v2 D5); under reduced motion it only fades.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button, Icon, Tooltip, ToastRegion, useToastClearance } from '../../ui'
 import { redoBatch, undoBatch, undoTaskCount, type StepOptions, type UndoResult } from '../../lib/undo'
 import { useUndoHistory } from '../../lib/undoHistory'
@@ -66,7 +66,6 @@ export async function redoToast(redoId: string, opts: StepOptions = {}): Promise
   else showBulkToast(message, null, { ttl: ACTION_TOAST_MS })
 }
 
-const TOAST_DOCK_ATTR = 'data-toast-docked'
 const TOAST_CLASS = 'ui-toast pointer-events-auto flex min-h-12 items-center gap-2.5 rounded-xl border border-white/10 bg-[#262626] px-3.5 py-2 text-[0.90625rem] font-medium text-[#F5F5F5] shadow-3 dark:border-[#4C4C4C] dark:bg-[#353535]'
 
 function isPositiveToast(message: string): boolean {
@@ -116,13 +115,6 @@ export function UndoToast() {
     if (inside && returnTo.current?.isConnected) returnTo.current.focus()
   }
   const leaving = useLeaving(toast)
-  const shown = !!(toast || leaving)
-  useLayoutEffect(() => {
-    if (!shown) return
-    const root = document.documentElement
-    root.setAttribute(TOAST_DOCK_ATTR, '')
-    return () => root.removeAttribute(TOAST_DOCK_ATTR)
-  }, [shown])
   const side = useToastClearance(region, !!toast)
   const undoId = toast?.undoId ?? null
   const history = useUndoHistory()

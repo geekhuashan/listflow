@@ -6,7 +6,7 @@ import 'fake-indexeddb/auto'
 import { act, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
-import { addDaysISO, logicalToday } from '../lib/dates'
+import { addDaysISO, currentDateTime, logicalToday, weekStartOf } from '../lib/dates'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
 import { click, minWidthPx, render, waitFor } from '../ui/test-utils'
@@ -80,7 +80,7 @@ describe('the week strip takes drops (D5)', () => {
   it('every day carries its drop key, a day without tasks too', async () => {
     const r = await render(<WeekStrip today={today} counts={new Map([[addDaysISO(today, 1), 2]])} onDay={() => {}} />)
     const days = [...r.container.querySelectorAll<HTMLElement>('[data-week-day]')]
-    expect(days.map((d) => d.dataset.taskDrop)).toEqual(Array.from({ length: 7 }, (_, i) => `day:${addDaysISO(today, i + 1)}`))
+    expect(days.map((d) => d.dataset.taskDrop)).toEqual(Array.from({ length: 7 }, (_, i) => `day:${addDaysISO(weekStartOf(today, currentDateTime()), i)}`))
     await r.unmount()
   })
 })

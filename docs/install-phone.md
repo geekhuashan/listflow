@@ -13,7 +13,7 @@ order: 21
 
 Sign in once in the browser first, at your server's `https://` address; then add the app to your home screen. The general picture, and the steps for computers, are in [Installing the app](install-app.md).
 
-Away from home, see [Reach Listflow from outside](self-hosting/home-assistant-addon.md#reach-opentodo-from-outside-your-home).
+Away from home, see [Reach Listflow from outside](self-hosting/home-assistant-addon.md#reach-listflow-from-outside-your-home).
 
 Once installed, the round **+** at the bottom right adds a task, and the menu button at the top left opens a drawer with your projects, labels and views. A menu or sheet from the bottom closes with a drag down, its **X** or a tap outside. A picker's keyboard waits until you tap its field.
 
@@ -44,6 +44,8 @@ After installing, Listflow also appears in Android's share menu, so you can send
 ## The Android app
 
 Instead of installing from the browser, you can install the **Listflow** app from [Google Play](https://play.google.com/store/apps/details?id=app.opentodo) or the [GitHub release](https://github.com/geekhuashan/listflow/releases/latest), F-Droid soon, and enter your server's address on its first screen ([switching later](android-app.md#switching-between-google-play-f-droid-and-github)). It works the same and adds reminders without a push service, sharing on phones without Google Play services, home-screen widgets and fingerprint unlock. See [The Android app](android-app.md).
+
+Tap the title of a [home screen widget](android-app.md#widgets) to switch between **Today** and **Inbox**.
 
 ## The iOS app
 

@@ -112,6 +112,25 @@ class WidgetTest {
         return out
     }
 
+    @Test fun selectionSurvivesRefreshAndKeepsTheSelectedListLocked() {
+        val prefs = Prefs(context)
+        val other = widgetId + 1
+        assertTrue(!prefs.widgetShowsInbox(widgetId, false))
+        prefs.setWidgetInbox(widgetId, true)
+        WidgetStore.publish(context, """{"updatedAt":1,"locked":true,"count":3,"inbox":{"count":2}}""")
+        waitForWidget("Inbox locked") {
+            text(R.id.widget_title) == context.getString(R.string.widget_inbox) &&
+                text(R.id.message) == context.getString(R.string.widget_inbox_locked, 2)
+        }
+        assertTrue(exists(R.id.ramble) && exists(R.id.add))
+        assertTrue(!prefs.widgetShowsInbox(other, false))
+        WidgetStore.redraw(context)
+        assertTrue(prefs.widgetShowsInbox(widgetId, false))
+        WidgetStore.clear(context)
+        waitForWidget("Today restored") { text(R.id.widget_title) == context.getString(R.string.widget_today) }
+        assertTrue(!prefs.widgetShowsInbox(widgetId, false))
+    }
+
     @Test fun beforeAnyPublicationItAsksToOpenTheApp() {
         WidgetStore.redraw(context)
         waitForWidget("the empty widget") { text(R.id.message) == context.getString(R.string.widget_open_app) }

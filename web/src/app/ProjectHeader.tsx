@@ -24,7 +24,6 @@ import { useProjects } from '../lib/localData'
 import { projectAncestors } from '../lib/projects'
 import { navigate } from './router'
 import { TaskPath } from './task-detail/TaskPath'
-import { requestDisplayOptions } from './views/DisplayPanel'
 
 export { moveTargets, projectMenuGroups, type MoveTarget } from './menus/projectMenu'
 
@@ -40,7 +39,7 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   lead?: ReactNode
   /** A second row under the title (the Calendar layout's range controls, calendar-clarity D5). */
   secondary?: ReactNode
-  /** Below 768 px, a line under the title in the shell's bar (the board's current column). */
+  /** The current range in the calendar layout. */
   subtitle?: ReactNode
   /** Page actions rendered after Share: the active filter's chips and the display options (header-diet). */
   actions?: ReactNode
@@ -49,7 +48,7 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
   /** The page's own items at the top of the menu: Add a note, Filter…, the quick filters, Select tasks on touch (header-diet). */
   menuGroups?: ActionGroup[]
   /** Below 768 px (phone-v2 D1) and in a column narrower than 40 rem (tablet-header-room): the bar's or the row's visible slots, and items for the project menu (Layout, Share, the list's own). */
-  phone?: { slots: ReactNode; groups: ActionGroup[] }
+  phone?: { slots: ReactNode; groups: ActionGroup[]; board?: boolean }
 }) {
   const [nameEdit, setNameEdit] = useState<{ projectId: string; value: string } | null>(null)
   const currentNameEdit = nameEdit?.projectId === project.id ? nameEdit : null
@@ -182,14 +181,16 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
 
   return (
     <>
-      <PageHeader title={heading} subtitle={subtitle} leading={(desktop || above.length === 0) && mark} meta={phone ? undefined : projectMeta} breadcrumb={projectBreadcrumb} help="project" data-todoist-project-header
+      <PageHeader title={heading} kind={phone?.board ? 'board' : 'tool'} subtitle={subtitle ?? (phone && membership ? t('{n, plural, one {# member} other {# members}}', { n: membership.members.length }) : undefined)} leading={(desktop || above.length === 0) && mark} meta={phone ? undefined : projectMeta} breadcrumb={projectBreadcrumb} help="project" data-todoist-project-header
         barActions={!!phone}
         actions={phone ? <>
           <Tooltip label={t('Share project')}>
-            <Button variant="ghost" size="sm" icon="users" aria-label={t('Share project')} onClick={() => menu.share()} data-project-share />
-          </Tooltip>
-          <Tooltip label={t('Display options')}>
-            <Button variant="ghost" size="sm" icon="list" aria-label={t('Display options')} onClick={requestDisplayOptions} data-display-trigger />
+            <Button variant="ghost" size="sm" icon={phone.board ? undefined : 'users'} aria-label={t('Share project')} onClick={() => menu.share()} data-project-share>
+              {phone.board && <span className="relative" aria-hidden="true">
+                <Icon name="user-round" size={22} />
+                <span className="absolute -end-1 -bottom-0.5 rounded-full bg-current"><Icon name="plus" size={11} className="text-canvas" /></span>
+              </span>}
+            </Button>
           </Tooltip>
           {phone.slots}
         </> : <>

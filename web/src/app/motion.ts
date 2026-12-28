@@ -293,3 +293,20 @@ export function success(): void {
 export function created(): void {
   playHaptic('tick')
 }
+
+/** Measure the centres so margins, folded strips, zoom and RTL all use the browser's geometry. */
+export function nearestColumn(el: HTMLElement): number {
+  const row = el.getBoundingClientRect()
+  const centre = row.left + row.width / 2
+  let best = 0, distance = Infinity
+  el.querySelectorAll<HTMLElement>('[data-column]:not([data-folded])').forEach((col, i) => {
+    const rect = col.getBoundingClientRect()
+    const d = Math.abs(rect.left + rect.width / 2 - centre)
+    if (d < distance) { best = i; distance = d }
+  })
+  return best
+}
+
+export function revealColumn(el: HTMLElement | undefined, wide = false) {
+  el?.scrollIntoView?.({ inline: wide ? 'nearest' : 'center', block: 'nearest', behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
+}

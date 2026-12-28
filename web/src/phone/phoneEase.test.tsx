@@ -50,13 +50,15 @@ describe('Today and Upcoming (D1 to D3)', () => {
     await two.unmount()
   })
 
-  it('a done Today shows its briefing and no empty state under it', async () => {
+  it('a done Today has a single empty state and a zero count', async () => {
     const id = await createTask({ title: 'Renew passport', due: { date: today } })
     await setTaskCompleted(id, true)
     navigate({ view: 'today' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!document.querySelector('[data-phone-list="today"] [data-briefing="done"]'), 'the done briefing')
-    expect(document.querySelector('[data-phone-empty]')).toBeNull()
+    await waitFor(() => !!document.querySelector('[data-phone-list="today"] [data-phone-empty]'), 'the empty Today')
+    expect(document.querySelectorAll('[data-phone-empty]')).toHaveLength(1)
+    expect(document.querySelector('[data-phone-summary]')?.textContent).toContain('0 tasks')
+    expect(document.querySelector('[data-briefing="done"]')).toBeNull()
     await r.unmount()
   })
 

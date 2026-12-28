@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { composing } from '../lib/composeKey'
 import { logicalToday } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { useLabels, useLiveSections, useProjects } from '../lib/localData'
@@ -112,30 +113,35 @@ export function VoiceRambleHost({ route }: { route: Route }) {
   return <VoiceRambleDialog defaultProjectId={defaultProjectId} autoRecord={opts.autoRecord !== false} onClose={() => setOpen(false)} />
 }
 
-function VoiceRambleDialog({ defaultProjectId, autoRecord, onClose }: {
+interface RambleDialogProps {
   defaultProjectId: string | null
   autoRecord: boolean
   onClose: () => void
-}) {
+}
+
+function useRambleCapture({ defaultProjectId, autoRecord, onClose }: RambleDialogProps) {
   const allProjects = useProjects()
   const projects = useMemo(() => visibleProjects(allProjects), [allProjects])
   const sections = useLiveSections()
   const labels = useLabels()
 
   const [phase, setPhase] = useState<'record' | 'parsing' | 'review'>('record')
+  const [paused, setPaused] = useState(false)
   const [recording, setRecording] = useState(false)
   const [seconds, setSeconds] = useState(0)
   const [manualText, setManualText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [transcript, setTranscript] = useState('')
   const [tasks, setTasks] = useState<ParsedRambleTask[]>([])
-  const [saving, setSaving] = useState(false)
 
   const mediaRef = useRef<{ recorder: MediaRecorder; stream: MediaStream; chunks: Blob[]; mime: string } | null>(null)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const submitOnStopRef = useRef(true)
+  const submitOnStopRef = useRef(false)
+  const pendingRequest = useRef(0)
+  const [clip, setClip] = useState<Blob | null>(null)
 
   const stopStream = useCallback(() => {
+    pendingRequest.current++
     if (timerRef.current) {
       clearInterval(timerRef.current)
       timerRef.current = null
@@ -145,6 +151,7 @@ function VoiceRambleDialog({ defaultProjectId, autoRecord, onClose }: {
       for (const track of cur.stream.getTracks()) track.stop()
       mediaRef.current = null
     }
+    setPaused(false)
     setRecording(false)
   }, [])
 
@@ -216,7 +223,21 @@ function VoiceRambleDialog({ defaultProjectId, autoRecord, onClose }: {
     }
   }, [defaultProjectId, labels, projects, sections])
 
+  const sendClip = useCallback(async (blob: Blob) => {
+    setClip(null)
+    setPhase('parsing')
+    try {
+      await parseWithGemini({ audio_base64: await blobToBase64(blob), mime_type: blob.type })
+    } catch {
+      setError('无法读取录音，请重新录制。')
+      setPhase('record')
+    }
+  }, [parseWithGemini])
+
   const startRecording = useCallback(async () => {
+    if (mediaRef.current) return
+    const request = ++pendingRequest.current
+    setClip(null)
     setError(null)
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       setError('当前浏览器不支持麦克风录音，可直接在下方输入框粘贴或输入口述内容进行在线拆单。')
@@ -224,41 +245,52 @@ function VoiceRambleDialog({ defaultProjectId, autoRecord, onClose }: {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      if (pendingRequest.current !== request) {
+        for (const track of stream.getTracks()) track.stop()
+        return
+      }
       const mime = pickRecorderMime()
-      const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream)
+      let recorder: MediaRecorder
+      try {
+        recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream)
+      } catch (err) {
+        for (const track of stream.getTracks()) track.stop()
+        throw err
+      }
       const chunks: Blob[] = []
-      submitOnStopRef.current = true
+      submitOnStopRef.current = false
       recorder.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) chunks.push(ev.data)
       }
       recorder.onstop = () => {
+        if (pendingRequest.current !== request) return
         const shouldSubmit = submitOnStopRef.current
         const finalMime = recorder.mimeType || mime || 'audio/webm'
         stopStream()
-        if (!shouldSubmit) return
         const blob = new Blob(chunks, { type: finalMime })
         if (blob.size < 256) {
           setError('录音时间太短，请再说一次或在下方输入文字。')
           return
         }
-        void blobToBase64(blob).then((b64) => parseWithGemini({ audio_base64: b64, mime_type: finalMime }))
+        if (shouldSubmit) void sendClip(blob)
+        else setClip(blob)
       }
       mediaRef.current = { recorder, stream, chunks, mime: recorder.mimeType || mime }
       setSeconds(0)
       recorder.start(250)
       setRecording(true)
+      let elapsed = 0
       timerRef.current = setInterval(() => {
-        setSeconds((s) => {
-          if (s + 1 >= 85) {
-            recorder.stop()
-          }
-          return s + 1
-        })
+        if (recorder.state === 'paused') return
+        setSeconds(++elapsed)
+        if (elapsed >= 85 && recorder.state !== 'inactive') recorder.stop()
       }, 1000)
     } catch {
+      if (pendingRequest.current !== request) return
+      stopStream()
       setError('无法访问麦克风（请检查浏览器麦克风权限），你也可以直接在下方输入文字由 Gemini 在线拆单。')
     }
-  }, [parseWithGemini, stopStream])
+  }, [sendClip, stopStream])
 
   useEffect(() => {
     if (autoRecord) void startRecording()
@@ -271,6 +303,17 @@ function VoiceRambleDialog({ defaultProjectId, autoRecord, onClose }: {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const togglePause = () => {
+    const recorder = mediaRef.current?.recorder
+    if (recorder?.state === 'recording') {
+      recorder.pause()
+      setPaused(true)
+    } else if (recorder?.state === 'paused') {
+      recorder.resume()
+      setPaused(false)
+    }
+  }
 
   const finishRecording = () => {
     submitOnStopRef.current = true
@@ -288,6 +331,28 @@ function VoiceRambleDialog({ defaultProjectId, autoRecord, onClose }: {
     onClose()
   }
 
+  const submitText = () => {
+    if (!manualText.trim()) return
+    const recorder = mediaRef.current?.recorder
+    if (recorder && recorder.state !== 'inactive') recorder.stop()
+    stopStream()
+    setClip(null)
+    void parseWithGemini({ text: manualText.trim() })
+  }
+
+  return {
+    projects, sections, labels, tasks, setTasks, phase, setPhase, error, setError, transcript,
+    manualText, setManualText, submitText, recording, paused, togglePause, seconds, clip, sendClip, startRecording, finishRecording, cancelAndClose,
+  }
+}
+
+function VoiceRambleDialog(props: RambleDialogProps) {
+  const { onClose } = props
+  const {
+    projects, sections, labels, tasks, setTasks, phase, setPhase, error, setError, transcript,
+    manualText, setManualText, submitText, recording, paused, togglePause, seconds, clip, sendClip, startRecording, finishRecording, cancelAndClose,
+  } = useRambleCapture(props)
+  const [saving, setSaving] = useState(false)
   const projectById = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects])
   const sectionById = useMemo(() => new Map(sections.map((s) => [s.id, s])), [sections])
   const labelIdByName = useMemo(() => {
@@ -333,7 +398,7 @@ function VoiceRambleDialog({ defaultProjectId, autoRecord, onClose }: {
 
   return (
     <Dialog title={t('Voice to Todo List')} onClose={cancelAndClose} size="md" testId="voice-ramble-dialog">
-      <div className="space-y-4" data-voice-ramble-modal>
+      <div className="space-y-4" data-voice-ramble-modal data-listening={recording || undefined} data-paused={paused || undefined}>
         {error && (
           <Notice tone="danger">
             <span data-ramble-error>{error}</span>
@@ -345,8 +410,11 @@ function VoiceRambleDialog({ defaultProjectId, autoRecord, onClose }: {
 
         {phase === 'record' && (
           <>
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-soft bg-canvas px-5 py-6 text-center">
-              <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent">
+            <div data-ramble-stage className="flex flex-col items-center justify-center rounded-2xl border border-soft bg-canvas px-5 py-6 text-center">
+              {recording && <div data-ramble-example className="hidden">试着说
+                <p className="mt-2 text-2xl font-semibold">“下周一去公园，出门前记得带水和野餐垫”</p>
+              </div>}
+              <div data-ramble-meter className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent">
                 {recording ? (
                   <div className="flex items-center gap-1" aria-hidden="true" data-ramble-wave>
                     <span className="h-3 w-1 animate-pulse rounded-full bg-accent" />
@@ -360,16 +428,24 @@ function VoiceRambleDialog({ defaultProjectId, autoRecord, onClose }: {
                 )}
               </div>
               <div className="text-title font-semibold text-strong">
-                {recording ? `正在倾听… ${formatTimer(seconds)}` : '随口说出你的待办事项'}
+                {recording ? `${paused ? '已暂停' : '正在倾听…'} ${formatTimer(seconds)}` : clip ? '录音已结束，尚未发送' : '随口说出你的待办事项'}
               </div>
               <p className="mt-1 max-w-sm text-meta text-muted">
-                例如：“明天上午九点换 EM Stability 样品，周五前把 LTS 手册发给团队，顺便买粗一点的香蕉线”
+                录音最长 85 秒。点「发送录音」或「发送文字」后，服务器会把所选内容和项目、分组、标签信息交给 Gemini 解析。确认清单后才会创建任务。
               </p>
               <div className="mt-4 flex items-center gap-2.5">
-                {recording ? (
-                  <Button variant="primary" icon="check" onClick={finishRecording} data-ramble-finish>
-                    说完了，生成清单
-                  </Button>
+                {clip ? (
+                  <>
+                    <Button variant="ghost" onClick={() => void startRecording()}>重新录制</Button>
+                    <Button variant="primary" data-ramble-send onClick={() => void sendClip(clip)}>发送录音</Button>
+                  </>
+                ) : recording ? (
+                  <>
+                    <Button variant="ghost" onClick={togglePause} data-ramble-pause>{paused ? '继续录音' : '暂停录音'}</Button>
+                    <Button variant="primary" icon="arrow-up" onClick={finishRecording} data-ramble-finish>
+                      发送录音
+                    </Button>
+                  </>
                 ) : (
                   <Button variant="primary" icon="mic" onClick={() => void startRecording()} data-ramble-start>
                     开始语音输入
@@ -380,7 +456,7 @@ function VoiceRambleDialog({ defaultProjectId, autoRecord, onClose }: {
 
             <div className="space-y-2 border-t border-soft pt-3">
               <label htmlFor="ramble-manual-input" className="block text-hint font-medium text-muted">
-                或直接输入 / 粘贴一段话，由云端 Gemini 自动拆成结构化待办：
+                也可以输入文字，发送文字会丢弃当前录音。
               </label>
               <div className="flex gap-2">
                 <textarea
@@ -392,13 +468,10 @@ function VoiceRambleDialog({ defaultProjectId, autoRecord, onClose }: {
                   placeholder="输入一段包含多件事、日期、项目的自然语言…"
                   className="ui-input min-h-14 flex-1 resize-none py-2 text-body"
                   onKeyDown={(e) => {
+                    if (composing(e)) return
                     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && manualText.trim()) {
                       e.preventDefault()
-                      if (recording) {
-                        submitOnStopRef.current = false
-                        mediaRef.current?.recorder.stop()
-                      }
-                      void parseWithGemini({ text: manualText.trim() })
+                      submitText()
                     }
                   }}
                 />
@@ -406,15 +479,9 @@ function VoiceRambleDialog({ defaultProjectId, autoRecord, onClose }: {
                   variant="secondary"
                   disabled={!manualText.trim()}
                   data-ramble-text-submit
-                  onClick={() => {
-                    if (recording) {
-                      submitOnStopRef.current = false
-                      mediaRef.current?.recorder.stop()
-                    }
-                    void parseWithGemini({ text: manualText.trim() })
-                  }}
+                  onClick={submitText}
                 >
-                  智能拆单
+                  发送文字
                 </Button>
               </div>
             </div>

@@ -5,12 +5,14 @@
 // line, the understood fields as chips and a tool row with send (palette-quick-add D7).
 // It stays open after an add, the field empty and focused for the next task, until
 // the user closes it (quick-add-keep-adding D1).
+import type { Priority } from '../lib/types'
 import { Icon, Popover } from '../ui'
 import type { RefObject } from 'react'
 import { useLabels, useProjects } from '../lib/localData'
-import { logicalToday } from '../lib/dates'
+import { formatDate, logicalToday } from '../lib/dates'
 import { createTaskThenSuggest } from '../lib/assistantSuggest'
 import { preferredPlacement } from '../lib/userPrefs'
+import { openTaskPanel } from './panel'
 import { taskDefaults } from './listActions'
 import { addTasksUndoable } from '../lib/pasteTasks'
 import { showBulkToast } from './bulk/toastStore'
@@ -28,10 +30,12 @@ import { openVoiceRamble } from './VoiceRambleDialog'
 // An empty view's "Add a task" on a touch device opens this sheet (lean-chrome D7,
 // task-list-presentation "Empty views"): the Shell registers the opener; without a
 // Shell (a list rendered alone) the caller focuses its own quick add instead.
-export interface QuickAddSheetRequest {
-  projectId: string
+export type QuickAddSheetRequest = { day: string; trigger?: HTMLElement } | {
+  projectId: string | null
   sectionId: string | null
   sectionName: string
+  priority?: Priority
+  labelId?: string
   trigger?: HTMLElement
 }
 
@@ -89,20 +93,22 @@ export function useQuickAddSheet(route: Route) {
  */
 export function withListDefaults({ labels: typed, ...rest }: QuickAddInput, route: Route, userId?: string, context?: QuickAddSheetRequest) {
   const { labels: viewLabels, ...defaults } = taskDefaults(route, logicalToday(), userId)
+  const section = context && 'projectId' in context ? context : undefined
+  if (context && 'day' in context) defaults.due = { date: context.day }
   if (rest.due || rest.deadline) delete defaults.start
   // A typed start without a due starts the task then, not on the view's day (quick-add-start D3).
   if (rest.start && rest.start !== 'someday' && !rest.due) defaults.due = null
-  const project_id = rest.project_id ?? context?.projectId ?? defaults.project_id
-  return { ...defaults, ...rest, project_id,
-    ...(context ? { section_id: project_id === context.projectId ? context.sectionId : null } : {}),
-    labels: [...new Set([...viewLabels, ...(typed ?? [])])] }
+  const project_id = rest.project_id ?? section?.projectId ?? defaults.project_id
+  return { ...defaults, ...(section?.priority && { priority: section.priority }), ...rest, project_id,
+    ...(section ? { section_id: project_id === section.projectId ? section.sectionId : null } : {}),
+    labels: [...new Set([...viewLabels, ...(section?.labelId ? [section.labelId] : []), ...(typed ?? [])])] }
 }
 
-/** One line added as the sheet adds it, at the top or bottom of its list (add-position D3); the step's id for its Undo. */
-export async function addLine(input: QuickAddInput, route: Route, userId?: string, context?: QuickAddSheetRequest): Promise<string | null> {
+/** One line added as the sheet adds it, at the top or bottom of its list (add-position D3); the resulting task and its Undo token. */
+export async function addLine(input: QuickAddInput, route: Route, userId?: string, context?: QuickAddSheetRequest) {
   const kept = { undoId: null as string | null }
-  await addToList({ ...withListDefaults(input, route, userId, context), placement: await preferredPlacement() }, (i) => createTaskThenSuggest(i, kept))
-  return kept.undoId
+  const taskId = await addToList({ ...withListDefaults(input, route, userId, context), placement: await preferredPlacement() }, (i) => createTaskThenSuggest(i, kept))
+  return { taskId, undo: kept.undoId }
 }
 
 /** A pasted list (paste-to-tasks D3): one batch with the view's defaults per line, one Undo; null when a reusable list took them all. */
@@ -130,12 +136,21 @@ export function QuickAddSheet({ open, onClose, anchor, route, userId, context }:
   const projects = useProjects()
   const labels = useLabels()
   // In a reusable list, its ticked items are suggested while typing, as in the list's own line (reusable-suggest-sheet).
-  const listId = context?.projectId ?? (route.view === 'project' ? route.id : null)
+  const day = context && 'day' in context ? context.day : undefined
+  const listId = context && 'projectId' in context ? context.projectId : route.view === 'project' ? route.id : null
   const reuseProjectId = listId && isReusable(projects.find((p) => p.id === listId)) ? listId : null
   // A count of adds, so the status line announces "Added" again for each one.
   const [added, setAdded] = useState(0)
+  const [lastTask, setLastTask] = useState<string | null>(null)
+  useEffect(() => {
+    if (!open) setLastTask(null)
+    if (!lastTask) return
+    const timer = setTimeout(() => setLastTask(null), 5000)
+    return () => clearTimeout(timer)
+  }, [open, lastTask, added])
   const onAdd = async (input: QuickAddInput) => {
-    await addLine(input, route, userId, context)
+    const { taskId } = await addLine(input, route, userId, context)
+    setLastTask(taskId)
     setAdded((n) => n + 1)
   }
   const onAddMany = async (inputs: QuickAddInput[]) => {
@@ -145,11 +160,13 @@ export function QuickAddSheet({ open, onClose, anchor, route, userId, context }:
   return (
     <Popover open={open} onClose={onClose} anchor={anchor} label={t('Add a task')} side="top" align="end" width="sm:w-96" className="pt-3 pb-0">
       <div data-quick-add-sheet>
-        <div className="flex items-center justify-between px-3 pb-1.5">
-          {context ? (
+        <div className="flex items-center justify-between px-3 pb-1.5" data-capture-heading>
+          {context && 'day' in context ? (
+            <p className="min-w-0 flex-1 truncate text-meta text-muted" data-quick-add-day={context.day}>{t('Add a task on {adding}', { adding: formatDate(context.day, 'long') })}</p>
+          ) : context ? (
             <p className="user-text min-w-0 flex-1 truncate text-meta text-muted" data-quick-add-section>{t('Add a task to {sectionName}', { sectionName: context.sectionName })}</p>
           ) : (
-            <span className="text-hint font-medium text-muted">{t('Quick add')}</span>
+            <span className="sr-only">{t('Quick add')}</span>
           )}
           <button
             type="button"
@@ -162,7 +179,11 @@ export function QuickAddSheet({ open, onClose, anchor, route, userId, context }:
           </button>
         </div>
         <span className="sr-only" role="status" aria-live="polite" data-sheet-added>{added > 0 && <span key={added}>{t('Added')}</span>}</span>
-        <QuickAdd layout="sheet" autoFocus hideHint initialValue={prefill?.text} initialDismissed={prefill?.dismissed} draftKey={QUICK_ADD_DRAFT_KEYS.sheet} placeholder={t('Add a task…')} label={t('Add a task')} reuseProjectId={reuseProjectId} projectId={listId} projects={projects} labels={labels} onAdd={onAdd} onAddMany={onAddMany} />
+        <QuickAdd layout="sheet" day={day} autoFocus hideHint initialValue={prefill?.text} initialDismissed={prefill?.dismissed} draftKey={QUICK_ADD_DRAFT_KEYS.sheet} placeholder={t('Add a task…')} label={t('Add a task')} reuseProjectId={reuseProjectId} projectId={listId} projects={projects} labels={labels} onAdd={onAdd} onAddMany={onAddMany} />
+        {lastTask && <div data-added-action className="mx-2 mt-2 flex items-center justify-between rounded-lg px-3">
+          <span>{t('Added')}</span>
+          <button type="button" className="min-h-11 px-2 font-semibold" onClick={() => { onClose(); openTaskPanel(lastTask) }}>{t('Open task')}</button>
+        </div>}
       </div>
     </Popover>
   )

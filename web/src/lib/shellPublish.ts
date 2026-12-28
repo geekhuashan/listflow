@@ -35,14 +35,15 @@ import { currentUserId } from './sharing'
 import { compute, sharedIds } from './stats'
 import type { StatProject } from './statsCounted'
 import type { Membership } from './types'
-import type { Project, Reminder, Task, UserPrefs } from './types'
+import type { Project, Reminder, Task, UserPrefs, View } from './types'
 import { buildTaskTree, progressMap, withoutKept, type Progress } from './subtasks'
 import { buildTree, flattenTree } from './tree'
-import { compareTasks, restsBetweenCheckIns } from './views'
+import { membersFrom } from './filter/evaluate'
+import { activeViews, runView, type ViewContext, compareTasks, restsBetweenCheckIns } from './views'
 import { spanClip, spanOf } from './span'
 import { blocksCount, urgency } from './urgency'
 import { deriveSets } from './taskSnapshot'
-import { readWorkspaceState, type WorkspaceState } from './workspaces'
+import { ownIn, projectsIn, tasksIn, Partition, readWorkspaceState, type WorkspaceState } from './workspaces'
 
 /** The device's "notifications through the app" switch (Settings → Notifications in a shell). */
 export const META_SHELL_NOTIFICATIONS = 'shell:notifications'
@@ -284,7 +285,7 @@ function withProjections(rows: ShellWidgetUpcomingRow[], projections: readonly P
 
 /**
  * The Inbox widget's rows (inbox-widget D1): the app's Inbox (open tasks without a project
- * or a schedule, and no placed parent), in the order its Display options choose, each subtask
+ * or a parent in a project, including scheduled tasks), in the order its Display options choose, each subtask
  * after its parent, at most 50, of the current workspace only, as the app's Inbox (workspaces).
  * `tasks` are the widget's tasks (widgetTasks), `all` every stored row (a subtask's parents
  * decide). With `opts.workspaces` and every project row, the tasks the app holds for the
@@ -543,10 +544,30 @@ function upcomingOptions(tasks: readonly Task[], open: readonly Task[], projects
   }
 }
 
+/** Additional picker lists are optional. A large publication must never prevent
+ * the launcher from receiving the original lists or the next locked snapshot. */
+export function widgetCollections(ctx: ViewContext, views: View[], progress: ReadonlyMap<string, Progress>, locked: boolean) {
+  if (locked) return {}
+  const collection = (id: string, name: string, tasks: readonly Task[]) => ({
+    id, name, count: tasks.length, tasks: tasks.slice(0, PROJECT_ROWS).map(task => {
+      const due = localDueOf(task.due)
+      return { id: task.id, title: task.title, priority: task.priority,
+        ...(due && { due: due.date }), ...(due?.time && { time: due.time }), ...widgetDetails(task, progress) }
+    }),
+  })
+  const labels = ctx.labels.filter(l => !l.deleted_at).slice(0, PROJECT_MAX)
+  const labelLists = labels.map(l => collection(l.id, l.name, ctx.tasks.filter(task => task.labels.includes(l.id))))
+  const filterLists = activeViews(views).slice(0, PROJECT_MAX).flatMap(view => {
+    const result = runView(view, ctx)
+    return result.ok ? [collection(view.id, view.name, result.tasks)] : []
+  })
+  return { labelLists, filterLists }
+}
+
 /** Computes and hands over the widgets' lists now: Today, Upcoming, the calendar's days, the completions and the Inbox. */
 async function publishToday(now = Date.now()): Promise<void> {
   const enc = encryptionSnapshot()
-  const [tasks, memberships, me, projects, workspaces, prefs, projectPrefs] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray()])
+  const [tasks, memberships, me, projects, workspaces, prefs, projectPrefs, labels, views, sections] = await Promise.all([db.tasks.toArray(), db.memberships.toArray(), currentUserId(), db.projects.toArray(), readWorkspaceState(), db.userPrefs.get('me'), db.prefs.toArray(), db.labels.orderBy('position').toArray(), db.views.toArray(), db.sections.toArray()])
   const today = logicalToday(undefined, now)
   const locked = enc.enabled && !enc.unlocked
   const open = widgetTasks(tasks, projects)
@@ -555,7 +576,7 @@ async function publishToday(now = Date.now()): Promise<void> {
   const inboxDisplay = listDisplayOf('inbox', prefs)
   // The rows' subtask counts, over every stored row as the app's lists count them (widget-rows-like-app D1).
   const progress = progressMap(tasks)
-  publishWidget({
+  const base: ShellWidgetData = {
     ...shellWidget(open, today, now, locked, me, projects, progress),
     // The logical day (Settings → Date and time, a day that starts after midnight), so the widgets' "today" is the app's.
     today,
@@ -578,7 +599,20 @@ async function publishToday(now = Date.now()): Promise<void> {
     // Deadlines as dates (deadline-dates D1): the shells write a row's deadline as the app's rows do. A
     // locked account publishes no rows, so not this either.
     ...(!locked && deadlineDatesOn(prefs) ? { deadlineDates: true as const } : {}),
-  })
+  }
+  if (locked || (!labels.length && !views.length)) {
+    publishWidget(base)
+    return
+  }
+  const partition = new Partition(workspaces.defaultId, workspaces.list.map(w => w.id), projects, tasks)
+  const extras = widgetCollections({
+    today, me, projects: projectsIn(workspaces, projects), labels: ownIn(workspaces, labels),
+    tasks: tasksIn(workspaces, projects, open), sections: sections.filter(s => !s.deleted_at),
+    members: membersFrom(memberships), workspaces: workspaces.list, workspaceOf: task => partition.taskRow(task),
+    everyWorkspace: { tasks: open, projects, labels },
+  }, ownIn(workspaces, views), progress, locked)
+  const combined = { ...base, ...extras }
+  publishWidget(JSON.stringify(combined).length <= 512 * 1024 ? combined : base)
 }
 
 let started = false
@@ -605,7 +639,7 @@ export function startShellPublishers(): () => void {
     }, DEBOUNCE_MS)
   }
   // Any change to tasks, reminders, projects (trashed or archived), places (a linked place's pin), the meta table (the switches, the titles option, the current workspace), the preferences (an away period, the first day of the week) or the workspaces (their Calendar switch).
-  const sub: Subscription = liveQuery(() => Promise.all([db.tasks.count(), db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), db.places.toArray(), db.meta.toArray(), db.userPrefs.get('me'), db.workspaces.toArray()])).subscribe({ next: run, error: () => undefined })
+  const sub: Subscription = liveQuery(() => Promise.all([db.tasks.count(), db.labels.toArray(), db.views.toArray(), db.reminders.toArray(), db.tasks.toArray(), db.projects.toArray(), db.places.toArray(), db.meta.toArray(), db.userPrefs.get('me'), db.workspaces.toArray()])).subscribe({ next: run, error: () => undefined })
   const offEnc = onEncryptionChange(run)
   // The icon badge's Count is kept in this device's storage, which liveQuery does not see.
   const offBadge = has('badge') ? onBadgeModeChange(run) : () => {}

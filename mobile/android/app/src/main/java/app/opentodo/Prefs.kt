@@ -126,6 +126,38 @@ class Prefs(context: Context) {
     /** Every Project widget's choice (WidgetStore.clear: signing out). */
     fun clearWidgetProjects() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetProject:") }.forEach { remove(it) } }.apply()
 
+    /** Only an explicit selection overrides the provider the launcher added. */
+    fun widgetShowsInbox(widgetId: Int, defaultInbox: Boolean): Boolean =
+        p.getBoolean("widgetInbox:$widgetId", defaultInbox)
+
+    fun setWidgetInbox(widgetId: Int, inbox: Boolean?) =
+        p.edit().apply {
+            if (inbox == null) remove("widgetInbox:$widgetId") else putBoolean("widgetInbox:$widgetId", inbox)
+        }.apply()
+
+    fun widgetKind(widgetId: Int): CollectionKind =
+        CollectionKind.entries.firstOrNull { it.route == p.getString("widgetKind:$widgetId", null) } ?: CollectionKind.PROJECT
+
+    fun widgetUpcoming(widgetId: Int) = p.getBoolean("widgetUpcoming:$widgetId", false)
+
+    // Commit the whole choice together. Older widgets still read their original Inbox flag.
+    fun setWidgetSource(widgetId: Int, source: WidgetSource?) {
+        p.edit().apply {
+            remove("widgetInbox:$widgetId")
+            remove("widgetUpcoming:$widgetId")
+            remove("widgetKind:$widgetId")
+            remove("widgetProject:$widgetId")
+            when (source) {
+                WidgetSource.Today, WidgetSource.Inbox -> putBoolean("widgetInbox:$widgetId", source == WidgetSource.Inbox)
+                WidgetSource.Upcoming -> putBoolean("widgetUpcoming:$widgetId", true)
+                is WidgetSource.Collection -> putString("widgetProject:$widgetId", source.id).putString("widgetKind:$widgetId", source.kind.route)
+                null -> Unit
+            }
+        }.apply()
+    }
+
+    fun clearWidgetLists() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetInbox:") || it.startsWith("widgetUpcoming:") || it.startsWith("widgetKind:") }.forEach { remove(it) } }.apply()
+
     /** Per-widget theme override (android-widget-theme): system (default), light, or dark. */
     fun widgetTheme(widgetId: Int): WidgetTheme = WidgetTheme.parse(p.getString("widgetTheme:$widgetId", null))
 

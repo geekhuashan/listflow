@@ -103,6 +103,7 @@
         "status": {
           "$ref": "#/$defs/ShellIntentStatus"
         },
+        "openTask": { "type": "string", "maxLength": 2000 },
         "undo": {
           "type": "string",
           "maxLength": 100
@@ -762,6 +763,7 @@
         "chips": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddChip" }, "maxItems": 30 },
         "unmatched": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddMiss" }, "maxItems": 20 },
         "dates": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddOption" }, "maxItems": 6 },
+        "suggestions": { "$ref": "#/$defs/ShellQuickAddTool" },
         "tools": { "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddTool" }, "maxItems": 8 },
         "words": { "$ref": "#/$defs/ShellQuickAddWords" },
         "placeholders": { "description": "Dashed chips for what the line does not name yet, Project and Label (native-lists-polish D7): each opens its tool.", "type": "array", "items": { "$ref": "#/$defs/ShellQuickAddPlaceholder" }, "maxItems": 4 }

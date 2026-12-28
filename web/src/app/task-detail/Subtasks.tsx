@@ -12,7 +12,7 @@ import { type FormEvent, useMemo, useRef, useState } from 'react'
 import { createSubtask } from '../../lib/ops'
 import type { Task } from '../../lib/types'
 import { t } from '../../lib/i18n'
-import { Icon, LabelChips, MoveHandle, ProgressRing, ReadAs, Switch, ToneText } from '../../ui'
+import { Popover, Icon, LabelChips, MoveHandle, ProgressRing, ReadAs, Switch, ToneText } from '../../ui'
 import { describeDue, localDueOf, logicalToday } from '../../lib/dates'
 import { useLabels } from '../../lib/localData'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
@@ -32,6 +32,7 @@ import { LineField } from '../LineField'
 import { useSubtaskOrder } from './subtaskOrder'
 
 export interface SubtasksProps {
+  phone?: boolean
   task: Task
   items: Task[]
   progress: { done: number; total: number }
@@ -44,7 +45,7 @@ export interface SubtasksProps {
   onOpen?: (id: string) => void
 }
 
-export function Subtasks({ task, items, progress, readOnly, boxed = false, add = true, onToggle, onOpen }: SubtasksProps) {
+export function Subtasks({ phone = false, task, items, progress, readOnly, boxed = false, add = true, onToggle, onOpen }: SubtasksProps) {
   // 32 px rows (44 px on a coarse pointer), no border, no background of their own.
   const row = `group flex min-h-8 items-center gap-2 rounded-control pointer-coarse:min-h-11 hover:bg-sunken dark:hover:bg-raised ${boxed ? 'mx-1 px-2' : 'px-1'}`
   const pct = progress.total ? Math.round((progress.done / progress.total) * 100) : 0
@@ -135,13 +136,27 @@ export function Subtasks({ task, items, progress, readOnly, boxed = false, add =
         })}
       </ul>
       <span role="status" aria-live="polite" className="sr-only">{order.announce}</span>
-      {!readOnly && add && <div className={boxed ? 'border-t border-soft px-2' : undefined}><AddSubtask parent={task} /></div>}
+      {!readOnly && add && <div className={boxed ? 'border-t border-soft px-2' : undefined}>{phone ? <PhoneSubtask parent={task} /> : <AddSubtask parent={task} />}</div>}
     </section>
   )
 }
 
+function PhoneSubtask({ parent }: { parent: Task }) {
+  const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  return <>
+    <button ref={trigger} type="button" className="flex min-h-11 w-full items-center justify-center gap-2 text-accent"
+      data-open-subtask onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
+      <Icon name="plus" size="xs" />{t('Add a subtask')}
+    </button>
+    <Popover anchor={trigger} label={t('Add a subtask')} open={open} onClose={() => setOpen(false)}>
+      <AddSubtask parent={parent} sheet />
+    </Popover>
+  </>
+}
+
 /** "Add subtask" field: creates on Enter and stays focused for the next entry; a long title wraps (LineField). */
-export function AddSubtask({ parent }: { parent: Task }) {
+export function AddSubtask({ parent, sheet = false }: { parent: Task; sheet?: boolean }) {
   const [value, setValue] = useState('')
   const ref = useRef<HTMLTextAreaElement>(null)
   async function submit(e: FormEvent) {
@@ -171,6 +186,7 @@ export function AddSubtask({ parent }: { parent: Task }) {
       <span className="flex h-7 w-5 shrink-0 items-center justify-center text-faint pointer-coarse:h-11"><Icon name="plus" size="xs" /></span>
       <LineField
         ref={ref}
+        autoFocus={sheet}
         className="rounded-chip bg-transparent py-1 text-body text-default placeholder:text-faint focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30 pointer-coarse:py-3"
         placeholder={t('Add a subtask')}
         aria-label={t('Add subtask')}
@@ -179,6 +195,8 @@ export function AddSubtask({ parent }: { parent: Task }) {
         onPaste={paste.onPaste}
         onKeyDown={(e) => { if (e.key === 'Escape') e.currentTarget.blur() }}
       />
+      {sheet && <button type="submit" aria-label={t('Add subtask')} disabled={!value.trim()}
+        className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-on-accent disabled:opacity-40"><Icon name="arrow-up" /></button>}
       {paste.offer}
     </form>
   )

@@ -73,9 +73,9 @@ export function PhoneTaskView(p: PhoneTaskViewProps) {
           {p.menu}
         </>} />
 
-      <div className="flex flex-col gap-5 px-4 pb-8 pt-3">
+      <div data-task-stack className="flex flex-col gap-3 px-2 pb-8 pt-2">
         {p.notice}
-        <div className="flex items-start gap-1">
+        <div className="flex items-start gap-1 rounded-xl bg-surface p-2">
           <button type="button" aria-pressed={p.done} disabled={p.readOnly} aria-label={p.done ? t('Reopen task') : t('Complete task')} onClick={p.onToggle} data-phone-check
             className="-ms-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus">
             <span aria-hidden className={`flex h-7 w-7 items-center justify-center rounded-full border-2 ${p.done ? 'border-transparent bg-faint text-on-accent' : PRIORITY_RING[p.priority]}`}>

@@ -5,9 +5,11 @@
 // headers open it immediately with `useOverlay` (`covered: true`).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { canPage, savePagedList } from '../../lib/phoneLayout'
+import { usePagedList } from '../../ui/usePagedList'
+import { prefersReducedMotion } from '../motion'
 import { openHelp } from '../../lib/helpRequest'
 import { t } from '../../lib/i18n'
-import { getMeta, setMeta } from '../../lib/db'
 import {
   DISPLAY_KINDS,
   listDisplayOf,
@@ -27,8 +29,8 @@ import {
 import { useAllLabels, useProjectPrefsRow, useProjectSectionRows, useProjectViewMode, useShowCompletedPref } from '../../lib/liveData'
 import { useMeta, useUserPrefsRow } from '../../lib/localData'
 import { useAccountRowLayout } from '../../lib/rowLayout'
-import { INBOX_HOME, saveShowCompleted, saveViewMode, type ProjectViewMode } from '../../lib/sections'
-import { createStore } from '../../lib/store'
+import { INBOX_HOME, saveShowCompleted, saveViewMode } from '../../lib/sections'
+import { sheetStore, closeMobileDisplaySheet, INBOX_SHOW_COMPLETED_META, saveInboxCompleted, readDisplayFilter } from '../../lib/phoneLayout'
 import type { SortBy } from '../../lib/types'
 import { isolate, useOverlay } from '../../ui/overlay/useOverlay'
 import { useOverlayRoot } from '../../ui/overlay/overlayRoot'
@@ -36,22 +38,7 @@ import { act } from '../actionError'
 import { navigate, parseRoute, routePath, type Route } from '../router'
 import { GROUP_LABEL, orderPatch, SORT_LABEL } from './DisplayPanel'
 
-export const INBOX_SHOW_COMPLETED_META = 'display.showCompleted.inbox'
-
-interface SheetState {
-  open: boolean
-  path?: string
-}
-
-const sheetStore = createStore<SheetState>('mobileDisplaySheet', { open: false })
-
-export function openMobileDisplaySheet(path?: string): void {
-  sheetStore.set({ open: true, path })
-}
-
-export function closeMobileDisplaySheet(): void {
-  sheetStore.set({ open: false })
-}
+export { openMobileDisplaySheet, closeMobileDisplaySheet, INBOX_SHOW_COMPLETED_META } from '../../lib/phoneLayout'
 
 type DateFilterId = 'all' | 'today' | 'overdue' | 'next7' | 'nodate'
 type PriorityFilterId = 'all' | 'p1' | 'p2' | 'p3' | 'p4'
@@ -163,6 +150,7 @@ export async function applyNativeDisplayPatch(
   if (kv.size === 0) return false
 
   if (kv.get('reset') === '1') {
+    if (canPage(scope.kind)) await savePagedList(scope.kind, false)
     if (scope.kind === 'today' || scope.kind === 'upcoming' || scope.kind === 'inbox') {
       await resetListDisplay({ kind: scope.kind })
     } else {
@@ -174,7 +162,7 @@ export async function applyNativeDisplayPatch(
       await saveShowCompleted(projectId, false)
     }
     if (scope.kind === 'inbox') {
-      await setMeta(INBOX_SHOW_COMPLETED_META, false)
+      await saveInboxCompleted(false)
     }
     if (filterKey) {
       await saveQueryFilter(filterKey, '')
@@ -186,7 +174,7 @@ export async function applyNativeDisplayPatch(
     const on = kv.get('completed') === '1'
     if (projectId) await saveShowCompleted(projectId, on)
     else if (scope.kind === 'today') await setListDisplay({ kind: 'today' }, { showCompleted: on })
-    else if (scope.kind === 'inbox') await setMeta(INBOX_SHOW_COMPLETED_META, on)
+    else if (scope.kind === 'inbox') await saveInboxCompleted(on)
   }
 
   if (kv.has('group')) {
@@ -203,13 +191,17 @@ export async function applyNativeDisplayPatch(
   }
 
   if (filterKey && (kv.has('date') || kv.has('prio'))) {
-    const existing = (await getMeta<string>(filterKey, '')) ?? ''
+    const existing = await readDisplayFilter(filterKey)
     const cur = parseQuickQuery(existing)
     const nextDate = (kv.get('date') as DateFilterId | undefined) ?? cur.date
     const nextPrio = (kv.get('prio') as PriorityFilterId | undefined) ?? cur.priority
     await saveQueryFilter(filterKey, buildQuickQuery(nextDate, nextPrio))
   }
 
+  const layout = kv.get('layout')
+  if (canPage(scope.kind) && (layout === 'list' || layout === 'board')) {
+    await savePagedList(scope.kind, layout === 'board')
+  }
   if (projectId && kv.has('layout')) {
     const mode = kv.get('layout')
     if (mode === 'list' || mode === 'board' || mode === 'calendar') {
@@ -220,7 +212,7 @@ export async function applyNativeDisplayPatch(
 }
 
 function shortSortName(s: SortBy): string {
-  if (s === 'position') return t('Manual')
+  if (s === 'position') return t('Manual order')
   return SORT_LABEL[s] ?? s
 }
 
@@ -229,7 +221,7 @@ export function MobileDisplaySheetHost({ route }: { route: Route }) {
   if (!state.open) return null
   const targetRoute = state.path ? parseRoute(state.path) : route
   const scope = scopeFromRoute(targetRoute) ?? scopeFromRoute(route) ?? { kind: 'inbox' }
-  return <MobileDisplaySheet scope={scope} route={targetRoute} onClose={closeMobileDisplaySheet} />
+  return <MobileDisplaySheet key={routePath(targetRoute)} scope={scope} route={targetRoute} onClose={closeMobileDisplaySheet} />
 }
 
 type SubPicker = null | 'grouping' | 'sorting' | 'date' | 'priority'
@@ -239,22 +231,21 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
   const overlayRoot = useOverlayRoot()
   const [entered, setEntered] = useState(false)
   const [closing, setClosing] = useState(false)
+  const drag = useRef<{ y: number; time: number } | null>(null)
+  const exit = useRef<number | undefined>(undefined)
   const requestClose = () => {
     if (closing) return
     setClosing(true)
     setEntered(false)
-    window.setTimeout(onClose, 210)
+    exit.current = window.setTimeout(onClose, prefersReducedMotion() ? 0 : 230)
   }
   useEffect(() => {
     const id = requestAnimationFrame(() => setEntered(true))
-    return () => cancelAnimationFrame(id)
+    return () => { cancelAnimationFrame(id); clearTimeout(exit.current) }
   }, [])
   useOverlay({ panel: panelRef, onClose: requestClose, modal: true, blocking: true })
 
   const [picker, setPicker] = useState<SubPicker>(null)
-  useEffect(() => {
-    setPicker(null)
-  }, [scope.kind, 'id' in scope ? scope.id : ''])
 
   const projectId = scope.kind === 'project' ? scope.id : null
   const userPrefs = useUserPrefsRow()
@@ -276,13 +267,16 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
   const storedQuery = useMeta<string>(filterKey ?? '__unused_filter__', '')
   const { date: dateFilter, priority: priorityFilter } = useMemo(() => parseQuickQuery(storedQuery || ''), [storedQuery])
 
-  const currentLayout: 'list' | 'board' | 'calendar' = projectId
+  const paged = usePagedList(scope.kind)
+  const [pending, chooseLayout] = useState<'list' | 'board' | 'calendar' | null>(null)
+  const savedLayout: 'list' | 'board' | 'calendar' = projectId
     ? projectViewMode === 'board'
       ? 'board'
       : projectViewMode === 'calendar'
         ? 'calendar'
         : 'list'
-    : 'list'
+    : paged ? 'board' : 'list'
+  const currentLayout = pending ?? savedLayout
 
   const completedChecked = projectId
     ? projectShowCompleted
@@ -307,22 +301,14 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
   const dateText = DATE_FILTERS.find((d) => d.id === dateFilter)?.label() ?? t('All')
   const priorityText = PRIORITY_FILTERS.find((p) => p.id === priorityFilter)?.label() ?? t('All')
 
-  const chooseLayout = (mode: 'list' | 'board' | 'calendar') => {
-    if (projectId) {
-      act(saveViewMode(projectId, mode as ProjectViewMode))
-      if (mode !== 'list') onClose()
-      return
+  const confirm = () => {
+    if (pending && pending !== savedLayout) {
+      if (projectId) act(saveViewMode(projectId, pending))
+      else if (pending === 'calendar') {
+        navigate({ view: scope.kind === 'today' ? 'day' : scope.kind === 'upcoming' ? 'week' : 'month' })
+      } else if (canPage(scope.kind)) act(savePagedList(scope.kind, pending === 'board'))
     }
-    if (mode === 'board') {
-      if (scope.kind === 'inbox') act(setListDisplay({ kind: 'inbox' }, { groupBy: 'section' }))
-      else if (scope.kind === 'today') act(setListDisplay({ kind: 'today' }, { groupBy: 'project' }))
-      onClose()
-      return
-    }
-    if (mode === 'calendar') {
-      onClose()
-      navigate({ view: scope.kind === 'today' ? 'day' : scope.kind === 'upcoming' ? 'week' : 'month' })
-    }
+    requestClose()
   }
 
   const toggleCompleted = (next: boolean) => {
@@ -331,7 +317,7 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
     } else if (scope.kind === 'today') {
       act(setListDisplay({ kind: 'today' }, { showCompleted: next }))
     } else if (scope.kind === 'inbox') {
-      void setMeta(INBOX_SHOW_COMPLETED_META, next)
+      void saveInboxCompleted(next)
     }
   }
 
@@ -348,6 +334,8 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
   }
 
   const resetAll = () => {
+    chooseLayout('list')
+    if (canPage(scope.kind)) act(savePagedList(scope.kind, false))
     if (scope.kind === 'today' || scope.kind === 'upcoming' || scope.kind === 'inbox') {
       act(resetListDisplay({ kind: scope.kind }))
     } else {
@@ -359,7 +347,7 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
       act(saveShowCompleted(projectId, false))
     }
     if (scope.kind === 'inbox') {
-      void setMeta(INBOX_SHOW_COMPLETED_META, false)
+      void saveInboxCompleted(false)
     }
     if (filterKey) {
       void saveQueryFilter(filterKey, '')
@@ -386,10 +374,32 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
         aria-modal="true"
         aria-label={t('Display')}
         tabIndex={-1}
-        className={`flex h-[calc(100dvh-2.25rem)] max-h-[95dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-[#F9F7F4] text-[#202020] shadow-2xl outline-none transition-transform duration-280 ease-[cubic-bezier(0.18,0.9,0.22,1)] motion-reduce:transition-none dark:bg-[#202020] dark:text-[#F5F5F5] ${entered && !closing ? 'translate-y-0' : 'translate-y-full'}`}
+        className={`flex h-[calc(100dvh-2.25rem)] max-h-[95dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-[#F9F7F4] text-[#202020] shadow-2xl outline-none transition-transform duration-230 ease-[cubic-bezier(0.18,0.9,0.22,1)] motion-reduce:transition-none dark:bg-[#202020] dark:text-[#F5F5F5] ${entered && !closing ? 'translate-y-0' : 'translate-y-full'}`}
       >
         {/* Drag handle */}
-        <div className="flex justify-center pt-2.5 pb-1">
+        <div data-display-grip className="flex touch-none justify-center py-2.5"
+          onPointerDown={e => {
+            if (!e.isPrimary || e.button !== 0 || closing) return
+            e.currentTarget.setPointerCapture(e.pointerId)
+            drag.current = { y: e.clientY, time: e.timeStamp }
+          }}
+          onPointerMove={e => {
+            const panel = panelRef.current
+            if (!panel || !drag.current || !e.isPrimary) return
+            panel.style.transition = 'none'
+            panel.style.transform = `translateY(${Math.max(0, e.clientY - drag.current.y)}px)`
+          }}
+          onLostPointerCapture={() => {
+            drag.current = null
+            panelRef.current?.style.removeProperty('transition')
+            panelRef.current?.style.removeProperty('transform')
+          }}
+          onPointerUp={e => {
+            if (!drag.current || !e.isPrimary) return
+            const distance = e.clientY - drag.current.y
+            const speed = distance / Math.max(1, e.timeStamp - drag.current.time)
+            if (distance > 112 || (distance > 36 && speed > 0.65)) requestClose()
+          }}>
           <div className="h-1 w-9 rounded-full bg-[#D8D5D0] dark:bg-[#484848]" />
         </div>
 
@@ -406,9 +416,9 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
               </svg>
               <span>
                 {picker === 'grouping'
-                  ? t('Grouping')
+                  ? t('Group by')
                   : picker === 'sorting'
-                    ? t('Sorting')
+                    ? t('Order by')
                     : picker === 'date'
                       ? t('Date')
                       : t('Priority')}
@@ -636,7 +646,7 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
                         </svg>
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="text-[15.5px] font-medium text-[#202020] dark:text-[#F5F5F5]">{t('Grouping')}</span>
+                        <span className="text-[15.5px] font-medium text-[#202020] dark:text-[#F5F5F5]">{t('Group by')}</span>
                         <span className="text-[13.5px] text-[#73726E] dark:text-[#A3A3A3]">{groupingText}</span>
                       </span>
                     </button>
@@ -654,7 +664,7 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
                       </svg>
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="text-[15.5px] font-medium text-[#202020] dark:text-[#F5F5F5]">{t('Sorting')}</span>
+                      <span className="text-[15.5px] font-medium text-[#202020] dark:text-[#F5F5F5]">{t('Order by')}</span>
                       <span className="text-[13.5px] text-[#73726E] dark:text-[#A3A3A3]">{sortingText}</span>
                     </span>
                   </button>
@@ -716,16 +726,16 @@ function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplayScope; ro
             onClick={resetAll}
             className="rounded-[10px] bg-[#EFECE8] px-4 py-2 text-[14.5px] font-semibold text-[#D1453B] transition-opacity active:opacity-80 dark:bg-[#2F2F2F] dark:text-[#FF7A70]"
           >
-            {t('Reset all')}
+            {t('Reset')}
           </button>
           <button
             type="button"
             data-display-done
             style={{ minHeight: 40 }}
-            onClick={requestClose}
+            onClick={confirm}
             className="rounded-[10px] bg-[#D1453B] px-5 py-2 text-[14.5px] font-semibold text-white transition-opacity active:opacity-85"
           >
-            {t('Done')}
+            {currentLayout === savedLayout ? t('Done') : t('Save')}
           </button>
         </div>
       </div>
