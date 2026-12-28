@@ -30,6 +30,7 @@ import androidx.work.workDataOf
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
@@ -60,6 +61,11 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         val widgetRun = inputData.getBoolean(WIDGET_RUN, false)
         val binding = inputData.getString(WIDGET_BINDING) ?: if (widgetRun) prefs.widgetBinding() else null
         val syncOnly = binding != null && !widgetRun
+        if (syncOnly) {
+            // No extra wait after a real outage. With a working network but an unreachable server,
+            // allow a short reconnect window before the first outbox flush. No WebView is held.
+            delay(widgetSyncDelay(inputData.getLong(WIDGET_SYNC_AT, 0L), System.currentTimeMillis()))
+        }
         val ticks = if (widgetRun) prefs.widgetBatch(requireNotNull(binding)) else emptyList()
         if (widgetRun && ticks.isEmpty()) return Result.success()
         val path = if (widgetRun) WidgetStore.completePath(ticks)
@@ -212,6 +218,8 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
         const val ACTION_ATTEMPTS = 5
         const val WIDGET_RUN = "widget"
         const val WIDGET_BINDING = "widgetBinding"
+        const val WIDGET_SYNC_AT = "widgetSyncAt"
+        const val RECONNECT_MS = 8_000L
         const val QUICK_ADD_TEXT = "quickAddText"
         const val QUICK_ADD_ID = "quickAddId"
         private const val SYNC_CHANNEL = "sync"
@@ -222,6 +230,9 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
 /** Waits for the web app's `backgroundDone()`, at most [limitMs]: true when it came, false at the limit. */
 internal suspend fun awaitBackgroundDone(done: Deferred<Unit>, limitMs: Long): Boolean =
     withTimeoutOrNull(limitMs) { done.await() } != null
+
+/** A clock change must not postpone a widget sync. */
+internal fun widgetSyncDelay(at: Long, now: Long): Long = (at - now).coerceIn(0L, HiddenRunWorker.RECONNECT_MS)
 
 /**
  * #2183: whether a notification action's run ([path], as ReminderSchedule.actionPath writes it)
@@ -306,10 +317,16 @@ object HiddenRun {
     }
 
     fun syncWidgetChanges(context: Context, binding: String) {
+        // A cold widget process may be frozen as soon as the tap finishes. Android batches
+        // ordinary delayed jobs even after they are ready. Keep this user-initiated flush
+        // expedited when permitted, constrained to a connection and shared by nearby taps.
         val req = OneTimeWorkRequestBuilder<HiddenRunWorker>()
-            .setInputData(workDataOf(HiddenRunWorker.WIDGET_BINDING to binding))
+            .setInputData(workDataOf(
+                HiddenRunWorker.WIDGET_BINDING to binding,
+                HiddenRunWorker.WIDGET_SYNC_AT to System.currentTimeMillis() + HiddenRunWorker.RECONNECT_MS,
+            ))
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-            .setInitialDelay(10, TimeUnit.SECONDS)
+            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork("widget-sync", ExistingWorkPolicy.KEEP, req)

@@ -87,4 +87,11 @@ class HiddenRunTest {
         assertTrue(HiddenRunWorker.COPY_DEADLINE_MS >= ShellCache.COPY_DEADLINE_MS)
         assertTrue(HiddenRunWorker.COPY_DEADLINE_MS < HiddenRunWorker.LIMIT_MS)
     }
+
+    @Test fun aWidgetSyncDoesNotWaitAgainAfterTheNetworkReturns() {
+        assertEquals(0L, widgetSyncDelay(at = 9_000, now = 15_000))
+        assertEquals(0L, widgetSyncDelay(at = 9_000, now = 9_000))
+        assertEquals(1_000L, widgetSyncDelay(at = 9_000, now = 8_000))
+        assertEquals(HiddenRunWorker.RECONNECT_MS, widgetSyncDelay(at = 99_000, now = 0))
+    }
 }
