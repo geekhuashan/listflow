@@ -156,7 +156,15 @@ class Prefs(context: Context) {
         }.apply()
     }
 
+    /** Local namespace for pre-Android 12 widget adapters. Contains no address, account or task data. */
+    fun widgetBinding(): String = synchronized(LOCK) {
+        p.getString("widgetBinding", null) ?: java.util.UUID.randomUUID().toString().also {
+            p.edit().putString("widgetBinding", it).apply()
+        }
+    }
+
     fun clearWidgetLists() = p.edit().apply {
+        remove("widgetBinding")
         val keys = setOf("widgetProject", "widgetKind", "widgetInbox", "widgetUpcoming")
         p.all.keys.filter { it.substringBefore(':') in keys }.forEach { remove(it) }
     }.apply()

@@ -4,6 +4,11 @@
          root and rows to remove explicit colours cached by the home screen. -->
     <item type="layout" name="widget_list_fixed">@layout/widget_list</item>
     <item type="layout" name="widget_list_compact_fixed">@layout/widget_list_compact</item>
+    <!-- Empty and locked widgets must discard the launcher's cached task views. -->
+    <item type="layout" name="widget_list_empty">@layout/widget_list</item>
+    <item type="layout" name="widget_list_empty_fixed">@layout/widget_list</item>
+    <item type="layout" name="widget_list_compact_empty">@layout/widget_list_compact</item>
+    <item type="layout" name="widget_list_compact_empty_fixed">@layout/widget_list_compact</item>
     <item type="layout" name="widget_calendar_fixed">@layout/widget_calendar</item>
     <item type="layout" name="widget_quick_add_fixed">@layout/widget_quick_add</item>
     <item type="layout" name="widget_completed_fixed">@layout/widget_completed</item>

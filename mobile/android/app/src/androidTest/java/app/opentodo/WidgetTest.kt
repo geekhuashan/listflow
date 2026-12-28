@@ -227,6 +227,82 @@ class WidgetTest {
         return titles
     }
 
+    @Test fun aSleepingLauncherCannotKeepRowsFromThePreviousServer() {
+        val main = InstrumentationRegistry.getInstrumentation()
+        val manager = AppWidgetManager.getInstance(context)
+        fun rows(title: String) {
+            WidgetStore.publish(context, """{"updatedAt":1,"locked":false,"count":1,"tasks":[{"id":"a","title":"$title"}]}""")
+        }
+        fun list(): ListView? {
+            var result: ListView? = null
+            main.runOnMainSync { result = view.findViewById(R.id.list) }
+            return result
+        }
+        rows("Previous server")
+        waitForWidget("a populated widget") { text(R.id.count) == "1" && list()?.visibility == View.VISIBLE }
+        val previous = checkNotNull(list())
+
+        // The launcher may receive the last RemoteViews without the intervening adapter refresh.
+        main.runOnMainSync { host.stopListening() }
+        try {
+            WidgetStore.clear(context)
+            Prefs(context).clearServerData(keepServer = false)
+            WidgetStore.redraw(context)
+            WidgetStore.publish(context, """{"updatedAt":2,"locked":false,"count":0,"tasks":[]}""")
+        } finally {
+            main.runOnMainSync { host.startListening() }
+        }
+        waitUntil("the new server has no tasks, without a manual refresh") { text(R.id.count) == "0" }
+        val empty = checkNotNull(list())
+        assertTrue("the cached list was reused", previous !== empty)
+        assertEquals(View.GONE, empty.visibility)
+        assertTrue("an empty widget still has a task adapter", empty.adapter == null)
+        assertEquals(context.getString(R.string.widget_empty), text(R.id.message))
+
+        rows("New server")
+        waitForWidget("a fresh list") { list()?.visibility == View.VISIBLE && displayedRows() == listOf("New server") }
+        assertTrue(exists(R.id.widget_logo))
+        WidgetLists.select(context, manager, widgetId, WidgetSource.Inbox)
+        waitForWidget("an unavailable Inbox") { text(R.id.message) == context.getString(R.string.widget_open_app) }
+        assertEquals(View.GONE, list()!!.visibility)
+    }
+
+    @Test fun legacyRowCacheIsSharedOnlyWithinOneServerSession() {
+        val prefs = Prefs(context)
+        val first = prefs.widgetBinding()
+        prefs.setWidgetSource(widgetId, WidgetSource.Upcoming)
+        prefs.setWidgetSource(widgetId, WidgetSource.Inbox)
+        assertEquals(first, Prefs(context).widgetBinding())
+        WidgetStore.clear(context)
+        val next = Prefs(context).widgetBinding()
+        assertTrue(first != next)
+        prefs.clearServerData(keepServer = false)
+        prefs.server = server.origin
+        assertTrue(next != Prefs(context).widgetBinding())
+    }
+
+    @Test fun emptyOrLockedWidgetsHaveNoAdapterAtAnySizeOrTheme() {
+        val full = WidgetModel.parse("""{"updatedAt":1,"locked":false,"count":1,"tasks":[{"id":"a","title":"Private"}]}""")
+        val locked = WidgetModel.parse("""{"updatedAt":2,"locked":true,"count":1,"tasks":[{"id":"a","title":"Private"}]}""")
+        val empty = WidgetModel.parse("""{"updatedAt":3,"locked":false,"count":0,"tasks":[]}""")
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            for (width in listOf(160, 280, 360)) for (theme in WidgetTheme.entries) {
+                fun render(model: WidgetModel?) =
+                    WidgetList(context, WidgetSource.Today, model, emptySet(), theme).views(widgetId, width, 160)
+                val rows = render(full)
+                for (state in listOf(null, locked, empty)) {
+                    val message = render(state)
+                    assertTrue(message.layoutId != rows.layoutId)
+                    val root = message.apply(context, view)
+                    val list = root.findViewById<ListView>(R.id.list)
+                    assertTrue(list.adapter == null && list.visibility == View.GONE)
+                    assertEquals(View.VISIBLE, root.findViewById<View>(R.id.message).visibility)
+                    assertEquals(View.VISIBLE, root.findViewById<View>(R.id.widget_logo).visibility)
+                }
+            }
+        }
+    }
+
     @Test fun returningToInboxAfterSyncReplacesTheRowsAndTheCountTogether() {
         val manager = AppWidgetManager.getInstance(context)
         fun publish(count: Int) {

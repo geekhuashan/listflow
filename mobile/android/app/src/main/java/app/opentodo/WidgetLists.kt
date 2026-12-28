@@ -71,9 +71,9 @@ internal object WidgetLists {
             )
             // A reused ListView keeps the old list’s offset. Scroll only for an explicit
             // source change, never for a background sync or a resize.
-            if (resetScroll) views.setScrollPosition(R.id.list, 0)
+            if (resetScroll && list.items.isNotEmpty()) views.setScrollPosition(R.id.list, 0)
             manager.updateAppWidget(id, views)
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && list.items.isNotEmpty()) {
                 @Suppress("DEPRECATION")
                 manager.notifyAppWidgetViewDataChanged(id, R.id.list)
             }
@@ -146,10 +146,13 @@ internal class WidgetList(
         // one row so a task still fits: announce the count instead of squeezing it in.
         val shortHeader = width in 260..311 && height in 1..139
         val stacked = width in 1..311 && !shortHeader
-        val layout = if (stacked) {
-            theme.layout(R.layout.widget_list_compact, R.layout.widget_list_compact_fixed)
-        } else {
-            theme.layout(R.layout.widget_list, R.layout.widget_list_fixed)
+        // A sleeping launcher can coalesce updates and miss a collection notification.
+        // Give a message its own layout ID so it replaces the previous list and its adapter.
+        val layout = when {
+            stacked && items.isEmpty() -> theme.layout(R.layout.widget_list_compact_empty, R.layout.widget_list_compact_empty_fixed)
+            stacked -> theme.layout(R.layout.widget_list_compact, R.layout.widget_list_compact_fixed)
+            items.isEmpty() -> theme.layout(R.layout.widget_list_empty, R.layout.widget_list_empty_fixed)
+            else -> theme.layout(R.layout.widget_list, R.layout.widget_list_fixed)
         }
         return RemoteViews(context.packageName, layout).apply {
             WidgetTheme.applyListContainer(this, theme)
@@ -164,17 +167,22 @@ internal class WidgetList(
             setOnClickPendingIntent(R.id.more, WidgetMenuActivity.pending(context, id, title, path))
             setOnClickPendingIntent(R.id.ramble, WidgetStore.open(context, "/?ramble=1", 205))
             setOnClickPendingIntent(R.id.add, WidgetStore.open(context, ReminderSchedule.QUICK_ADD_PATH, 200))
+            if (items.isEmpty()) {
+                setViewVisibility(R.id.list, View.GONE)
+                setViewVisibility(R.id.message, View.VISIBLE)
+                return@apply
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                // Switching adapters and notifying in separate calls can notify the *previous* adapter.
-                // The bridge caps this at 50 tasks, with no bitmaps. Deliver even an empty list atomically.
+                // The bridge caps this at 50 tasks, with no bitmaps.
                 val rows = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(2)
                 for (item in items) rows.addItem(WidgetRows.itemId(item), row(item))
                 setRemoteAdapter(R.id.list, rows.build())
             } else {
-                // One binding for the lifetime of the widget, never one cached binding per source.
+                // Stable across list switches. A new server must never reuse the old row cache.
+                val binding = Prefs(context).widgetBinding()
                 val service = Intent(context, WidgetListService::class.java)
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                    .setData("opentodo-widget-list:$id".toUri())
+                    .setData("opentodo-widget-list:$id/$binding".toUri())
                 @Suppress("DEPRECATION")
                 setRemoteAdapter(R.id.list, service)
             }
