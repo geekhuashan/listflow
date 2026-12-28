@@ -53,7 +53,8 @@ describe('one footer row', () => {
     expect(names[0]).toBe('Assistant')
     expect(names[1]).toBe('Notifications')
     // A healthy sync shows nothing (sync-indicator-attention); the toggle is in the page header now (precision-shell D2).
-    expect(names).toHaveLength(2)
+    // Help & resources ends the row (7bdfe64a5).
+    expect(names).toEqual(['Assistant', 'Notifications', 'Help & resources'])
     expect(row.querySelector('[data-sync-status]')).toBeNull()
     expect(r.container.querySelector('[data-brand-line]')).not.toBeNull()
     await click(account(row))

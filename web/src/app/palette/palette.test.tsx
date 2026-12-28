@@ -81,7 +81,7 @@ describe('index (2.1)', () => {
   const entries = (tasks: Task[]) => buildEntries({ tasks, projects: [], labels: [], views: [], user: null })
   const finds = (q: string, label: string, secondary = '') => matchPrepared(prepareQuery(q), prepare(label, secondary), label.length).tier > 0
   // GitHub issue 2848: "Inbox" only for a task the Inbox lists.
-  it('says Inbox only for an Inbox task, No project for one placed by a date, Someday or its parent', () => {
+  it('says Inbox for a task the Inbox lists, scheduled or not (b5ae37e13), No project for a completed one', () => {
     const list = entries([
       task({ id: 'i', title: 'Loose' }),
       task({ id: 'd', title: 'Dated', due: { date: '2026-10-20' } } as Partial<Task>),
@@ -91,8 +91,8 @@ describe('index (2.1)', () => {
       task({ id: 'x', title: 'Done', completed_at: 1 }),
     ])
     const where = (id: string) => list.find((e) => e.key === `task:${id}`)!.secondary!.split(' · ')[0]
-    expect(where('i')).toBe('Inbox')
-    for (const id of ['d', 's', 'c', 'x']) expect(where(id)).toBe('No project')
+    for (const id of ['i', 'd', 's', 'p', 'c']) expect(where(id)).toBe('Inbox')
+    expect(where('x')).toBe('No project')
   })
   it('finds a task by its notes, "cafe" finds "Café", completed after open, deleted never', () => {
     const list = entries([

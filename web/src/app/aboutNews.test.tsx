@@ -46,7 +46,7 @@ describe('What\'s new card', () => {
   it('links each version to its GitHub release in a new tab', async () => {
     const r = await render(<WhatsNew serverVersion={null} entries={entries} />)
     const link = r.container.querySelector('[data-whats-new-release="0.20.0"]') as HTMLAnchorElement
-    expect(link.href).toBe('https://github.com/OpenTodoApp/OpenTodo/releases/tag/v0.20.0')
+    expect(link.href).toBe('https://github.com/geekhuashan/listflow/releases/tag/v0.20.0')
     expect(link.target).toBe('_blank')
     await r.unmount()
   })

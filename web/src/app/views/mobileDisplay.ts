@@ -24,6 +24,9 @@ import type { SortBy } from '../../lib/types'
 import { parseRoute, type Route } from '../router'
 import { orderPatch } from './DisplayPanel'
 
+/** The lists whose phone bar has the Display button; their pages draw no second one. */
+export const PHONE_DISPLAY_VIEWS: ReadonlySet<Route['view']> = new Set(['inbox', 'today', 'upcoming', 'project', 'label'])
+
 interface SheetState {
   open: boolean
   path?: string

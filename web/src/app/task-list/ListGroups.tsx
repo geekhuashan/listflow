@@ -678,9 +678,11 @@ function SectionGroup({ g, later, first, last, rowList, project, ...p }: Omit<Gr
     if (!desktop && project && requestQuickAddSheet({ projectId: project.id, sectionId: g.section?.id ?? null, sectionName: g.heading ?? t('No section'), trigger: e.currentTarget })) return
     p.setAddingTo(key)
   }
+  // In the columns table everything between the rows is a row of its own.
+  const row = (node: ReactNode) => inTable(p.fieldColumns, node)
   return (
-    <section role={p.fieldColumns ? 'rowgroup' : undefined} className="mb-3 rounded-control data-drop-active:ring-2 data-drop-active:ring-accent" data-drop-target={sectionTarget(key)} data-phone-section>
-      {(desktop || g.section !== null) && (
+    <section role={p.fieldColumns ? 'none' : undefined} className="mb-3 rounded-control data-drop-active:ring-2 data-drop-active:ring-accent" data-drop-target={sectionTarget(key)} data-phone-section>
+      {(desktop || g.section !== null) && row(
         <SectionHeader
           section={g.section ?? null}
           count={g.count ?? 0}
@@ -694,23 +696,23 @@ function SectionGroup({ g, later, first, last, rowList, project, ...p }: Omit<Gr
           completed={p.doneBySection.get(key)?.length ?? 0}
           revealed={p.revealed.has(g.key)}
           onReveal={() => p.onReveal(g.key)}
-        />
+        />,
       )}
-      {p.addingTo === key && p.editable && (
-        <SectionQuickAdd project={project} sectionId={g.section?.id ?? null} sectionName={g.heading ?? t('No section')} projects={p.projects} labels={p.labels} onClose={() => p.setAddingTo(null)} />
+      {p.addingTo === key && p.editable && row(
+        <SectionQuickAdd project={project} sectionId={g.section?.id ?? null} sectionName={g.heading ?? t('No section')} projects={p.projects} labels={p.labels} onClose={() => p.setAddingTo(null)} />,
       )}
       {/* Named by its section, so a screen reader says which list of how many tasks it entered (accessibility-aa). */}
       {rowList(renderListRows(g.rows, p.renderRow), { 'aria-label': g.heading ?? t('No section') })}
-      {p.editable && <button type="button" className="flex min-h-8 w-full items-center gap-2 rounded-control px-2 text-body text-muted hover:bg-hover hover:text-default" onClick={add} data-section-add-task>
+      {p.editable && row(<button type="button" className="flex min-h-8 w-full items-center gap-2 rounded-control px-2 text-body text-muted hover:bg-hover hover:text-default" onClick={add} data-section-add-task>
         <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-current text-accent" aria-hidden="true">+</span>
         <span>{t('Add task')}</span>
-      </button>}
+      </button>)}
       {g.count === 0 && p.revealed.has(g.key) && rowList(
         renderListRows((p.doneBySection.get(key) ?? []).map((task) => flatRow(task)), p.renderRow),
         { 'data-revealed-completed': '' },
       )}
-      {later && <SectionLater g={later} rowList={rowList} renderRow={p.renderRow} onToggle={() => p.toggleCollapsed(later.openKey!)} />}
-      {project && <div data-section-add-section><AddSection projectId={project.id} layout="list" /></div>}
+      {later && <SectionLater g={later} fieldColumns={p.fieldColumns} rowList={rowList} renderRow={p.renderRow} onToggle={() => p.toggleCollapsed(later.openKey!)} />}
+      {project && row(<div data-section-add-section><AddSection projectId={project.id} layout="list" /></div>)}
     </section>
   )
 }
@@ -719,10 +721,10 @@ function SectionGroup({ g, later, first, last, rowList, project, ...p }: Omit<Gr
  * A section's deferred and parked tasks after its active ones (later-in-section D1): a quiet
  * folded heading with their count, the section's bar staying the only bar; open, their rows.
  */
-function SectionLater({ g, rowList, renderRow, onToggle }: { g: ListGroup; rowList: RowList; renderRow: RenderRow; onToggle: () => void }) {
+function SectionLater({ g, fieldColumns, rowList, renderRow, onToggle }: { g: ListGroup; fieldColumns: boolean; rowList: RowList; renderRow: RenderRow; onToggle: () => void }) {
   return (
     <div data-group={g.key} data-section-later>
-      <ListGroupHeader title={g.heading ?? ''} count={g.count} collapsed={g.folded} onToggle={onToggle} bar={false} level={3} />
+      {inTable(fieldColumns, <ListGroupHeader title={g.heading ?? ''} count={g.count} collapsed={g.folded} onToggle={onToggle} bar={false} level={3} />)}
       {!g.folded && rowList(renderListRows(g.rows, renderRow), g.heading ? { 'aria-label': g.heading } : undefined)}
     </div>
   )
@@ -751,7 +753,8 @@ function HeadedGroup({ g, rowList, view, today, collapsedGroups, toggleCollapsed
   // Todoist calls tasks carried over from an earlier date Overdue in Today. Keep the
   // internal group key stable so device collapse state and existing list logic survive.
   const heading = earlier ? t('Overdue') : g.heading
-  const upcomingHeading = view === 'upcoming' && g.dropDay
+  // The day's own group: Today's parts (Morning, Evening) take a drop for today too, and keep their names.
+  const upcomingHeading = view === 'upcoming' && g.dropDay && (g.key === g.dropDay || g.key === 'today')
     ? [formatDateParts(g.dropDay, { month: 'short', day: 'numeric' }),
         g.dropDay === today ? t('Today') : g.dropDay === addDaysISO(today ?? g.dropDay, 1) ? t('Tomorrow') : null,
         weekday(g.dropDay)].filter(Boolean).join(' ‧ ')
@@ -781,7 +784,7 @@ function HeadedGroup({ g, rowList, view, today, collapsedGroups, toggleCollapsed
           actions={view === 'today' && g.key === 'done' ? <LogWinAction /> : undefined}
           actionsAlwaysVisible={g.key === 'done'} />
       ))) : heading && inTable(fieldColumns, barDrop(g.dropPart && `part:${g.dropPart}`, (
-        <ListGroupHeader title={phoneHeading} count={g.note || (events && liveRows(g.rows) === 0) ? undefined : liveRows(g.rows)} note={activeTodayDrop === g.key ? t('Move to {project}', { project: heading }) : g.note} kind={g.named ? 'named' : 'generated'}
+        <ListGroupHeader title={phoneHeading} count={g.note || ((events || emptyDay) && liveRows(g.rows) === 0) ? undefined : liveRows(g.rows)} note={activeTodayDrop === g.key ? t('Move to {project}', { project: heading }) : g.note} kind={g.named ? 'named' : 'generated'}
           icon={project?.icon} countLabel={view === 'completed' ? completedCount : undefined}
           collapsed={collapsed} onToggle={toggle} detail={closedDay ? <SummaryTitles rows={g.rows} /> : undefined}
           actions={earlier ? earlierActions?.(g.rows.filter((r) => !isGhost(r.task)).map((r) => r.task.id)) : undefined} actionsAlwaysVisible={earlier} />
@@ -892,7 +895,7 @@ function LogWinAction() {
  */
 function CompletedGroup({ c, rowList, renderRow, fieldColumns }: { c: NonNullable<GroupedListProps['completed']>; rowList: RowList; renderRow: RenderRow; fieldColumns: boolean }) {
   return (
-    <section role={fieldColumns ? 'rowgroup' : undefined} className="mb-3" data-completed-group>
+    <section role={fieldColumns ? 'none' : undefined} className="mb-3" data-completed-group>
       <ListGroupHeader title={t('Completed')} count={c.tasks.length} countLabel={completedCount} collapsed={!c.open} onToggle={c.onToggle} />
       {c.open && rowList(renderListRows(c.rows ?? c.tasks.map((task) => flatRow(task)), renderRow))}
     </section>

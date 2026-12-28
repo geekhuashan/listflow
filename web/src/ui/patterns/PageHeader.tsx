@@ -187,7 +187,7 @@ function OwnPageHeader({ title, subtitle, meta, phoneMeta, leading, actions, bar
   return (
     <header {...rest} ref={room} data-page-header data-page-head={day ? 'day' : 'tool'} data-page-narrow={narrow || undefined} data-testid={testId}
       className={`${sticky && !phoneDay ? 'sticky top-0 z-raised -mx-page-gutter bg-canvas px-page-gutter md:bg-surface' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (day ? 'mb-page-gap pb-1' : 'mb-page-gap border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? 'pt-page-top' : '') : 'pt-5'}`}>
-      {breadcrumb && <div data-page-breadcrumb>{breadcrumb}</div>}
+      {breadcrumb && <nav aria-label={t('Project path')} data-page-breadcrumb>{breadcrumb}</nav>}
       {/* The phone's day head scrolls with the list; the bar above it stays (precision-phone D1). */}
       {phoneDay && <>
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>

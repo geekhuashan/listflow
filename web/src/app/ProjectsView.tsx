@@ -4,7 +4,7 @@
 // a find field that keeps ancestors, New project and From a template, and the
 // archived projects in their own tab. Everything is read from local data, so it works
 // offline and follows sync.
-import { type ComponentProps, type KeyboardEvent, useEffect, useMemo, useState } from 'react'
+import { type KeyboardEvent, useEffect, useMemo, useState } from 'react'
 import { useAllTaskRows, useMembershipMap, useProjects, useProjectsLoaded } from '../lib/localData'
 import { createProject } from '../lib/ops'
 import { compareProjects, firstDirection, summarizeProjects, type ProjectSortKey } from '../lib/projectHealth'
@@ -16,7 +16,7 @@ import { matchSidebar } from '../lib/sidebarFind'
 import { flattenTree } from '../lib/tree'
 import { useMinuteNow } from '../lib/timeEntries'
 import { t } from '../lib/i18n'
-import { Button, DESKTOP_HEADER_QUERY, EmptyState, Icon, IconButton, MenuItem, PageBody, PageHeader, Skeleton, Tabs, useMediaQuery } from '../ui'
+import { Button, DESKTOP_HEADER_QUERY, EmptyState, Icon, IconButton, MenuItem, PageBody, PageHeader, Skeleton, useMediaQuery } from '../ui'
 import { ArchivedProjectsSection } from './ArchivedProjects'
 import { NamePrompt } from './NamePrompt'
 import { useProjectBulk } from './projectBulk'
@@ -89,6 +89,14 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
   const archivedBulk = useProjectBulk(archivedIds, tickable, trashable, true)
   const bulk = tab === 'active' ? activeBulk : archivedBulk
 
+  const choose = (next: 'active' | 'archived') => {
+    // Each list has its own selection; a tick on one is not acted on from the other.
+    bulk.clear()
+    setTab(next)
+    // The fragment follows, so a reload or a shared link opens the same list.
+    history.replaceState(history.state, '', next === 'archived' ? '#archived' : location.pathname + location.search)
+  }
+
   const fold = (id: string, on: boolean) => setFolded((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n })
   // First click sorts in the column's natural direction, the second reverses it, the third returns to your own order.
   const onSort = (key: ProjectSortKey) => setSort((s) => (s?.key !== key ? { key, dir: firstDirection(key) }
@@ -118,15 +126,7 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
           <MenuItem label={t('Expand all')} icon="chevrons-up-down" onSelect={() => setFolded(new Set())} />
           {(tab === 'active' ? projects.length : archivedCount) > 0 && <>{bulk.selectItem}{bulk.selectAllItem}</>}
         </>} />
-      <ProjectTabs archived={archivedCount} label={t('Projects')} value={tab} rowClassName="ui-tab-row-soft"
-        onChange={(id) => {
-          // Each tab has its own selection; a tick on one is not acted on from the other.
-          bulk.clear()
-          setTab(id as 'active' | 'archived')
-          // The fragment follows the tab, so a reload or a shared link opens the same one.
-          history.replaceState(history.state, '', id === 'archived' ? '#archived' : location.pathname + location.search)
-        }}
-        tabs={[{ id: 'active', label: t('Active'), count: projects.length }, { id: 'archived', label: t('Archived'), count: archivedCount }]}>
+      <>
         {tab === 'active' ? <>
           <div className="mb-3 max-w-sm">
             <input className="ui-input" type="search" placeholder={t('Search projects')} aria-label={t('Search projects')} value={query}
@@ -134,7 +134,7 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
             {found?.empty && <p className="px-2 pt-2 text-meta text-faint" role="status">{t('Nothing matches.')}</p>}
             <button type="button" role="switch" aria-checked="false"
               className="mt-2 inline-flex min-h-8 items-center gap-2 rounded-control px-2 text-body text-muted hover:bg-hover hover:text-default"
-              onClick={() => { bulk.clear(); setTab('archived') }}>
+              onClick={() => choose('archived')}>
               <span aria-hidden="true" className="flex h-4 w-7 items-center rounded-full bg-sunken p-0.5">
                 <span className="h-3 w-3 rounded-full bg-surface shadow-1" />
               </span>
@@ -155,10 +155,10 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
           )}
         </> : <div data-archived-tab>
           <button type="button" className="mb-3 inline-flex min-h-8 items-center gap-2 rounded-control px-2 text-body text-muted hover:bg-hover hover:text-default"
-            onClick={() => { bulk.clear(); setTab('active') }}><Icon name="arrow-left" size="sm" />{t('Active projects')}</button>
+            onClick={() => choose('active')}><Icon name="arrow-left" size="sm" />{t('Active projects')}</button>
           <ArchivedProjectsSection bare tick={archivedBulk.tickOf} onSelectKey={archivedBulk.onKey} />
         </div>}
-      </ProjectTabs>
+      </>
       {bulk.bar}
       {creating && (
         <NamePrompt title={t('New project')} label={t('Project name')} confirm={t('Create')} onCancel={() => setCreating(false)}
@@ -173,8 +173,3 @@ export function ProjectsView({ archived }: { archived?: boolean }) {
 }
 
 /** Active and Archived as tabs while there are archived projects; without any, the active list alone (header-diet). */
-function ProjectTabs({ archived, children, ...props }: ComponentProps<typeof Tabs> & { archived: number }) {
-  void archived
-  void props
-  return <>{children}</>
-}

@@ -3,7 +3,7 @@
 // "Board columns", "Move tasks between sections"): the column surface, a drop
 // placeholder of the dragged card's height in the column under the pointer, the
 // faded origin card, nothing written on a release outside, no placeholder for
-// Shift+→, the lift on cards only, and "Add a task" inside an empty column.
+// Shift+→, the lift on cards only, and "Add task" inside an empty column.
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -51,10 +51,10 @@ describe('board surfaces', () => {
     }
     const cards = r.container.querySelector(`[data-column="${todo}"] ul`)!
     expect(cards.className).toContain('ui-cards--lift')
-    // Every column, empty or not, ends with "Add a task" inside its surface (precision-boards-timeline D2).
+    // Every column, empty or not, ends with "Add task" inside its surface (precision-boards-timeline D2).
     const add = r.container.querySelector(`[data-column="${done}"] [data-column-add]`)
-    expect(add?.textContent).toContain('Add a task')
-    expect(r.container.querySelector(`[data-column="${todo}"] ul + [data-column-add]`)?.textContent).toContain('Add a task')
+    expect(add?.textContent).toContain('Add task')
+    expect(r.container.querySelector(`[data-column="${todo}"] ul + [data-column-add]`)?.textContent).toContain('Add task')
     // The count is muted with tabular figures.
     const count = r.container.querySelector(`[data-column="${todo}"] [data-group-count]`)!
     expect(count.className).toContain('text-muted')

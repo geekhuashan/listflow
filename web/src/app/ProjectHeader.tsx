@@ -23,8 +23,6 @@ import { composing } from '../lib/composeKey'
 import { useProjects } from '../lib/localData'
 import { projectAncestors } from '../lib/projects'
 import { navigate } from './router'
-import { TaskPath } from './task-detail/TaskPath'
-import { requestDisplayOptions } from './views/DisplayPanel'
 
 export { moveTargets, projectMenuGroups, type MoveTarget } from './menus/projectMenu'
 
@@ -125,18 +123,11 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
     <Tooltip label={t('Rename')}><button type="button" className="user-text min-w-0 truncate rounded-control text-start hover:bg-sunken dark:hover:bg-raised" onClick={startEditing} data-project-name>{project.name}</button></Tooltip>
   ) : <span className="user-text min-w-0 truncate" data-project-name>{project.name}</span>
 
-  // A sub-project's path as the sidebar nests it, top-level project first (project-ancestors-path); below 768 px the phone draws its own bar.
-  // A narrow header has the phone's slots and keeps only the nearest step, as a back arrow (tablet-header-room).
+  // A sub-project's path as the sidebar nests it, top-level project first (project-ancestors-path); a phone's bar keeps My Projects only.
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const projects = useProjects()
   const above = useMemo(() => desktop ? projectAncestors(project.id, projects).reverse() : [], [desktop, project.id, projects])
   const mark = <ProjectMark project={project} size="md" />
-  const heading = desktop ? title : above.length === 0 ? title : (
-    <TaskPath heading label={t('Project path')} nearestOnly={!!phone} back={!!phone}
-      project={{ label: above[0].name, onClick: () => navigate({ view: 'project', id: above[0].id }) }}
-      parents={above.slice(1).map((p) => ({ id: p.id, title: p.name }))} current={<>{mark}{title}</>}
-      onOpen={(id) => navigate({ view: 'project', id })} />
-  )
 
   // The lead line (header-diet): progress, the members' count, and the states that limit what can be done here.
   // The members themselves and the public links are behind Share, which says Public while a link is active.
@@ -182,14 +173,11 @@ export function ProjectHeader({ project, userId, actions, display, menuGroups, s
 
   return (
     <>
-      <PageHeader title={heading} subtitle={subtitle} leading={(desktop || above.length === 0) && mark} meta={phone ? undefined : projectMeta} breadcrumb={projectBreadcrumb} help="project" data-todoist-project-header
+      <PageHeader title={title} subtitle={subtitle} leading={mark} meta={phone ? undefined : projectMeta} breadcrumb={projectBreadcrumb} help="project" data-todoist-project-header
         barActions={!!phone}
         actions={phone ? <>
           <Tooltip label={t('Share project')}>
             <Button variant="ghost" size="sm" icon="users" aria-label={t('Share project')} onClick={() => menu.share()} data-project-share />
-          </Tooltip>
-          <Tooltip label={t('Display options')}>
-            <Button variant="ghost" size="sm" icon="list" aria-label={t('Display options')} onClick={requestDisplayOptions} data-display-trigger />
           </Tooltip>
           {phone.slots}
         </> : <>

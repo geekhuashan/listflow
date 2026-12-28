@@ -236,7 +236,7 @@ export function Sidebar({ route, user, onSearch, onAddTask, onToggleSidebar, onS
             </Fragment>
           ))}
           {todoistDesktop && !all && on('notes') && item({ view: 'notes', graph: false }, t('Notes'), 'notebook-pen')}
-          {todoistDesktop && !primaryUtilityEntries.some((m) => m.id === 'stats') && item({ view: 'stats' }, t('Reporting'), 'reporting')}
+          {todoistDesktop && !all && !primaryUtilityEntries.some((m) => m.id === 'stats') && item({ view: 'stats' }, t('Reporting'), 'reporting')}
           {moreAsMenu && moreMenuEntries.length > 0 && (
             <MoreMenu entries={moreMenuEntries} collapsed={collapsed} hints={hints}
               active={moreMenuEntries.some((m) => m.route.view === route.view)} extra={<StartGuideMoreMenuItems />} />

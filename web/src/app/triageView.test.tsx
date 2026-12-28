@@ -342,7 +342,7 @@ describe('the scheduling sheet (inbox-means-unplaced)', () => {
   const sheet = () => document.querySelector('[data-testid="schedule-sheet"]')
   const relative = () => [...document.querySelectorAll<HTMLButtonElement>('[data-relative]')].map((b) => [b.getAttribute('aria-keyshortcuts'), b.dataset.relative])
 
-  it('A week before the deadline: s then 4 sets the do-on date, keeps the deadline, leaves the Inbox and moves on', async () => {
+  it('A week before the deadline: s then 4 sets the do-on date, keeps the deadline and moves on; without a project it stays an Inbox task (b5ae37e13)', async () => {
     const id = await createTask({ title: 'Tax return', deadline: '2026-10-30' })
     await createTask({ title: 'Next one' })
     const r = await render(<TriageView />)
@@ -355,7 +355,7 @@ describe('the scheduling sheet (inbox-means-unplaced)', () => {
     const task = (await db.tasks.get(id))!
     expect(task.due).toEqual({ date: '2026-10-23' })
     expect(task.deadline).toBe('2026-10-30')
-    expect(isInboxTask(task)).toBe(false)
+    expect(isInboxTask(task)).toBe(true)
     expect(sheet()).toBeNull()
     await r.unmount()
   })

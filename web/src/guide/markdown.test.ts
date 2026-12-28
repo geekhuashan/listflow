@@ -11,7 +11,7 @@ describe('guide pages', () => {
   it('drops the front matter and points links', () => {
     const md = guidePage('---\ntitle: X\n---\n# X\n\n[a](design-patterns.md) [b](design-system.md#tokens) [c](views.md) [d](https://e.org)')
     expect(md).toBe('# X\n\n[a](./?path=/docs/guide-patterns--docs) [b](./?path=/docs/guide-design-system--docs#tokens) '
-      + '[c](https://github.com/OpenTodoApp/opentodo/blob/main/docs/views.md) [d](https://e.org)')
+      + '[c](https://github.com/geekhuashan/listflow/blob/main/docs/views.md) [d](https://e.org)')
   })
   it('finds the proposing section of the design system', () => {
     const md = guideSection(doc('design-system.md'), 'Proposing a design')

@@ -48,22 +48,22 @@ describe('the task page (D1)', () => {
     expect(document.querySelector('[data-phone-screen="task"] [data-attach-menu]')).toBeNull()
     await click(add)
     const items = [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
-    expect(items.some((l) => l.startsWith('Deadline'))).toBe(true)
+    expect(items.some((l) => l.startsWith('Repeat'))).toBe(true)
     expect(items.some((l) => l.startsWith('Choose files…'))).toBe(true)
     await r.unmount()
   })
 })
 
 describe('Today (D3, D6)', () => {
-  it('has no display button in the bar; the menu\'s Display options opens them', async () => {
+  // One Display button in the bar, which opens the sheet (0523a806e); the whole panel is behind More options.
+  it('has one Display button in the bar; its sheet leads to every display option', async () => {
     await createTask({ title: 'Write the notes', due: { date: today } })
     navigate({ view: 'today' })
     const r = await shell()
     await found(() => document.querySelector('[data-phone-row]'), 'the rows')
-    expect(document.querySelector('[data-phone-header] [data-display-trigger]')).toBeNull()
-    await click(await found(() => document.querySelector<HTMLElement>('[data-phone-header] [data-phone-overflow], [data-phone-header] button[aria-haspopup="menu"]'), 'the menu'))
-    const item = await found(() => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent === 'Display options') ?? null, 'Display options in the menu')
-    await click(item)
+    expect(document.querySelectorAll('[data-phone-header] button[aria-label="Display options"], [data-phone-header] [data-display-trigger]')).toHaveLength(1)
+    await click(document.querySelector('[data-phone-display-button]')!)
+    await click(await found(() => document.querySelector<HTMLElement>('[data-mobile-display-sheet] [data-display-more]'), 'More options in the sheet'))
     await found(() => document.querySelector('[role="dialog"][aria-label="Display options"]'), 'the display options')
     await r.unmount()
   })

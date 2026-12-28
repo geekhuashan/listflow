@@ -74,20 +74,33 @@ export function groupsWithEventDays(groups: readonly ListGroup[], eventDates: re
   return [...lead, ...days]
 }
 
-/** Todoist keeps the day rhythm visible between the first and last Upcoming date, including empty days with Add task. */
-export function groupsWithDateSlots(groups: readonly ListGroup[], today: string, through: string | null, resolved: ResolvedDateTime): ListGroup[] {
-  if (!through || through < today) return groups as ListGroup[]
-  const byDate = new Map<string, ListGroup>()
-  const lead: ListGroup[] = []
-  for (const group of groups) {
-    if (group.dropDay) byDate.set(group.dropDay, group)
-    else lead.push(group)
+/** How many days from today Upcoming shows even with nothing on them; a later day shows only when it holds something. */
+export const EMPTY_DAY_SLOTS = 14
+
+/**
+ * Todoist keeps the day rhythm visible in Upcoming, including empty days with Add task: the
+ * missing days up to the last listed one are inserted, at most EMPTY_DAY_SLOTS ahead, so one
+ * task years away does not draw thousands of empty days. Every given group stays, in its order:
+ * Today's parts share one day, and a day of projected rows only has no drop day. Today itself
+ * is no empty slot: without Start with Today its tasks are not listed here.
+ */
+export function groupsWithDateSlots(groups: readonly ListGroup[], today: string, resolved: ResolvedDateTime): ListGroup[] {
+  const dayOf = (g: ListGroup) => (/^\d{4}-\d{2}-\d{2}$/.test(g.key) ? g.key : null)
+  const last = groups.reduce<string | null>((max, g) => { const day = dayOf(g); return day && (!max || day > max) ? day : max }, null)
+  if (!last) return groups as ListGroup[]
+  const end = addDaysISO(today, EMPTY_DAY_SLOTS)
+  const slot = (date: string): ListGroup => ({ key: date, heading: formatDateHeading(date, today, resolved), rows: [], dropDay: date })
+  const out: ListGroup[] = []
+  let next = addDaysISO(today, 1)
+  for (const g of groups) {
+    const day = dayOf(g)
+    if (day) {
+      for (; next < day && next <= end; next = addDaysISO(next, 1)) out.push(slot(next))
+      if (next === day) next = addDaysISO(day, 1)
+    }
+    out.push(g)
   }
-  const days: ListGroup[] = []
-  for (let date = today; date <= through; date = addDaysISO(date, 1)) {
-    days.push(byDate.get(date) ?? { key: date, heading: formatDateHeading(date, today, resolved), rows: [], dropDay: date })
-  }
-  return [...lead, ...days]
+  return out
 }
 
 export interface UpcomingAgendaState {
@@ -160,10 +173,10 @@ export function useUpcomingList(active: boolean, taskGroups: readonly ListGroup[
 } {
   const cal = useUpcomingAgenda(active, today, through, zone)
   const groups = useMemo(() => {
-    const withEvents = cal.toggle ? groupsWithEventDays(taskGroups, [...cal.days.keys()], today, resolved) : taskGroups as ListGroup[]
-    const lastDate = withEvents.reduce<string | null>((last, group) => group.dropDay && (!last || group.dropDay > last) ? group.dropDay : last, through)
-    return groupsWithDateSlots(withEvents, today, lastDate, resolved)
-  }, [cal.toggle, cal.days, taskGroups, today, through, resolved])
+    if (!active) return taskGroups as ListGroup[]
+    const withEvents = cal.toggle ? groupsWithEventDays(taskGroups, [...cal.days.keys()], today, resolved) : taskGroups
+    return groupsWithDateSlots(withEvents, today, resolved)
+  }, [active, cal.toggle, cal.days, taskGroups, today, resolved])
   const eventsFor = useMemo(() => {
     if (!cal.toggle) return undefined
     const { days, subMap } = cal

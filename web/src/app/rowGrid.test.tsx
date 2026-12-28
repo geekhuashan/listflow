@@ -8,6 +8,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
+import { setListDisplay } from '../lib/listDisplay'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import { hasTimeColumn } from '../lib/rowTime'
 import { setCurrentUserId } from '../lib/sharing'
@@ -101,6 +102,8 @@ describe('the slots (D2)', () => {
     const p = await createProject({ name: 'Home' })
     await createTask({ title: 'Paint', project_id: p, labels: [], due: { date: '2026-10-20' } })
     await createTask({ title: 'Sand', project_id: p, due: { date: '2026-10-21' } })
+    // The slots are the one-line row's; a project is Detailed until it says One line (f43f1bb98).
+    await setListDisplay({ kind: 'project', id: p }, { rowLayout: 'line' })
     const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
     await waitFor(() => r.container.querySelectorAll('[data-row-props]').length === 2, 'two rows')
     for (const props of r.container.querySelectorAll('[data-row-props]')) expect(props.getAttribute('data-slots-off')).toBe('labels estimate assignee origin')
@@ -115,6 +118,8 @@ describe('the slots (D2)', () => {
     const id = await createTask({ title: 'Paint', project_id: p, estimate_minutes: 5, due: { date: '2026-10-20' } })
     await createTask({ title: 'Sand', project_id: p, due: { date: '2026-10-21' } })
     await logTime(id, new Date(2026, 9, 14, 9, 0).getTime(), new Date(2026, 9, 14, 9, 22).getTime())
+    // The slots are the one-line row's; a project is Detailed until it says One line (f43f1bb98).
+    await setListDisplay({ kind: 'project', id: p }, { rowLayout: 'line' })
     const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
     await waitFor(() => r.container.querySelectorAll('[data-row-props]').length === 2, 'two rows')
     await waitFor(() => [...r.container.querySelectorAll('[data-row-props]')].every((el) => el.getAttribute('data-slots-off')?.split(' ').includes('tracked')), 'the wide slot')

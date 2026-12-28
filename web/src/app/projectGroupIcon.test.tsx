@@ -35,7 +35,7 @@ describe('project group tint', () => {
       expect(h.hasAttribute('data-hue')).toBe(false)
       expect(h.className).not.toContain('ui-group-tint')
     }
-    await waitFor(() => byTitle('Garden').querySelector('[data-hue="green"]')?.textContent === '#', 'project prefix')
+    await waitFor(() => !!byTitle('Garden').querySelector('[data-hue="green"] [data-icon="hash"]'), 'project prefix')
     expect(byTitle('Garden').querySelector('[data-icon="briefcase"]')).toBeNull()
     for (const title of ['Studio', 'Travel', 'Inbox']) {
       const label = byTitle(title).querySelector('[data-group-label]')!

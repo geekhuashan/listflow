@@ -40,9 +40,12 @@ export function ownHeadings(path: string, source: string): string[] {
 describe('page template', () => {
   const files = Object.entries(app).map(([p, src]) => [p.replace(/^\.\.\/\.\.\//, 'src/'), src] as const)
 
+  /** Settings on a phone is a full page with a bar of its own (0523a806e): that one heading. */
+  const OWN_BAR: Readonly<Record<string, number>> = { 'src/app/SettingsView.tsx': 1 }
+
   it('no view renders its own h1', () => {
     const skip = new Set([...OUTSIDE_SHELL, ...PAGE_HEADER_NOT_YET])
-    const found = files.filter(([p]) => !skip.has(p)).flatMap(([p, src]) => ownHeadings(p, src))
+    const found = files.filter(([p]) => !skip.has(p)).flatMap(([p, src]) => ownHeadings(p, src).slice(OWN_BAR[p] ?? 0))
     expect(found).toEqual([])
   })
 

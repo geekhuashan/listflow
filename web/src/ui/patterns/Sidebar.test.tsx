@@ -78,9 +78,9 @@ describe('SidebarItem tones', () => {
     expect(rest.className).toContain('press-selected')
     expect(rest.querySelector('[data-icon]')!.parentElement!.className).not.toMatch(/text-/)
     expect(active.getAttribute('data-tone')).toBe('active')
-    expect(active.className).toContain('text-strong')
+    // The page shown is in the accent colour, as in Todoist (fec8018b4).
+    expect(active.className).toContain('text-accent')
     expect(active.className).toContain('bg-accent-soft')
-    expect(active.className).not.toContain('text-accent')
     expect(active.querySelector('[data-icon]')!.parentElement!.className).not.toMatch(/text-/)
     await r.unmount()
   })

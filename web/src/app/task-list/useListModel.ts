@@ -19,7 +19,7 @@ import { listDisplayOf, type DisplayScope, type ListDisplay } from '../../lib/li
 import { useListDisplay } from './useListDisplay'
 import type { FieldPlacement } from '../../lib/fieldTree'
 import { orderRank } from '../../lib/viewOrder'
-import { useAccountRowLayout } from '../../lib/rowLayout'
+import { useAccountRowLayout, type RowLayout } from '../../lib/rowLayout'
 import { useReviewRow, useUserPrefsRow } from '../../lib/localData'
 import { focusTasks } from '../../lib/review'
 import { bentoList, readBento, readBentoOrder, readFocusStyle } from '../../lib/bento'
@@ -251,6 +251,16 @@ function useCompletedGroup(shown: boolean, doneBySection: Map<string, Task[]>, t
   return { completedTasks, completedTree }
 }
 
+/**
+ * The row layout of a list without its own choice: Todoist's Today and project rows keep the date
+ * under the title, so on a wide screen they are Detailed until their Display options say One line.
+ */
+function useListRowLayout(route: Route): RowLayout {
+  const account = useAccountRowLayout()
+  const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
+  return desktop && (route.view === 'today' || route.view === 'project') ? 'detailed' : account
+}
+
 export function useListModel(route: ListRoute, userId?: string) {
   const allFieldDefs = useFieldDefs()
   const fieldPlacement = useFieldPlacement()
@@ -379,7 +389,7 @@ export function useListModel(route: ListRoute, userId?: string) {
   const builtin = route.view === 'today' || route.view === 'upcoming' || route.view === 'inbox'
   const displayScope = useMemo<DisplayScope | null>(() => (route.view === 'project' || route.view === 'label' ? { kind: route.view, id: route.id }
     : route.view === 'today' || route.view === 'upcoming' || route.view === 'inbox' ? { kind: route.view } : null), [route])
-  const account = useAccountRowLayout()
+  const account = useListRowLayout(route)
   const displayOf = (scope: DisplayScope | null) => (scope ? listDisplayOf(scope.kind, scope.kind === 'project' ? prefsRow : scope.kind === 'label' ? labelRow : accountPrefs, account) : undefined)
   const display = useStableDisplay(displayOf(displayScope))
   const sortFields = route.view === 'project' ? layout.projectFieldDefs : allFieldDefs

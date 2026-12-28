@@ -190,7 +190,9 @@ describe('chrome above the first task', () => {
     for (const route of [{ view: 'inbox' } as const, { view: 'today' } as const, { view: 'upcoming' } as const]) {
       const r = await render(<TaskListView route={route} />)
       await waitFor(() => r.container.querySelectorAll('[data-task-id]').length > 0)
-      const rows = chromeRows(r.container)
+      // Upcoming has its week strip under the header, and lists its days without tasks as groups (f43f1bb98): neither is a row of controls.
+      const rows = chromeRows(r.container).filter((e) => !e.matches('section:has([data-group-header])') && !e.querySelector('[data-week-strip]'))
+      expect(r.container.querySelectorAll('[data-week-strip]').length, route.view).toBe(route.view === 'upcoming' ? 1 : 0)
       expect(rows.length, `${route.view}: ${rows.map((e) => e.outerHTML.slice(0, 60)).join(' | ')}`).toBeLessThanOrEqual(MAX_CHROME_ROWS)
       await r.unmount()
     }
@@ -348,23 +350,19 @@ describe('on a phone (390 px)', () => {
 
   // header-diet: the index pages are not lists (no [data-list-page]), so the chrome count never looked at them: a
   // bare count, a row of create buttons, an empty Archived tab and a table header sat between the bar and the first name.
-  it('Projects, Labels and Views have the bar and their content: no bare count, no button row, no empty tab, no table header (header-diet)', async () => {
+  it('Labels and Views have the bar and their content: no bare count, no button row, no empty tab, no table header (header-diet)', async () => {
     await seed()
-    for (const [route, name] of [[{ view: 'projects' }, 'Browse'], [{ view: 'labels' }, 'Labels'], [{ view: 'views' }, 'Views']] as const) {
+    // Browse has a page of its own on a phone (4c10a3796; phoneProjects.test).
+    for (const [route, name] of [[{ view: 'labels' }, 'Filters & Labels'], [{ view: 'views' }, 'Views']] as const) {
       navigate(route)
       const r = await render(<Shell user={user} onLogout={() => {}} />)
       await waitFor(() => document.querySelector('[data-phone-head] [data-page-title]')?.textContent === name, name)
       const head = document.querySelector('[data-phone-head]')!
       expect(head.querySelector('[data-phone-summary]'), `${name}: a bare count`).toBeNull()
       expect(head.querySelector('[data-page-actions]'), `${name}: a row of buttons`).toBeNull()
-      // One add, in the bar.
-      expect(document.querySelectorAll('[data-phone-header] button[aria-label^="New "]'), name).toHaveLength(1)
-      if (route.view === 'projects') {
-        // The Projects tab is cards on a phone (calm-mobile): no tabs, no table.
-        await waitFor(() => !!document.querySelector('[data-project-card]'), 'the projects')
-        expect(document.querySelector('[role="tab"]'), 'an empty Archived tab').toBeNull()
-        expect(document.querySelector('[data-projects-table]')).toBeNull()
-      }
+      // One add in the bar; Filters & Labels has one beside each of its two lists instead (f43f1bb98).
+      if (route.view === 'views') expect(document.querySelectorAll('[data-phone-header] button[aria-label^="New "]'), name).toHaveLength(1)
+      else expect([...document.querySelectorAll('[data-list-group-header] button[aria-label], [data-group-header] button[aria-label]')].map((e) => e.getAttribute('aria-label')).filter((l) => /new/i.test(l!)), name).toEqual(['New filter', 'Add new label'])
       await r.unmount()
     }
   })
@@ -385,7 +383,8 @@ describe('on a phone (390 px)', () => {
         if (route.view === 'project') {
           // The phone project screen uses the floating add button. The narrow desktop
           // list keeps its existing tail editor after the project rows.
-          expect(rows, route.view).toEqual([])
+          // Its path and description are its header (f43f1bb98), and nothing else is above the rows.
+          expect(rows.map((e) => e.hasAttribute('data-todoist-project-header')), route.view).toEqual([true])
           expect(r.container.querySelector('[data-todoist-inline-add] textarea[aria-label="Add task"]')).not.toBeNull()
         } else {
           expect(rows.map((e) => e.outerHTML.slice(0, 120)), route.view).toEqual([rows[0].outerHTML.slice(0, 120)])
@@ -446,11 +445,11 @@ describe('on a phone (390 px)', () => {
     await r.unmount()
   })
 
-  it('the Inbox lists only its own tasks: no group or subtitle for planned tasks without a project (inbox-only-inbox)', async () => {
+  it('the Inbox lists planned tasks without a project as ordinary rows (b5ae37e13): no group or subtitle for them', async () => {
     await seed()
     navigate({ view: 'inbox' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => document.querySelectorAll('[data-task-id]').length === 4)
+    await waitFor(() => document.querySelectorAll('[data-task-id], [data-phone-row]').length >= 4)
     expect(document.querySelector('[data-group="planned"]')).toBeNull()
     expect(document.querySelector('[data-phone-subtitle] [data-planned-line]')).toBeNull()
     expect(document.querySelector('[data-planned-line]')).toBeNull()

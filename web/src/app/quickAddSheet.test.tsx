@@ -269,7 +269,7 @@ describe('phone task capture', () => {
     return { ...r, id, section }
   }
   async function openSection(section: string) {
-    const button = document.querySelector<HTMLButtonElement>(`[data-section-heading="${section}"] button[aria-label="Add a task to Doing"]`)!
+    const button = document.querySelector<HTMLButtonElement>(`[data-section-heading="${section}"] button[aria-label="Add a task to Doing"], [data-column-add="${section}"]`)! // a column's add is under its cards (e2e097cfe)
     await click(button)
     await waitFor(() => !!field(), 'the shared sheet')
     return button
@@ -334,7 +334,7 @@ describe('phone task capture', () => {
     await p.unmount()
   })
 
-  it('opens from either board control, including No section', async () => {
+  it('opens from every board column, No section too', async () => {
     const p = await project(true)
     await openSection(p.section)
     await add('In Doing', 1)

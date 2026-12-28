@@ -56,10 +56,10 @@ describe('a project\'s Calendar layout', () => {
     await waitFor(() => blocks(r.container).length === 2, 'the project\'s blocks')
     expect(blocks(r.container).sort()).toEqual([ids.home, ids.kitchen].sort())
     expect(r.container.querySelector(`[data-project-calendar="${home}"]`)).toBeTruthy()
-    // The project header stays; one display button names the layout and its menu holds the layouts, then the calendar's options (header-diet).
+    // The project header stays; one Display button (its word, f43f1bb98); its menu holds the layouts, then the calendar's options (header-diet).
     expect(r.container.querySelector('[data-project-name]')!.textContent).toBe('Home')
     const display = r.container.querySelector<HTMLElement>('[data-page-header] [data-display-trigger]')!
-    expect(display.textContent).toBe('Display options Calendar')
+    expect(display.textContent).toBe('Display options Display')
     expect(r.container.querySelectorAll('[data-page-header] [data-display-trigger], [data-page-header] [data-calendar-options]')).toHaveLength(1)
     await click(display)
     await waitFor(() => !!document.querySelector('[role="menu"] [data-layout]'), 'the display menu')

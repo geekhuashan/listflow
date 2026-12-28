@@ -79,7 +79,11 @@ describe('Later group, Upcoming and counts (2.3, 2.4)', () => {
     await createTask({ title: 'Renew passport', project_id: home, start: '2026-10-21', due: { date: '2026-10-24' } })
     await createTask({ title: 'Learn Italian', project_id: home, start: 'someday' })
     await createTask({ title: 'Buy milk', project_id: home })
+    // Under the project's own "No section" group, Later starts folded as in any section (f43f1bb98).
     const r = await render(<TaskListView route={{ view: 'project', id: home }} />)
+    await waitFor(() => !!r.container.querySelector('[data-group="later:"] [data-group-toggle]'), 'Later')
+    expect(text(r.container)).not.toContain('Learn Italian')
+    await act(async () => { r.container.querySelector<HTMLElement>('[data-group="later:"] [data-group-toggle]')!.click() })
     await waitFor(() => text(r.container).includes('Learn Italian'))
     const t = text(r.container)
     const later = t.indexOf('Later')
@@ -121,15 +125,14 @@ describe('Later group, Upcoming and counts (2.3, 2.4)', () => {
     await r.unmount()
   })
 
-  it('Deferred until next week (inbox-means-unplaced): a deferred or parked task without a project is not in the Inbox; a deferred one is in Upcoming on its start date', async () => {
+  it('Deferred until next week: a deferred or parked task without a project stays in the Inbox (container model, b5ae37e13); a deferred one is in Upcoming on its start date too', async () => {
     await createTask({ title: 'Book flights', start: '2026-10-21' })
     await createTask({ title: 'Learn Italian', start: 'someday' })
     await createTask({ title: 'Buy milk' })
     const r = await render(<TaskListView route={{ view: 'inbox' }} />)
     await waitFor(() => text(r.container).includes('Buy milk'))
-    expect(text(r.container)).not.toContain('Book flights')
-    expect(text(r.container)).not.toContain('Learn Italian')
-    expect(text(r.container)).not.toContain('Later')
+    expect(text(r.container)).toContain('Book flights')
+    expect(text(r.container)).toContain('Learn Italian')
     await r.unmount()
     const up = await render(<TaskListView route={{ view: 'upcoming' }} />)
     await waitFor(() => text(up.container).includes('Book flights'))
@@ -138,7 +141,7 @@ describe('Later group, Upcoming and counts (2.3, 2.4)', () => {
     await up.unmount()
     const side = await render(<Sidebar route={{ view: 'inbox' }} user={{ id: 'u1', email: 'u@example.com', name: 'U', role: 'owner' } as never} />)
     const inbox = () => [...side.container.querySelectorAll('a, button')].find((a) => text(a as HTMLElement).startsWith('Inbox')) as HTMLElement | undefined
-    await waitFor(() => !!inbox() && inbox()!.querySelector('[data-count]')?.textContent === '1')
+    await waitFor(() => !!inbox() && inbox()!.querySelector('[data-count]')?.textContent === '3')
     await side.unmount()
   })
 })
@@ -197,6 +200,8 @@ describe('keys (3.3)', () => {
     await key(input, 'Enter')
     await waitFor(async () => (await db.tasks.get(id))!.start === '2026-10-21', 'the start date written')
     await key(input, 'Escape'); await key(document.body, 'Escape'); await key(document.body, 'Escape')
+    await waitFor(() => !!r.container.querySelector('[data-group="later:"] [data-group-toggle]'), 'the task under Later')
+    await act(async () => { r.container.querySelector<HTMLElement>('[data-group="later:"] [data-group-toggle]')!.click() })
     await waitFor(() => text(r.container).includes('Starts 21 Oct'))
     await key(document.body, 'j')
     await key(document.body, 'n')

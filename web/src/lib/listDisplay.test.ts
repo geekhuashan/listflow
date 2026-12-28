@@ -151,7 +151,8 @@ describe('project list with display options', () => {
       ...projectInput([parent, child, sibling, empty], { laterTasks: [parked] }), fields: [field],
       display: { groupBy: 'section', sortBy: fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc'), sortDir: 'asc', rowLayout: 'line' },
     })
-    expect(g.map((group) => [group.key, titles(group)])).toEqual([['all', ['Sibling', 'Parent', 'Child', 'Empty']], ['later', ['Parked']]])
+    // A project always keeps its "No section" group, also empty or alone, so a task can be added there (f43f1bb98).
+    expect(g.map((group) => [group.key, titles(group)])).toEqual([['section:', ['Sibling', 'Parent', 'Child', 'Empty']], ['later:', []]]) // its Later is folded under it
   })
 
   it('orders roots by urgency, most urgent first when ascending, subtasks under their parent and Later at the end', () => {
@@ -164,9 +165,9 @@ describe('project list with display options', () => {
     const score = (x: Task) => scores[x.title] ?? null
     const input = { ...projectInput([low, high, child, mid], { laterTasks: [parked] }), score }
     const asc = listGroups({ ...input, display: { groupBy: 'section', sortBy: 'urgency', sortDir: 'asc', rowLayout: 'line' } })
-    expect(asc.map((g) => [g.key, titles(g)])).toEqual([['all', ['High', 'Child', 'Mid', 'Low']], ['later', ['Parked']]])
+    expect(asc.map((g) => [g.key, titles(g)])).toEqual([['section:', ['High', 'Child', 'Mid', 'Low']], ['later:', []]]) // the project's own group, its Later folded (f43f1bb98)
     const desc = listGroups({ ...input, display: { groupBy: 'section', sortBy: 'urgency', sortDir: 'desc', rowLayout: 'line' } })
-    expect(desc.flatMap(titles)).toEqual(['Low', 'Mid', 'High', 'Child', 'Parked'])
+    expect(desc.flatMap(titles)).toEqual(['Low', 'Mid', 'High', 'Child'])
     // Without the scorer (never on screen) the order reads as due date, not as reversed manual order.
     const none = listGroups({ ...projectInput([low, high, mid]), display: { groupBy: 'section', sortBy: 'urgency', sortDir: 'asc', rowLayout: 'line' } })
     expect(none.flatMap(titles)).toEqual(['Low', 'High', 'Mid'])

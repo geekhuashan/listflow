@@ -29,7 +29,7 @@ describe('BoardView', () => {
     expect(html).toContain('aria-label="Doing, 1 open task"')
     expect([...html.matchAll(/data-card="([^"]+)"/g)].map((m) => m[1])).toEqual(['b', 'c', 'a'])
     expect(html).toContain('data-add-section')
-    expect(html).toContain('Add a section')
+    expect(html).toContain('Add section')
   })
 
   it('offers no section menu, quick add or new section to viewers', () => {

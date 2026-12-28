@@ -112,8 +112,8 @@ describe('a detailed row', () => {
     </ul>)
     const li = r.container.querySelector('li')!
     expect(li.getAttribute('data-row-layout')).toBe('detailed')
-    // No time column on a detailed row: the time is in the details line with the date.
-    expect(li.querySelector('[data-row-time]')).toBeNull()
+    // No time column on a detailed row: the time is in the details line with the date, which carries the hook (f43f1bb98).
+    expect(li.querySelector('[data-row-time]')!.closest('[data-row-details]')).not.toBeNull()
     const meta = li.querySelector('[data-row-meta="detailed"]')!
     expect(visibleText(meta.querySelector('[data-breadcrumb]')!)).toBe('Plan trip')
     const details = meta.querySelector('[data-row-details]')!

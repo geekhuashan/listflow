@@ -28,7 +28,7 @@ describe('ArchivedProjectsList', () => {
     expect(html).toContain('aria-label="Restore Trip 2026"')
     expect(html).toContain('In Home · 2 open tasks')
     expect(html).toContain('1 open task<')
-    expect(html).toContain('>#</span>')
+    expect(html).toContain('data-icon="hash"') // drawn since 55dbd9b8f
     expect(html).toMatch(/data-hue="green"[^>]*text-hue-solid/)
     expect(html).not.toContain('rounded-full')
     expect(html).not.toMatch(/<button[^>]*disabled/)

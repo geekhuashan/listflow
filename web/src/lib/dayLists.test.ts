@@ -81,7 +81,8 @@ describe('day lists', () => {
     const all = [habit, archived, loose, live, unplaced]
     const c = sidebarCounts(all, TODAY, 'me', countLookups(all, new Set(['p1'])))
     expect(todayList(withoutArchived(all, projects), TODAY).map((t) => t.title)).toEqual(['Live'])
-    expect([c.today, [...c.inbox]]).toEqual([1, [unplaced.id]])
+    // The dated task without a project counts in the Inbox too (container model, b5ae37e13).
+    expect([c.today, [...c.inbox]]).toEqual([1, [live.id, unplaced.id]])
   })
 
   // OpenSpec change multi-day-tasks, D5 and the modified start-dates scenarios.

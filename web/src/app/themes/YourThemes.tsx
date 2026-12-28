@@ -14,7 +14,7 @@ import { decodeThemeLink, decodeThemePayload } from '../../lib/theme/link'
 import { stripJsonc } from '../../lib/theme/jsonc'
 import { takePendingThemeLink } from '../../lib/theme/pendingLink'
 import type { UserPrefs } from '../../lib/types'
-import { themeLibraryUrl } from '../../lib/website'
+import { THEMES_URL } from '../../lib/website'
 import { showUndoToast } from '../bulk/toastStore'
 import { actionErrorMessage } from '../actionError'
 import { AddThemeSheet } from './AddThemeSheet'
@@ -293,7 +293,7 @@ export function YourThemes({ themes, lowContrast, resolved = {}, actions, onNew,
         </Menu>
         <Button size="sm" variant="secondary" icon="clipboard-paste" onClick={() => void onPaste()} data-theme-paste>{t('Paste theme')}</Button>
         <Button size="sm" variant="secondary" icon="download" onClick={onTemplate} data-theme-template>{t('Download a template')}</Button>
-        <LinkButton size="sm" variant="ghost" icon="palette" external href={themeLibraryUrl(location.origin)} data-theme-browse>{t('Browse themes')}</LinkButton>
+        <LinkButton size="sm" variant="ghost" icon="palette" external href={THEMES_URL} data-theme-browse>{t('Browse themes')}</LinkButton>
       </div>
       {!room && <p className="text-meta text-muted" role="note" data-theme-limit>{limitMessage()}</p>}
       {error && <Notice tone="danger">{error}</Notice>}

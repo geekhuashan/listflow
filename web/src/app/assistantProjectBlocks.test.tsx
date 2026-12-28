@@ -146,7 +146,7 @@ describe('stats block', () => {
     const r = await render(<AssistantPanelBody {...props([{ kind: 'stats', from: addDaysISO(today, -6), to: today }])} />)
     await waitFor(() => r.container.querySelectorAll('[data-tile]').length === 4, 'four tiles')
     const tile = (id: string) => r.container.querySelector(`[data-tile="${id}"] [data-tile-value]`)!.textContent
-    expect([tile('done'), tile('earlier'), tile('inbox'), tile('today')]).toEqual(['1', '1', '1', '2 of 3'])
+    expect([tile('done'), tile('earlier'), tile('inbox'), tile('today')]).toEqual(['1', '1', '3', '2 of 3']) // the Inbox holds every open task without a project, dated or not (b5ae37e13)
   })
 })
 

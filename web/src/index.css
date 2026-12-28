@@ -1795,7 +1795,7 @@ button.ui-column-add { @apply h-11 flex-row items-center justify-start gap-2 rou
   }
 
   [data-app-shell][data-todoist-route="today"] [data-row-title] {
-    font-size: 0.9375rem;
+    font-size: calc(var(--ot-text-list) + 0.0625rem);
     line-height: 1.25rem;
   }
 
@@ -3581,7 +3581,7 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   }
 
   [data-app-shell][data-todoist-route="today"] li[data-task-id] [data-row-title] {
-    font-size: 0.875rem;
+    font-size: var(--ot-text-list);
     line-height: 1.25rem;
   }
 

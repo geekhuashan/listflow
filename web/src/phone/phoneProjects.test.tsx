@@ -40,14 +40,13 @@ async function open() {
 }
 
 describe('Projects on a phone', () => {
-  it('matches Todoist mobile Projects chrome and controls', async () => {
+  // Browse's cards (4c10a3796, 4084fd4ca) took the place of the Projects page on a phone.
+  it('matches Todoist mobile Browse: the person, notifications and settings, then the destinations and the projects', async () => {
     const r = await open()
-    await waitFor(() => document.querySelector('[data-phone-head] [data-page-title]')?.textContent === 'My Projects', 'the Projects title')
-    expect(document.querySelector('[data-browse-destination-row]')).toBeNull()
-    expect(document.querySelector('[aria-label="Search projects"]')).not.toBeNull()
-    expect(document.querySelector('[role="switch"][aria-label="Archived projects only"]')).not.toBeNull()
-    expect([...document.querySelectorAll('button')].some((button) => button.textContent?.includes('Settings'))).toBe(true)
-    expect([...document.querySelectorAll('button')].some((button) => button.textContent?.includes('Add'))).toBe(true)
+    const page = document.querySelector('[data-phone-projects]')!
+    expect(page.querySelector('[data-page-title]')!.textContent).toBeTruthy()
+    for (const name of ['Notifications', 'Settings', 'Add project']) expect(page.querySelector(`button[aria-label="${name}"]`)).not.toBeNull()
+    expect([...page.querySelectorAll('[data-browse-destination-row]')].map((el) => el.getAttribute('data-browse-destination-row'))).toEqual(['search', 'views', 'notes', 'stats'])
     await r.unmount()
   })
 
@@ -72,12 +71,12 @@ describe('Projects on a phone', () => {
     await r.unmount()
   })
 
-  it('renders a searchable project list', async () => {
+  it('lists the projects, with Search among the destinations', async () => {
     const home = await createProject({ name: 'Home' })
     await createProject({ name: 'Work' })
     const r = await open()
     await waitFor(() => !!row(home), 'the projects')
-    expect(document.querySelector('input[aria-label="Search projects"]')).not.toBeNull()
+    expect(document.querySelector('[data-browse-destination-row="search"]')).not.toBeNull()
     expect(document.body.textContent).toContain('Home')
     expect(document.body.textContent).toContain('Work')
     await r.unmount()

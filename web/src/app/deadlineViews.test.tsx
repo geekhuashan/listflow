@@ -55,7 +55,7 @@ describe('row countdown (2.2)', () => {
 })
 
 describe('Today and Upcoming lists (2.3)', () => {
-  it('Today: deadline-only today, and a past deadline planned later lands in Earlier once', async () => {
+  it('Today: deadline-only today, and a past deadline planned later lands in Overdue once (Todoist’s word for Earlier, f43f1bb98)', async () => {
     await createTask({ title: 'Due today', due: { date: '2026-10-14' } })
     await createTask({ title: 'Deadline today', deadline: '2026-10-14' })
     await createTask({ title: 'Planned late', due: { date: '2026-10-16' }, deadline: '2026-10-13' })
@@ -65,7 +65,7 @@ describe('Today and Upcoming lists (2.3)', () => {
     const text = textWithoutBriefing(r.container)
     expect(text).not.toContain('Still ahead')
     expect(text.split('Planned late').length - 1).toBe(1)
-    const overdue = text.indexOf('Earlier'), late = text.indexOf('Planned late'), todayH = text.indexOf('Today', overdue + 1)
+    const overdue = text.indexOf('Overdue'), late = text.indexOf('Planned late'), todayH = text.indexOf('Today', overdue + 1)
     expect(overdue).toBeGreaterThanOrEqual(0)
     expect(late).toBeGreaterThan(overdue)
     expect(late).toBeLessThan(todayH)
@@ -93,7 +93,7 @@ describe('Today count (2.3)', () => {
     await createTask({ title: 'Deadline today', deadline: '2026-10-14' })
     await createTask({ title: 'Ahead', deadline: '2026-10-20' })
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={{ id: 'u1', email: 'u@example.com', name: 'U', role: 'owner' } as never} />)
-    const today = () => [...r.container.querySelectorAll('a, button')].find((a) => a.textContent?.startsWith('Today')) as HTMLElement | undefined
+    const today = () => r.container.querySelector<HTMLElement>('[data-destination="today"]') ?? undefined // its icon draws the day's number (fec8018b4)
     await waitFor(() => !!today() && today()!.querySelector('[data-count]')?.textContent === '2')
   })
 })

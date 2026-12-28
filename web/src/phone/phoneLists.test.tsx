@@ -89,7 +89,7 @@ describe('every task list is a phone screen', () => {
       const r = await render(<Shell user={user} onLogout={() => {}} />)
       await waitFor(() => !!list() && (!before || rowIds().join() === before.ids.join()), 'the phone list with the same rows')
       expect(list()!.getAttribute('data-phone-list')).toBe(route(s).view)
-      if (before) expect(headings()).toEqual(before.headings)
+      if (before) expect(headings()).toEqual(before.headings.filter((h) => h !== 'No section')) // a phone leaves that heading out (b5ae37e13)
       // It draws its own bar, and no desktop row or add line at the top.
       expect(document.querySelector('[data-phone-bar]')).toBeNull()
       expect(document.querySelector('[data-drag-id="task-row"]')).toBeNull()
@@ -134,7 +134,7 @@ describe('rows of the phone list', () => {
     expect(row(s.late).querySelector('[data-fact="project"]')).toBeNull()
     navigate({ view: 'today' })
     await waitFor(() => list()?.getAttribute('data-phone-list') === 'today' && !!row(s.late), 'Today')
-    expect(row(s.late).querySelector('[data-fact="project"]')!.textContent).toBe('#Work')
+    expect(row(s.late).querySelector('[data-fact="project"]')!.textContent).toBe('Work') // the # is drawn (55dbd9b8f)
     await r.unmount()
   })
 
@@ -147,9 +147,9 @@ describe('rows of the phone list', () => {
     expect(row(milk).querySelector('[data-fact="labels"]')!.textContent).toBe('errand')
     expect(row(s.loose).querySelector('[data-fact="labels"]')).toBeNull()
     // Labels off in the Inbox's Display options, on the phone.
-    await click(document.querySelector<HTMLElement>('[data-phone-header] [data-phone-overflow], [data-phone-header] button[aria-haspopup="menu"]')!)
-    await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].some((el) => el.textContent === 'Display options'), 'Display options in the menu')
-    await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent === 'Display options')!)
+    await click(document.querySelector<HTMLElement>('[data-phone-display-button]')!)
+    await waitFor(() => !!document.querySelector('[data-mobile-display-sheet] [data-display-more]'), 'More options in the Display sheet')
+    await click(document.querySelector('[data-mobile-display-sheet] [data-display-more]')!)
     const prop = () => document.querySelector<HTMLButtonElement>('[role="dialog"][aria-label="Display options"] [data-prop="labels"]')
     await waitFor(() => !!prop(), 'Show on rows in the panel')
     await click(prop()!)
@@ -340,15 +340,16 @@ describe('the page menu of the phone list', () => {
     return found
   }
 
-  // Every item of each list's menu, sorted: its own items, the filters, Select tasks, Print and Help.
+  // Every item of each list's menu, sorted: its own items, the filters, Select tasks and Print. Display options
+  // is the bar's button and Help is left out (0523a806e).
   const DURATIONS = ['Over 1 h', 'Quick wins', 'Under 30 min', 'Unestimated']
   const MENUS: Record<string, string[]> = {
-    'the Inbox': ['Display options', 'Help', 'Print…', 'Process the Inbox', 'Select tasks', ...DURATIONS],
+    'the Inbox': ['Print…', 'Process the Inbox', 'Select tasks', ...DURATIONS],
     Today: ['Away…', 'Show on a display', 'Display options', 'Help', 'Hide briefing', 'Print…', 'Select tasks', ...DURATIONS],
     // Where Filter… is offered the quick filters are its own first choices (menus-one-order).
     Upcoming: ['Show on a display', 'Display options', 'Filter…', 'Help', 'Hide briefing', 'Print…', 'Select tasks', 'Show repeating occurrencesFuture dates of repeating tasks, read-only', 'Start with TodayShow Today’s tasks before Tomorrow'],
-    'a label': ['Appearance…', 'Delete label…', 'Display options', 'Help', 'Pin to sidebar', 'Print…', 'Rename', 'Select tasks'],
-    'a project': ['ActivityShift+H', 'Add a note', 'Appearance…', 'Archive…', 'Delete project…', 'Desk…', 'Show on a display', 'Display options', 'Duplicate…', 'Fields…Shift+F', 'Filter…', 'Help', 'History', 'Layout…List', 'Reusable list…', 'Move to…m', 'Pin to sidebar', 'Print…', 'Rename', 'Routines', 'Save as template…', 'Select tasks', 'Share project…', 'Show completed tasks'],
+    'a label': ['Appearance…', 'Delete label…', 'Pin to sidebar', 'Print…', 'Rename', 'Select tasks'],
+    'a project': ['ActivityShift+H', 'Add a note', 'Appearance…', 'Archive…', 'Delete project…', 'Desk…', 'Show on a display', 'Duplicate…', 'Fields…Shift+F', 'Filter…', 'History', 'Layout…List', 'Reusable list…', 'Move to…m', 'Pin to sidebar', 'Print…', 'Rename', 'Routines', 'Save as template…', 'Select tasks', 'Share project…', 'Show completed tasks'],
   }
   for (const [name, route] of ROUTES.filter(([n]) => n in MENUS)) {
     it(`${name} offers every item of its menu`, async () => {

@@ -375,8 +375,9 @@ describe('listGroups', () => {
     const buckets = sectionBuckets('p', tree, [s1])
     const base = input({ view: 'project', projectId: 'p', tasks: [active], laterTasks: [deferred], tree, buckets, sectionCount: 1 })
     const keys = (over: Partial<GroupInput>) => listGroups({ ...base, ...over }).map((g) => g.key)
-    expect(keys({ timeline: true })).toEqual(['section:s1', 'later'])
-    expect(keys({ sectionCount: 0, buckets: sectionBuckets('p', tree, []) })).toEqual(['all', 'later'])
+    // A project always keeps its "No section" group, also empty or alone, so a task can be added there (f43f1bb98).
+    expect(keys({ timeline: true })).toEqual(['section:', 'section:s1', 'later'])
+    expect(keys({ sectionCount: 0, buckets: sectionBuckets('p', tree, []) })).toEqual(['section:', 'later:']) // No section's own Later
     expect(keys({ display: { groupBy: 'none', sortBy: 'position', sortDir: 'asc', rowLayout: 'line' } as GroupInput['display'] })).toEqual(['all', 'later'])
     expect(keys({ display: { groupBy: 'priority', sortBy: 'position', sortDir: 'asc', rowLayout: 'line' } as GroupInput['display'] }).at(-1)).toBe('later')
     expect(listGroups({ ...base, timeline: true }).at(-1)).toMatchObject({ heading: 'Later', rows: [expect.objectContaining({ task: deferred })] })
@@ -454,7 +455,8 @@ describe('implied metadata', () => {
     const tree = buildTaskTree([one])
     const buckets = sectionBuckets('p', tree, [s1])
     const sectioned = listGroups(input({ view: 'project', projectId: 'p', tree, buckets, sectionCount: 1, laterTasks: [later], collapsed: new Set([laterOpenKey('p', 's1')]) }))
-    expect(sectioned.map(implied)).toEqual([[null], [null]])
+    // The empty "No section" group first (f43f1bb98), then the section and its Later.
+    expect(sectioned.map(implied)).toEqual([[], [null], [null]])
     expect(listGroups(input({ view: 'inbox', tree: buildTaskTree([later]) })).map(implied)).toEqual([[null]])
     const board = listGroups(input({ view: 'project', board: true, columns: boardColumns(buckets) }))
     expect(board.map(implied)).toEqual([[null]])
@@ -738,23 +740,23 @@ describe('built-in view options (builtin-view-options)', () => {
     expect(g.some((x) => x.dropPart)).toBe(false)
   })
 
-  it('Today by project names the tasks without a project "No project", since they are not in the Inbox (issue 2137)', () => {
+  it('Today by project names the tasks without a project "Inbox", where they are (b5ae37e13)', () => {
     const loose = task({ title: 'From the phone', due: { date: TODAY } })
     const w1 = task({ title: 'W1', due: { date: TODAY }, project_id: 'work' })
     const g = listGroups(today([loose, w1], { display: d('today', { groupBy: 'project' }) }))
-    expect(shape(g)).toEqual([['day:inbox', 'No project', ['From the phone']], ['day:work', 'WORK', ['W1']]])
+    expect(shape(g)).toEqual([['day:inbox', 'Inbox', ['From the phone']], ['day:work', 'WORK', ['W1']]])
     const up = listGroups(input({ view: 'upcoming', tasks: [loose, w1], projects, projectMap, upcomingToday: true, todayDisplay: d('today', { groupBy: 'project' }) }))
-    expect(up.find((x) => x.key === 'day:inbox')?.heading).toBe('No project')
+    expect(up.find((x) => x.key === 'day:inbox')?.heading).toBe('Inbox')
   })
 
-  it('Someday, Anytime and a label head tasks without a project "Inbox" only when all are Inbox tasks (inbox-drop-unplaces D3)', () => {
+  it('Someday, Anytime and a label head open tasks without a project "Inbox", scheduled or not (b5ae37e13)', () => {
     const parked = task({ title: 'Learn Welsh', start: 'someday' })
     const loose = task({ title: 'Loose' })
     const dated = task({ title: 'Dated', due: { date: TODAY }, labels: ['l1'] })
     const head = (over: Partial<GroupInput>) => listGroups(input({ projects, projectMap, ...over })).find((g) => g.key === 'inbox')?.heading
-    expect(head({ view: 'someday', tasks: [parked] })).toBe('No project')
+    expect(head({ view: 'someday', tasks: [parked] })).toBe('Inbox')
     expect(head({ view: 'anytime', tasks: [loose] })).toBe('Inbox')
-    expect(head({ view: 'label', tasks: [{ ...loose, labels: ['l1'] }, dated] })).toBe('No project')
+    expect(head({ view: 'label', tasks: [{ ...loose, labels: ['l1'] }, dated] })).toBe('Inbox')
   })
 
   it('Today by priority, label and None: each task once, the part of the day on its row', () => {

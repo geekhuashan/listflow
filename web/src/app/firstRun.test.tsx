@@ -118,9 +118,9 @@ describe('full-page setup', () => {
     await next('done')
     expect(update).toHaveBeenCalledTimes(1)
     expect(update).toHaveBeenCalledWith('w-p', { features: { notes: true, habits: true, focus: true, reviews: true, 'time-tracking': true } })
-    expect(q('[data-setup-summary]')!.textContent).toBe('Lists with method hints, with Notes, Habits, Calendar, Focus, Reviews and Time tracking. Everything can change later in Settings.')
+    expect(q('[data-setup-summary]')!.textContent).toBe('Guided, with Notes, Habits, Calendar, Focus, Reviews and Time tracking. Everything can change later in Settings.')
     // The support links, each a plain link in a new tab.
-    expect(all('[data-setup-support] a').map((a) => a.getAttribute('href'))).toEqual(['https://buymeacoffee.com/pixari', 'https://github.com/OpenTodoApp/OpenTodo', 'https://github.com/sponsors/pixari'])
+    expect(all('[data-setup-support] a').map((a) => a.getAttribute('href'))).toEqual(['#support', '', '#sponsors'].map((at) => `https://github.com/geekhuashan/listflow${at}`))
     for (const a of all('[data-setup-support] a')) expect(a.getAttribute('target')).toBe('_blank')
     expect(q('[data-setup-skip]')).toBeNull()
     await next()
@@ -169,7 +169,7 @@ describe('full-page setup', () => {
     expect(onFeatures()).toEqual(['calendar'])
     await next('done')
     expect(update).not.toHaveBeenCalled()
-    expect(q('[data-setup-summary]')!.textContent).toBe('Simple lists, with Calendar. Everything can change later in Settings.')
+    expect(q('[data-setup-summary]')!.textContent).toBe('Simple, with Calendar. Everything can change later in Settings.')
     await r.unmount()
   })
 
@@ -198,7 +198,7 @@ describe('full-page setup', () => {
     expect(q('[data-setup-offline]')).not.toBeNull()
     await next('done')
     expect(update).not.toHaveBeenCalled()
-    expect(q('[data-setup-summary]')!.textContent).toBe('Simple lists, with Calendar. Everything can change later in Settings.')
+    expect(q('[data-setup-summary]')!.textContent).toBe('Simple, with Calendar. Everything can change later in Settings.')
     await r.unmount()
   })
 
@@ -244,8 +244,8 @@ describe('full-page setup', () => {
     for (const jargon of ['Lists only', 'Companion', 'Open Loops first', 'Places', 'the move they serve', 'Learn the method']) expect(text).not.toContain(jargon)
     if (/\bcontexts?\b/.test(text)) expect(text).toContain('A context is where or how you can do a task')
     const labels = all('[data-method-mode]').map((el) => el.querySelector('span:not([aria-hidden]) > span')?.textContent)
-    expect(labels).toEqual(['Simple lists', 'Lists with method hints', 'Full Open Loops method'])
-    expect(q('[data-learn-method]')!.textContent).toBe('What is Open Loops?')
+    expect(labels).toEqual(['Simple', 'Guided', 'Advanced'])
+    expect(q('[data-learn-method]')!.textContent).toBe('About task workflows')
     await r.unmount()
   })
 

@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
-// The phone drawer (OpenSpec change phone-v2, design D7): below 768 px, under a tab
-// bar with Inbox, Today, Upcoming and Browse, Search lives inside Browse,
-// then More, Favourites, Projects, Labels and Filters as 48 px rows in
-// one scroller, with the account footer pinned; choosing a destination closes it.
+// The sidebar drawer (OpenSpec changes phone-v2 D7, calm-mobile): on a touch tablet the rail's
+// menu opens the sidebar over the page: More, Favourites, Projects, Labels and Filters as 48 px
+// rows in one scroller, with the account footer pinned; choosing a destination closes it.
+// A phone has no drawer (f43f1bb98): its Browse tab holds the destinations.
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -15,37 +15,40 @@ import { resetPanel } from './panel'
 import { navigate } from './router'
 import { Shell } from './Shell'
 import { Sidebar } from './Sidebar'
+import { sidebarFind } from './signals'
 
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 const original = window.matchMedia
+let width = 820
 
 beforeEach(async () => {
+  width = 820
   await db.delete()
   await db.open()
   resetDeviceId()
   resetPanel()
   localStorage.clear()
   window.matchMedia = ((q: string) => ({
-    matches: /pointer:\s*fine/.test(q) ? false : /pointer:\s*coarse/.test(q) ? true : minWidthPx(q) <= 390,
+    matches: /pointer:\s*fine/.test(q) ? false : /pointer:\s*coarse/.test(q) ? true : q.includes('min-width') ? minWidthPx(q) <= width : q.includes('min-height'),
     media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
   })) as typeof window.matchMedia
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })))
 })
 afterEach(() => { window.matchMedia = original; vi.unstubAllGlobals() })
 
-// The menu button of the phone header, which every screen has below 768 px (phone-all-screens).
-const menuButton = () => document.querySelector<HTMLButtonElement>('[data-phone-header] button[aria-label="Open menu"]')
-const primary = () => [...document.querySelectorAll('nav[data-sidebar-primary] [data-sidebar-item]')].map((b) => b.textContent ?? '')
+// The menu button of the tablet's rail.
+const menuButton = () => document.querySelector<HTMLButtonElement>('[data-tablet-rail] button[aria-label="Open menu"]')
+const primary = () => [...document.querySelectorAll('nav[data-sidebar-primary] [data-sidebar-item]')].map((b) => b.querySelector('.truncate')?.textContent ?? '')
 
-describe('the phone drawer at 390 px', () => {
-  // Multi-platform parity keeps the same primary destinations in the phone drawer as on desktop.
+describe('the tablet drawer at 820 px', () => {
+  // Multi-platform parity keeps the same primary destinations in the drawer as on desktop.
   it('keeps the full primary navigation in the drawer across modes', async () => {
     for (const mode of ['companion', 'first'] as const) {
       await setMethodMode(mode)
       const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-      await waitFor(() => primary().length >= 5)
-      expect(primary().map((p) => p.split(',')[0])).toEqual(['Inbox', 'Today', 'Upcoming', 'Filters & Labels', 'Reporting'])
+      await waitFor(() => primary().length >= 6)
+      expect(primary()).toEqual(['Inbox', 'Today', 'Upcoming', 'Filters & Labels', 'Reporting', 'Notes'])
       await r.unmount()
     }
   })
@@ -54,8 +57,8 @@ describe('the phone drawer at 390 px', () => {
     const { applyOps } = await import('../lib/ops')
     await applyOps([{ id: 'o1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_order', value: 'today,inbox,views,upcoming,calendar', ts: Date.now() + 1000, device: 'laptop' }] as never)
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
-    await waitFor(() => primary().length >= 5 && primary()[0].startsWith('Today'))
-    expect(primary().map((p) => p.split(',')[0])).toEqual(['Today', 'Inbox', 'Upcoming', 'Filters & Labels', 'Reporting'])
+    await waitFor(() => primary().length >= 6 && primary()[0] === 'Today')
+    expect(primary()).toEqual(['Today', 'Inbox', 'Upcoming', 'Filters & Labels', 'Reporting', 'Notes'])
     await r.unmount()
   })
 
@@ -78,7 +81,7 @@ describe('the phone drawer at 390 px', () => {
     const aside = document.querySelector('aside[data-sidebar]')!
     expect(aside.className).toContain('w-80')
     expect(aside.className).toContain('max-w-[85vw]')
-    expect(aside.className).toContain('max-md:[&_[data-sidebar-item]]:min-h-12')
+    expect(aside.className).toContain('[&_[data-sidebar-item]]:min-h-12')
     // The header's menu button opens it.
     await click(menuButton()!)
     expect(aside.className).toContain('translate-x-0')
@@ -107,7 +110,7 @@ describe('the phone drawer at 390 px', () => {
   it('an open drawer takes focus, holds Tab, hides the page behind it, and Escape gives focus back to the menu button', async () => {
     navigate({ view: 'inbox' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!menuButton() && !!document.querySelector('[data-tab-bar]'), 'the shell with its tab bar')
+    await waitFor(() => !!menuButton() && !!document.querySelector('[data-tablet-rail]'), 'the shell with its rail')
     const aside = document.querySelector('aside[data-sidebar]')!
     const frame = document.querySelector('[data-app-frame]')!
     await act(async () => menuButton()!.focus())
@@ -115,9 +118,6 @@ describe('the phone drawer at 390 px', () => {
     await waitFor(() => aside.contains(document.activeElement), 'focus in the drawer')
     expect(aside.hasAttribute('inert')).toBe(false)
     expect(frame.hasAttribute('inert')).toBe(true)
-    // The tab bar and the add button leave the page while the drawer is open.
-    expect(document.querySelector('[data-tab-bar]')).toBeNull()
-    expect(document.querySelector('[data-add-button]')).toBeNull()
     // Tab does not leave the drawer.
     const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
     await act(async () => { (document.activeElement ?? document.body).dispatchEvent(tab) })
@@ -216,6 +216,37 @@ describe('Back on the first screen of the Android app', () => {
     expect(document.querySelector('aside[data-sidebar]')!.className).toContain('-translate-x-full')
     dialog.remove()
     await r2.unmount()
+  })
+})
+
+// A phone has no drawer: what asked for it once left the page inert behind a sidebar nobody could see.
+describe('a phone, which has no drawer', () => {
+  const page = () => document.querySelector('[data-app-frame]')!
+  beforeEach(() => { width = 390 })
+
+  it('declines Back on the first screen, so the app leaves, and the page stays in use', async () => {
+    window.opentodoShell = { bridge: 1, platform: 'android', app: '1.9.0', capabilities: ['root-back'] } as never
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-tab-bar]'), 'the tab bar')
+    let handled = true
+    await act(async () => { handled = !window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true })) })
+    expect(handled).toBe(false)
+    expect(page().hasAttribute('inert')).toBe(false)
+    expect(document.querySelector('[data-tab-bar]')).not.toBeNull()
+    await r.unmount()
+    delete window.opentodoShell
+  })
+
+  it('shows Browse when something asks for the sidebar, and the page stays in use', async () => {
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-tab-bar]'), 'the tab bar')
+    await act(async () => { sidebarFind.request('open') })
+    await waitFor(() => location.pathname === '/projects', 'Browse')
+    expect(page().hasAttribute('inert')).toBe(false)
+    expect(document.querySelector('[data-tab-bar]')).not.toBeNull()
+    await r.unmount()
   })
 })
 

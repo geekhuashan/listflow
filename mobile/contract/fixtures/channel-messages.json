@@ -9,7 +9,7 @@
     },
     {
       "from": "page",
-      "message": "{\"v\":2,\"id\":\"q-1\",\"kind\":\"answer\",\"data\":{\"inbox\":0,\"today\":1,\"nextTimedToday\":{\"id\":\"a\",\"time\":\"18:00\"},\"locked\":false}}",
+      "message": "{\"v\":2,\"id\":\"q-1\",\"kind\":\"answer\",\"data\":{\"inbox\":1,\"today\":1,\"nextTimedToday\":{\"id\":\"a\",\"time\":\"18:00\"},\"locked\":false}}",
       "carries": "the answer to q-1: ShellCounts"
     },
     {
@@ -19,12 +19,12 @@
     },
     {
       "from": "page",
-      "message": "{\"v\":2,\"id\":\"s-1\",\"kind\":\"answer\",\"seq\":0,\"data\":{\"inbox\":0,\"today\":1,\"nextTimedToday\":{\"id\":\"a\",\"time\":\"18:00\"},\"locked\":false}}",
+      "message": "{\"v\":2,\"id\":\"s-1\",\"kind\":\"answer\",\"seq\":0,\"data\":{\"inbox\":1,\"today\":1,\"nextTimedToday\":{\"id\":\"a\",\"time\":\"18:00\"},\"locked\":false}}",
       "carries": "the first value of s-1, seq 0"
     },
     {
       "from": "page",
-      "message": "{\"v\":2,\"id\":\"s-1\",\"kind\":\"push\",\"name\":\"counts\",\"seq\":1,\"data\":{\"inbox\":0,\"today\":2,\"nextTimedToday\":{\"id\":\"a\",\"time\":\"18:00\"},\"locked\":false}}",
+      "message": "{\"v\":2,\"id\":\"s-1\",\"kind\":\"push\",\"name\":\"counts\",\"seq\":1,\"data\":{\"inbox\":1,\"today\":2,\"nextTimedToday\":{\"id\":\"a\",\"time\":\"18:00\"},\"locked\":false}}",
       "carries": "a later value of s-1; seq grows by one per push"
     },
     {

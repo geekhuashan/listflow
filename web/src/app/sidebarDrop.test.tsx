@@ -264,6 +264,16 @@ describe('drop a task on Today', () => {
 
 // anytime-drop (GitHub issue 3104): the sidebar's Anytime clears a dropped task's schedule and keeps its deadline.
 describe('drop a task on Anytime', () => {
+  // Anytime is in More (f43f1bb98), whose rows are in the sidebar on a touch screen, with More open.
+  const real = window.matchMedia
+  beforeEach(() => {
+    localStorage.setItem('ot.sidebar.more', '1')
+    window.matchMedia = ((q: string) => ({
+      matches: /pointer:\s*fine/.test(q) ? false : /pointer:\s*coarse/.test(q) ? true : real.call(window, q).matches, media: q, onchange: null,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
+    })) as typeof window.matchMedia
+  })
+  afterEach(() => { window.matchMedia = real })
   it('Drop on Anytime: Anytime rings, the date and start clear, the project and deadline stay, and Undo puts the date back', async () => {
     const work = await createProject({ name: 'Work' })
     const id = await createTask({ title: 'Report', project_id: work, due: { date: '2026-10-21', time: '09:30' }, deadline: '2026-10-30' })

@@ -47,7 +47,7 @@ describe('sub-projects group', () => {
     await waitFor(() => r.container.textContent!.includes('Paint') && r.container.querySelector('[data-sub-projects]') !== null)
     const group = r.container.querySelector('[data-sub-projects]')!
     // Direct children only, each with the open total of its whole subtree.
-    expect([...group.querySelectorAll('[data-sub-project]')].map((b) => visibleText(b))).toEqual(['#Kitchen3', '#Garden0'])
+    expect([...group.querySelectorAll('[data-sub-project]')].map((b) => visibleText(b))).toEqual(['Kitchen3', 'Garden0'])
     expect(visibleText(group.querySelector('[data-group-header] [data-group-count]')!)).toBe('2')
     // Above the list, below the header.
     const order = [...r.container.querySelectorAll('[data-page-header], [data-sub-projects], [data-task-id]')]
@@ -87,7 +87,7 @@ describe('sub-projects above the tasks', () => {
       : el.hasAttribute('data-task-id') ? `task:${visibleText(el.querySelector('[data-row-title]') ?? el).trim()}`
       : `bar:${visibleText(el.querySelector('[data-group-label]')!)}`)
 
-  it('puts the tasks under their own Tasks bar, at the top level, below the sub-projects', async () => {
+  it('puts the project’s own tasks under No section, at the top level, below the sub-projects', async () => {
     const home = await createProject({ name: 'Home' })
     await createProject({ name: 'Garden', parent_id: home })
     const paint = await createTask({ title: 'Paint', project_id: home })
@@ -95,13 +95,14 @@ describe('sub-projects above the tasks', () => {
     await createTask({ title: 'Tiles', project_id: home })
 
     const r = await render(<TaskListView route={{ view: 'project', id: home }} />)
-    await waitFor(() => r.container.querySelector('[data-group="all"] [data-group-header]') !== null, 'the Tasks bar')
+    // A project always has its "No section" group (f43f1bb98), which heads its own tasks here.
+    await waitFor(() => r.container.querySelector('[data-drop-target="section:"] [data-group-header]') !== null, 'the No section bar')
     const order = outline(r.container)
     expect(order[0]).toBe('sub-projects')
-    expect(order[1]).toBe('bar:Tasks')
+    expect(order[1]).toBe('bar:No section')
     expect(order.slice(2).every((o) => o.startsWith('task:'))).toBe(true)
     // The bar counts the top-level tasks below it; a subtask counts with its parent (#2807).
-    expect(visibleText(r.container.querySelector('[data-group="all"] [data-group-header] [data-group-count]')!)).toBe('2')
+    expect(visibleText(r.container.querySelector('[data-drop-target="section:"] [data-group-header] [data-group-count]')!)).toBe('2')
     // Top-level tasks are not indented; only the subtask is.
     const depth = (id: string) => r.container.querySelector(`[data-task-id="${id}"]`)!.getAttribute('data-depth')
     expect(depth(paint)).toBe('0')
@@ -113,7 +114,7 @@ describe('sub-projects above the tasks', () => {
     expect(row.children[0].className).toContain('row-lead')
     expect(row.querySelector('[data-sub-project]')!.children[0].className).toContain('w-5')
     // The bar folds the tasks of this project only, on this device.
-    await click(r.container.querySelector(`[data-group="all"] [data-group-toggle]`)!)
+    await click(r.container.querySelector(`[data-drop-target="section:"] [data-group-toggle]`)!)
     await waitFor(() => r.container.querySelector(`[data-task-id="${paint}"]`) === null, 'the tasks folded')
     // Folded tasks leave the list: j selects none of them, so Enter opens nothing.
     expect(r.container.querySelector('[data-empty-state]')).toBeNull()
@@ -215,7 +216,7 @@ describe('a sub-project open in place', () => {
       el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0, clientX: 10, clientY: 10 }))
       window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, pointerType: 'mouse', clientX: 200, clientY: 120 }))
     })
-    const active = over.closest('[data-task-drop]')?.hasAttribute('data-drop-active') ?? false
+    const active = over.closest('[data-task-drop], [data-drop-target]')?.hasAttribute('data-drop-active') ?? false // a section rings itself
     const line = !!document.querySelector('[data-drop-indicator]')
     await act(async () => { window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, pointerType: 'mouse', clientX: 200, clientY: 120 })) })
     await waitFor(() => !document.querySelector('[data-drag-ghost]'), 'the drag ended')
@@ -243,7 +244,7 @@ describe('a sub-project open in place', () => {
     await waitFor(() => !!block(p.garden)?.querySelector(`[data-task-id="${p.mow}"]`), 'Garden opened')
     expect(toggle(p.garden)!.getAttribute('aria-expanded')).toBe('true')
     // Its tasks, then Beds one step in, folded; its count is the subtree's.
-    expect(visibleText(block(p.garden)!.querySelector('[data-sub-project]')!)).toBe('#Garden3')
+    expect(visibleText(block(p.garden)!.querySelector('[data-sub-project]')!)).toBe('Garden3')
     const order = [...document.querySelectorAll('[data-sub-project-row], [data-task-id]')].map((el) => el.getAttribute('data-sub-project-row') ?? el.getAttribute('data-task-id'))
     expect(order).toEqual([p.garden, p.mow, p.weed, p.beds, p.kitchen, p.paint])
     expect(block(p.beds)!.querySelector('[data-sub-project-row]')!.getAttribute('style')).toContain(`padding-inline-start: ${rowIndent(1)}`)
@@ -303,7 +304,7 @@ describe('a sub-project open in place', () => {
     await v.unmount()
   })
 
-  it('drops a task on a sub-project row and back on the Tasks bar, with Undo; no drop line on another project\'s row', async () => {
+  it('drops a task on a sub-project row and back on No section, with Undo; no drop line on another project\'s row', async () => {
     const p = await seed()
     localStorage.setItem('opentodo.collapsed', JSON.stringify([`project:${p.garden}:inline:open`]))
     const r = await shell(p.home)
@@ -317,12 +318,12 @@ describe('a sub-project open in place', () => {
     await undo()
     await waitFor(async () => (await stored(p.paint)).project_id === p.home)
     // Over a row of another project's block: no drop line, and nothing changes.
-    await waitFor(() => !!document.querySelector(`[data-group="all"] [data-task-id="${p.paint}"]`), 'Paint back under Tasks')
+    await waitFor(() => !!document.querySelector(`[data-drop-target="section:"] [data-task-id="${p.paint}"]`), 'Paint back under No section')
     expect((await drag(row(p.paint)!, row(p.mow)!)).line).toBe(false)
     expect((await stored(p.paint)).project_id).toBe(p.home)
-    // Onto the Tasks bar: Garden's Mow comes to Home.
+    // Onto No section: Garden's Mow comes to Home.
     hideBulkToast()
-    const bar = document.querySelector(`[data-group="all"] [data-task-drop="project:${p.home}"]`)!
+    const bar = document.querySelector(`[data-drop-target="section:"]`)!
     expect((await drag(row(p.mow)!, bar)).active).toBe(true)
     await waitFor(() => toast().includes('Moved to Home'))
     expect((await stored(p.mow)).project_id).toBe(p.home)
@@ -371,7 +372,7 @@ describe('a sub-project open in place', () => {
     }
   })
 
-  it('moves a task of an open sub-project into a parent with sections at the section dropped on, and into an empty parent by its Tasks bar', async () => {
+  it('moves a task of an open sub-project into a parent with sections at the section dropped on, and into an empty parent by its No section group', async () => {
     const p = await seed()
     const kitchen = await createSection(p.home, 'Kitchen')
     localStorage.setItem('opentodo.collapsed', JSON.stringify([`project:${p.garden}:inline:open`]))
@@ -384,15 +385,15 @@ describe('a sub-project open in place', () => {
     await waitFor(async () => (await stored(p.mow)).project_id === p.garden && !(await stored(p.mow)).section_id, 'back in Garden by one Undo')
     await r.unmount()
 
-    // A parent with no open task of its own keeps its Tasks bar while a sub-project is open.
+    // A parent with no open task of its own keeps No section while a sub-project is open.
     const empty = await createProject({ name: 'Errands' })
     const post = await createProject({ name: 'Post', parent_id: empty })
     const stamps = await createTask({ title: 'Stamps', project_id: post })
     localStorage.setItem('opentodo.collapsed', JSON.stringify([`project:${post}:inline:open`]))
     hideBulkToast()
     const e = await shell(empty)
-    await waitFor(() => !!row(stamps) && !!document.querySelector(`[data-group="all"] [data-task-drop="project:${empty}"]`), 'the Tasks bar over no tasks')
-    expect((await drag(row(stamps)!, document.querySelector(`[data-group="all"] [data-task-drop="project:${empty}"]`)!)).active).toBe(true)
+    await waitFor(() => !!row(stamps) && !!document.querySelector(`[data-drop-target="section:"]`), 'No section over no tasks')
+    expect((await drag(row(stamps)!, document.querySelector(`[data-drop-target="section:"]`)!)).active).toBe(true)
     await waitFor(async () => (await stored(stamps)).project_id === empty, 'Stamps in Errands')
     await e.unmount()
   })

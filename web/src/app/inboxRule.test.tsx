@@ -1,8 +1,7 @@
 // @vitest-environment happy-dom
-// OpenSpec change inbox-means-unplaced: the Inbox lists only unscheduled tasks
-// without a project (tasks 2.1, 3.2-3.4): the sidebar count follows scheduling,
-// the others are not listed there at all (inbox-only-inbox), quick add in the Inbox
-// announces where a dated task went, and pickers name the choice "No project".
+// OpenSpec change inbox-means-unplaced: the Inbox lists the tasks without a project.
+// The Inbox is a container, as in Todoist (b5ae37e13): a task without a project stays in it, scheduled or not.
+// Pickers name the choice "No project".
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -14,7 +13,6 @@ import { click, flush, render, spokenText, type, waitFor } from '../ui/test-util
 import { bulkToast, hideBulkToast } from './bulk/toastStore'
 import { resetPanel } from './panel'
 import { ProjectPickerField } from './ProjectPickerField'
-import { selectTask } from './signals'
 import { Sidebar } from './Sidebar'
 import { resetSidebarLayout } from './sidebarLayout'
 import { TaskListView } from './TaskListView'
@@ -45,33 +43,33 @@ afterEach(() => {
 const rowTitles = (root: ParentNode) => [...root.querySelectorAll('[data-task-id]')].map((r) => r.querySelector('[data-row-title]')?.textContent?.trim() ?? r.textContent?.trim())
 
 describe('the Inbox view', () => {
-  it('Where planned tasks went: the Inbox lists only its own task, with nothing after it for the planned ones', async () => {
+  it('Planned tasks without a project are ordinary rows of the Inbox: no group, filter or line of their own', async () => {
     await createTask({ title: 'Undated' })
     for (const [title, date] of [['Sat task', '2026-10-17'], ['Thu task', '2026-10-15'], ['Fri task', '2026-10-16']]) await createTask({ title, due: { date } })
     const r = await render(<TaskListView route={{ view: 'inbox' }} />)
-    await waitFor(() => r.container.querySelectorAll('[data-task-id]').length === 1)
+    await waitFor(() => r.container.querySelectorAll('[data-task-id]').length === 4)
     await flush()
-    expect(rowTitles(r.container)).toEqual(['Undated'])
+    expect(rowTitles(r.container)).toEqual(['Undated', 'Sat task', 'Thu task', 'Fri task'])
     expect(r.container.querySelector('[data-group="planned"]')).toBeNull()
     expect(r.container.querySelector('[data-planned-filter]')).toBeNull()
     expect(r.container.querySelector('[data-planned-line]')).toBeNull()
     await r.unmount()
   })
 
-  it('The group remembers being opened: a device that had opened it shows only the Inbox', async () => {
+  it('The group remembers being opened: a device that had opened it shows the plain Inbox', async () => {
     localStorage.setItem('opentodo.collapsed', JSON.stringify(['inbox:planned:open']))
     await createTask({ title: 'Undated' })
     await createTask({ title: 'Fri task', due: { date: '2026-10-16' } })
     const r = await render(<TaskListView route={{ view: 'inbox' }} />)
-    await waitFor(() => r.container.querySelectorAll('[data-task-id]').length === 1)
+    await waitFor(() => r.container.querySelectorAll('[data-task-id]').length === 2)
     await flush()
-    expect(rowTitles(r.container)).toEqual(['Undated'])
+    expect(rowTitles(r.container)).toEqual(['Undated', 'Fri task'])
     expect(r.container.querySelector('[data-group="planned"]')).toBeNull()
     await r.unmount()
   })
 
-  it('Inbox zero with planned tasks: the full empty state with the illustration, and Process is not offered', async () => {
-    await createTask({ title: 'Fri task', due: { date: '2026-10-16' } })
+  it('Inbox zero once every task has a project: the full empty state with the illustration, and Process is not offered', async () => {
+    await createTask({ title: 'Fri task', due: { date: '2026-10-16' }, project_id: await createProject({ name: 'Home' }) })
     const r = await render(<TaskListView route={{ view: 'inbox' }} />)
     await waitFor(() => !!r.container.querySelector('[data-empty-state="inbox"]'))
     expect(r.container.querySelector('[data-triage-start]')).toBeNull()
@@ -83,24 +81,19 @@ describe('the Inbox view', () => {
     await r.unmount()
   })
 
-  it('Quick add with a date in the Inbox: "Added to Friday" with an Open control, and the task is not listed', async () => {
+  it('Quick add with a date in the Inbox: the task is listed there with its date, so nothing is announced', async () => {
     const r = await render(<TaskListView route={{ view: 'inbox' }} />)
     // The list shows once its tasks are read (ux-fixes-phone D5).
     await waitFor(() => !!r.container.querySelector('form textarea'))
-    const input = r.container.querySelector<HTMLTextAreaElement>('form textarea')!
-    await type(input, 'Call the bank friday')
+    await type(r.container.querySelector<HTMLTextAreaElement>('form textarea')!, 'Call the bank friday')
     await act(async () => { r.container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })) })
-    await waitFor(() => !!bulkToast())
-    const toast = bulkToast()!
-    expect(toast.label).toMatch(/^Added to Fri/)
-    expect(toast.action?.label).toBe('Open')
+    await waitFor(() => rowTitles(r.container).includes('Call the bank'), 'the new row')
+    await flush()
     const task = (await db.tasks.toArray()).find((x) => x.title === 'Call the bank')!
     expect(task.due).toEqual({ date: '2026-10-16' })
     expect(task.project_id).toBeNull()
-    expect(r.container.querySelectorAll('[data-task-id]').length).toBe(0)
-    act(() => toast.action!.run())
-    expect(location.pathname).toBe('/upcoming')
-    expect(selectTask.take()).toBe(task.id)
+    expect(r.container.querySelector(`[data-task-id="${task.id}"]`)!.textContent).toMatch(/Fri/)
+    expect(bulkToast()).toBeNull()
     await r.unmount()
   })
 
@@ -143,16 +136,18 @@ describe('Inbox zero (design-system "Illustrations")', () => {
 })
 
 describe('the sidebar count', () => {
-  it('Inbox count follows scheduling: dating a task takes it out of the count, clearing the date brings it back', async () => {
+  it('dating a task keeps it in the count, giving it a project takes it out', async () => {
     const a = await createTask({ title: 'One' })
     await createTask({ title: 'Two' })
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     const count = () => r.container.querySelector('[data-destination="inbox"] [data-count]')?.textContent
     await waitFor(() => count() === '2')
     await act(async () => { await updateTask(a, { due: { date: '2026-10-20' } }) })
+    await flush()
+    expect(count()).toBe('2')
+    const home = await createProject({ name: 'Home' })
+    await act(async () => { await updateTask(a, { project_id: home }) })
     await waitFor(() => count() === '1')
-    await act(async () => { await updateTask(a, { due: null }) })
-    await waitFor(() => count() === '2')
     await r.unmount()
   })
 })

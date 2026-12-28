@@ -83,7 +83,7 @@ describe('midnight while the app is open (UI-17)', () => {
       <Sidebar route={{ view: 'today' }} user={{ id: 'u1', email: 'u@example.com', name: 'U', role: 'owner' } as never} />
       <TaskListView route={{ view: 'today' }} />
     </>)
-    const today = () => [...r.container.querySelectorAll('a, button')].find((a) => a.textContent?.startsWith('Today')) as HTMLElement | undefined
+    const today = () => r.container.querySelector<HTMLElement>('[data-destination="today"]') ?? undefined // its icon draws the day's number (fec8018b4)
     await waitFor(() => !!r.container.querySelector('[data-list-page]') && !!today(), 'the list and sidebar')
     expect(textWithoutBriefing(r.container.querySelector('[data-list-page]')!)).not.toContain('Tomorrow thing')
     vi.setSystemTime(new Date(2026, 9, 15, 0, 0, 30))

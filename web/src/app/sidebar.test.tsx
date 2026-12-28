@@ -109,21 +109,22 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     await r.unmount()
   })
 
-  // Multi-platform parity keeps the five core destinations visible and puts the rest in More.
+  // Multi-platform parity keeps the core destinations visible and puts the rest in More: Filters & Labels and
+  // Reporting (f43f1bb98), then Notes (69afcee5b).
   it('shows Inbox, Today and Upcoming, then a closed More group; Updates only once a project is shared', async () => {
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => !!r.container.querySelector('[data-testid="sidebar-more"] button[aria-expanded]'), 'the More group')
-    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'views', 'stats'])
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'views', 'stats', 'notes'])
     expect(primaryOf(r.container).length).toBeLessThanOrEqual(budget.MAX_PRIMARY_DESTINATIONS)
     expect(moreToggle(r.container).getAttribute('aria-expanded')).toBe('false')
     expect(moreItems(r.container)).toEqual([])
     await click(moreToggle(r.container))
-    expect(moreItems(r.container)).toEqual(['anytime', 'day', 'views', 'completed', 'review', 'stats', 'focus', 'places', 'rules', 'trash', 'filter'])
+    expect(moreItems(r.container)).toEqual(['anytime', 'day', 'completed', 'review', 'focus', 'places', 'rules', 'trash', 'filter'])
     expect(localStorage.getItem('ot.sidebar.more')).toBe('1')
     // A shared project brings Updates; Assigned to me is a built-in view on the Views page now.
     await db.memberships.put({ projectId: 'p1', role: 'editor', ownerId: 'alice', members: [] } as Membership)
     await waitFor(() => moreItems(r.container).includes('feed'))
-    expect(moreItems(r.container)).toEqual(['anytime', 'day', 'views', 'completed', 'review', 'stats', 'focus', 'feed', 'places', 'rules', 'trash', 'filter'])
+    expect(moreItems(r.container)).toEqual(['anytime', 'day', 'completed', 'review', 'focus', 'feed', 'places', 'rules', 'trash', 'filter'])
     await r.unmount()
   })
 
@@ -143,7 +144,7 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     rememberCalendarMode('week')
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => primaryOf(r.container).includes('completed'))
-    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'completed', 'stats'])
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'completed', 'views', 'stats', 'notes'])
     await click(moreToggle(r.container))
     expect(moreItems(r.container)).not.toContain('completed')
     // Day and Week are one active item.
@@ -160,7 +161,7 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     await setPromoted(null, 'review', true)
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => primaryOf(r.container).includes('review'), 'Review primary')
-    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'review', 'stats'])
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'review', 'views', 'stats', 'notes'])
     await waitFor(() => !!r.container.querySelector('nav[data-sidebar-primary] [data-destination="review"] [data-review-due]'), 'the due marker')
     await click(moreToggle(r.container))
     expect(moreItems(r.container)).not.toContain('review')
@@ -171,7 +172,7 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     await applyOps([{ id: 'x1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_destinations', value: 'loop,next,anytime,someday,loop-of-the-future', ts: 5, device: 'laptop' } as Op])
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => !!r.container.querySelector('[data-favourite="list:someday"]'), 'Someday among the favourites')
-    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'stats'])
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'views', 'stats', 'notes'])
     await click(moreToggle(r.container))
     for (const gone of ['loop', 'next', 'someday', 'waiting']) expect(moreItems(r.container)).not.toContain(gone)
     expect((await db.userPrefs.get('me'))?.sidebar_destinations).toBe('loop,next,anytime,someday,loop-of-the-future')
@@ -185,7 +186,7 @@ describe('primary destinations and More (ux-overhaul 4.1)', () => {
     ] as Op[])
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => primaryOf(r.container)[0] === 'today')
-    expect(primaryOf(r.container)).toEqual(['today', 'inbox', 'upcoming', 'stats'])
+    expect(primaryOf(r.container)).toEqual(['today', 'inbox', 'upcoming', 'views', 'stats', 'notes'])
     expect((await db.userPrefs.get('me'))?.sidebar_order).toBe('today,inbox,someday,upcoming,calendar')
     await r.unmount()
   })
@@ -307,16 +308,14 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
     await rail.unmount()
   })
 
-  it('the Notes space has no Add task in the header: the workspace control and Search only (sidebar-room)', async () => {
+  it('the Notes space has no Add task in the header: Search only (sidebar-room)', async () => {
     const r = await render(<Sidebar route={{ view: 'notes' }} user={user} onSearch={() => {}} onAddTask={() => {}} />)
     await waitFor(() => !!r.container.querySelector('[data-sidebar-header] [data-palette-button]'), 'the header')
     expect(r.container.querySelector('[data-add-task-button]')).toBeNull()
     expect(r.container.querySelector('[data-sidebar-header] [data-palette-button]')).not.toBeNull()
-    // Add task's place stays, empty, so Search is where it is in the Tasks space.
-    const slot = r.container.querySelector('[data-sidebar-header] [data-add-slot]')!
-    expect(slot.getAttribute('aria-hidden')).toBe('true')
-    expect(slot.className).toContain('ui-btn--sm')
-    expect(slot.compareDocumentPosition(r.container.querySelector('[data-sidebar-header] [data-palette-button]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // Add task has its own row (7bdfe64a5), so Search stays where it is in the Tasks space.
+    expect(r.container.querySelector('[data-sidebar-workspace-row] [data-palette-button]')).not.toBeNull()
+    expect(r.container.querySelector('[data-sidebar-capture-actions]')).toBeNull()
     await r.unmount()
   })
 
@@ -336,13 +335,13 @@ describe('the desktop sidebar (sidebar-compact-desktop)', () => {
     await r.unmount()
   })
 
-  it('rows are 32 px with a fine pointer and keep 36 px for touch; the scroller has the thin scrollbar and fade markers', async () => {
+  it('rows are 36 px with every pointer (0fa817b9a); the scroller has the thin scrollbar and fade markers', async () => {
     await createProject({ name: 'Home' })
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => r.container.querySelector('[data-project-id]') !== null)
     const cls = r.container.querySelector('[data-destination="inbox"]')!.className
     expect(cls).toContain('min-h-9')
-    expect(cls).toContain('pointer-fine:min-h-8')
+    expect(cls).toContain('pointer-fine:min-h-9')
     expect(r.container.querySelector('[data-sidebar-scroll]')!.classList.contains('ui-scroller')).toBe(true)
     await r.unmount()
   })
@@ -370,7 +369,7 @@ describe('resize and collapse (ux-overhaul 4.9)', () => {
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} collapsed />)
     await waitFor(() => r.container.querySelector('[data-project-id]') !== null)
     expect(r.container.querySelector('[data-sidebar-collapsed]')).toBeTruthy()
-    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'views', 'stats'])
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'views', 'stats', 'notes'])
     const inbox = r.container.querySelector('[data-destination="inbox"]')!
     expect(inbox.querySelector('.sr-only')?.textContent).toBe('Inbox')
     expect(inbox.querySelector('[data-count]')).toBeNull()
@@ -382,7 +381,7 @@ describe('resize and collapse (ux-overhaul 4.9)', () => {
   it('[ toggles the rail from 1024 px and the separator resizes with the arrow keys', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })))
     const original = window.matchMedia
-    window.matchMedia = ((q: string) => ({ matches: /64rem/.test(q), media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as typeof window.matchMedia
+    window.matchMedia = ((q: string) => ({ matches: /pointer:\s*fine|hover/.test(q) || (q.includes('min-width') && minWidthPx(q) <= 1280), media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as typeof window.matchMedia
     try {
       navigate({ view: 'inbox' })
       const r = await render(<Shell user={user} onLogout={() => {}} />)
@@ -401,14 +400,14 @@ describe('resize and collapse (ux-overhaul 4.9)', () => {
       expect(document.querySelector('[role="separator"][aria-label="Resize sidebar"]')).toBeNull()
       await key(document.body, '[')
       await waitFor(() => aside().getAttribute('data-sidebar-width') === '22.5')
-      // The toggle sits on the sidebar's edge, not in the page header (sidebar-edge-toggle D2).
-      const edge = () => aside().querySelector<HTMLButtonElement>('button[data-sidebar-edge]')!
+      // The toggle is the sidebar's first button while it shows, and at the page's corner while it is hidden (7bdfe64a5, 0fa817b9a).
+      const edge = () => document.querySelector<HTMLButtonElement>('button[data-sidebar-edge]')
       expect(document.querySelector('[data-page-header] [data-sidebar-toggle]')).toBeNull()
-      expect([edge().getAttribute('aria-label'), edge().getAttribute('aria-expanded'), edge().getAttribute('aria-controls')]).toEqual(['Hide sidebar', 'true', aside().id])
-      await click(edge())
+      expect(edge()).toBeNull()
+      await click(aside().querySelector('[data-sidebar-header] button[aria-label="Hide sidebar"]')!)
       await waitFor(() => aside().getAttribute('data-sidebar-width') === 'collapsed')
-      expect([edge().getAttribute('aria-label'), edge().getAttribute('aria-expanded')]).toEqual(['Show sidebar', 'false'])
-      await click(edge())
+      expect([edge()!.getAttribute('aria-label'), edge()!.getAttribute('aria-expanded'), edge()!.getAttribute('aria-controls')]).toEqual(['Show sidebar', 'false', aside().id])
+      await click(edge()!)
       await waitFor(() => aside().getAttribute('data-sidebar-width') === '22.5')
       // The calendar keeps [ for its range.
       navigate({ view: 'day' })
@@ -427,7 +426,7 @@ describe('resize and collapse (ux-overhaul 4.9)', () => {
 })
 
 describe('children read as children (ux-feedback-2 D6)', () => {
-  it('16 px per level, guide lines beside every descendant (decoration only), 6 px after an expanded root, the path as a tooltip', async () => {
+  it('20 px per level (0fa817b9a), guide lines beside every descendant (decoration only), 6 px after an expanded root, the path as a tooltip', async () => {
     const work = await createProject({ name: 'Work' })
     const client = await createProject({ name: 'Client A', parent_id: work })
     const q4 = await createProject({ name: 'Q4 launch', parent_id: client })
@@ -437,7 +436,7 @@ describe('children read as children (ux-feedback-2 D6)', () => {
     const r = await render(<aside data-sidebar><Sidebar route={{ view: 'inbox' }} user={user} /></aside>)
     await waitFor(() => !!r.container.querySelector(`[data-project-row="${q4}"]`))
     const rowOf = (id: string) => r.container.querySelector<HTMLElement>(`[data-project-row="${id}"]`)!
-    expect([work, client, q4, hiring, home].map((id) => rowOf(id).style.paddingInlineStart)).toEqual(['0rem', '1rem', '2rem', '1rem', '0rem'])
+    expect([work, client, q4, hiring, home].map((id) => rowOf(id).style.paddingInlineStart)).toEqual(['0rem', '1.25rem', '2.5rem', '1.25rem', '0rem'])
     expect([work, client, q4, hiring, home].map((id) => rowOf(id).querySelectorAll('[data-guide-line]').length)).toEqual([0, 1, 2, 1, 0])
     for (const line of r.container.querySelectorAll('[data-guide-line]')) expect(line.getAttribute('aria-hidden')).toBe('true')
     // Hiring ends Work's subtree: 6 px before Home; other rows are 2 px apart.
@@ -457,7 +456,7 @@ describe('children read as children (ux-feedback-2 D6)', () => {
     await waitFor(() => !!r.container.querySelector(`[data-project-row="${ids[4]}"]`))
     const deepest = r.container.querySelector<HTMLElement>(`[data-project-row="${ids[4]}"]`)!
     expect(deepest.querySelectorAll('[data-guide-line]').length).toBe(3)
-    expect(deepest.style.paddingInlineStart).toBe('3rem')
+    expect(deepest.style.paddingInlineStart).toBe('3.75rem')
     expect(r.container.querySelector(`[data-project-id="${ids[4]}"]`)!.getAttribute('title')).toBe('L0 › L1 › L2 › L3 › L4')
     await r.unmount()
   })
@@ -746,11 +745,12 @@ describe('find in the sidebar (sidebar-groups 3.2)', () => {
 })
 
 describe('find in the drawer and the budget (sidebar-groups 3.4)', () => {
-  it('on a phone the drawer opens the field, and choosing a match closes the drawer and opens the destination', async () => {
+  // The drawer is the tablet's (4084fd4ca); a phone's Find goes to Browse (phoneDrawer.test).
+  it('on a tablet the drawer opens the field, and choosing a match closes the drawer and opens the destination', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })))
     const original = window.matchMedia
-    // Nothing matches: below 768 px, a coarse pointer is not needed for the drawer.
-    window.matchMedia = ((q: string) => ({ matches: false, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as typeof window.matchMedia
+    // 820 px with a finger.
+    window.matchMedia = ((q: string) => ({ matches: /coarse/.test(q) || (q.includes('min-width') ? minWidthPx(q) <= 820 : q.includes('min-height')), media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as typeof window.matchMedia
     try {
       const work = await createProject({ name: 'Work' })
       const hiring = await createProject({ name: 'Hiring', parent_id: work })
@@ -759,12 +759,7 @@ describe('find in the drawer and the budget (sidebar-groups 3.4)', () => {
       const r = await render(<Shell user={user} onLogout={() => {}} />)
       await waitFor(() => document.querySelector('aside[data-sidebar]') !== null)
       const aside = () => document.querySelector('aside[data-sidebar]')!
-      expect(aside().className).toContain('-translate-x-full')
-      // The phone header's menu button opens the drawer.
-      const menu = () => document.querySelector<HTMLElement>('[data-phone-header] button[aria-label="Open menu"]')
-      await waitFor(() => !!menu(), 'the header\'s menu button')
-      await click(menu()!)
-      await waitFor(() => aside().className.includes('translate-x-0'))
+      await waitFor(() => aside().className.includes('-translate-x-full'), 'the closed drawer')
       // The palette command (and `g /`) open the field inside the drawer.
       sidebarFind.request('open')
       await waitFor(() => document.querySelector('input[aria-label="Find in the sidebar"]') !== null)
@@ -1016,7 +1011,8 @@ describe('quiet sidebar (quiet-sidebar 1.2-1.4, 2.1)', () => {
     await r.unmount()
   })
 
-  it('Favourites first: a pinned project counts on hover, a pinned label and filter show no number', async () => {
+  // A project always shows its count (1451a1ee0).
+  it('Favourites first: a pinned project shows its count, a pinned label and filter show no number', async () => {
     const { pin } = await import('../lib/favourites')
     const { site, errand } = await seedAccount()
     const view = (await db.views.toArray()).find((v) => v.name === 'Waiting')!.id
@@ -1026,7 +1022,7 @@ describe('quiet sidebar (quiet-sidebar 1.2-1.4, 2.1)', () => {
     const r = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => r.container.querySelectorAll('[data-favourite-row] [data-open-count]').length === 3)
     const fav = (k: string) => r.container.querySelector(`[data-favourite="${k}"]`)!
-    expect(fav(`project:${site}`).querySelector('[data-count]')!.classList.contains('ui-reveal')).toBe(true)
+    expect(fav(`project:${site}`).querySelector('[data-count]')!.classList.contains('ui-reveal')).toBe(false)
     expect(visibleText(fav(`label:${errand}`))).toBe('errand')
     expect(visibleText(fav(`view:${view}`))).toBe('Waiting')
     expect(spokenText(fav(`label:${errand}`))).toBe('errand, 3 open tasks')
@@ -1264,7 +1260,7 @@ describe('the start guide entry (moments-and-onboarding 3.3)', () => {
     expect(entry()!.textContent).toBe('Start guide · 1 of 3 done')
     // After the other secondary destinations; never a primary one.
     expect(moreOf(r.container).lastElementChild!.contains(entry())).toBe(true)
-    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'stats'])
+    expect(primaryOf(r.container)).toEqual(['inbox', 'today', 'upcoming', 'views', 'stats', 'notes'])
     await click(document.querySelector<HTMLElement>('[data-start-guide-menu]')!)
     await waitFor(() => !!document.querySelector('[role="menu"] [data-start-guide-hide]'))
     await click(document.querySelector<HTMLElement>('[role="menu"] [data-start-guide-hide]')!)

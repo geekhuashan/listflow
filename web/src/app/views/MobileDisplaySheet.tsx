@@ -13,11 +13,10 @@ import { useMeta, useUserPrefsRow } from '../../lib/localData'
 import { useAccountRowLayout } from '../../lib/rowLayout'
 import { INBOX_HOME, saveShowCompleted, saveViewMode } from '../../lib/sections'
 import type { SortBy } from '../../lib/types'
-import { isolate, useOverlay } from '../../ui/overlay/useOverlay'
-import { useOverlayRoot } from '../../ui/overlay/overlayRoot'
+import { Icon, isolate, useOverlay, useOverlayRoot } from '../../ui'
 import { act } from '../actionError'
 import { navigate, routePath, type Route } from '../router'
-import { GROUP_LABEL, orderPatch, SORT_LABEL } from './DisplayPanel'
+import { GROUP_LABEL, hasDisplayPanel, openDisplayPanel, orderPatch, SORT_LABEL } from './DisplayPanel'
 import { buildQuickQuery, DATE_FILTERS, filterKeyFromScope, parseQuickQuery, PRIORITY_FILTERS, resetDisplay, type DateFilterId, type PriorityFilterId } from './mobileDisplay'
 
 type Layout = 'list' | 'board' | 'calendar'
@@ -115,7 +114,8 @@ export function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplaySc
         <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-5">
           {picker
             ? <PickerBody picker={picker} scope={scope} model={model} onDone={() => setPicker(null)} />
-            : <MainBody scope={scope} model={model} onPick={setPicker} onLayout={chooseLayout} onCompleted={setCompleted} />}
+            : <MainBody scope={scope} model={model} onPick={setPicker} onLayout={chooseLayout} onCompleted={setCompleted}
+                onMore={hasDisplayPanel() ? () => { onClose(); openDisplayPanel() } : undefined} />}
         </div>
         <div className="flex items-center justify-between border-t border-soft bg-canvas px-4 pt-2.5 pb-[max(0.75rem,var(--safe-bottom))]">
           <button type="button" data-display-reset-all style={{ minHeight: 40 }} onClick={() => { act(resetDisplay(scope)); setPicker(null) }}
@@ -181,12 +181,14 @@ function PickerBody({ picker, scope, model, onDone }: { picker: SubPicker; scope
   )
 }
 
-function MainBody({ scope, model, onPick, onLayout, onCompleted }: {
+function MainBody({ scope, model, onPick, onLayout, onCompleted, onMore }: {
   scope: DisplayScope
   model: Model
   onPick: (p: SubPicker) => void
   onLayout: (l: Layout) => void
   onCompleted: (on: boolean) => void
+  /** Opens the page's whole panel: rows, what they show, the rest of the options. */
+  onMore?: () => void
 }) {
   const { projectId, display, layout, completed, filters } = model
   const grouping = model.plainSection && display.groupBy === 'section' ? t('None') : GROUP_LABEL[display.groupBy] ?? display.groupBy
@@ -226,6 +228,12 @@ function MainBody({ scope, model, onPick, onLayout, onCompleted }: {
             </SheetRow>
           </div>
         </section>
+      )}
+      {onMore && (
+        <button type="button" onClick={onMore} data-display-more
+          className="flex min-h-[54px] w-full items-center gap-3.5 rounded-[14px] bg-surface px-4 py-2 text-start text-prose font-medium text-strong transition-colors active:bg-hover">
+          <span className="text-muted"><Icon name="sliders-horizontal" size={24} /></span>{t('More options')}
+        </button>
       )}
     </div>
   )

@@ -21,8 +21,8 @@ describe('Add a section column', () => {
     const r = await board(true)
     const add = document.querySelector<HTMLButtonElement>('[data-board] > [data-add-section]')!
     expect(add.className).toContain('ui-column-add')
-    expect(add.textContent).toBe('Add a section')
-    expect(add.querySelector('[data-icon="plus"]')).not.toBeNull()
+    expect(add.textContent).toBe('Add section')
+    expect(add.querySelector('[data-icon="rows-2"]')).not.toBeNull()
     expect(document.querySelector('[data-board]')!.lastElementChild).toBe(add)
     await click(add)
     await flush()

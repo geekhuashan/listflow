@@ -34,15 +34,18 @@ afterEach(() => {
 const headers = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>('[data-group-header]')]
 
 describe('generated groups', () => {
-  it('Upcoming shows one shared header per date with a count, no empty groups, and collapses per device', async () => {
+  it('Upcoming shows one shared header per date with a count, the empty days between them too, and collapses per device', async () => {
     await createTask({ title: 'Dentist', due: { date: '2026-10-15' } })
     await createTask({ title: 'Taxes', due: { date: '2026-10-20' } })
     await createTask({ title: 'Audit', due: { date: '2026-10-20' } })
     const r = await render(<TaskListView route={{ view: 'upcoming' }} />)
     await waitFor(() => r.container.textContent!.includes('Taxes'))
-    expect(headers(r.container)).toHaveLength(2)
-    expect(headers(r.container).map((h) => visibleText(h.querySelector('[data-group-count]')!))).toEqual(['1', '2'])
-    expect(headers(r.container).map((h) => spokenText(h.querySelector('[data-group-count]')!))).toEqual(['1 open task', '2 open tasks'])
+    // Todoist's day rhythm (f43f1bb98): tomorrow to the last listed day, empty days without a count.
+    const keys = [...r.container.querySelectorAll('section[data-group]')].map((s) => s.getAttribute('data-group'))
+    expect(keys).toEqual(['2026-10-15', '2026-10-16', '2026-10-17', '2026-10-18', '2026-10-19', '2026-10-20'])
+    const counted = headers(r.container).filter((h) => h.querySelector('[data-group-count]'))
+    expect(counted.map((h) => visibleText(h.querySelector('[data-group-count]')!))).toEqual(['1', '2'])
+    expect(counted.map((h) => spokenText(h.querySelector('[data-group-count]')!))).toEqual(['1 open task', '2 open tasks'])
     expect(headers(r.container).every((h) => h.querySelector('h2'))).toBe(true)
 
     await click(headers(r.container)[0].querySelector('[data-group-toggle]')!)
@@ -72,13 +75,13 @@ describe('generated groups', () => {
     await createTask({ title: 'Now', due: { date: '2026-10-14' } })
     const r = await render(<TaskListView route={{ view: 'today' }} />)
     await waitFor(() => r.container.textContent!.includes('Now'))
-    const earlier = headers(r.container).find((h) => h.textContent?.includes('Earlier'))!
+    const earlier = headers(r.container).find((h) => h.textContent?.includes('Overdue'))! // Todoist's word for Earlier (f43f1bb98)
     const label = earlier.querySelector('[data-group-label]')!
     expect(label.className).toContain('text-default')
     expect(label.className).not.toContain('uppercase')
-    expect(earlier.className).toContain('bg-raised')
+    expect(earlier.className).toContain('border-b') // a line, no filled bar (f43f1bb98)
     // The DOM keeps the word's case for assistive technology.
-    expect(label.textContent).toBe('Earlier')
+    expect(label.textContent).toBe('Overdue')
     // The count is a quiet pill apart from the label (list-alignment D2): a neutral surface and a muted figure, never red.
     const count = earlier.querySelector('[data-group-count]')!
     expect(count.className).toContain('bg-selected')
@@ -114,7 +117,7 @@ describe('generated groups', () => {
 })
 
 describe('sections', () => {
-  it('hides an empty "No section" and keeps a completed-only section as "n completed" with Show', async () => {
+  it('keeps an empty "No section" to add to (f43f1bb98), and shows a completed-only section as "n completed" with Show', async () => {
     const home = await createProject({ name: 'Home' })
     const backlog = await createSection(home, 'Backlog')
     const done = await createSection(home, 'Done')
@@ -124,7 +127,7 @@ describe('sections', () => {
 
     const r = await render(<TaskListView route={{ view: 'project', id: home }} />)
     await waitFor(() => r.container.textContent!.includes('Quotes') && headers(r.container).length >= 2)
-    expect(r.container.textContent).not.toContain('No section')
+    expect(headers(r.container)[0].textContent).toContain('No section')
     const names = headers(r.container).map((h) => h.querySelector('h2, h3')?.textContent?.replace(/\d+ open tasks?$/, ''))
     expect(names.some((n) => n?.startsWith('Backlog'))).toBe(true)
     const doneHeader = headers(r.container).find((h) => h.textContent?.includes('Done'))!

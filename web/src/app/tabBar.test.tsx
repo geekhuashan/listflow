@@ -48,7 +48,7 @@ describe('the tab bar', () => {
     navigate({ view: 'today' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => document.querySelectorAll('[data-tab]').length === 4, 'the tab bar')
-    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Inbox', 'Today', 'Upcoming', 'Browse'])
+    expect([...document.querySelectorAll('[data-tab-label]')].map((t) => t.textContent)).toEqual(['Inbox', 'Today', 'Upcoming', 'Browse'])
     for (const l of document.querySelectorAll('[data-tab-label]')) expect(l.className).toContain('text-')
     expect(tab('today').getAttribute('aria-current')).toBe('page')
     expect(tab('today').className).toContain('text-accent')
@@ -88,23 +88,15 @@ describe('the tab bar', () => {
     }
   })
 
-  it('Today opens Today without the drawer; the bar\'s menu button opens the sidebar as a drawer; Search in Browse opens the palette', async () => {
+  it('Today opens Today, whose bar has no menu button (4084fd4ca); Search in Browse opens the palette', async () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!bar(), 'the tab bar')
     await click(tab('today'))
     await waitFor(() => location.pathname === '/today' && tab('today').getAttribute('aria-current') === 'page', 'Today open')
     expect(location.pathname).toBe('/today')
     expect(tab('today').getAttribute('aria-current')).toBe('page')
-    const aside = document.querySelector('aside[data-sidebar]')!
-    expect(aside.className).toContain('-translate-x-full')
     expect(tab('more' as string)).toBeNull()
-    const menu = () => document.querySelector<HTMLButtonElement>('[data-phone-header] button[aria-label="Open menu"]')
-    await waitFor(() => !!menu(), 'the header\'s menu button')
-    await click(menu()!)
-    await waitFor(() => document.querySelector('aside[data-sidebar]')!.className.includes('translate-x-0'), 'the drawer open')
-    expect(document.querySelector('aside[data-sidebar]')!.className).toContain('translate-x-0')
-    await click(document.querySelector<HTMLElement>('.bg-scrim')!)
-    await waitFor(() => document.querySelector('aside[data-sidebar]')!.className.includes('-translate-x-full'), 'the drawer closed')
+    expect(document.querySelector('[data-phone-header] button[aria-label="Open menu"]')).toBeNull()
     await click(tab('projects'))
     await waitFor(() => location.pathname === '/projects' && tab('projects').getAttribute('aria-current') === 'page', 'Projects open')
     await waitFor(() => !!document.querySelector('[data-browse-destination-row="search"]'), 'the Search Browse destination')
@@ -131,18 +123,19 @@ describe('the tab bar', () => {
     await r.unmount()
   })
 
-  it('keeps the tab bar on Settings but not the add button, which would cover the ends of its rows', async () => {
+  it('leaves the tab bar and the add button off Settings, a full page of its own (0523a806e), and brings them back after it', async () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!document.querySelector('[data-add-button]'), 'the add button')
     await act(async () => { navigate({ view: 'settings' }) })
     await waitFor(() => !document.querySelector('[data-add-button]'), 'the add button gone')
-    expect(bar()).toBeTruthy()
+    expect(bar()).toBeNull()
     // No button, no room kept for it at the end of the page (phone-fab-scroll-room).
     const content = document.querySelector('#content')!
     expect(content.hasAttribute('data-add-room')).toBe(false)
     expect(content.className).not.toContain('pb-(--add-room)')
     await act(async () => { navigate({ view: 'inbox' }) })
     await waitFor(() => !!document.querySelector('[data-add-button]'), 'the add button back')
+    expect(bar()).toBeTruthy()
     expect(content.getAttribute('data-add-room')).toBe('true')
     await r.unmount()
   })
@@ -156,6 +149,7 @@ describe('the tab bar', () => {
     expect(document.querySelector('[data-add-button]')).toBeNull()
     await act(async () => { navigate({ view: 'today' }) })
     await waitFor(() => !!document.querySelector('[data-add-button]'), 'the add button back')
+    expect(bar()).toBeTruthy()
     await r.unmount()
   })
 

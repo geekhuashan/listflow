@@ -71,7 +71,7 @@ describe('the channel host', () => {
 
     const call = await createTask({ title: 'Call the plumber', due: { date: DAY, time: '17:30' } })
     await createTask({ title: 'Buy stamps' })
-    await waitFor(() => lastCounts()?.today === 1 && lastCounts()?.inbox === 1, 'added tasks counted')
+    await waitFor(() => lastCounts()?.today === 1 && lastCounts()?.inbox === 2, 'added tasks counted') // both have no project (b5ae37e13)
     expect(lastCounts()!.nextTimedToday).toEqual({ id: call, time: '17:30', title: 'Call the plumber' })
 
     await completeTask(call)

@@ -38,6 +38,8 @@ afterEach(async () => {
 
 const day = (offset: number) => { const d = new Date(2026, 9, 14 + offset); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 const sections = () => [...document.querySelectorAll<HTMLElement>('section[data-group]')].filter((s) => s.querySelector('[data-group-header]'))
+/** The days that hold tasks: Upcoming also draws the empty days between them, as Todoist does (f43f1bb98). */
+const busy = () => sections().filter((s) => rowsIn(s) > 0 || s.hasAttribute('data-day-summary-bar'))
 const bars = () => sections().filter((s) => s.hasAttribute('data-day-summary-bar'))
 const rowsIn = (s: Element) => s.querySelectorAll('[data-task-id]').length
 const panel = () => document.querySelector('[data-display-panel]')
@@ -62,7 +64,8 @@ describe('Calm Upcoming', () => {
   it('A full fortnight: the first three days with tasks in full, each later day one closed bar with its count and first titles', async () => {
     await fortnight()
     await show()
-    const all = sections()
+    const all = busy()
+    expect(all).toHaveLength(12)
     expect(all.slice(0, 3).every((s) => rowsIn(s) > 0 && !s.hasAttribute('data-day-summary-bar'))).toBe(true)
     expect(bars()).toHaveLength(9)
     for (const b of bars()) expect(rowsIn(b)).toBe(0)

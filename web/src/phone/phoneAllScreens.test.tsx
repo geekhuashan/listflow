@@ -4,6 +4,7 @@
 // is gone; a screen that lists tasks with the app's row shows the phone row, which
 // opens the task page and completes through the screen's own write.
 import 'fake-indexeddb/auto'
+import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
@@ -40,14 +41,12 @@ const shellBar = () => document.querySelector('[data-phone-bar]')
 const title = () => document.querySelector('[data-phone-head] [data-page-title]')?.textContent ?? ''
 
 const SCREENS: [Route, string][] = [
-  [{ view: 'labels' }, 'Labels'],
+  [{ view: 'labels' }, 'Filters & Labels'],
   [{ view: 'views' }, 'Views'],
-  [{ view: 'projects' }, 'Projects'],
   [{ view: 'anytime', first: true }, 'Anytime'],
   [{ view: 'waiting' }, 'ViewsWaiting'],
   [{ view: 'trash' }, 'Trash'],
   [{ view: 'stats' }, 'Statistics'],
-  [{ view: 'settings' }, 'Settings'],
 ]
 
 describe('every screen has the phone header', () => {
@@ -57,8 +56,8 @@ describe('every screen has the phone header', () => {
       const r = await render(<Shell user={user} onLogout={() => {}} />)
       await waitFor(() => !!header() && title() === name, `${name} under the phone header`)
       expect(shellBar()).toBeNull()
-      // The bar starts with the control that opens the drawer.
-      expect(header()!.querySelector('button')!.getAttribute('aria-label')).toBe('Open menu')
+      // The bar starts with the way back to Browse, which took the drawer's place (4084fd4ca).
+      expect(header()!.querySelector('button')!.getAttribute('aria-label')).toBe('Browse')
       await r.unmount()
     })
   }
@@ -75,7 +74,22 @@ describe('every screen has the phone header', () => {
   it('a nested page starts with Back', async () => {
     navigate({ view: 'settings', section: 'appearance', page: 'theme' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!header()?.querySelector('[data-page-back]'), 'Back in the bar')
+    const bar = () => document.querySelector('[data-mobile-settings-header]')
+    await waitFor(() => bar()?.querySelector('button')?.getAttribute('aria-label') === 'Back', 'Back in the bar')
+    expect(bar()!.querySelector('h1')!.textContent).toBe('Theme and density')
+    await r.unmount()
+  })
+
+  // Browse (4c10a3796) and Settings (0523a806e) draw a bar of their own.
+  it('Browse is headed by the person, Settings by its name with a way to close it; neither has the shell bar', async () => {
+    navigate({ view: 'projects' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => document.querySelector('[data-phone-projects] h1')?.textContent === 'Ada', 'Browse')
+    expect(shellBar()).toBeNull()
+    await act(async () => { navigate({ view: 'settings' }) })
+    await waitFor(() => document.querySelector('[data-mobile-settings-header] h1')?.textContent === 'Settings', 'Settings')
+    expect(document.querySelector('[data-mobile-settings-header] button')!.getAttribute('aria-label')).toBe('Close settings')
+    expect(shellBar()).toBeNull()
     await r.unmount()
   })
 })
@@ -167,10 +181,8 @@ describe('the page menu under the phone header', () => {
   // Help is a button where the page has no menu, and the menu's last item where it has one.
   const NO_MENU = { menu: null, help: true }
   const PAGES: [Route, string, { menu: string[] | null; help: boolean }][] = [
-    // A phone's one add is in the bar; the rest of the create actions are menu items (header-diet).
-    // The Projects tab is cards (calm-mobile): the template and the archived projects in its menu.
-    [{ view: 'projects' }, 'Projects', { menu: ['Archived projects', 'From a template…', 'Help'], help: false }],
-    [{ view: 'labels' }, 'Labels', NO_MENU], [{ view: 'views' }, 'Views', { menu: ['Help', 'New dashboard'], help: false }], [{ view: 'anytime', first: true }, 'Anytime', { menu: ['First task per project', 'Help'], help: false }], [{ view: 'waiting' }, 'ViewsWaiting', NO_MENU],
+    // The task lists have no Help in their bar (0523a806e).
+    [{ view: 'labels' }, 'Filters & Labels', NO_MENU], [{ view: 'views' }, 'Views', { menu: ['Help', 'New dashboard'], help: false }], [{ view: 'anytime', first: true }, 'Anytime', { menu: ['First task per project'], help: false }], [{ view: 'waiting' }, 'ViewsWaiting', NO_MENU],
   ]
   for (const [route, name, offered] of PAGES) {
     it(`${name} offers its menu and Help in the phone header`, async () => {

@@ -16,6 +16,7 @@ import { openAssistant } from '../../lib/assistantStatus'
 import { AssigneePicker } from '../AssigneePicker'
 import { DEFAULT_DISPLAY_OPTIONS } from '../display/displayOptions'
 import { DisplayInMenuContext, requestDisplayOptions } from '../views/DisplayPanel'
+import { PHONE_DISPLAY_VIEWS } from '../views/mobileDisplay'
 import { LabelPickerDialog } from '../LabelPicker'
 import { Dialog } from '../../ui'
 import { navigate } from '../router'
@@ -126,7 +127,10 @@ export function usePhoneListActions({ route, userRole, rowCount, onSelectMode, f
   project?: { row: Project; editable: boolean; viewMode: ProjectViewMode; onViewMode: (m: ProjectViewMode) => void }
 }): { phone: boolean; room: (el: HTMLDivElement | null) => void; slots: ReactNode; items: PhoneItem[]; projectItems: PhoneItem[] } {
   const [room, narrow] = useNarrow(root)
-  const phone = !useMediaQuery(DESKTOP_HEADER_QUERY) || narrow
+  const small = !useMediaQuery(DESKTOP_HEADER_QUERY)
+  const phone = small || narrow
+  // The phone bar has its own Display button (PhonePageHeader); its sheet opens this panel for the rest.
+  const inSheet = small && PHONE_DISPLAY_VIEWS.has(route.view)
   const ask = useTodayAsk(userRole) && route.view === 'today'
   const process = route.view === 'inbox' && rowCount > 0
   const items: PhoneItem[] = []
@@ -149,7 +153,7 @@ export function usePhoneListActions({ route, userRole, rowCount, onSelectMode, f
   const slots = (
     <>
       {filterKey && <ListFilter phone duration={duration} onDuration={onDuration} query={queryFilter ?? null} />}
-      {displayInMenu && phone ? <DisplayInMenuContext value>{extraSlot}</DisplayInMenuContext> : extraSlot}
+      {(displayInMenu && phone) || inSheet ? <DisplayInMenuContext value>{extraSlot}</DisplayInMenuContext> : extraSlot}
     </>
   )
   const projectItems: PhoneItem[] = project ? [

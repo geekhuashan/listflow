@@ -1,5 +1,6 @@
 // OpenSpec change inbox-means-unplaced: the Inbox lists open tasks without a
-// project that are not scheduled; deferred project-less tasks show in Upcoming.
+// project; deferred project-less tasks show in Upcoming too.
+// The Inbox is a container, as in Todoist (b5ae37e13): a task without a project stays in it, scheduled or not.
 import { describe, expect, it } from 'vitest'
 import { groupUpcoming, upcomingList } from './dayLists'
 import { tasksForView } from './listGroups'
@@ -24,15 +25,16 @@ describe('Inbox is the default container (project-organization)', () => {
     expect(inbox([task({ title: 'Call the plumber' })])).toEqual(['Call the plumber'])
   })
 
-  it('Scheduling takes a task out of the Inbox', () => {
+  it('Scheduling keeps a task in the Inbox; a project takes it out', () => {
     const t = task({ title: 'Renew passport' })
     expect(inbox([t])).toEqual(['Renew passport'])
-    expect(inbox([{ ...t, due: { date: '2026-10-16' } }])).toEqual([])
+    expect(inbox([{ ...t, due: { date: '2026-10-16' } }])).toEqual(['Renew passport'])
+    expect(inbox([{ ...t, project_id: 'p1' }])).toEqual([])
   })
 
-  it('Clearing the date brings it back', () => {
+  it('Clearing the date leaves it there', () => {
     const t = task({ title: 'Renew passport', due: { date: '2026-10-16' } })
-    expect(inbox([t])).toEqual([])
+    expect(inbox([t])).toEqual(['Renew passport'])
     expect(inbox([{ ...t, due: null }])).toEqual(['Renew passport'])
   })
 
@@ -40,22 +42,23 @@ describe('Inbox is the default container (project-organization)', () => {
     expect(inbox([task({ title: 'Tax return', deadline: '2026-11-06' })])).toEqual(['Tax return'])
   })
 
-  it('Someday is a decision; a start date too, past or future', () => {
-    expect(inbox([task({ start: 'someday' }), task({ start: '2026-10-01' }), task({ start: '2026-10-21' })])).toEqual([])
+  it('Someday or a start date, past or future, keeps it in the Inbox', () => {
+    expect(inbox([task({ title: 'Parked', start: 'someday' }), task({ title: 'Started', start: '2026-10-01' }), task({ title: 'Deferred', start: '2026-10-21' })])).toEqual(['Parked', 'Started', 'Deferred'])
   })
 
-  it('Inbox count follows scheduling: triage counts only unscheduled top-level tasks', () => {
+  it('triage counts the top-level tasks without a project, scheduled ones too', () => {
     const undated = task({ title: 'Undated' })
     const dated = task({ title: 'Dated', due: { date: '2026-10-15' } })
     const child = task({ title: 'Child', parent_id: undated.id })
-    expect([undated, dated, child].filter(qualifies).map((x) => x.title)).toEqual(['Undated'])
+    const filed = task({ title: 'Filed', project_id: 'p1' })
+    expect([undated, dated, child, filed].filter(qualifies).map((x) => x.title)).toEqual(['Undated', 'Dated'])
   })
 })
 
 describe('Deferred tasks (start-dates)', () => {
-  it('Deferred until next week: absent from the Inbox, listed in Upcoming under its start date', () => {
+  it('Deferred until next week: in the Inbox, and listed in Upcoming under its start date', () => {
     const t = task({ title: 'Book flights', start: '2026-10-21' })
-    expect(inbox([t])).toEqual([])
+    expect(inbox([t])).toEqual(['Book flights'])
     const groups = groupUpcoming(upcomingList([t], TODAY), TODAY)
     expect(groups.map((g) => [g.date, g.tasks.map((x) => x.title)])).toEqual([['2026-10-21', ['Book flights']]])
   })
@@ -78,9 +81,9 @@ describe('Deferred tasks (start-dates)', () => {
     expect(inLater(t, TODAY)).toBe(true)
   })
 
-  it('a parked task without a project is in neither the Inbox nor Upcoming', () => {
-    const t = task({ start: 'someday' })
-    expect(inbox([t])).toEqual([])
+  it('a parked task without a project is in the Inbox, not in Upcoming', () => {
+    const t = task({ title: 'Learn to sail', start: 'someday' })
+    expect(inbox([t])).toEqual(['Learn to sail'])
     expect(upcomingList([t], TODAY)).toEqual([])
   })
 })

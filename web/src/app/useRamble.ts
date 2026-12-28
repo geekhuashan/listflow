@@ -1,7 +1,7 @@
 // The voice capture dialog's recording and its reading by the server (Google Gemini through
 // /api/v1/voice/ramble): one recording at a time, at most 85 seconds, or typed text.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { logicalToday } from '../lib/dates'
+import { formatDateParts, logicalToday, viewerZone } from '../lib/dates'
 import { t } from '../lib/i18n'
 import type { Label, Project, Section } from '../lib/types'
 
@@ -92,8 +92,8 @@ export function useRamble({ projects, sections, labels, defaultProjectId, autoRe
     setError(null)
     try {
       const today = logicalToday()
-      const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(new Date())
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai'
+      const weekday = formatDateParts(today, { weekday: 'long' }, 'en-US')
+      const timezone = viewerZone()
       const projectList = projects.map((p) => ({
         id: p.id,
         name: p.name,

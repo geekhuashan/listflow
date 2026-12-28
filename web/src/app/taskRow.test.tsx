@@ -334,7 +334,8 @@ describe('one row language (rows-v2)', () => {
     const names = r.container.querySelectorAll('[data-project]')
     expect(names.length).toBe(1)
     const cell = names[0].closest('[data-row-cell="project"]')!
-    expect(cell.textContent).toBe('#Home renovation')
+    expect(cell.textContent).toBe('Home renovation')
+    expect(cell.querySelectorAll('[data-icon="hash"]').length).toBe(1) // drawn since 55dbd9b8f
     expect(names[0].className).toContain('text-muted')
     expect(names[0].className).not.toMatch(/\bbg-/)
     expect(cell.querySelector('[aria-hidden="true"]')).toBeTruthy()
@@ -357,8 +358,8 @@ describe('one row language (rows-v2)', () => {
     const project = { id: 'p', name: 'Home renovation', color: '#f00', icon: 'briefcase' } as Project
     const r = await row({ project_id: project.id }, { layout, showProject: true, project })
     const cell = r.container.querySelector('[data-row-cell="project"]')!
-    expect(cell.querySelector('[data-hue="red"]')?.textContent).toBe('#')
-    expect(cell.querySelector('svg')).toBeNull()
+    expect(cell.querySelector('[data-hue="red"] [data-icon="hash"]')).not.toBeNull()
+    expect(cell.querySelector('[data-icon="briefcase"]')).toBeNull()
     expect(cell.querySelector('.rounded-full')).toBeNull()
     expect(spokenText(cell)).toBe(project.name)
     await r.unmount()
@@ -368,8 +369,7 @@ describe('one row language (rows-v2)', () => {
     const project = { id: 'p', name: 'Home renovation', color: '#f00', icon: 'from-a-newer-release' } as Project
     const r = await row({ project_id: project.id }, { showProject: true, project })
     const cell = r.container.querySelector('[data-row-cell="project"]')!
-    expect(cell.querySelector('svg')).toBeNull()
-    expect(cell.querySelector<HTMLElement>('[data-hue="red"]')?.textContent).toBe('#')
+    expect(cell.querySelector('[data-hue="red"] [data-icon="hash"]')).not.toBeNull()
     expect(cell.querySelector('.rounded-full')).toBeNull()
     expect(spokenText(cell)).toBe(project.name)
     await r.unmount()
@@ -415,7 +415,7 @@ describe('one row language (rows-v2)', () => {
     await r.unmount()
   }))
 
-  it('the card property row (precision-boards-timeline D3): date, estimate and progress lead with icons (the progress with its ring, task-progress D2), the assignee ends it', () => atNoon(async () => {
+  it('the card property row (precision-boards-timeline D3): date, estimate and progress lead with icons (the progress folds the card’s subtasks, e2e097cfe), the assignee ends it', () => atNoon(async () => {
     const r = await row({ due: { date: '2026-10-16' }, estimate_minutes: 45, assignee_id: 'u2' },
       { shape: 'card', progress: { done: 2, total: 5 }, assignee: 'Mia' })
     const meta = r.container.querySelector('[data-row-meta="card"]')!
@@ -426,7 +426,8 @@ describe('one row language (rows-v2)', () => {
     expect(items[1].querySelector('[data-icon="clock"]')).not.toBeNull()
     expect(items[2].hasAttribute('data-progress')).toBe(true)
     expect(visibleText(items[2])).toBe('2/5')
-    expect(items[2].querySelector('svg[data-progress-ring][width="12"]')).not.toBeNull()
+    expect(items[2].getAttribute('aria-expanded')).toBe('true')
+    expect(items[2].querySelector('[data-icon="corner-down-right"]')).not.toBeNull()
     expect(meta.lastElementChild!.hasAttribute('data-row-assignee')).toBe(true)
     // The progress is not repeated among the counts, and the title may wrap to two lines.
     expect(r.container.querySelector('[data-row-counts] [data-progress]')).toBeNull()

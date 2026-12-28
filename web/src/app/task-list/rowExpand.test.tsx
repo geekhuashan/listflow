@@ -51,7 +51,7 @@ afterEach(() => {
 })
 
 const row = (title: string) => [...document.querySelectorAll<HTMLElement>('li[data-task-id]')].find((li) => li.querySelector('[data-row-title]')?.textContent === title)!
-const details = () => [...document.querySelectorAll<HTMLElement>('[data-row-details]')]
+const details = () => [...document.querySelectorAll<HTMLElement>('[data-row-details]:not([data-row-details=""])')] // not a detailed row's own line, which has no id
 const openControl = (title: string) => row(title).querySelector<HTMLButtonElement>('[data-row-open]')!
 const focused = () => (document.activeElement ?? document.body) as HTMLElement
 

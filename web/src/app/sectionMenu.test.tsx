@@ -150,13 +150,13 @@ describe('section style', () => {
     expect(header(r.container).className).toContain('ui-group-tint')
     // Show stays in a tone measured on the tint (no accent text there).
     expect(r.container.querySelector('[data-reveal-completed]')!.className).toContain('text-default')
-    // No colour, and "No section": the plain bar, no tint.
+    // No colour, and "No section": a plain header, no tint and no filled bar (f43f1bb98).
     const plain = await createSection('p1', 'Plain')
     for (const section of [(await db.sections.get(plain))!, null]) {
       await r.rerender(<SectionHeader section={section} count={0} completed={1} layout="list" editable first last />)
       expect(header(r.container).hasAttribute('data-hue')).toBe(false)
       expect(header(r.container).className).not.toContain('ui-group-tint')
-      expect(header(r.container).className).toContain('bg-raised')
+      expect(header(r.container).className).not.toContain('bg-raised')
       expect(r.container.querySelector('[data-reveal-completed]')!.className).toContain('text-accent')
     }
     await r.unmount()

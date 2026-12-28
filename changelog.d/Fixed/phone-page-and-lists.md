@@ -1,0 +1,6 @@
+- **Phones**: the page no longer stops answering taps after Android Back on the first screen or **Find in the sidebar**; both now open **Browse**. A list's bar has one **Display options** button, and **More options** in its sheet opens the rest of the choices.
+- **Tablets**: a closed sidebar drawer is out of the Tab order again.
+- **Upcoming**: a task years away no longer draws thousands of empty days, two groups on one day both stay, and an empty **Today** heading no longer shows.
+- **Projects**: **One line** rows apply again, the columns table reads correctly in a screen reader, the project path is announced as a path, and the archived list keeps its address after a reload.
+- **Voice**: the weekday sent with a recording is that of the day shown, also after midnight.
+- **Links**: Help guides that open on GitHub and **Browse themes** lead to pages that exist.

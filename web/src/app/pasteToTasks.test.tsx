@@ -82,24 +82,24 @@ describe('a pasted list in a list page', () => {
     await r.unmount()
   })
 
-  it('Inbox: lines that schedule their task are counted once in the toast', async () => {
+  it('Inbox: lines that schedule their task stay in the Inbox, so the toast says nothing of them (b5ae37e13)', async () => {
     const r = await render(<TaskListView route={{ view: 'inbox' }} />)
     await waitFor(() => !!r.container.querySelector('form textarea'))
     await paste(r.container.querySelector<HTMLTextAreaElement>('form textarea')!, 'Milk\nCall the bank friday\nPay rent friday')
     await confirm()
     await waitFor(() => !!bulkToast(), 'the toast')
-    expect(bulkToast()!.label).toBe('3 tasks added, 2 not in the Inbox')
+    expect(bulkToast()!.label).toBe('3 tasks added')
     await r.unmount()
   })
 
-  it('Inbox: a line that sets a project counts as not in the Inbox too', async () => {
+  it('Inbox: only a line that sets a project counts as not in the Inbox', async () => {
     await createProject({ name: 'Work' })
     const r = await render(<TaskListView route={{ view: 'inbox' }} />)
     await waitFor(() => !!r.container.querySelector('form textarea'))
     await paste(r.container.querySelector<HTMLTextAreaElement>('form textarea')!, 'Milk\nSend invoice #Work\nPay rent friday')
     await confirm()
     await waitFor(() => !!bulkToast(), 'the toast')
-    expect(bulkToast()!.label).toBe('3 tasks added, 2 not in the Inbox')
+    expect(bulkToast()!.label).toBe('3 tasks added, 1 not in the Inbox')
     await r.unmount()
   })
 })

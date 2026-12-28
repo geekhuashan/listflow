@@ -955,14 +955,14 @@ describe('createTasks (paste-to-tasks 2.1)', () => {
 })
 
 describe('time sectors (time-sectors)', () => {
-  it('creates a task without a sector op and leaves the Inbox when one is set', async () => {
+  it('creates a task without a sector op and stays in the Inbox when one is set (container model, b5ae37e13)', async () => {
     const id = await createTask({ title: 'Book the venue' })
     const ops = await db.outbox.toArray()
     expect(ops.some((o) => o.entityId === id && o.field === 'sector')).toBe(false)
     expect(inboxTasks(await db.tasks.toArray()).map((t) => t.id)).toContain(id)
     await mutateMany([{ entity: 'task', entityId: id, patch: { sector: '2026-W45', due: null, start: null, evening: false } }])
     expect((await db.tasks.get(id))?.sector).toBe('2026-W45')
-    expect(inboxTasks(await db.tasks.toArray()).map((t) => t.id)).not.toContain(id)
+    expect(inboxTasks(await db.tasks.toArray()).map((t) => t.id)).toContain(id)
   })
 
   it('converges one-when batches on the later batch, never a mix', async () => {

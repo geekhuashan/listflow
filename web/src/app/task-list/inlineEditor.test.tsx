@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../lib/db'
 import { setDateTime } from '../../lib/dates'
 import { createProject, createTask, resetDeviceId } from '../../lib/ops'
-import { mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
+import { flush, mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
 import { openedTask, resetTaskPage } from '../taskPage.testkit'
 import { TaskListView } from '../TaskListView'
 
@@ -176,7 +176,8 @@ describe('the contextual bar', () => {
     await r.unmount()
   })
 
-  it('Project › No project on a dated task without a project puts it in the Inbox (inbox-drop-unplaces, issue 2137)', async () => {
+  // A dated task without a project is in the Inbox already (b5ae37e13), so the choice changes nothing.
+  it('Project › No project on a dated task without a project keeps its date', async () => {
     const id = await createTask({ title: 'From the phone', due: { date: '2026-10-14' } })
     const r = await list({ view: 'today' })
     await clickTitle(r.container, 'From the phone')
@@ -185,8 +186,10 @@ describe('the contextual bar', () => {
     await waitFor(() => [...document.querySelectorAll('[role="option"]')].some((el) => el.textContent?.trim() === 'No project'))
     const none = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((el) => el.textContent?.trim() === 'No project')!
     await act(async () => { none.click() })
-    await waitFor(async () => (await db.tasks.get(id))!.due === null)
-    expect((await db.tasks.get(id))!.project_id).toBeNull()
+    await waitFor(() => !document.querySelector('[role="option"]'), 'the list closed')
+    await flush()
+    expect((await db.tasks.get(id))!.due).toEqual({ date: '2026-10-14' })
+    expect((await db.tasks.get(id))!.project_id ?? null).toBeNull()
     await r.unmount()
   })
 

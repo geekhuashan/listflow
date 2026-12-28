@@ -83,13 +83,13 @@ describe('Your themes', () => {
     await r.unmount()
   })
 
-  it('Browse themes opens the library with this instance\'s origin in the fragment, and nothing else', async () => {
+  // This project has no website with a theme library: its documentation lists the themes.
+  it('Browse themes opens the themes page of the documentation, and says nothing about this instance', async () => {
     const r = await render(<AppearanceSection />)
     await openYourThemes()
     await waitFor(() => !!q('[data-theme-browse]'), 'the link')
     const a = q<HTMLAnchorElement>('[data-theme-browse]')!
-    expect(a.getAttribute('href')).toBe(`https://open-todo.app/themes/#from=${encodeURIComponent(location.origin)}`)
-    expect(new URL(a.href).search).toBe('')
+    expect(a.getAttribute('href')).toBe('https://github.com/geekhuashan/listflow/blob/main/docs/themes.md')
     expect(a.target).toBe('_blank')
     expect(a.rel).toContain('noopener')
     await r.unmount()

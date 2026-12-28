@@ -19,9 +19,10 @@ const TODAY = '2026-11-26'
 const FRIDAY = '2026-11-27'
 
 describe('a move to the Inbox (inbox-drop-unplaces)', () => {
-  it('a task without a project, due today, dropped on the Inbox joins it; Undo puts the date back', async () => {
+  it('a task without a project, due today, dropped on the Inbox loses its date; Undo puts it back', async () => {
     const id = await createTask({ title: 'From the phone', due: { date: TODAY }, evening: true })
-    expect(isInboxTask((await db.tasks.get(id))!)).toBe(false)
+    // Already an Inbox task before the drop: the Inbox holds every task without a project (b5ae37e13).
+    expect(isInboxTask((await db.tasks.get(id))!)).toBe(true)
     await db.outbox.clear()
     const r = (await dropUndoable('inbox', [id]))!
     expect(r.label).toBe('Moved to Inbox')

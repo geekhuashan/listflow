@@ -309,8 +309,9 @@ describe('on a phone and on touch (phone-timeline-rows)', () => {
     expect(name.style.maxWidth).toBe('calc(100cqw - 0px)')
     expect(row(dated).querySelector('button')!.getAttribute('aria-label')).toBe('Get three quotes for the kitchen')
     expect(row(blocked).querySelector('button')!.getAttribute('aria-label')).toContain('waits for Get three quotes')
-    // The arrow runs between the bars' middles: 38 px into the first row and into the second.
-    expect(r.container.querySelector(`[data-arrow="${dated}>${blocked}"] path`)!.getAttribute('d')).toMatch(/^M\d+,38 H\d+ V94 H\d+$/)
+    // The arrow runs between the bars' middles: 38 px into the first row and into the second, under the 36 px
+    // "No section" header a project always has (f43f1bb98).
+    expect(r.container.querySelector(`[data-arrow="${dated}>${blocked}"] path`)!.getAttribute('d')).toMatch(/^M\d+,74 H\d+ V130 H\d+$/)
     // The bar still takes its own presses over the row.
     expect(row(dated).querySelector('[data-bar]')!.className).toContain('pointer-events-auto')
     await act(async () => { row(dated).querySelector('button')!.click() })

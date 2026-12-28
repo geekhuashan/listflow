@@ -33,7 +33,7 @@ import { FramesHost } from './calendar/framesRequest'
 import { FocusPickerHost } from './focus/focusRequest'
 import { useConsentPending } from './OAuthConsentHost'
 import { ArchivePrompt } from './ArchivePrompt'
-import { notificationsOpen, sidebarFind } from './signals'
+import { sidebarFind } from './signals'
 import { hasScope, useShortcutDispatcher, useShortcutScope } from './shortcuts'
 import { closePanelIfStale, panelTaskId, usePanel, usePanelCovering } from './panel'
 import { currentAddress, openTaskPage, settleTrail } from './taskTrail'
@@ -216,47 +216,57 @@ const ImportScreen = lazy(() => import('./ImportScreen').then((m) => ({ default:
 /** Shown while a screen's chunk is fetched: the page's rows, as the other screens do. */
 const SCREEN_LOADING = <div className="px-4 py-6"><Skeleton shape="row" count={4} /></div>
 
-/** Requests that need the sidebar on screen: the phone drawer opens, and for a find the icon rail expands. */
-function useSidebarRequests(setSidebarOpen: (open: boolean) => void) {
-  // A find request (the shortcut, the palette): the icon rail expands and the phone drawer opens.
-  useEffect(() => sidebarFind.subscribe((id) => { if (id === 'open') { setSidebarCollapsed(false); setSidebarOpen(true) } }), [setSidebarOpen])
-  // The briefing's replies open the bell's list (briefing-links D2): on a phone it sits in the drawer.
-  useEffect(() => notificationsOpen.subscribe(() => { if (!window.matchMedia?.('(min-width: 48rem)').matches) setSidebarOpen(true) }), [setSidebarOpen])
+const isPhone = () => window.matchMedia?.(DESKTOP_HEADER_QUERY).matches === false
+
+/**
+ * Whether the touch tablet's sidebar drawer is open. A phone has no drawer (f43f1bb98): Browse holds its
+ * destinations, so a request to open it goes there. Opened unseen, it took the page behind it out of use.
+ */
+function useSidebarOpen(): [boolean, (open: boolean) => void] {
+  const [open, setOpen] = useState(false)
+  return [open, useCallback((next: boolean) => {
+    if (next && isPhone()) navigate({ view: 'projects' })
+    else setOpen(next)
+  }, [])]
 }
 
-/** The phone drawer (phone-v2): below 768 px it is an overlay when open and inert when closed; from there the sidebar is a column. */
-/** The touch tablet's sidebar (calm-mobile): the phone's drawer, opened from the rail's menu. */
+/** Requests that need the sidebar on screen: the tablet's drawer opens (a phone shows Browse), and for a find a hidden sidebar comes back. */
+function useSidebarRequests(setSidebarOpen: (open: boolean) => void) {
+  useEffect(() => sidebarFind.subscribe((id) => { if (id === 'open') { setSidebarCollapsed(false); setSidebarOpen(true) } }), [setSidebarOpen])
+}
+
+/** The touch tablet's sidebar (calm-mobile): a drawer, opened from the rail's menu. */
 const tabletDrawer = (open: boolean) => `fixed inset-y-0 inset-s-0 z-drawer flex w-80 max-w-[85vw] transform border-e border-default bg-(--sidebar-bg) [--sidebar-bg:var(--color-surface)] ps-safe transition-transform [&_[data-sidebar-item]]:min-h-12 ${open ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'}`
 
-function usePhoneDrawer(sidebarOpen: boolean) {
-  // On a touch tablet the sidebar is a drawer too, opened from the rail's menu (calm-mobile).
+/** The sidebar as a drawer: an overlay when open and inert when closed, on a touch tablet; a column with a mouse, and not shown on a phone. */
+function useDrawer(sidebarOpen: boolean) {
   const wide = useMediaQuery(DESKTOP_HEADER_QUERY), tablet = useTabletUi()
   const column = wide && !tablet
   const drawer = useRef<HTMLElement>(null)
-  const open = sidebarOpen && !column, closed = !column && !sidebarOpen
+  const open = sidebarOpen && tablet, closed = !column && !sidebarOpen
   // The aside's own props: aria-hidden next to inert on purpose, so assistive technology without inert support
   // still skips the closed drawer; open, Tab stays inside it.
   const aside = {
     ref: drawer, inert: closed || undefined, 'aria-hidden': closed || undefined,
     onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => { if (open) trapTab(e, e.currentTarget) },
   }
-  return { drawer, open, closed, aside }
+  return { drawer, open, closed, tablet, aside }
 }
 
 /**
- * Android's Back on the app's first screen (android-back-opens-sidebar): a closed phone drawer opens,
+ * Android's Back on the app's first screen (android-back-opens-sidebar): a tablet's closed drawer opens,
  * with no history entry, so the shell still has nowhere to go back to and the next Back asks again;
- * with the drawer open (or a dialog, or the sidebar a column) the page declines and the app leaves,
+ * with the drawer open (or a dialog, or no drawer: a phone, a column) the page declines and the app leaves,
  * closing the drawer behind it. True while the open drawer is the one Back opened.
  */
-function useRootBack(drawer: { open: boolean; closed: boolean }, setSidebarOpen: (open: boolean) => void): boolean {
+function useRootBack(drawer: { open: boolean; closed: boolean; tablet: boolean }, setSidebarOpen: (open: boolean) => void): boolean {
   const [byBack, setByBack] = useState(false)
   const now = useRef(drawer)
   now.current = drawer
   useEffect(() => { if (!drawer.open) setByBack(false) }, [drawer.open])
   useEffect(() => onRootBack(() => {
     if (document.querySelector('[aria-modal="true"]')) return false
-    if (now.current.closed) { setByBack(true); setSidebarOpen(true); return true }
+    if (now.current.tablet && now.current.closed) { setByBack(true); setSidebarOpen(true); return true }
     if (now.current.open) setSidebarOpen(false)
     return false
   }), [setSidebarOpen])
@@ -307,8 +317,8 @@ function startAdd(kind: 'note' | 'habit' | null): void {
 
 export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {
   const route = useRoute()
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-  const drawer = usePhoneDrawer(sidebarOpen)
+  const [sidebarOpen, setSidebarOpen] = useSidebarOpen()
+  const drawer = useDrawer(sidebarOpen)
   const drawerByBack = useRootBack(drawer, setSidebarOpen)
   useSidebarRequests(setSidebarOpen)
   useIdleLoad(preloadScreens)
@@ -323,7 +333,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       }, () => !document.querySelector('[aria-modal="true"]') && !!back())
     })
     return () => { gone = true; stop?.() }
-  }, [])
+  }, [setSidebarOpen])
   const { rejected } = useSyncStatus()
   useEffect(() => {
     if (!rejected) return
@@ -352,7 +362,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
     // The panel belongs to the page that opened it (app-shell D1); a return from the task page restores its list's scroll.
     closePanelIfStale(location.pathname)
     settleTrail(currentAddress()); if (!launching.current || location.pathname !== '/') void recordList(route) // Last used (start-view-last-used)
-  }, [route])
+  }, [route, setSidebarOpen])
 
   // Whether the owner turned the assistant on for this account (cached offline).
   const assistant = useAssistantStatus()
@@ -439,7 +449,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       {/* With the native tablet frame's sidebar the page leaves out its own (native-tablet-android D1). Phones (<768px) use the Browse tab instead of a slide-out sidebar drawer. */}
       {!framed.sidebar && <aside {...drawer.aside} id="sidebar" data-sidebar data-sidebar-width={sidebar.collapsed ? 'collapsed' : sidebar.width}
         style={{ '--sidebar-w': `${sidebar.collapsed ? 0 : sidebar.width}rem` } as React.CSSProperties}
-        inert={sidebar.collapsed && !tabletUi && !sidebarOpen ? true : undefined}
+        inert={drawer.aside.inert || (sidebar.collapsed && !tabletUi && !sidebarOpen) || undefined}
         className={tabletUi ? tabletDrawer(sidebarOpen) : `max-md:hidden fixed inset-y-0 inset-s-0 z-drawer flex w-80 max-w-[85vw] transform bg-(--sidebar-bg) [--sidebar-bg:var(--color-surface)] md:[--sidebar-bg:var(--color-canvas)] md:pointer-fine:[--sidebar-bg:var(--color-sidebar)] transition-[transform,visibility] md:visible md:pointer-events-auto md:relative md:z-sticky md:h-full md:min-h-0 md:w-(--sidebar-w) md:max-w-none md:translate-x-0 ${sidebar.collapsed ? 'md:overflow-hidden md:pointer-events-none' : ''}`}
       >
         <div className="min-w-0 flex-1">

@@ -86,7 +86,7 @@ describe('Today', () => {
     expect((await db.outbox.toArray()).some((o) => o.entity === 'user_prefs')).toBe(false)
 
     await choose('Group by', 'project')
-    await waitFor(() => headings().join() === 'Earlier,Home,Work', 'project groups after Earlier')
+    await waitFor(() => headings().join() === 'Overdue,Home,Work', 'project groups after Earlier')
     expect(document.querySelector('[data-earlier-move]')).not.toBeNull()
     await choose('Order by', 'title')
     await waitFor(() => titles().join() === 'Late,Plants,Agenda,Report', 'title order in each group')
@@ -95,7 +95,7 @@ describe('Today', () => {
     await waitFor(() => !!panel()!.querySelector('[data-display-reset]'), 'Reset offered')
     await click(panel()!.querySelector('[data-display-reset]')!)
     await waitFor(() => !panel()!.querySelector('[data-display-reset]'), 'Reset gone')
-    await waitFor(() => headings().join() === 'Earlier,Today', 'back to time of day')
+    await waitFor(() => headings().join() === 'Overdue,Today', 'back to time of day')
     expect(titles()).toEqual(['Late', 'Report', 'Agenda', 'Plants'])
     await waitFor(() => document.activeElement?.getAttribute('data-row-layout') !== null && document.activeElement?.getAttribute('role') === 'radio', 'focus on Rows')
     expect(await prefs()).toMatchObject({ today_group_by: '', today_sort_by: '' })

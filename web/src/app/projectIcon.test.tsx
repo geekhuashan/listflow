@@ -32,29 +32,31 @@ afterEach(() => {
 
 describe('project mark', () => {
   it('always renders the coloured # prefix, regardless of the stored project icon', () => {
+    // The # is drawn (55dbd9b8f), so a font cannot change its shape.
     const mark = renderToStaticMarkup(<ProjectMark project={{ color: '#22c55e', icon: null }} />)
-    expect(mark).toContain('>#</span>')
+    expect(mark).toContain('data-icon="hash"')
     // The theme's shade of the stored colour, never the stored hex itself (GitHub issue 1579).
     expect(mark).toContain('data-hue="green"')
     expect(mark).toContain('text-hue-solid')
     expect(mark).not.toContain('rounded-full')
-    expect(mark).not.toContain('<svg')
+    expect(mark.match(/<svg/g)).toHaveLength(1)
     const withIcon = renderToStaticMarkup(<ProjectMark project={{ color: '#22c55e', icon: 'briefcase' }} />)
-    expect(withIcon).toContain('>#</span>')
-    expect(withIcon).not.toContain('<svg')
-    expect(renderToStaticMarkup(<ProjectMark project={{ color: '#000', icon: 'from-a-newer-release' }} />)).toContain('>#</span>')
-    expect(renderToStaticMarkup(<ProjectMark project={{ color: '#000' }} />)).toContain('>#</span>')
+    expect(withIcon).toContain('data-icon="hash"')
+    expect(withIcon.match(/<svg/g)).toHaveLength(1)
+    expect(renderToStaticMarkup(<ProjectMark project={{ color: '#000', icon: 'from-a-newer-release' }} />)).toContain('data-icon="hash"')
+    expect(renderToStaticMarkup(<ProjectMark project={{ color: '#000' }} />)).toContain('data-icon="hash"')
   })
 })
 
 describe('icon picker', () => {
-  it('picks an icon offline from the project menu through search, as one op, and the sidebar shows it at once', async () => {
+  it('picks an icon offline from the project menu through search, as one op, and the sidebar keeps the # prefix', async () => {
     const id = await createProject({ name: 'Work' })
     const project = (await db.projects.get(id))!
     expect(project.icon ?? null).toBeNull()
     const side = await render(<Sidebar route={{ view: 'inbox' }} user={user} />)
     await waitFor(() => side.container.querySelector(`[data-project-id="${id}"]`) !== null)
-    expect(side.container.querySelector(`[data-project-id="${id}"] svg`)).toBeNull()
+    const icons = () => [...new Set([...side.container.querySelectorAll(`[data-project-id="${id}"] [data-hue] [data-icon]`)].map((el) => el.getAttribute('data-icon')))]
+    expect(icons()).toEqual(['hash'])
 
     const r = await render(<ProjectHeader project={project} />)
     await waitFor(() => !!r.container.querySelector('button[aria-label="Project menu"]'), 'the project menu')
@@ -74,9 +76,8 @@ describe('icon picker', () => {
     const ops = (await db.outbox.toArray()).filter((o) => o.entityId === id && o.field === 'icon')
     expect(ops).toHaveLength(1)
     expect(ops[0].value).toBe('briefcase')
-    // Offline, the sidebar shows it at once.
-    await waitFor(() => side.container.querySelector(`[data-project-id="${id}"]`)?.textContent?.includes('#') === true)
-    expect(side.container.querySelector(`[data-project-id="${id}"] [data-icon]`)).toBeNull()
+    // The sidebar keeps the # prefix for every project, whatever its icon.
+    expect(icons()).toEqual(['hash'])
     expect(document.querySelector('[data-icon-picker]')).toBeNull()
 
     // An icon outside the interface set loads with the catalogue and is drawn too.
@@ -87,8 +88,7 @@ describe('icon picker', () => {
     await waitFor(() => document.querySelector('[data-icon-option="briefcase"]')?.getAttribute('aria-selected') === 'true')
     await click(document.querySelector('[data-icon-option="paw-print"]')!)
     await waitFor(async () => (await db.projects.get(id))?.icon === 'paw-print')
-    await waitFor(() => side.container.querySelector(`[data-project-id="${id}"]`)?.textContent?.includes('#') === true)
-    expect(side.container.querySelector(`[data-project-id="${id}"] [data-icon]`)).toBeNull()
+    expect(icons()).toEqual(['hash'])
 
     // "No icon" keeps the same project prefix.
     await r.rerender(<ProjectHeader project={(await db.projects.get(id))!} />)

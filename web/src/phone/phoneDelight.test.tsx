@@ -6,7 +6,7 @@ import 'fake-indexeddb/auto'
 import { act, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
-import { addDaysISO, logicalToday } from '../lib/dates'
+import { addDaysISO, currentDateTime, logicalToday, weekDays, weekStartOf } from '../lib/dates'
 import { createProject, createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
 import { click, minWidthPx, render, waitFor } from '../ui/test-utils'
@@ -77,10 +77,11 @@ describe('the day closes (D1)', () => {
 })
 
 describe('the week strip takes drops (D5)', () => {
-  it('every day carries its drop key, a day without tasks too', async () => {
+  // The strip is the calendar week, with arrows to the next (f43f1bb98); a task cannot be dropped on a past day.
+  it('every day from today carries its drop key, a day without tasks too', async () => {
     const r = await render(<WeekStrip today={today} counts={new Map([[addDaysISO(today, 1), 2]])} onDay={() => {}} />)
     const days = [...r.container.querySelectorAll<HTMLElement>('[data-week-day]')]
-    expect(days.map((d) => d.dataset.taskDrop)).toEqual(Array.from({ length: 7 }, (_, i) => `day:${addDaysISO(today, i + 1)}`))
+    expect(days.map((d) => d.dataset.taskDrop)).toEqual(weekDays(weekStartOf(today, currentDateTime()), currentDateTime()).map((d) => (d < today ? undefined : `day:${d}`)))
     await r.unmount()
   })
 })

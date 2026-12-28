@@ -103,7 +103,14 @@ export function requestDisplayOptions(targetPath?: unknown): void {
     void import('./mobileDisplay').then((m) => m.openMobileDisplaySheet(path))
     return
   }
-  // After the menu that asked has closed and given focus back.
+  openDisplayPanel()
+}
+
+/** Whether the page has a display panel without a button of its own, which `openDisplayPanel` opens. */
+export const hasDisplayPanel = () => document.querySelector('[data-display-panel]') !== null
+
+/** Opens the page's display panel, after the menu or sheet that asked has closed and given focus back. */
+export function openDisplayPanel(): void {
   setTimeout(() => window.dispatchEvent(new Event(OPEN_EVENT)), 0)
 }
 
@@ -144,6 +151,7 @@ export function DisplayPopover({ lead, trigger, children }: {
   }, [inMenu])
   return (
     <>
+      {inMenu && <span hidden data-display-panel />}
       {!inMenu && trigger && <Button ref={anchor} variant="ghost" size="sm" aria-haspopup="dialog" aria-expanded={open}
         data-display-trigger className={`touch-target ${open ? 'bg-selected text-default' : ''}`} onClick={() => setOpen(!open)}>{trigger}</Button>}
       {!inMenu && !trigger && <Button ref={anchor} icon={desktop ? 'list-box' : 'list'} variant="ghost" size="sm" aria-label={t('Display options')} aria-haspopup="dialog" aria-expanded={open}

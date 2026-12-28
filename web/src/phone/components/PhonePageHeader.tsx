@@ -10,7 +10,7 @@ import { t } from '../../lib/i18n'
 import { Icon, IconButton, PageActions, type PageHeaderProps } from '../../ui'
 import { useOwnBar } from '../chrome'
 import { navigate, routePath, useRoute } from '../../app/router'
-import { openMobileDisplaySheet } from '../../app/views/mobileDisplay'
+import { openMobileDisplaySheet, PHONE_DISPLAY_VIEWS } from '../../app/views/mobileDisplay'
 import { PhoneHeader } from './PhoneHeader'
 
 /** What scrolls `el`: the nearest ancestor that scrolls, or null for the window. */
@@ -46,7 +46,7 @@ export function PhonePageHeader({ title, meta, phoneMeta, subtitle, leading, ico
   const day = view === 'today' || view === 'upcoming'
   const showOverflow = !day && view !== 'inbox'
   const showHelp = !['inbox', 'today', 'upcoming', 'project', 'label', 'place', 'anytime', 'someday', 'assigned', 'completed'].includes(view)
-  const showDisplay = ['inbox', 'today', 'upcoming', 'project', 'label'].includes(view)
+  const showDisplay = PHONE_DISPLAY_VIEWS.has(view)
   const rootTab = view === 'inbox' || view === 'today' || view === 'upcoming' || view === 'projects'
   return (
     <>

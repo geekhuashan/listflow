@@ -54,16 +54,16 @@ describe('ProjectPickerField', () => {
     const view = await render(<ProjectPickerField label="Project" projects={projects} value="work" onChange={() => {}}
       rankContext="task.project" />)
     const button = document.querySelector('button[aria-label="Project: Work"]')!
-    expect(button.querySelector('[data-hue="green"]')?.textContent).toBe('#')
+    expect(button.querySelector('[data-hue="green"]')?.querySelector('[data-icon="hash"]')).toBeTruthy()
     expect(button.querySelector('[data-icon="briefcase"]')).toBeNull()
     await click(button)
     const option = (name: string) => [...document.querySelectorAll('[role="option"]')].find((el) => el.textContent?.includes(name))!
-    expect(option('Work').querySelector('[data-hue="green"]')?.textContent).toBe('#')
+    expect(option('Work').querySelector('[data-hue="green"]')?.querySelector('[data-icon="hash"]')).toBeTruthy()
     expect(option('No project').querySelector('[data-icon="inbox"]')).not.toBeNull()
     for (const name of ['Home', 'New']) {
-      expect(option(name).querySelector('[data-hue="green"]')?.textContent).toBe('#')
+      expect(option(name).querySelector('[data-hue="green"]')?.querySelector('[data-icon="hash"]')).toBeTruthy()
       expect(option(name).querySelector('.rounded-full')).toBeNull()
-      expect(option(name).querySelector('svg')).toBeNull()
+      expect(option(name).querySelectorAll('svg')).toHaveLength(1)
     }
     await view.unmount()
   })

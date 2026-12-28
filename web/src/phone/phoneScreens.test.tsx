@@ -104,7 +104,7 @@ describe('the phone Today', () => {
     await waitFor(() => !!screen('list') && rowIds().length === 4, 'the phone Today')
     expect(rowIds()).toEqual(desktop)
     const names = [...screen('list')!.querySelectorAll('[data-group-label]')].map((h) => h.textContent)
-    expect(names).toEqual(['Earlier', 'Today'])
+    expect(names).toEqual(['Overdue', 'Today']) // Todoist's word for Earlier (f43f1bb98)
     // No add field in the page, and no grip on a row.
     expect(screen('list')!.querySelector('input, textarea')).toBeNull()
     expect(screen('list')!.querySelector('[data-grip], [data-drag-handle]')).toBeNull()
@@ -116,7 +116,7 @@ describe('the phone Today', () => {
     await createSubtask(s.plain, 'Find the card')
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => rowIds().length === 4 && !!row(s.plain).querySelector('[data-fact="subtasks"]'), 'the rows')
-    expect(row(s.late).querySelector('[data-fact="project"]')!.textContent).toBe('#Work')
+    expect(row(s.late).querySelector('[data-fact="project"]')!.textContent).toBe('Work') // the # is drawn (55dbd9b8f)
     expect(row(s.late).querySelector('[data-fact="due"]')!.className).toContain('text-danger')
     expect(row(s.plain).querySelector('[data-fact="subtasks"]')!.textContent).toBe('0/1')
     expect(row(s.daily).querySelector('[data-fact="repeat"]')!.textContent).toBe('every day')
@@ -154,7 +154,7 @@ describe('the phone Today', () => {
     const pill = await found(() => screen('list')?.querySelector<HTMLElement>('[data-group-actions] [data-earlier-reschedule]') ?? null, 'the group actions')
     expect(screen('list')!.querySelectorAll('[data-group-actions] button')).toHaveLength(1)
     await click(pill)
-    const item = await found(() => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent === 'Today') ?? null, 'Today in the menu')
+    const item = await found(() => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.dataset.menuLabel === 'Today') ?? null, 'Today in the menu')
     await click(item)
     await waitFor(async () => (await stored(s.late))?.due?.date === today, 'the overdue task moved to today')
     await r.unmount()
@@ -178,14 +178,14 @@ describe('the phone Today', () => {
     await r.unmount()
   })
 
-  it('the menu button opens the drawer', async () => {
+  // The drawer left the phone (4084fd4ca): the tab bar's Browse holds its destinations.
+  it('has no menu button; Browse in the tab bar opens the destinations', async () => {
     await seed()
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!screen('list'), 'the phone Today')
-    const aside = document.querySelector('aside[data-sidebar]')!
-    expect(aside.className).toContain('-translate-x-full')
-    await click(screen('list')!.querySelector('[data-phone-header] button')!)
-    await waitFor(() => !aside.className.includes('-translate-x-full'), 'the drawer open')
+    expect(screen('list')!.querySelector('[data-phone-header] button[aria-label="Open menu"]')).toBeNull()
+    await click(document.querySelector('[data-tab="projects"]')!)
+    await waitFor(() => !!document.querySelector('[data-phone-screen="browse"]'), 'Browse')
     await r.unmount()
   })
 })

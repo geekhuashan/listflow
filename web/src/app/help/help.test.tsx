@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { existsSync } from 'node:fs'
+import path from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
 import { findTopic, helpSections, loadHelp, searchHelp } from '../../lib/help'
@@ -91,7 +93,11 @@ describe('Help landing (ux-overhaul)', () => {
     for (const a of tasks) {
       const page = a.getAttribute('data-help-task')!
       if (slugs.has(page)) expect(a.getAttribute('target')).toBeNull()
-      else expect(a.getAttribute('href')).toMatch(/^https:\/\/open-todo\.app\/docs\//)
+      else {
+        // A guide this app does not carry opens on GitHub, as a file that exists.
+        const file = /^https:\/\/github\.com\/geekhuashan\/listflow\/blob\/main\/docs\/(.+\.md)$/.exec(a.getAttribute('href')!)?.[1]
+        expect(existsSync(path.resolve(process.cwd(), '../docs', file!)), a.getAttribute('href')!).toBe(true)
+      }
     }
     // Task entries come first, then the guide sections.
     const firstGuides = r.container.querySelector('section[aria-labelledby]')!

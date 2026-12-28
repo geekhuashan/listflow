@@ -9,9 +9,7 @@ import { HelpContent } from './HelpContent'
 import { t, msg, translatedList } from '../../lib/i18n'
 import { useResetOnChange } from '../../lib/useResetOnChange'
 import { composing } from '../../lib/composeKey'
-import { DOCS_URL } from '../../lib/website'
-
-const SITE = `${DOCS_URL}/`
+import { docUrl } from '../../lib/website'
 
 /**
  * The task-shaped entries of the Help landing (documentation "Help inside the app"):
@@ -146,7 +144,7 @@ export function HelpView({ page: slug, q, load = loadHelp }: { page?: string; q?
             <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2">
               {HELP_TASKS.map((entry) => {
                 const inApp = slugs.has(entry.page)
-                const href = inApp ? `/help/${entry.page}${entry.anchor ? `#${entry.anchor}` : ''}` : `${SITE}${entry.page}/`
+                const href = inApp ? `/help/${entry.page}${entry.anchor ? `#${entry.anchor}` : ''}` : docUrl(entry.page, entry.anchor)
                 return (
                   <li key={entry.label}>
                     <a href={href} data-help-task={entry.page} target={inApp ? undefined : '_blank'} rel={inApp ? undefined : 'noopener'}
@@ -179,7 +177,7 @@ export function HelpView({ page: slug, q, load = loadHelp }: { page?: string; q?
             </section>
           ))}
           <p className="text-body text-muted">
-            {t.rich('Running the server, integrations and screenshots of every guide are on the <a>documentation website</a>.', { a: (chunks) => <a className="underline" href={SITE} target="_blank" rel="noopener">{chunks}</a> })}
+            {t.rich('Running the server, integrations and screenshots of every guide are on the <a>documentation website</a>.', { a: (chunks) => <a className="underline" href={docUrl('README')} target="_blank" rel="noopener">{chunks}</a> })}
           </p>
         </div>
       )}

@@ -1,5 +1,5 @@
 // Upcoming's seven-day strip, shared by the desktop and phone task lists. A day
-// can be selected, receives a dragged task, and scrolls to its group when it has
+// can be selected, receives a dragged task (not a past day), and scrolls to its group when it has
 // tasks in the current view.
 import { useEffect, useState } from 'react'
 import { addDaysISO, currentDateTime, formatDateParts, weekDays, weekStartOf } from '../lib/dates'
@@ -34,13 +34,13 @@ export function WeekStrip({ today, counts, onDay, desktop = false }: { today: st
           <IconButton icon="chevron-right" size="sm" label={t('Next week')} onClick={() => moveWeek(1)} />
         </div>
       </div>
-      <ol aria-label={t('Next seven days')} data-week-strip className={desktop ? 'mt-2 flex justify-between gap-1 pb-2' : 'flex justify-between'}>
+      <ol aria-label={t('Week')} data-week-strip className={desktop ? 'mt-2 flex justify-between gap-1 pb-2' : 'flex justify-between'}>
         {days.map((date) => {
           const n = counts.get(date) ?? 0
           const on = date === picked || (desktop && date === today && picked === null)
           return (
             <li key={date} className={desktop ? 'min-w-0 flex-1' : 'min-w-0'}>
-              <button type="button" onClick={() => { setPicked(date); if (n) onDay(date) }} aria-pressed={on} data-week-day={date} data-task-drop={`day:${date}`} data-picked={on || undefined}
+              <button type="button" onClick={() => { setPicked(date); if (n) onDay(date) }} aria-pressed={on} data-week-day={date} data-task-drop={date < today ? undefined : `day:${date}`} data-picked={on || undefined}
                 className={desktop
                   ? 'group flex w-full min-w-0 flex-col items-center gap-1 rounded-control px-1.5 py-1 focus-visible:outline-2 focus-visible:outline-focus data-drop-active:bg-accent-soft data-drop-active:ring-2 data-drop-active:ring-accent'
                   : 'group flex w-11 flex-col items-center gap-1 rounded-control py-0.5 focus-visible:outline-2 focus-visible:outline-focus data-drop-active:bg-accent-soft data-drop-active:ring-2 data-drop-active:ring-accent'}>

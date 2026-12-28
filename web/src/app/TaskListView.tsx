@@ -85,10 +85,9 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
     habits: m.habits, isReadOnly, board, manual, ownOrder: !!ownOrder, dayOrderIds, treeView: m.treeView || m.nested, dropAt: drag.dropAt, draggingId: drag.draggingId, ticked: selection.ticked,
     showCheckbox: selectMode || (fine && selection.ticked.size > 0), selectMode, fieldColumns: m.fieldColumns, projectFieldDefs: m.projectFieldDefs, siblingPos: m.siblingPos,
     timeColumn: false, slotsOff: m.slotsOff,
-    // Todoist's desktop Today and Project rows keep the date and time under the title.
-    // The phone keeps its compact one-line row language. Project rows also avoid the
-    // OpenTodo time column, which made a project list read like a report table.
-    rowLayout: (todoistToday || route.view === 'project') && desktop ? 'detailed' : m.display?.rowLayout,
+    // Todoist's desktop Today and project rows keep the date and time under the title unless
+    // their Display options say One line (useListModel); the phone keeps its compact one-line rows.
+    rowLayout: m.display?.rowLayout,
     hidden: m.rowHidden, actions: rowActions, ...useAddLines(rows, ui), edgeOf, cardNotes,
     inlineId: inline?.id ?? null, renderInline, expandedId, swipe: useListSwipe(listRoot, !fine && selection.ticked.size === 0 && !selectMode && !board, rows.length),
     swipeEditTitle: !timeline,
@@ -124,7 +123,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
               meta={todoistToday ? (
                 <span className="flex items-center gap-1.5" data-todoist-task-count>
                   <Icon name="circle-check-big" size="xs" />
-                  <span>{t('{n} tasks', { n: own.length })}</span>
+                  <span>{t('{n, plural, one {# task} other {# tasks}}', { n: own.length })}</span>
                 </span>
               ) : meta}
               phoneMeta={undefined}

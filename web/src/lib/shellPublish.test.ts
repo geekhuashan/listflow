@@ -323,11 +323,14 @@ describe('the Inbox widget (inbox-widget D1)', () => {
     task('done', { position: 0, completed_at: NOW }),
   ]
 
+  // The Inbox is a container, as in Todoist (b5ae37e13): a task without a project stays in it, scheduled or not.
   it('lists the app\'s Inbox in its order, each subtask after its parent, with title and priority only', () => {
     const i = shellInbox(tasks, tasks, false)
     expect(i).toEqual({
-      count: 3,
+      count: 5,
       tasks: [
+        { id: 'dated', title: 'Task dated', priority: 4 },
+        { id: 'someday', title: 'Task someday', priority: 4 },
         { id: 'a', title: 'Task a', priority: 1 },
         { id: 'b', title: 'Task b', priority: 4 },
         { id: 'sub', title: 'Task sub', priority: 4 },
@@ -336,15 +339,15 @@ describe('the Inbox widget (inbox-widget D1)', () => {
   })
 
   it('follows the Inbox\'s Order by, subtasks staying under their parent', () => {
-    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'position', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['b', 'sub', 'a'])
-    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'title', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['b', 'sub', 'a'])
-    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'priority', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['a', 'b', 'sub'])
+    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'position', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['b', 'sub', 'a', 'dated', 'someday'])
+    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'title', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['someday', 'dated', 'b', 'sub', 'a'])
+    expect(shellInbox(tasks, tasks, false, { display: { sortBy: 'priority', sortDir: 'desc' } }).tasks.map((r) => r.id)).toEqual(['a', 'dated', 'someday', 'b', 'sub'])
   })
 
   it('walks a subtask\'s parents among every stored row, also ones the widgets leave out', () => {
     // The project of "filed" is archived, so the widgets' task set drops it; its subtask is still placed.
     const open = tasks.filter((t) => t.id !== 'filed')
-    expect(shellInbox(open, tasks, false).tasks.map((r) => r.id)).toEqual(['a', 'b', 'sub'])
+    expect(shellInbox(open, tasks, false).tasks.map((r) => r.id)).toEqual(['dated', 'someday', 'a', 'b', 'sub'])
   })
 
   it('at most 50 rows, the count of all', () => {
@@ -356,7 +359,7 @@ describe('the Inbox widget (inbox-widget D1)', () => {
   })
 
   it('a locked encrypted account publishes the count only', () => {
-    expect(shellInbox(tasks, tasks, true)).toEqual({ count: 3, tasks: [] })
+    expect(shellInbox(tasks, tasks, true)).toEqual({ count: 5, tasks: [] })
   })
 
   it('lists the current workspace\'s Inbox only, a subtask following its parent\'s workspace', () => {

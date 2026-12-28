@@ -74,11 +74,13 @@ describe('All projects page', () => {
 })
 
 
-// Without archived projects there are no tabs, only the active list (header-diet).
-const archivedTab = (root: ParentNode) => [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((b) => b.textContent!.startsWith('Archived'))!
+// Todoist's switch in place of the tabs (f43f1bb98): "Archived projects only" on the active list, "Active projects" back.
+const button = (root: ParentNode, text: string) => [...root.querySelectorAll<HTMLButtonElement>('[data-testid="projects-page"] button')].find((b) => b.textContent === text)
+const toArchived = (root: ParentNode) => button(root, 'Archived projects only')
+const toActive = (root: ParentNode) => button(root, 'Active projects')
 
 describe('Archived projects list', () => {
-  it('Listed with context: an Archived tab reading 2, sorted by name, with parent and open tasks', async () => {
+  it('Listed with context: the switch opens the archived projects, sorted by name, with parent and open tasks', async () => {
     const home = await createProject({ name: 'Home' })
     const garden = await createProject({ name: 'Garden', parent_id: home })
     await createTask({ title: 'Prune the roses', project_id: garden })
@@ -87,9 +89,8 @@ describe('Archived projects list', () => {
     await archiveProject(garden)
     history.replaceState(null, '', '/projects')
     const r = await render(<ProjectsView />)
-    await waitFor(() => archivedTab(r.container)?.textContent === 'Archived2')
-    expect(archivedTab(r.container).getAttribute('aria-selected')).toBe('false')
-    await click(archivedTab(r.container))
+    await waitFor(() => !!toArchived(r.container))
+    await click(toArchived(r.container)!)
     await waitFor(() => r.container.querySelectorAll('[data-restore]').length === 2)
     await waitFor(() => r.container.querySelector('[data-testid="archived-projects"]')!.textContent!.includes('1 open task'))
     const text = r.container.querySelector('[data-testid="archived-projects"]')!.textContent!
@@ -99,23 +100,23 @@ describe('Archived projects list', () => {
     expect(location.hash).toBe('#archived')
     // Restore works offline: one op, the project is back in the table.
     await click(r.container.querySelector('button[aria-label="Restore Trip 2026"]')!)
-    await waitFor(() => archivedTab(r.container).textContent === 'Archived1')
+    await waitFor(() => r.container.querySelectorAll('[data-restore]').length === 1)
     expect((await db.projects.get(trip))!.archived).toBe(false)
-    await click(r.container.querySelector('[role="tab"]')!)
+    await click(toActive(r.container)!)
     await waitFor(() => names(r.container).includes('Trip 2026'))
     expect(location.hash).toBe('')
     await r.unmount()
   })
 
-  it('Nothing archived: the tab says so', async () => {
+  it('Nothing archived: the page says so', async () => {
     await createProject({ name: 'Home' })
     const r = await render(<ProjectsView archived />)
     await waitFor(() => r.container.textContent!.includes('No archived projects'))
-    expect(archivedTab(r.container).textContent).toBe('Archived0')
+    expect(toActive(r.container)).toBeDefined()
     await r.unmount()
   })
 
-  it('Reached from Settings: the link opens the page on the Archived tab', async () => {
+  it('Reached from Settings: the link opens the page on the archived projects', async () => {
     const s = await render(<AutoArchiveView on onChange={() => {}} />)
     const link = s.container.querySelector<HTMLAnchorElement>('[data-archived-link]')!
     expect(link.getAttribute('href')).toBe('/projects#archived')
@@ -123,20 +124,18 @@ describe('Archived projects list', () => {
     expect(`${location.pathname}${location.hash}`).toBe('/projects#archived')
     await s.unmount()
     const r = await render(<ProjectsView archived />)
-    await waitFor(() => !!archivedTab(r.container), 'the tabs')
-    expect(archivedTab(r.container).getAttribute('aria-selected')).toBe('true')
+    await waitFor(() => !!toActive(r.container), 'the archived projects')
     await r.unmount()
   })
 
-  it('a link to #archived while the page is open selects the Archived tab', async () => {
+  it('a link to #archived while the page is open shows the archived projects', async () => {
     history.replaceState(null, '', '/projects')
     await archiveProject(await createProject({ name: 'Old' }))
     const r = await render(<ProjectsView />)
-    await waitFor(() => !!archivedTab(r.container), 'the tabs')
-    expect(archivedTab(r.container).getAttribute('aria-selected')).toBe('false')
+    await waitFor(() => !!toArchived(r.container), 'the active projects')
     history.replaceState(null, '', '/projects#archived')
     window.dispatchEvent(new HashChangeEvent('hashchange'))
-    await waitFor(() => archivedTab(r.container).getAttribute('aria-selected') === 'true')
+    await waitFor(() => !!toActive(r.container))
     await r.unmount()
   })
 })
