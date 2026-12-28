@@ -3,7 +3,7 @@ title: Feedback and support
 summary: Where to report a problem or suggest an idea, where to talk to other people who use Listflow, how to star it on GitHub, and how to buy the maintainer a coffee.
 audience: user
 section: Reference
-specs: [feedback, first-run, settings-navigation, whats-new]
+specs: [feedback, first-run, settings-navigation, whats-new, listflow-updates]
 screens: [settings/about]
 order: 80
 ---

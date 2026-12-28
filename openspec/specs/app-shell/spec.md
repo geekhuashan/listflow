@@ -1504,3 +1504,10 @@ A list page that shows rows SHALL keep its content to a 64 rem column, aligned t
 #### Scenario: Laptop
 - **WHEN** the user opens Today on a 1280 px wide window
 - **THEN** the page spans the surface as before
+
+### Requirement: Phone quick access
+Browse SHALL include Completed, Views and the enabled Calendar. Bottom reminders SHALL leave the phone add button reachable.
+
+#### Scenario: Reminder during capture
+- **WHEN** a reminder appears in Inbox
+- **THEN** the user can still tap Add without dismissing it
