@@ -18,8 +18,8 @@
   },
   "tokens": {
     "text-strong": "#c0caf5",
-    "muted": "oklch(0.6559 0.0444 278.79)",
-    "faint": "oklch(0.6605 0.0682 274.37)",
+    "muted": "oklch(0.6834 0.0444 278.79)",
+    "faint": "oklch(0.683 0.0682 274.37)",
     "selected": "#202330",
     "accent-text": "#7aa2f7",
     "hue-red": "#f7768e",

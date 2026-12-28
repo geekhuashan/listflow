@@ -13,13 +13,13 @@
     "accent": "#bd93f9",
     "success": "#50fa7b",
     "warning": "#ffb86c",
-    "danger": "oklch(0.7422 0.1571 24.43)",
+    "danger": "oklch(0.7572 0.1456 24.43)",
     "info": "#8be9fd"
   },
   "tokens": {
     "faint": "oklch(0.7423 0.0803 270.09)",
     "selected": "#44475a",
-    "accent-text": "#bd93f9",
+    "accent-text": "oklch(0.752 0.1485 301.88)",
     "hue-red": "oklch(0.7022 0.1895 24.43)",
     "hue-orange": "#ffb86c",
     "hue-yellow": "#f1fa8c",
@@ -38,6 +38,7 @@
     "adapted": {
       "danger": "#ff5555",
       "faint": "#6272a4",
+      "accent-text": "#bd93f9",
       "hue-red": "#ff5555",
       "hue-slate": "#6272a4"
     },

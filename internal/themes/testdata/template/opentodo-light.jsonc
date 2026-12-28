@@ -90,7 +90,7 @@
     "chart-seq-5": "#dc4c3e", // chart-seq-5
     "accent": "#dc4c3e", // accent
   },
-  "bar": "#b8492e", // Bar.
+  "bar": "#dc4c3e", // Bar.
   // "shape": {"radius":{"chip":6,"control":7,"card":8,"surface":10,"popover":12}}, // Corners.
   // "type": {"family":"inter","list":13}, // Type.
   // "titleWeight": 400, // Weight.

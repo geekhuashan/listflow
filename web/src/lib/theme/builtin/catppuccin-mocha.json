@@ -18,7 +18,7 @@
   },
   "tokens": {
     "muted": "oklch(0.7785 0.0396 273.93)",
-    "faint": "oklch(0.6901 0.0367 276)",
+    "faint": "oklch(0.7051 0.0367 276)",
     "raised": "#313244",
     "selected": "#45475a",
     "accent-text": "#cba6f7",

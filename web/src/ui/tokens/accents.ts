@@ -21,7 +21,7 @@ export type AccentId = (typeof ACCENTS)[number]['id']
 export const DEFAULT_ACCENT: AccentId = 'coral'
 
 /** The bar colour in dark mode: the dark canvas, whatever the accent. */
-export const DARK_BAR = '#0e1217'
+export const DARK_BAR = '#202020'
 
 /**
  * The colour a native shell's bars take in light mode: the light canvas (oklch

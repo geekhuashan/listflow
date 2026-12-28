@@ -11,10 +11,10 @@
   "kind": "dark", // light or dark.
   "seeds": {
     // Base colours.
-    "canvas": "oklch(0.18 0.012 260)", // The canvas seed.
-    "surface": "oklch(0.215 0.014 260)", // The surface seed.
-    "text": "oklch(0.95 0.006 260)", // The text seed.
-    "accent": "oklch(0.55 0.15 35)", // The accent seed.
+    "canvas": "oklch(0.2435 0 0)", // The canvas seed.
+    "surface": "oklch(0.2768 0 0)", // The surface seed.
+    "text": "oklch(0.9521 0 0)", // The text seed.
+    "accent": "oklch(0.5876 0.1848 26.84)", // The accent seed.
     // Status colours.
     // "success": "#34d399", // The success seed.
     // "warning": "#e5a54a", // The warning seed.
@@ -24,47 +24,47 @@
   "tokens": {
     // Every other colour.
     // — surfaces —
-    // "raised": "#1c2128", // raised
-    // "sunken": "#12151a", // sunken
-    // "pop": "#1c2128", // pop
-    // "hover": "#1a1e25", // hover
-    // "selected": "#272e3b", // selected
-    // "selected-row": "#1b2129", // selected-row
-    // "sidebar": "#0e1217", // sidebar
+    // "raised": "#2f2f2f", // raised
+    // "sunken": "#1a1a1a", // sunken
+    // "pop": "#2f2f2f", // pop
+    // "hover": "#323232", // hover
+    // "selected": "#472525", // selected
+    // "selected-row": "#2d2d2d", // selected-row
+    // "sidebar": "#202020", // sidebar
     // — text —
-    // "text-strong": "#eceff3", // text-strong
-    // "muted": "#a7aeba", // muted
-    // "faint": "#9399a2", // faint
+    // "text-strong": "#f5f5f5", // text-strong
+    "muted": "#a6a6a6", // muted
+    "faint": "#949494", // faint
     // — lines —
-    // "border": "#2b313a", // border
-    // "border-soft": "#242931", // border-soft
-    // "border-input": "#7f8793", // border-input
-    // "line-strong": "#373d48", // line-strong
+    // "border": "#383838", // border
+    "border-soft": "#2f2f2f", // border-soft
+    // "border-input": "#7a7a7a", // border-input
+    // "line-strong": "#4a4a4a", // line-strong
     // — accent —
-    // "accent-hover": "#963a24", // accent-hover
+    // "accent-hover": "#ad332e", // accent-hover
     // "on-accent": "#ffffff", // on-accent
-    // "accent-text": "#ff8b6d", // accent-text
-    // "accent-soft": "#262226", // accent-soft
-    // "accent-soft-text": "#ffa38b", // accent-soft-text
-    // "focus": "#ff8b6d", // focus
+    "accent-text": "#ff7a70", // accent-text
+    "accent-soft": "#4b3735", // accent-soft
+    "accent-soft-text": "#ff978c", // accent-soft-text
+    "focus": "#ff7a70", // focus
     // — status —
     // "success-soft": "#022c22", // success-soft
     // "success-soft-text": "#6ee7b7", // success-soft-text
     // "warning-soft": "#451a03", // warning-soft
     // "warning-soft-text": "#fcd34d", // warning-soft-text
-    // "danger-soft": "#450a0a", // danger-soft
-    // "danger-soft-text": "#fca5a5", // danger-soft-text
+    "danger-soft": "#450a0a", // danger-soft
+    "danger-soft-text": "#fca5a5", // danger-soft-text
     // "info-soft": "#082f49", // info-soft
-    // "info-soft-text": "#7dd3fc", // info-soft-text
+    "info-soft-text": "#7dd3fc", // info-soft-text
     // — priorities —
     // "p1": "#f87171", // p1
-    "p1-soft": "#291317", // p1-soft
+    "p1-soft": "#341c1c", // p1-soft
     // "p2": "#fb923c", // p2
-    "p2-soft": "#281716", // p2-soft
+    "p2-soft": "#33201b", // p2-soft
     // "p3": "#60a5fa", // p3
-    "p3-soft": "#161e35", // p3-soft
+    "p3-soft": "#21273a", // p3-soft
     // "p4": "#64748b", // p4
-    "p4-soft": "#19202b", // p4-soft
+    "p4-soft": "#242830", // p4-soft
     // — labels —
     // "hue-red": "#f87171", // hue-red
     // "hue-orange": "#fb923c", // hue-orange
@@ -82,14 +82,16 @@
     // "scrim": "oklch(0 0 0 / 0.55)", // scrim
     // "highlight": "#854d0e", // highlight
     // "highlight-text": "#fef3c7", // highlight-text
-    // "chart-base": "#ff8b6d", // chart-base
-    // "chart-seq-1": "#272b32", // chart-seq-1
-    // "chart-seq-2": "#804f46", // chart-seq-2
-    // "chart-seq-3": "#aa6353", // chart-seq-3
-    // "chart-seq-4": "#d27560", // chart-seq-4
-    // "chart-seq-5": "#ff8b6d", // chart-seq-5
+    "chart-base": "#ff7a70", // chart-base
+    "chart-seq-1": "#383838", // chart-seq-1
+    "chart-seq-2": "#8b504b", // chart-seq-2
+    "chart-seq-3": "#b15e57", // chart-seq-3
+    "chart-seq-4": "#d56b63", // chart-seq-4
+    "chart-seq-5": "#ff7a70", // chart-seq-5
+    "danger": "#f0716d", // danger
+    "info": "#6b9ef0", // info
   },
-  "bar": "#0e1217", // Bar.
+  "bar": "#202020", // Bar.
   // "shape": {"radius":{"chip":6,"control":7,"card":8,"surface":10,"popover":12}}, // Corners.
   // "type": {"family":"inter","list":13}, // Type.
   // "titleWeight": 400, // Weight.
