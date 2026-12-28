@@ -118,6 +118,7 @@
     <string name="frame_browse">Sfoglia</string>
     <string name="frame_open_menu">Apri menu</string>
     <string name="frame_add_task">Aggiungi attività</string>
+    <string name="widget_voice_ramble_label">Dalla voce alla lista</string>
     <string name="frame_tabs">Destinazioni principali</string>
     <plurals name="frame_tasks">
         <item quantity="one">%d attività</item>

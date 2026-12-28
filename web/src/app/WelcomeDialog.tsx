@@ -9,5 +9,3 @@ export const COFFEE_URL = `${REPO_URL}#support`
 export const SPONSORS_URL = `${REPO_URL}#sponsors`
 /** The Listflow Discord server (OpenSpec change discord-community): a plain link, nothing is loaded from Discord. */
 export const DISCORD_URL = 'https://discord.gg/mmSsuCRduD'
-// The project's account on X (x-account-link): releases and work in progress in short form.
-export const X_URL = 'https://github.com/geekhuashan/listflow'

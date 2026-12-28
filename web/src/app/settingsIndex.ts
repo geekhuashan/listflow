@@ -5,6 +5,7 @@
 // same index.
 import { getHosted } from '../lib/hosted'
 import { t } from '../lib/i18n'
+import { requestSettingsFocus } from './settingsFocus'
 import { SETTINGS_COPY, type CardCopyEntry, type CopyText, type SettingsCopyId } from '../lib/settingsCopy'
 import type { User } from '../lib/types'
 import { prepare, prepareQuery } from '../ui'
@@ -411,29 +412,6 @@ export function anchorTarget(user: User, section: SettingsSectionId, anchor: str
   if (!e) return null
   const r = entryRoute(user, e)
   return { section: r.section!, ...(r.page ? { page: r.page } : {}), anchor }
-}
-
-// The element to scroll to, focus and briefly highlight once the page renders
-// (settings search, the palette, in-app links): handed over out of band because
-// the address carries only the section and sub-page.
-let pending: string | null = null
-
-export function requestSettingsFocus(anchor: string): void {
-  pending = anchor
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('listflow:settings-focus', { detail: anchor }))
-  }
-}
-
-/** The setting a link asked to open, without taking it (a page that opens the part holding it). */
-export function peekSettingsFocus(): string | null {
-  return pending
-}
-
-export function takeSettingsFocus(): string | null {
-  const a = pending
-  pending = null
-  return a
 }
 
 /** Opens the page that holds a setting, scrolled to it (settings search, the palette, in-app links). */

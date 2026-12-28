@@ -89,7 +89,8 @@ describe('the Calendar\'s filter', () => {
     r = await render(<CalendarView mode="day" date={TUE} />)
     await waitFor(() => !!r.container.querySelector(`[data-day-header="${TUE}"] [data-capacity]`), 'the Day view\'s capacity')
     const cap = r.container.querySelector<HTMLElement>(`[data-day-header="${TUE}"] [data-capacity]`)!
-    expect(cap.textContent).toContain('3h')
+    // The line is drawn before the day's tasks are read, so its first text can be 0m.
+    await waitFor(() => !!cap.textContent?.includes('3h'), 'the day counted: 3h')
     cap.focus()
     await waitFor(() => !!document.querySelector('[data-tooltip]'), 'the capacity tooltip')
     expect(document.querySelector('[data-tooltip]')!.textContent).toContain('3 tasks hidden by the filter')

@@ -268,8 +268,11 @@ describe('phone task capture', () => {
     await waitFor(() => !!document.querySelector(`[data-section-heading="${section}"]`), 'the section')
     return { ...r, id, section }
   }
-  async function openSection(section: string) {
-    const button = document.querySelector<HTMLButtonElement>(`[data-section-heading="${section}"] button[aria-label="Add a task to Doing"], [data-column-add="${section}"]`)! // a column's add is under its cards (e2e097cfe)
+  async function openSection(section: string, board = false) {
+    // A column's add is under its cards (e2e097cfe); the list can be drawn first, until the saved layout is read.
+    const add = () => document.querySelector<HTMLButtonElement>(board ? `[data-column-add="${section}"]` : `[data-section-heading="${section}"] button[aria-label="Add a task to Doing"]`)
+    await waitFor(() => !!add(), 'the section\'s add button')
+    const button = add()!
     await click(button)
     await waitFor(() => !!field(), 'the shared sheet')
     return button
@@ -284,7 +287,7 @@ describe('phone task capture', () => {
   for (const board of [false, true]) {
     it(`uses the sheet for a ${board ? 'board' : 'list'} section, keeping context until closed`, async () => {
       const p = await project(board)
-      const trigger = await openSection(p.section)
+      const trigger = await openSection(p.section, board)
       expect(document.querySelector('[data-quick-add-section]')!.textContent).toContain('Doing')
       expect(document.querySelectorAll('textarea[aria-label="Add a task to Doing"]')).toHaveLength(0)
       await add('First', 1)
@@ -336,7 +339,7 @@ describe('phone task capture', () => {
 
   it('opens from every board column, No section too', async () => {
     const p = await project(true)
-    await openSection(p.section)
+    await openSection(p.section, true)
     await add('In Doing', 1)
     await key(field()!, 'Escape')
     await waitFor(() => !field())

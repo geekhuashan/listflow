@@ -35,7 +35,7 @@ import { ProjectsGroup, useProjectEdits, useRevealProject } from './SidebarProje
 import { openTasksLabel, useSidebarCounts } from './useSidebarCounts'
 import { useSidebarFind } from './useSidebarFind'
 import { type GroupId, useSidebarGroups } from './useSidebarGroups'
-import { requestSettingsFocus } from './settingsIndex'
+import { requestSettingsFocus } from './settingsFocus'
 import { openVoiceRamble } from './voiceRamble'
 
 // The Resurface row's dot (notes-resurface D2): its own chunk, loaded with the Notes space.

@@ -6,6 +6,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
+import { isInboxTask } from '../lib/inbox'
 import { setDateTime } from '../lib/dates'
 import { createComment } from '../lib/comments'
 import { setCurrentUserId } from '../lib/sharing'
@@ -191,7 +192,7 @@ describe('chrome above the first task', () => {
       const r = await render(<TaskListView route={route} />)
       await waitFor(() => r.container.querySelectorAll('[data-task-id]').length > 0)
       // Upcoming has its week strip under the header, and lists its days without tasks as groups (f43f1bb98): neither is a row of controls.
-      const rows = chromeRows(r.container).filter((e) => !e.matches('section:has([data-group-header])') && !e.querySelector('[data-week-strip]'))
+      const rows = chromeRows(r.container).filter((e) => route.view !== 'upcoming' || (!e.matches('section:has([data-group-header])') && !e.querySelector('[data-week-strip]')))
       expect(r.container.querySelectorAll('[data-week-strip]').length, route.view).toBe(route.view === 'upcoming' ? 1 : 0)
       expect(rows.length, `${route.view}: ${rows.map((e) => e.outerHTML.slice(0, 60)).join(' | ')}`).toBeLessThanOrEqual(MAX_CHROME_ROWS)
       await r.unmount()
@@ -449,7 +450,10 @@ describe('on a phone (390 px)', () => {
     await seed()
     navigate({ view: 'inbox' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => document.querySelectorAll('[data-task-id], [data-phone-row]').length >= 4)
+    const own = (await db.tasks.toArray()).filter((x) => isInboxTask(x)).map((x) => x.id).sort()
+    const ids = () => [...new Set([...document.querySelectorAll('[data-task-id]')].map((e) => e.getAttribute('data-task-id')!))].sort()
+    await waitFor(() => ids().length === own.length, 'every Inbox task')
+    expect(ids()).toEqual(own)
     expect(document.querySelector('[data-group="planned"]')).toBeNull()
     expect(document.querySelector('[data-phone-subtitle] [data-planned-line]')).toBeNull()
     expect(document.querySelector('[data-planned-line]')).toBeNull()

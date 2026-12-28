@@ -341,7 +341,7 @@ describe('the page menu of the phone list', () => {
   }
 
   // Every item of each list's menu, sorted: its own items, the filters, Select tasks and Print. Display options
-  // is the bar's button and Help is left out (0523a806e).
+  // is the bar's button and Help is left out (f43f1bb98).
   const DURATIONS = ['Over 1 h', 'Quick wins', 'Under 30 min', 'Unestimated']
   const MENUS: Record<string, string[]> = {
     'the Inbox': ['Print…', 'Process the Inbox', 'Select tasks', ...DURATIONS],

@@ -118,6 +118,7 @@
     <string name="frame_browse">Göz at</string>
     <string name="frame_open_menu">Menüyü aç</string>
     <string name="frame_add_task">Görev ekle</string>
+    <string name="widget_voice_ramble_label">Sesten görev listesine</string>
     <string name="frame_tabs">Birincil hedefler</string>
     <plurals name="frame_tasks">
         <item quantity="one">%d görev</item>

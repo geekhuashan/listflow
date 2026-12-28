@@ -2,7 +2,7 @@
 // The sidebar drawer (OpenSpec changes phone-v2 D7, calm-mobile): on a touch tablet the rail's
 // menu opens the sidebar over the page: More, Favourites, Projects, Labels and Filters as 48 px
 // rows in one scroller, with the account footer pinned; choosing a destination closes it.
-// A phone has no drawer (f43f1bb98): its Browse tab holds the destinations.
+// A phone has no drawer (4084fd4ca): its Browse tab holds the destinations.
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

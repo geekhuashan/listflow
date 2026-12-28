@@ -426,7 +426,7 @@ describe('resize and collapse (ux-overhaul 4.9)', () => {
 })
 
 describe('children read as children (ux-feedback-2 D6)', () => {
-  it('20 px per level (0fa817b9a), guide lines beside every descendant (decoration only), 6 px after an expanded root, the path as a tooltip', async () => {
+  it('20 px per level (fec8018b4), guide lines beside every descendant (decoration only), 6 px after an expanded root, the path as a tooltip', async () => {
     const work = await createProject({ name: 'Work' })
     const client = await createProject({ name: 'Client A', parent_id: work })
     const q4 = await createProject({ name: 'Q4 launch', parent_id: client })

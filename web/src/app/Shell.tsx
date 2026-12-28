@@ -219,7 +219,7 @@ const SCREEN_LOADING = <div className="px-4 py-6"><Skeleton shape="row" count={4
 const isPhone = () => window.matchMedia?.(DESKTOP_HEADER_QUERY).matches === false
 
 /**
- * Whether the touch tablet's sidebar drawer is open. A phone has no drawer (f43f1bb98): Browse holds its
+ * Whether the touch tablet's sidebar drawer is open. A phone has no drawer (4084fd4ca): Browse holds its
  * destinations, so a request to open it goes there. Opened unseen, it took the page behind it out of use.
  */
 function useSidebarOpen(): [boolean, (open: boolean) => void] {

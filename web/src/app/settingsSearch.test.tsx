@@ -9,7 +9,8 @@ import type { User } from '../lib/types'
 import { click, flush, key, render, type, waitFor } from '../ui/test-utils'
 import { buildEntries } from './palette'
 import { routePath } from './router'
-import { searchSettingsRanked, takeSettingsFocus, visibleEntries } from './settingsIndex'
+import { takeSettingsFocus } from './settingsFocus'
+import { searchSettingsRanked, visibleEntries } from './settingsIndex'
 import { SettingsList, SettingsView } from './SettingsView'
 
 const member: User = { id: 'u1', email: 'sam@example.com', name: 'Sam', role: 'member', createdAt: 1 }

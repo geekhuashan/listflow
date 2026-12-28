@@ -118,6 +118,7 @@
     <string name="frame_browse">浏览</string>
     <string name="frame_open_menu">打开菜单</string>
     <string name="frame_add_task">添加任务</string>
+    <string name="widget_voice_ramble_label">语音转任务清单</string>
     <string name="frame_tabs">主要目标位置</string>
     <plurals name="frame_tasks">
         <item quantity="other">%d 项任务</item>

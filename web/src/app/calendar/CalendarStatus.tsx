@@ -8,6 +8,7 @@ import { todayISO } from '../../lib/dateParts'
 import { formatInstant, formatTime as formatWallTime } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import type { CalendarSubscription, Task } from '../../lib/types'
+import { requestSettingsFocus } from '../settingsFocus'
 import { navigate } from '../router'
 import { formatTime, minutesOf, type Placement } from './grid'
 
@@ -34,10 +35,8 @@ export function syncTroubleText(trouble: { name: string; at: number | null }, no
 /** Opens Settings → Integrations → Calendars on its Sync part. */
 function openCalendarSync(e: MouseEvent) {
   e.preventDefault()
-  void import('../settingsIndex').then((m) => {
-    m.requestSettingsFocus('calendar-sync-heading')
-    navigate({ view: 'settings', section: 'integrations', page: 'calendars' })
-  })
+  requestSettingsFocus('calendar-sync-heading')
+  navigate({ view: 'settings', section: 'integrations', page: 'calendars' })
 }
 
 /** The header's status line: placement mode, a calendar account that stopped syncing, or how fresh the subscribed calendars are. */

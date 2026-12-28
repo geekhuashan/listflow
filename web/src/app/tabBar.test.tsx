@@ -52,8 +52,10 @@ describe('the tab bar', () => {
     for (const l of document.querySelectorAll('[data-tab-label]')) expect(l.className).toContain('text-')
     expect(tab('today').getAttribute('aria-current')).toBe('page')
     expect(tab('today').className).toContain('text-accent')
-    expect(tab('today').className).toContain('bg-accent-soft')
+    // The pill sits behind the icon, not the whole tab (4c10a3796, the Todoist tab bar).
+    expect(tab('today').querySelector('.rounded-full')!.className).toContain('bg-accent-soft')
     expect(tab('upcoming').className).not.toContain('text-accent')
+    expect(tab('upcoming').querySelector('.rounded-full')!.className).not.toContain('bg-accent-soft')
     expect(tab('upcoming').getAttribute('aria-current')).toBeNull()
     // 56 px, important: the touch rule that makes a button at least 44 px would replace it.
     for (const t of document.querySelectorAll('[data-tab]')) expect(t.className).toContain('min-h-14!')
@@ -80,7 +82,7 @@ describe('the tab bar', () => {
     try {
       const r = await render(<Shell user={user} onLogout={() => {}} />)
       await waitFor(() => document.querySelectorAll('[data-tab]').length === 4, 'the tab bar')
-      expect([...document.querySelectorAll('[data-tab-label]')].map((t) => t.textContent)).toEqual(['Réception', 'Aujourd’hui', 'À venir', 'Browse'])
+      expect([...document.querySelectorAll('[data-tab-label]')].map((t) => t.textContent)).toEqual(['Réception', 'Aujourd’hui', 'À venir', 'Parcourir'])
       expect(t('Inbox')).toBe('Boîte de réception')
       await r.unmount()
     } finally {
@@ -123,7 +125,7 @@ describe('the tab bar', () => {
     await r.unmount()
   })
 
-  it('leaves the tab bar and the add button off Settings, a full page of its own (0523a806e), and brings them back after it', async () => {
+  it('leaves the tab bar and the add button off Settings, a full page of its own (f43f1bb98), and brings them back after it', async () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!document.querySelector('[data-add-button]'), 'the add button')
     await act(async () => { navigate({ view: 'settings' }) })

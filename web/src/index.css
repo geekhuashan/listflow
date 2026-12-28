@@ -1632,6 +1632,8 @@ button.ui-column-add { @apply h-11 flex-row items-center justify-start gap-2 rou
   [data-todoist-sidebar] [data-go-hint] { display: none !important; }
   @media (hover: hover) {
     [data-todoist-sidebar] .ui-room-row:not(:hover):not(:focus-within):not(:has(.ui-room-menu[aria-expanded="true"])) .ui-room-trail:not([data-empty]) {
+      /* In the row, not over it: a long name ends before its count. */
+      position: static;
       opacity: 1;
       padding-inline-end: 0.25rem;
       background-color: transparent;

@@ -80,7 +80,7 @@ describe('every screen has the phone header', () => {
     await r.unmount()
   })
 
-  // Browse (4c10a3796) and Settings (0523a806e) draw a bar of their own.
+  // Browse (4c10a3796) and Settings (f43f1bb98) draw a bar of their own.
   it('Browse is headed by the person, Settings by its name with a way to close it; neither has the shell bar', async () => {
     navigate({ view: 'projects' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
@@ -181,7 +181,7 @@ describe('the page menu under the phone header', () => {
   // Help is a button where the page has no menu, and the menu's last item where it has one.
   const NO_MENU = { menu: null, help: true }
   const PAGES: [Route, string, { menu: string[] | null; help: boolean }][] = [
-    // The task lists have no Help in their bar (0523a806e).
+    // The task lists have no Help in their bar (f43f1bb98).
     [{ view: 'labels' }, 'Filters & Labels', NO_MENU], [{ view: 'views' }, 'Views', { menu: ['Help', 'New dashboard'], help: false }], [{ view: 'anytime', first: true }, 'Anytime', { menu: ['First task per project'], help: false }], [{ view: 'waiting' }, 'ViewsWaiting', NO_MENU],
   ]
   for (const [route, name, offered] of PAGES) {

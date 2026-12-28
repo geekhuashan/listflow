@@ -4,6 +4,7 @@
 // and phone-lists D1), shared with the phone list; this file draws the header, the add
 // row, the rows (TaskRow) and the bodies for the list, the board and the timeline.
 import { Suspense, useRef, useState, type CSSProperties } from 'react'
+import { dayGroup } from '../lib/dayGroup'
 import { preloadable } from '../lib/lazy'
 import { ProjectCalendarLayout } from './task-list/listExtras'
 import { t } from '../lib/i18n'
@@ -132,7 +133,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
               actions={pageActions} phone={phone ? phoneActions : null} phoneMenuItems={phoneActions.items} agenda={agenda.toggle} upcomingEvents={upcomingCal.toggle}
               secondary={route.view === 'upcoming' && desktop ? <div className="w-full"><WeekStrip today={today} desktop counts={new Map(groups.flatMap((g) => g.dropDay ? [[g.dropDay, g.count ?? g.rows.length] as const] : []))}
                 onDay={(date) => {
-                  const group = listRoot.current?.querySelector<HTMLElement>(`[data-group="${date}"], [data-task-drop="day:${date}"]`)
+                  const group = dayGroup(listRoot.current, date)
                   const strip = group?.ownerDocument.querySelector<HTMLElement>('[data-week-sticky]')
                   if (!group) return
                   group.style.scrollMarginTop = `${(strip?.offsetHeight ?? 0) + 24}px`

@@ -12,7 +12,7 @@ import { CalendarSyncPanel, GOOGLE_HELP, googleResultText, microsoftResultText, 
 import { validTenant } from './CalendarSyncDialogs'
 import { loadHelp } from '../lib/help'
 import { CalendarsSettings } from './CalendarsSettings'
-import { requestSettingsFocus, takeSettingsFocus } from './settingsIndex'
+import { requestSettingsFocus, takeSettingsFocus } from './settingsFocus'
 
 const NOW = new Date(2026, 9, 26, 12, 0).getTime()
 const base: CalendarConnection = {

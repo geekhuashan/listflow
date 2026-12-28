@@ -18,6 +18,7 @@ import {
   UPCOMING_FILTER_KEY,
 } from '../../lib/deviceFilters'
 import { t } from '../../lib/i18n'
+import { priorityName } from '../../lib/priority'
 import { saveShowCompleted, saveViewMode } from '../../lib/sections'
 import { createStore } from '../../lib/store'
 import type { SortBy } from '../../lib/types'
@@ -55,10 +56,10 @@ export const DATE_FILTERS: readonly { id: DateFilterId; label: () => string; ter
 
 export const PRIORITY_FILTERS: readonly { id: PriorityFilterId; label: () => string; term: string }[] = [
   { id: 'all', label: () => t('All'), term: '' },
-  { id: 'p1', label: () => t('Priority {n}', { n: 1 }), term: 'p1' },
-  { id: 'p2', label: () => t('Priority {n}', { n: 2 }), term: 'p2' },
-  { id: 'p3', label: () => t('Priority {n}', { n: 3 }), term: 'p3' },
-  { id: 'p4', label: () => t('Priority {n}', { n: 4 }), term: 'p4' },
+  { id: 'p1', label: () => priorityName(1), term: 'p1' },
+  { id: 'p2', label: () => priorityName(2), term: 'p2' },
+  { id: 'p3', label: () => priorityName(3), term: 'p3' },
+  { id: 'p4', label: () => priorityName(4), term: 'p4' },
 ]
 
 export function parseQuickQuery(raw: string): { date: DateFilterId; priority: PriorityFilterId } {

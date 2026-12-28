@@ -13,7 +13,7 @@ order: 21
 
 Sign in once in the browser first, at your server's `https://` address; then add the app to your home screen. The general picture, and the steps for computers, are in [Installing the app](install-app.md).
 
-Away from home, see [Reach Listflow from outside](self-hosting/home-assistant-addon.md#reach-opentodo-from-outside-your-home).
+Away from home, see [Reach Listflow from outside](self-hosting/home-assistant-addon.md#reach-listflow-from-outside-your-home).
 
 Once installed, the round **+** at the bottom right adds a task, and the menu button at the top left opens a drawer with your projects, labels and views. A menu or sheet from the bottom closes with a drag down, its **X** or a tap outside. A picker's keyboard waits until you tap its field.
 

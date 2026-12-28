@@ -419,7 +419,8 @@ describe('by touch (phone-timeline)', () => {
     await waitFor(async () => (await task()).deadline === '2026-11-09', 'the deadline written')
     expect(await task()).toMatchObject({ ...five, deadline: '2026-11-09' })
     // No server answers in this test: the write is local and its one op waits in the outbox.
-    const ops = (await db.outbox.toArray()).slice(queued)
+    // Opening the project also notes its feed as seen (lib/feed.ts), at a moment of its own.
+    const ops = (await db.outbox.toArray()).slice(queued).filter((op) => op.field !== 'feed_seen_at')
     expect(ops.map((op) => [op.entityId, op.field, op.value])).toEqual([[id, 'deadline', '2026-11-09']])
     await r.unmount()
   })

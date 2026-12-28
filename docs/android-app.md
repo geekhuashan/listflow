@@ -73,7 +73,7 @@ On first start the app asks for your server's address, the one you open in the b
 - **Asks for a client certificate**: a proxy in front of the server requires a client certificate (mutual TLS). Android's certificate picker opens; choose your certificate and the app connects (see [below](#client-certificates-mutual-tls)).
 - **Address refused**: the app needs `https://`. Plain `http://` works only for addresses on your own network (such as `192.168.1.4:8080` or `nas.local`), after a warning.
 
-An address on your own network also shows **This address only works on your home network**, with a link to [reaching Listflow from outside your home](self-hosting/home-assistant-addon.md#reach-opentodo-from-outside-your-home). It is only a notice: the app still connects.
+An address on your own network also shows **This address only works on your home network**, with a link to [reaching Listflow from outside your home](self-hosting/home-assistant-addon.md#reach-listflow-from-outside-your-home). It is only a notice: the app still connects.
 
 Then sign in as usual. After that first successful open the app keeps a copy of itself on the phone and opens it offline, with the server switched off, the phone in flight mode, or away from home when the server only answers on your home network (the app waits three seconds for it). That includes a server at a plain http address on your own network.
 

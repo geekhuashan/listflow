@@ -276,9 +276,11 @@ describe('dates in the interface language (D4)', () => {
 describe('words for tasks that are late (page-rhythm D8)', () => {
   const OLD: Record<string, RegExp> = { de: /überfällig/i, fr: /en retard/i, es: /vencid/i, it: /scadut/i, pt: /atrasad/i, tr: /gecikmiş/i }
 
-  it('no message of the web app uses "overdue", except the project health word', () => {
+  // The Todoist restyle brought the word back in two places, on purpose: the group of late
+  // tasks in Today and Upcoming (f43f1bb98) and the Display panel's date filter (0523a806e).
+  it('no message of the web app uses "overdue", except the project health word, the late group and the date filter', () => {
     expect(Object.keys(messages).filter((m) => /overdue/i.test(m))).toEqual(['Overdue'])
-    expect((messages as Record<string, string[]>).Overdue).toEqual(['web/src/app/ProjectsTable.tsx'])
+    expect((messages as Record<string, string[]>).Overdue).toEqual(['web/src/app/ProjectsTable.tsx', 'web/src/app/task-list/ListGroups.tsx', 'web/src/app/views/mobileDisplay.ts'])
   })
 
   it('no translation of the Earlier words uses the old word for overdue', async () => {

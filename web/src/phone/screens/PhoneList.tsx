@@ -5,6 +5,7 @@
 // draws it for a phone: the phone header, each list's own parts, the groups with the
 // phone row, the selection bar and the prompts. No add line: the add button adds.
 import { useEffect } from 'react'
+import { dayGroup } from '../../lib/dayGroup'
 import { setCompletedDisplay } from '../../lib/completedDisplay'
 import { takeRowPickerRequest, takeSelectRequest, reportSelecting, useRowPickerRequest, useSelectRequest } from '../../lib/surfaceRequests'
 import { completedOpenKey, subProjectLead } from '../../lib/listGroups'
@@ -99,7 +100,7 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
               meta={route.view === 'inbox' ? undefined : route.view === 'today'
                 ? <span className="flex items-center gap-1.5" data-todoist-task-count>
                     <Icon name="circle-check-big" size="xs" />
-                    <span>{t('{n} tasks', { n: own.length })}</span>
+                    <span>{t('{n, plural, one {# task} other {# tasks}}', { n: own.length })}</span>
                   </span>
                 : s.meta}
               subtitle={s.methodSubtitle}
@@ -110,7 +111,7 @@ export function PhoneList({ route, userId, userRole, onMenu }: { route: ListRout
           {route.view === 'upcoming' && <WeekStrip today={today} counts={new Map(groups.map((g) => [g.key, g.count ?? g.rows.length]))}
             onDay={(date) => {
               // The day's group lands under the bar and the strip, which stay at the top (calm-mobile).
-              const group = s.listRoot.current?.querySelector<HTMLElement>(`[data-group="${date}"]`)
+              const group = dayGroup(s.listRoot.current, date)
               const strip = group?.ownerDocument.querySelector<HTMLElement>('[data-week-sticky]')
               if (!group) return
               group.style.scrollMarginTop = `${(strip?.offsetHeight ?? 0) + 56}px`

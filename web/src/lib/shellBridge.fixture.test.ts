@@ -927,7 +927,7 @@ function themeFixtures(): Record<string, unknown> {
     expect: { side: t.side ?? null, density: t.density, typeface: t.typeface, listSize: t.listSize ?? null, titleWeight: t.titleWeight ?? null, radius: t.radius, roles: Object.keys(t.light).length, light: pick(t.light), dark: pick(t.dark) },
   })
   return {
-    'theme-default.json': event("OpenTodo Light and Dark, emerald, comfortable rows, the system's side: the roles equal the shells' generated FallbackRoles.",
+    'theme-default.json': event("Listflow Light and Dark, coral, comfortable rows, the system's side: the roles equal the shells' generated FallbackRoles.",
       nativeTheme({ themes: {}, mode: 'system', density: 'comfortable', shown: 'light', probe: stylesheet })),
     'theme-palette.json': event('Solarized Light and Dark, with the colours the derivation adapted to pass their pairs.',
       nativeTheme({ themes: { light: applied(doc('solarized-light')), dark: applied(doc('solarized-dark')) }, mode: 'system', density: 'comfortable', shown: 'dark', probe: stylesheet })),

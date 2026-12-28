@@ -1,6 +1,9 @@
-- **Phones**: the page no longer stops answering taps after Android Back on the first screen or **Find in the sidebar**; both now open **Browse**. A list's bar has one **Display options** button, and **More options** in its sheet opens the rest of the choices.
+- **Phones**: the page no longer stops answering taps after Android Back on the first screen, which now leaves the app, or **Find in the sidebar**, which opens **Browse**. A list's bar has one **Display options** button, and **More options** in its sheet opens the rest of the choices.
 - **Tablets**: a closed sidebar drawer is out of the Tab order again.
-- **Upcoming**: a task years away no longer draws thousands of empty days, two groups on one day both stay, and an empty **Today** heading no longer shows.
+- **Upcoming**: a task years away no longer draws thousands of empty days (the week arrows go to the next day listed), two groups on one day both stay, and an empty **Today** heading no longer shows.
 - **Projects**: **One line** rows apply again, the columns table reads correctly in a screen reader, the project path is announced as a path, and the archived list keeps its address after a reload.
 - **Voice**: the weekday sent with a recording is that of the day shown, also after midnight.
 - **Links**: Help guides that open on GitHub and **Browse themes** lead to pages that exist.
+- A long project name in the sidebar no longer runs under its count.
+- The voice dialog, the Display sheet and other newer texts are translated in every language, and the priority filter shows your own priority names.
+- The app loads less on its first visit: the settings texts wait until they are needed.

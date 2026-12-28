@@ -11,10 +11,12 @@ const byId = (id: string) => docs.find((d) => d.id === id)!
 
 describe('resolveDraft: each token\'s worst pair', () => {
   it('tokyo-night-light reads as before the dark-only pairs: the same other token, minimum and ratio', () => {
-    // Values measured before the dark-only `hue-solid` on `raised` pairs were added.
+    // Values measured before the dark-only `hue-solid` on `raised` pairs were added. canvas and
+    // surface were measured again after f43f1bb98 darkened this theme's generated info
+    // (0.4675 to 0.4625): warning, unchanged, is now the closest, still above the minimum.
     const before: Record<string, { ratio: number; min: number; other: string }> = {
-      canvas: { ratio: 4.712748831610399, min: 4.5, other: 'info' },
-      surface: { ratio: 5.4385649881707545, min: 4.5, other: 'info' },
+      canvas: { ratio: 4.733782909198787, min: 4.5, other: 'warning' },
+      surface: { ratio: 5.462838549529123, min: 4.5, other: 'warning' },
       'hue-orange-solid': { ratio: 4.244975566044394, min: 3, other: 'canvas' },
       'hue-orange-text': { ratio: 7.935442703847065, min: 4.5, other: 'hue-orange-soft' },
       'hue-lime-soft': { ratio: 7.202200437975076, min: 4.5, other: 'text-strong' },

@@ -26,7 +26,8 @@ export function PhoneHeader({ lead, title, shown = false, trailing, bleed = fals
       {title !== undefined && <p aria-hidden={!shown} className={`flex min-w-0 flex-1 items-center justify-center gap-2 text-title text-strong transition-opacity duration-(--duration-ui) ${shown ? 'opacity-100' : 'opacity-0'}`}>
         <span className="min-w-0 truncate">{title}</span>{progress}
       </p>}
-      <div className="flex shrink-0 items-center gap-1">{trailing}</div>
+      {/* ms-auto: a page whose title is a field (a project) gives the bar no title to fill the middle. */}
+      <div className="ms-auto flex shrink-0 items-center gap-1">{trailing}</div>
     </header>
   )
 }

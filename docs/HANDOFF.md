@@ -1,3 +1,11 @@
+---
+title: Listflow handoff
+summary: "Where the work stands: what changed last, what was checked, and what is next."
+audience: developer
+section: Contributing
+specs: []
+order: 99
+---
 # listflow 接手
 
 从 docs/mcp.md 开始。先查 [协作规则](../AGENTS.md) 和 [运行说明](../README.md)。用当前 main 提交和原任务卡确认进度。
@@ -8,10 +16,14 @@
 
 ## 当前进度（2026-12-28）
 
-- 改动：触屏点按后不再残留悬停样式（`web/src/index.css`），iOS 与 Android 深色启动页改成 App 自己的底色 `#0e1217`。App 重新打包后才能看到启动页变化。
-- 已验：`node --test scripts/repo-checks.test.mjs` 134 项，133 过、1 跳过，改前 2 项失败。`go test ./internal/sync` 通过。网页构建和类型检查通过。用无头 Chromium 在 390 与 834 宽触屏、1280 宽鼠标下做了改前改后对比，用的是最小页面，没有打开真实 App。
-- 网页全量测试（`cd web && npx vitest run`）：13543 项，306 项失败，另有 `taskPage.test.tsx` 整个文件无法运行。改动前是 307 项失败，没有新增。少的那一项是 `timelineView` 的触屏拖动，没查是不是偶发。
-- 已知原因之一：网页深色底色已改为 `#202020`，但 `DARK_BAR`、主题 JSON 和原生 `Tokens` 仍是 `#0e1217`，没有重新生成。其余失败未逐项归类。
-- `make web-lint`、`ui-lint`、`docs-check`、`news-check`、`i18n-check`、`deploy-check` 在临时副本里也不通过，未逐项归因，其中部分可能是副本缺少 Git 历史造成。
-- 未验：真机、GitHub 上的检查。
-- 下一步：先定深色底色以哪个为准，再重新生成主题文件，然后把 306 项失败按“测试过期”和“真问题”分类。
+- 改动：清理了旧的失败测试和检查。App 深色底统一为网页的 `#202020`，主题文件和原生颜色已重新生成。手机页点不动、Upcoming 空白日期过多、404 链接等真实错误已修，清单见 `changelog.d/Fixed/`。App 重新打包后才能看到颜色变化。
+- 网页全量测试（`cd web && npx vitest run`）：13549 项，95 项失败，改之前是 309 项。翻译、文档、更新记录、仓库、界面规则和首屏体积检查都已通过。
+- 剩下的 95 项都没有改测试迁就，按原因分为：
+  - 47 项：Todoist 原色的对比度低于仓库的无障碍下限。等本人定，保留原色还是略微加深。
+  - 36 项：Today 与手机页精简后少了的内容（习惯条、简报、收尾、计时、手机的 ⋯ 菜单、项目成员数）。等本人定，是否有意去掉。`mobile/contract/fixtures/today-*.json` 随这项一起更新。
+  - 9 项：切换工作区只剩 ⌘K，界面上没有入口。等本人定位置。
+  - 3 项：`lib/theme/link.test.ts` 只在 Node 26 上失败，`deploy-check` 的 theme-kit 一项同因。CI 用 Node 24。
+- `make web-lint` 还差两个没有用到的文件：`web/src/app/AppCodeRow.tsx` 和 `web/src/app/WhatsNew.tsx`，等本人确认能否删除。
+- 已看画面：无头 Chromium，390 宽触屏与 1280 宽鼠标，浅色和深色，样例数据。
+- 未验：真机、推送后的 GitHub 检查、真实录音。
+- 已知但没改：把有日期、无项目的任务拖到 Inbox 会清掉日期，而在编辑框里选“No project”会保留。Android 原生 Display 面板的英文没有翻译。

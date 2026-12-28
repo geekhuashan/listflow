@@ -118,6 +118,7 @@
     <string name="frame_browse">Durchsuchen</string>
     <string name="frame_open_menu">Menü öffnen</string>
     <string name="frame_add_task">Aufgabe hinzufügen</string>
+    <string name="widget_voice_ramble_label">Sprache zur Aufgabenliste</string>
     <string name="frame_tabs">Hauptziele</string>
     <plurals name="frame_tasks">
         <item quantity="one">%d Aufgabe</item>

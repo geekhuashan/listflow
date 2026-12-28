@@ -2,7 +2,7 @@
 // version & server origin, server build version, native bridge channel, Help,
 // Feedback, and GitHub repository), without upstream Discord/X/Coffee/English-news clutter.
 import { Badge, Button, LinkButton, Notice, SettingRow, SettingsSection } from '../ui'
-import { DOCS_URL, WEBSITE_URL } from '../lib/website'
+
 import { t } from '../lib/i18n'
 import type { User } from '../lib/types'
 import { navigate } from './router'
@@ -14,8 +14,6 @@ import { useServerVersion } from '../lib/serverVersion'
 import { ChannelRow } from './ChannelRow'
 import { useChannelState } from '../lib/shellChannelState'
 import { channelOffered } from './ShellChannelGate'
-
-export { DOCS_URL, WEBSITE_URL }
 
 const PLATFORM_NAME: Record<OpenTodoShell['platform'], string> = { android: 'Android', ios: 'iOS', desktop: 'desktop' }
 

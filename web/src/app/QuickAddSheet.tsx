@@ -158,7 +158,7 @@ export function QuickAddSheet({ open, onClose, anchor, route, userId, context }:
             className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-hint font-semibold text-accent transition-colors hover:text-on-accent-soft"
           >
             <Icon name="audio-lines" size={14} />
-            <span>语音拆单</span>
+            <span>{t('Voice to Todo List')}</span>
           </button>
         </div>
         <span className="sr-only" role="status" aria-live="polite" data-sheet-added>{added > 0 && <span key={added}>{t('Added')}</span>}</span>

@@ -7,7 +7,7 @@ import { t } from '../lib/i18n'
 import { CaldavPanel } from './CaldavPanel'
 import { CalendarFeedsPanel } from './CalendarFeedsPanel'
 import { CalendarSyncPanel } from './CalendarSyncPanel'
-import { peekSettingsFocus } from './settingsIndex'
+import { peekSettingsFocus } from './settingsFocus'
 
 type CalendarPart = 'apps' | 'feeds' | 'sync'
 
