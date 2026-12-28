@@ -1630,13 +1630,23 @@ button.ui-column-add { @apply h-11 flex-row items-center justify-start gap-2 rou
   [data-todoist-sidebar] [data-sidebar-capture-actions] [data-palette-button] { min-height: 2.25rem; }
   [data-todoist-sidebar] [data-sidebar-scroll] { padding-top: 0.125rem; }
   [data-todoist-sidebar] [data-go-hint] { display: none !important; }
-  [data-todoist-sidebar] .ui-room-row:not(:hover):not(:focus-within):not(:has(.ui-room-menu[aria-expanded="true"])) .ui-room-trail:not([data-empty]) {
-    opacity: 1;
-    padding-inline-end: 0.25rem;
-    background-color: transparent;
+  @media (hover: hover) {
+    [data-todoist-sidebar] .ui-room-row:not(:hover):not(:focus-within):not(:has(.ui-room-menu[aria-expanded="true"])) .ui-room-trail:not([data-empty]) {
+      opacity: 1;
+      padding-inline-end: 0.25rem;
+      background-color: transparent;
+    }
+    [data-todoist-sidebar] .ui-room-row:not(:hover):not(:focus-within):not(:has(.ui-room-menu[aria-expanded="true"])) .ui-room-trail:not([data-empty])::before {
+      display: none;
+    }
   }
-  [data-todoist-sidebar] .ui-room-row:not(:hover):not(:focus-within):not(:has(.ui-room-menu[aria-expanded="true"])) .ui-room-trail:not([data-empty])::before {
-    display: none;
+  /* The same resting look where nothing hovers, so a tap does not leave the row changed. */
+  @media (hover: none) {
+    [data-todoist-sidebar] .ui-room-row:not(:focus-within):not(:has(.ui-room-menu[aria-expanded="true"])) .ui-room-trail:not([data-empty]) {
+      opacity: 1;
+      padding-inline-end: 0.25rem;
+      background-color: transparent;
+    }
   }
   [data-todoist-sidebar] [data-sidebar-group="Apps"] { display: none; }
   [data-app-shell] li[data-task-id] [data-row-time]:empty {
@@ -1766,9 +1776,11 @@ button.ui-column-add { @apply h-11 flex-row items-center justify-start gap-2 rou
   opacity: 0;
   transition: opacity var(--duration-ui);
 }
-.todoist-inline-add:focus-within [data-quick-add-tools],
-.todoist-inline-add:hover [data-quick-add-tools] {
+.todoist-inline-add:focus-within [data-quick-add-tools] {
   opacity: 1;
+}
+@media (hover: hover) {
+  .todoist-inline-add:hover [data-quick-add-tools] { opacity: 1; }
 }
 
 /* Todoist task proportions. The existing row interaction area remains 44 px on
@@ -2996,8 +3008,8 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     transition: background-color var(--duration-ui), color var(--duration-ui);
   }
 
-  [data-week-strip-mode="desktop"] [data-week-day]:hover {
-    background: var(--ot-hover);
+  @media (hover: hover) {
+    [data-week-strip-mode="desktop"] [data-week-day]:hover { background: var(--ot-hover); }
   }
 
   /* The later precision-shell rule keeps page frames flush by default. Today is a
@@ -3697,10 +3709,15 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     color: var(--ot-muted);
   }
 
-  [data-mobile-settings-header] button:hover,
   [data-mobile-settings-header] button:focus-visible {
     background: var(--ot-hover);
     color: var(--ot-text-strong);
+  }
+  @media (hover: hover) {
+    [data-mobile-settings-header] button:hover {
+      background: var(--ot-hover);
+      color: var(--ot-text-strong);
+    }
   }
 
   [data-mobile-settings-items] {
@@ -3766,10 +3783,15 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     color: var(--ot-muted);
   }
 
-  [data-mobile-settings-items] a:hover,
   [data-mobile-settings-items] a:focus-visible {
     background: var(--ot-hover);
     outline: 0;
+  }
+  @media (hover: hover) {
+    [data-mobile-settings-items] a:hover {
+      background: var(--ot-hover);
+      outline: 0;
+    }
   }
 
   [data-mobile-settings-items] svg { color: var(--ot-muted); }
@@ -4170,9 +4192,11 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     transition: border-color var(--duration-ui), box-shadow var(--duration-ui);
   }
 
-  [data-board] li[data-task-id]:hover {
-    border-color: var(--ot-border-input);
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+  @media (hover: hover) {
+    [data-board] li[data-task-id]:hover {
+      border-color: var(--ot-border-input);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+    }
   }
 
   [data-app-shell] [data-list-page][data-page-project] [data-page-header] {
@@ -4201,9 +4225,11 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     padding: 0.125rem 0.25rem;
   }
 
-  [data-app-shell] [data-list-page][data-page-project] .todoist-project-breadcrumb-link:hover {
-    background: var(--ot-hover);
-    color: var(--ot-text);
+  @media (hover: hover) {
+    [data-app-shell] [data-list-page][data-page-project] .todoist-project-breadcrumb-link:hover {
+      background: var(--ot-hover);
+      color: var(--ot-text);
+    }
   }
 
   [data-app-shell] [data-list-page][data-page-project] .todoist-project-breadcrumb-separator {
@@ -4322,10 +4348,15 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     transition: opacity var(--duration-ui) ease-calm;
   }
 
-  [data-app-shell] [data-list-page][data-page-project] [data-quick-add-row]:hover [data-quick-add-tools],
   [data-app-shell] [data-list-page][data-page-project] [data-quick-add-row]:focus-within [data-quick-add-tools] {
     opacity: 1;
     pointer-events: auto;
+  }
+  @media (hover: hover) {
+    [data-app-shell] [data-list-page][data-page-project] [data-quick-add-row]:hover [data-quick-add-tools] {
+      opacity: 1;
+      pointer-events: auto;
+    }
   }
 
   [data-app-shell] [data-list-page][data-page-project] [data-add-section] {

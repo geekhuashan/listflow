@@ -1,0 +1,2 @@
+- **A tap no longer leaves a row or button looking hovered on phones and tablets.** This covers the sidebar rows, the quick add tools, the desktop week strip, mobile settings, board cards and the project breadcrumb.
+- **The phone apps open on the same dark colour as their own screens.** The dark launch screen was still the previous dark brown.
