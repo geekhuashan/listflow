@@ -19929,8 +19929,7 @@
                   },
                   "minClientVersion": 1,
                   "speech": {
-                    "connected": true,
-                    "host": "generativelanguage.googleapis.com"
+                    "connected": false
                   },
                   "time_format": "system",
                   "time_sectors": false,

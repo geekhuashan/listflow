@@ -24,9 +24,9 @@ order: 99
 - 删除 `AppCodeRow.tsx`、`WhatsNew.tsx`。左下角新版本小圆点看过“关于”后会消失。
 - 服务端过期测试、API 文档、翻译、帮助文档、截图和手机 App 的列表测试都已对齐。
 
-验证：网页 13532 项，剩 3 项失败（`lib/theme/link.test.ts`，只在 Node 26 上失败，CI 用 Node 24）。Android 单元测试全过。iOS 只跑了列表、手表连接和框架四组，全过。帮助网站检查、代码规范、staticcheck 通过。服务端剩下的失败：日历和 webhook 几项因本机代理解析域名失败；`TestHabitsRouteAgentToken` 在本机午夜后失败，`TZ=UTC` 下通过；`TestPendingFilesHaveTheirOwnBudget` 全量并行时失败一次，单独重跑三次都过。
+验证：网页 13532 项，剩 3 项失败（`lib/theme/link.test.ts`，只在 Node 26 上失败，CI 用 Node 24）。Android 单元测试全过。iOS 只跑了列表、手表连接和框架四组，全过。帮助网站检查、代码规范、staticcheck 通过。服务端已推送的那版在 GitHub 上有 6 项失败，本机已修好、待推送：5 项日历测试写死了 10 月的日程，订阅只存最近两个月，12 月 20 日后必然失败，现在测试固定时间；接口说明的示例受开发机上 Gemini 密钥的影响，现在测试先去掉这些环境变量（`internal/httpapi/main_test.go`）。只在本机失败：`TestCaldavPush*` 和 `TestChannelWebhookSecretShownOnceAndLimits`（代理解析域名），`TestHabitsRouteAgentToken`（本机午夜后，`TZ=UTC` 下通过）。这些在 GitHub 上都通过。
 
-未验：真机，推送后的 GitHub 检查，Android 界面测试（只编译过）。
+未验：真机，Android 界面测试（只编译过）。
 
 已知但没改：
 - 设置搜索里还有 What's new、Community、Follow on X 三个条目，指向已不存在的卡片。

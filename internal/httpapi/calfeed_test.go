@@ -7,11 +7,16 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/config"
 )
 
 // Calendar feeds over HTTP (OpenSpec change calendar-feeds, tasks 4.1–4.4).
+
+// icsNow is the day before the first event of icsBody. Stored events reach two months
+// back, so on the wall clock the tests would start to fail 62 days after it.
+var icsNow = time.Date(2026, 10, 18, 12, 0, 0, 0, time.UTC)
 
 const icsBody = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nX-WR-CALNAME:Work\r\nBEGIN:VEVENT\r\nUID:sync\r\nDTSTART;TZID=Europe/Berlin:20261019T100000\r\n" +
 	"DTEND;TZID=Europe/Berlin:20261019T110000\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\nSUMMARY:Team sync\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
@@ -52,6 +57,9 @@ func TestCalendarFeedsSwitch(t *testing.T) {
 
 func TestCalendarFeedsSubscriptionsAndEvents(t *testing.T) {
 	e := ownerEnv(t)
+	// Signed in before the freeze: the cookie jar expires a session by the wall clock.
+	m, _ := e.member("m@example.com", "198.51.100.21")
+	e.now.Freeze(icsNow)
 	feedsOn(t, e)
 	src := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, icsBody) }))
 	defer src.Close()
@@ -95,7 +103,6 @@ func TestCalendarFeedsSubscriptionsAndEvents(t *testing.T) {
 		t.Fatalf("100 days = %d %v", resp.StatusCode, out)
 	}
 	// Another account cannot see or touch it.
-	m, _ := e.member("m@example.com", "198.51.100.21")
 	resp, _ = m.do("PATCH", "/api/v1/calendar-feeds/subscriptions/"+id, map[string]any{"name": "x"})
 	if resp.StatusCode != 404 {
 		t.Fatalf("foreign patch = %d", resp.StatusCode)

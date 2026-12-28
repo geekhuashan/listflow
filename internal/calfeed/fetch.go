@@ -87,6 +87,9 @@ func FetchURL(raw string) (string, error) {
 	return u.String(), nil
 }
 
+// SetClock replaces the clock the store window is counted from (tests).
+func (f *Fetcher) SetClock(now func() time.Time) { f.now = now }
+
 // StoreWindow is the span occurrences are kept for: two months back, a bit
 // more than a year ahead (the device asks for at most 92 days at a time).
 func StoreWindow(now time.Time) Window {
