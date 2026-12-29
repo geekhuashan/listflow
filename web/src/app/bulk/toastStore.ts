@@ -11,6 +11,8 @@ export interface BulkToast {
   label: string
   /** Only from a successful local tick, independent of the translated toast text. */
   completion?: 'done' | 'five'
+  /** Only the decoration keeps its identity across consecutive completions. */
+  flight?: number
   undoId: string | null
   /** After Undo: the batch that can now be redone (multi-step undo/redo, #1488), so Ctrl+Shift+Z fires at once. */
   redoId?: string | null
@@ -67,6 +69,9 @@ export function rewordToasts(fn: Reword): () => void {
 /** Show (or replace) the toast for a bulk action. */
 export function showBulkToast(label: string, undoId: string | null, opts: Pick<BulkToast, 'ttl' | 'action' | 'second' | 'completion'> = {}): void {
   const toast: BulkToast = { key: ++seq, label: opts.completion === 'five' ? t('5 tasks done today') : label, undoId, ...opts }
+  const previous = store.get()
+  if (toast.completion === 'five') toast.flight = toast.key
+  else if (toast.completion === 'done' && previous?.completion && !previous.result) toast.flight = previous.flight
   store.set(reword ? reword(toast) : toast)
 }
 

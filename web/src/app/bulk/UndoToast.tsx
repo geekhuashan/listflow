@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Button, Icon, Tooltip, ToastRegion, useToastClearance } from '../../ui'
 import { redoBatch, undoBatch, undoTaskCount, type StepOptions, type UndoResult } from '../../lib/undo'
 import { useUndoHistory } from '../../lib/undoHistory'
-import { cancelDepartures, emphasisMs, noMotion, withListTransition } from '../motion'
+import { cancelDepartures, emphasisMs, noMotion, prefersReducedMotion, withListTransition } from '../motion'
 import { ACTION_TOAST_MS, bulkToast, hideBulkToast, showBulkToast, updateBulkToast, useBulkToast, useToastTimer, type BulkToast } from './toastStore'
 import { useShortcutScope } from '../shortcuts'
 import { t } from '../../lib/i18n'
@@ -92,8 +92,7 @@ function useLeaving(toast: BulkToast | null): BulkToast | null {
   return leaving
 }
 
-// Short, deterministic arcs around the existing confirmation. No timer or
-// animation loop runs in JS, and replacing the toast cancels the whole effect.
+// Short, deterministic arcs around the existing confirmation. No JS timer.
 const spray = [
   [-15, -46], [-8, -84], [6, -55], [13, -104], [26, -70],
   [44, -117], [52, -52], [65, -86], [90, -61], [108, -89],
@@ -101,18 +100,29 @@ const spray = [
 
 function CompletionMark({ five }: { five: boolean }) {
   return (
-    <>
-      <span aria-hidden="true" data-completion={five ? 'five' : 'done'} className="relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent">
-        {five ? <strong className="text-meta">5</strong> : <Icon name="check" size="xs" />}
-      </span>
-      {five && ['start', 'end'].map(side => (
+    <span aria-hidden="true" data-completion={five ? 'five' : 'done'} className="relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent">
+      {five ? <strong className="text-meta">5</strong> : <Icon name="check" size="xs" />}
+    </span>
+  )
+}
+
+// A sixth tick can arrive before even the first particle takes off. The live
+// message and Undo must change immediately, while these same nodes finish.
+// The last particle on the second side has the longest CSS delay.
+function CompletionFlight({ five }: { five: boolean }) {
+  const [landed, setLanded] = useState(false)
+  if (!five && (landed || noMotion() || prefersReducedMotion())) return null
+  return (
+    <span aria-hidden="true" data-theme="dark" className="pointer-events-none absolute inset-x-3 top-0 sm:inset-x-0">
+      {['start', 'end'].map(side => (
         <span aria-hidden="true" key={side} data-spray={side}>
           {spray.map(([x, y], i) => (
-            <i key={i} style={{ '--x': `${x}px`, '--y': `${y}px`, '--i': i } as CSSProperties} />
+            <i key={i} style={{ '--x': `${x}px`, '--y': `${y}px`, '--i': i } as CSSProperties}
+              onAnimationEnd={side === 'end' && i === spray.length - 1 ? () => setLanded(true) : undefined} />
           ))}
         </span>
       ))}
-    </>
+    </span>
   )
 }
 
@@ -163,6 +173,9 @@ export function UndoToast() {
   const messageText = toast.result ?? toast.label
   return (
     <ToastRegion label={t('Last action')} side={side} regionRef={region}>
+      {toast.flight !== undefined && toast.completion && !toast.result && (
+        <CompletionFlight key={`flight-${toast.flight}`} five={toast.completion === 'five'} />
+      )}
       <div key={toast.key} data-theme="dark" className={TOAST_CLASS} data-bulk-toast={live}
         data-closing={active ? undefined : ''} aria-hidden={!active || undefined} inert={!active}
         onPointerEnter={(e) => setHovered(e.pointerType !== 'touch')} onPointerLeave={() => setHovered(false)}
