@@ -8393,5 +8393,13 @@
   "Send recording": "Invia registrazione",
   "Send text": "Invia testo",
   "Next seven days": "Prossimi sette giorni",
-  "Release notes on GitHub": "Note di rilascio su GitHub"
+  "Release notes on GitHub": "Note di rilascio su GitHub",
+  "Features & Notes": "Funzioni e note",
+  "Reminders & Capture": "Promemoria e acquisizione",
+  "Quick Add": "Aggiunta rapida",
+  "Voice": "Voce",
+  "Connections & Data": "Connessioni e dati",
+  "AI & MCP": "IA e MCP",
+  "API & Webhooks": "API e webhook",
+  "Backups & Data": "Backup e dati"
 }

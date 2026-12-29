@@ -1,0 +1,1 @@
+- **Back from Habits keeps your Today column.** Both Back controls return to the priority you were viewing. Phone settings keep an Open Habits link while enabled and use translated labels.

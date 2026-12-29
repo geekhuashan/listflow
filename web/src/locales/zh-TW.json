@@ -8393,5 +8393,13 @@
   "Send recording": "送出錄音",
   "Send text": "送出文字",
   "Next seven days": "接下來七天",
-  "Release notes on GitHub": "GitHub 上的版本資訊"
+  "Release notes on GitHub": "GitHub 上的版本資訊",
+  "Features & Notes": "功能與筆記",
+  "Reminders & Capture": "提醒與快速收集",
+  "Quick Add": "快速新增",
+  "Voice": "語音",
+  "Connections & Data": "連線與資料",
+  "AI & MCP": "AI 與 MCP",
+  "API & Webhooks": "API 與 Webhook",
+  "Backups & Data": "備份與資料"
 }

@@ -753,6 +753,9 @@
     "web/src/app/settingsSections.ts",
     "web/src/lib/rules/sentence.ts"
   ],
+  "AI & MCP": [
+    "web/src/app/SettingsView.tsx"
+  ],
   "AI agent connection added": [
     "web/src/app/auditFormat.ts"
   ],
@@ -826,6 +829,9 @@
   ],
   "AI tokens today: {today} of {budget} · last 7 days: {week}": [
     "web/src/app/routines/AISettings.tsx"
+  ],
+  "API & Webhooks": [
+    "web/src/app/SettingsView.tsx"
   ],
   "API key": [
     "web/src/app/assistant/AssistantSettings.tsx",
@@ -2791,6 +2797,9 @@
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
   ],
+  "Backups & Data": [
+    "web/src/app/SettingsView.tsx"
+  ],
   "Backups are encrypted with your passphrase. Enter a new one to change it (future backups only).": [
     "web/src/app/BackupsPanel.tsx"
   ],
@@ -4448,6 +4457,9 @@
   "Connections": [
     "web/src/app/notes/NoteDetails.tsx",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Connections & Data": [
+    "web/src/app/SettingsView.tsx"
   ],
   "Connections of {title}": [
     "web/src/app/connections/ConnectionsDialog.tsx"
@@ -7269,6 +7281,9 @@
     "web/src/app/WorkspacesSettings.tsx",
     "web/src/app/settingsSections.ts",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Features & Notes": [
+    "web/src/app/SettingsView.tsx"
   ],
   "Feed URL": [
     "web/src/lib/settingsCopy.ts"
@@ -15548,6 +15563,9 @@
   "Question": [
     "web/src/app/task-detail/ReactionBar.tsx"
   ],
+  "Quick Add": [
+    "web/src/app/SettingsView.tsx"
+  ],
   "Quick add": [
     "web/src/app/QuickAddSheet.tsx",
     "web/src/app/settingsSections.ts",
@@ -15915,6 +15933,9 @@
     "web/src/app/settingsSections.ts",
     "web/src/app/task-detail/WhenControl.tsx",
     "web/src/lib/settingsCopy.ts"
+  ],
+  "Reminders & Capture": [
+    "web/src/app/SettingsView.tsx"
   ],
   "Reminders are scheduled on this phone and shown without a push service.": [
     "web/src/lib/settingsCopy.ts"
@@ -23433,6 +23454,9 @@
   ],
   "Violet": [
     "web/src/lib/colourNames.ts"
+  ],
+  "Voice": [
+    "web/src/app/SettingsView.tsx"
   ],
   "Voice capture": [
     "web/src/app/settingsSections.ts",

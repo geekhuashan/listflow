@@ -8393,5 +8393,13 @@
   "Send recording": "Odeslat nahrávku",
   "Send text": "Odeslat text",
   "Next seven days": "Příštích sedm dní",
-  "Release notes on GitHub": "Poznámky k vydání na GitHubu"
+  "Release notes on GitHub": "Poznámky k vydání na GitHubu",
+  "Features & Notes": "Funkce a poznámky",
+  "Reminders & Capture": "Připomínky a zadávání",
+  "Quick Add": "Rychlé přidání",
+  "Voice": "Hlasové zadávání",
+  "Connections & Data": "Připojení a data",
+  "AI & MCP": "AI a MCP",
+  "API & Webhooks": "API a webhooky",
+  "Backups & Data": "Zálohy a data"
 }

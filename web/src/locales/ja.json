@@ -8393,5 +8393,13 @@
   "Send recording": "録音を送信",
   "Send text": "テキストを送信",
   "Next seven days": "今後7日間",
-  "Release notes on GitHub": "GitHub のリリースノート"
+  "Release notes on GitHub": "GitHub のリリースノート",
+  "Features & Notes": "機能とノート",
+  "Reminders & Capture": "リマインダーと入力",
+  "Quick Add": "クイック追加",
+  "Voice": "音声入力",
+  "Connections & Data": "接続とデータ",
+  "AI & MCP": "AI と MCP",
+  "API & Webhooks": "API と Webhook",
+  "Backups & Data": "バックアップとデータ"
 }

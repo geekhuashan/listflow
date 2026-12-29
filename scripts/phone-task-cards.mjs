@@ -66,6 +66,12 @@ try {
     return response.json()
   }
   await post('auth/register', { email: 'cards@example.test', password: 'throwaway fictional account', name: 'Card checks' })
+  const spaces = await session.request.get(base + '/api/v1/workspaces')
+  const workspace = (await spaces.json()).workspaces.find(w => w.default)
+  const feature = await session.request.patch(base + '/api/v1/workspaces/' + workspace.id, {
+    headers: { Origin: base }, data: { features: { ...workspace.features, habits: true } },
+  })
+  assert.ok(feature.ok(), 'Enable Habits for this test workspace')
   const work = await post('projects', { name: '💼 Work' })
   const testing = await post('projects', { name: '🧪 可靠性', parent_id: work.id })
   const late = [
@@ -169,6 +175,13 @@ try {
         await dots.nth(1).waitFor()
         await dots.nth(1).tap()
         await p.locator('[data-board-dot]:nth-child(2)[aria-current=true]').waitFor()
+        const expectPriorityFour = async () => {
+          await p.locator('[data-board-dot]:nth-child(2)[aria-current=true]').waitFor()
+          await p.waitForFunction(() => {
+            const box = document.querySelector('[data-column="day:p4"]')?.getBoundingClientRect()
+            return box && Math.abs(box.left + box.width / 2 - innerWidth / 2) < 2
+          })
+        }
         for (const systemBack of [false, true]) {
           // The first card's breadcrumb links to its project. System Back
           // restores Today from that card. The second card links to Today.
@@ -176,11 +189,20 @@ try {
           await p.locator('[data-phone-screen=task]').waitFor()
           if (systemBack) await p.goBack()
           else await p.locator('[data-page-back][data-crumb=origin]').tap()
-          await p.locator('[data-board-dot]:nth-child(2)[aria-current=true]').waitFor()
-          await p.waitForFunction(() => {
-            const box = document.querySelector('[data-column="day:p4"]')?.getBoundingClientRect()
-            return box && Math.abs(box.left + box.width / 2 - innerWidth / 2) < 2
-          })
+          await expectPriorityFour()
+        }
+        // The Habits row sits above both columns. Returning must not select
+        // the first one just because no task was opened.
+        await post('tasks', { title: 'Morning walk', due: { date: date(0) }, recurrence: 'every day', habit: true, project_id: testing.id })
+        await p.locator('[data-habits-row]').waitFor()
+        for (const systemBack of [false, true]) {
+          await expectPriorityFour()
+          await p.locator('[data-habits-row]').tap()
+          await p.locator('[data-phone-habits]').waitFor()
+          if (systemBack) await p.goBack()
+          else await p.locator('[data-page-back][aria-label="Today"]').tap()
+          await expectPriorityFour()
+          await shot(systemBack ? 'habits-system-back' : 'habits-back')
         }
       }
       await page.locator('[data-row-open]').first().click()

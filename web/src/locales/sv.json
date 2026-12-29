@@ -8393,5 +8393,13 @@
   "Send recording": "Skicka inspelning",
   "Send text": "Skicka text",
   "Next seven days": "Kommande sju dagar",
-  "Release notes on GitHub": "Versionsinformation på GitHub"
+  "Release notes on GitHub": "Versionsinformation på GitHub",
+  "Features & Notes": "Funktioner och anteckningar",
+  "Reminders & Capture": "Påminnelser och inmatning",
+  "Quick Add": "Lägg till snabbt",
+  "Voice": "Röstinmatning",
+  "Connections & Data": "Anslutningar och data",
+  "AI & MCP": "AI och MCP",
+  "API & Webhooks": "API och webhooks",
+  "Backups & Data": "Säkerhetskopior och data"
 }

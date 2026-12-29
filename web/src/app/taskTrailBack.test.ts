@@ -2,9 +2,10 @@
 // GitHub issue #2121: the system's Back from a task page (Android's back gesture, the
 // browser's Back) returns to the list where it was scrolled, like the page's own Back.
 import { afterEach, expect, it } from 'vitest'
-import { openTaskPage, settleTrail, taskTrail } from './taskTrail'
+import { navigate } from './router'
+import { openHabitsFromToday, openTaskPage, resetTaskTrail, settleTrail, taskTrail } from './taskTrail'
 
-afterEach(() => { document.body.innerHTML = '' })
+afterEach(() => { resetTaskTrail(); document.body.innerHTML = '' })
 
 const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()))
 
@@ -44,6 +45,50 @@ it('another page reached from the task page keeps its own position', async () =>
 
 const column = (key: string, id: string) => `<section data-column="${key}"><article data-task-id="${id}"></article></section>`
 const board = (columns: string) => `<div data-list-columns data-grouping="priority">${columns}</div>`
+
+function openBoardHabits() {
+  history.replaceState(null, '', '/today')
+  window.dispatchEvent(new PopStateEvent('popstate'))
+  document.body.innerHTML = `<div data-phone-board><main id="content">${board(column('day:p4', 'b'))}</main></div>`
+  const content = document.getElementById('content')!
+  content.querySelector<HTMLElement>('[data-column]')!.scrollTop = 198
+  openHabitsFromToday()
+  expect(location.pathname).toBe('/habits')
+  expect(taskTrail()).toBeNull()
+  content.innerHTML = '<div data-phone-habits></div>'
+  settleTrail('/habits')
+  return content
+}
+
+it('restores a later Today column after Habits when columns arrive after Back', async () => {
+  const content = openBoardHabits()
+  history.replaceState(null, '', '/today')
+  window.dispatchEvent(new PopStateEvent('popstate'))
+  settleTrail('/today')
+  await frame()
+  content.innerHTML = board(column('day:p2', 'a') + column('day:p4', 'b'))
+  const page = content.querySelector<HTMLElement>('[data-column="day:p4"]')!
+  let centred = false
+  page.scrollIntoView = opts => { centred = typeof opts === 'object' && opts.inline === 'center' }
+  await frame()
+  await frame()
+  expect(centred).toBe(true)
+  expect(page.scrollTop).toBe(198)
+  expect(content.querySelector<HTMLElement>('[data-column="day:p2"]')!.scrollTop).toBe(0)
+})
+
+it('discards the Habits return when leaving for another list', async () => {
+  const content = openBoardHabits()
+  navigate({ view: 'inbox' })
+  settleTrail('/inbox')
+  history.replaceState(null, '', '/today')
+  window.dispatchEvent(new PopStateEvent('popstate'))
+  content.innerHTML = board(column('day:p4', 'b'))
+  settleTrail('/today')
+  await frame()
+  await frame()
+  expect(content.querySelector<HTMLElement>('[data-column]')!.scrollTop).toBe(0)
+})
 
 function openBoardTask() {
   history.replaceState(null, '', '/today')

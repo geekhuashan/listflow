@@ -38,6 +38,23 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks() })
 
 describe('FeaturesSettings', () => {
+  it('keeps Open Habits in phone settings when already enabled without any habits', async () => {
+    const media = vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false } as MediaQueryList)
+    await ws('owner', {})
+    await setHabitsOn(true)
+    const r = await render(<FeaturesSettings />)
+    try {
+      await waitFor(() => switchOf(r.container, 'habits')?.getAttribute('aria-checked') === 'true')
+      const entry = () => r.container.querySelector('[data-habits-on-note]')
+      expect(entry()?.textContent).toBe('Open Habits')
+      await click(switchOf(r.container, 'habits'))
+      await waitFor(() => !entry())
+    } finally {
+      await r.unmount()
+      media.mockRestore()
+    }
+  })
+
   it('lists every feature once, in three groups by purpose', async () => {
     await ws('owner', {})
     const r = await render(<FeaturesSettings />)

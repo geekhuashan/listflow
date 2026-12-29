@@ -7,7 +7,7 @@
 // goes anywhere other than a task page.
 import { useSyncExternalStore } from 'react'
 import { listState } from './listActions'
-import { navigate, parseRoute } from './router'
+import { navigate, parseRoute, routeStep } from './router'
 import { selectTask } from './signals'
 import { resettable } from '../lib/moduleState'
 import { taskOpening } from './taskOpenHooks'
@@ -35,6 +35,8 @@ export interface TaskTrail {
 let trail: TaskTrail | null = null
 /** A return in progress: the task to select and the scroll to restore once `from` shows. */
 type Position = Pick<TaskTrail, 'from' | 'scroll' | 'board'>
+// The Today row opens a page without selecting a task.
+let habitsOrigin: Position | null = null
 let returning: (Position & { id: string }) | null = null
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((fn) => fn())
@@ -52,6 +54,13 @@ function boardPosition(): TaskTrail['board'] {
   if (!board) return
   const page = board.querySelectorAll<HTMLElement>('[data-column]')[nearestColumn(board)]
   if (page?.dataset.column !== undefined) return { key: page.dataset.column, top: page.scrollTop, grouping: board.dataset.grouping }
+}
+
+/** Keep the column that was visible below the phone's Habits row. */
+export function openHabitsFromToday(): void {
+  const board = boardPosition()
+  habitsOrigin = board ? { board, from: currentAddress(), scroll: 0 } : null
+  navigate({ view: 'habits' })
 }
 
 /** The open page's name: its heading, else the phone bar's title. */
@@ -172,6 +181,11 @@ export function leaveTaskPage(id: string, fallback: () => void): void {
  * dropped once the user goes anywhere other than a task page.
  */
 export function settleTrail(address: string): void {
+  if (habitsOrigin && parseRoute(address).view !== 'habits') {
+    const position = habitsOrigin
+    habitsOrigin = null
+    if (address === position.from && routeStep() === 'pop') restoreScroll(position)
+  }
   if (TASK_PATH.test(address)) shownTask = decodeURIComponent(address.slice('/task/'.length).split(/[/?#]/)[0])
   const t = trail
   if (t && !TASK_PATH.test(address)) {
@@ -202,13 +216,13 @@ export function boardReturn(id: string, to?: string): (() => boolean) | undefine
 /** The rows, the columns and the shell's height constraint can arrive in three
  * separate renders. Before the last one a tall column still has no scroll range.
  * Return false while the frame or the phone's transition should wait. */
-function restoreBoardPosition({ from, board: saved }: Position, id: string): boolean {
+function restoreBoardPosition({ from, board: saved }: Position, id?: string): boolean {
   if (!saved || currentAddress() !== from) return true
   const board = content()?.querySelector<HTMLElement>('[data-list-columns]')
   if (!board || !board.closest('[data-phone-board]') || board.dataset.grouping !== saved.grouping) return false
   const original = board.querySelector<HTMLElement>(`[data-column="${CSS.escape(saved.key)}"]`)
-  const selector = `[data-task-id="${CSS.escape(id)}"]`
-  const row = original?.querySelector<HTMLElement>(selector) ?? board.querySelector<HTMLElement>(selector)
+  const selector = id && `[data-task-id="${CSS.escape(id)}"]`
+  const row = selector ? original?.querySelector<HTMLElement>(selector) ?? board.querySelector<HTMLElement>(selector) : null
   const page = row?.closest<HTMLElement>('[data-column]') ?? original
   if (!page) return false
   page.scrollIntoView?.({ block: 'nearest', inline: 'center', behavior: 'instant' })
@@ -218,7 +232,7 @@ function restoreBoardPosition({ from, board: saved }: Position, id: string): boo
 }
 
 /** Rows arrive from the local database a moment after the route: try for about a second. */
-function restoreScroll(position: Position, id: string): void {
+function restoreScroll(position: Position, id?: string): void {
   const top = position.scroll
   if (typeof requestAnimationFrame === 'undefined') return
   let frames = 0
@@ -227,6 +241,7 @@ function restoreScroll(position: Position, id: string): void {
       if (!restoreBoardPosition(position, id) && ++frames < 60) requestAnimationFrame(tick)
       return
     }
+    if (!id) return
     const el = content()
     if (!el) return
     const row = el.querySelector<HTMLElement>(`[data-task-id="${CSS.escape(id)}"]`)
@@ -264,6 +279,7 @@ export function useTaskTrail(): TaskTrail | null {
 /** Tests: forget the trail and any return in progress. */
 export function resetTaskTrail(): void {
   trail = null
+  habitsOrigin = null
   returning = null
   emit()
 }

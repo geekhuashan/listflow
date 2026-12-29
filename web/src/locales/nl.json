@@ -8393,5 +8393,13 @@
   "Send recording": "Opname verzenden",
   "Send text": "Tekst verzenden",
   "Next seven days": "Komende zeven dagen",
-  "Release notes on GitHub": "Releaseopmerkingen op GitHub"
+  "Release notes on GitHub": "Releaseopmerkingen op GitHub",
+  "Features & Notes": "Functies en notities",
+  "Reminders & Capture": "Herinneringen en invoer",
+  "Quick Add": "Snel toevoegen",
+  "Voice": "Spraakinvoer",
+  "Connections & Data": "Verbindingen en gegevens",
+  "AI & MCP": "AI en MCP",
+  "API & Webhooks": "API en webhooks",
+  "Backups & Data": "Back-ups en gegevens"
 }

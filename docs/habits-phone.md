@@ -13,13 +13,13 @@ order: 52
 
 ## Start your first habit
 
-On a phone, open **Browse**, tap the settings gear and search for **Habits**. Turn it on under **All features**, then tap **Open Habits**. Choose a suggestion or tap **+** to create your first habit.
+Open **Browse**, tap the settings gear and choose **Features & Notes → All features**. Turn on **Habits**, then tap **Open Habits**. Choose a suggestion or tap **+** to create your first habit. You can use **Open Habits** here any time the feature is on, even on days with no habits due.
 
 ## Check in from Today
 
 Tap the **Habits** row at the top of Today to see the week and check in. It shows your progress in both list and board layouts. The row appears when a habit is due or checked in today. If you create a habit in a workspace's Inbox, its check-ins stay in that workspace.
 
-On the [Habits screen](habits.md), tap **+** to add another habit.
+On the [Habits screen](habits.md), tap **+** to add another habit. If you came from a board in Today, use either back button to return to the column you were reading.
 
 - **The last seven days** are a strip under the title. Each day's ring fills as you keep its habits; today is chosen.
 - **Each habit** has a ring at the start. Tap it to check in, and again to take the check-in back. Its title opens the habit, and its week is drawn small beside it.

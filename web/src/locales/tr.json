@@ -8393,5 +8393,13 @@
   "Send recording": "Kaydı gönder",
   "Send text": "Metni gönder",
   "Next seven days": "Önümüzdeki yedi gün",
-  "Release notes on GitHub": "GitHub’daki sürüm notları"
+  "Release notes on GitHub": "GitHub’daki sürüm notları",
+  "Features & Notes": "Özellikler ve notlar",
+  "Reminders & Capture": "Hatırlatıcılar ve giriş",
+  "Quick Add": "Hızlı ekleme",
+  "Voice": "Sesli giriş",
+  "Connections & Data": "Bağlantılar ve veriler",
+  "AI & MCP": "Yapay zekâ ve MCP",
+  "API & Webhooks": "API ve web kancaları",
+  "Backups & Data": "Yedekler ve veriler"
 }
