@@ -25,6 +25,54 @@ const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
 const settle = () => act(async () => { for (let i = 0; i < 10; i++) await Promise.resolve() })
 
 describe('the toast after Undo', () => {
+  it('fades the same five and controls in place, with no live action or second announcement', async () => {
+    const r = await render(<UndoToast />)
+    act(() => showBulkToast('Task completed', 'u1', { completion: 'five' }))
+    const offer = toastEl()!
+    const five = offer.querySelector('[data-completion="five"]')!
+    const undo = offer.querySelector('[data-toast-undo]')!
+    const message = offer.querySelector('[role="status"]')!
+    expect(five.textContent).toBe('5')
+    expect(undo).not.toBeNull()
+    act(() => hideBulkToast())
+    expect(toastEl()).toBeNull()
+    expect(document.querySelector('[data-toast-undo]')).toBeNull()
+    expect(document.querySelector('[data-closing]')).toBe(offer)
+    expect(offer.getAttribute('aria-hidden')).toBe('true')
+    expect(offer.hasAttribute('inert')).toBe(true)
+    expect(offer.querySelector('[role="status"]')).toBeNull()
+    expect(offer.querySelector('[data-completion="five"]')).toBe(five)
+    expect(offer.contains(undo)).toBe(true)
+    expect(offer.contains(message)).toBe(true)
+    advance(300)
+    expect(offer.isConnected).toBe(false)
+    await r.unmount()
+  })
+
+  it('replaces a fading completion immediately and skips the exit when motion is off', async () => {
+    const r = await render(<UndoToast />)
+    act(() => showBulkToast('Task completed', 'u1', { completion: 'five' }))
+    act(() => hideBulkToast())
+    act(() => showBulkToast('Task completed', 'u2', { completion: 'done' }))
+    advance(300)
+    expect(document.querySelector('[data-closing]')).toBeNull()
+    expect(document.querySelector('[data-completion="five"]')).toBeNull()
+    expect(toastEl()?.querySelector('[data-completion="done"]')).toBeTruthy()
+    expect(toastEl()?.hasAttribute('inert')).toBe(false)
+    const root = document.documentElement
+    const motion = root.dataset.motion
+    try {
+      root.dataset.motion = 'none'
+      act(() => hideBulkToast())
+      expect(toastEl()).toBeNull()
+      expect(document.querySelector('[data-closing]')).toBeNull()
+    } finally {
+      if (motion === undefined) delete root.dataset.motion
+      else root.dataset.motion = motion
+      await r.unmount()
+    }
+  })
+
   it('reads "Undone." and leaves five seconds later, although focus was on the removed Undo button', async () => {
     const r = await render(<UndoToast />)
     act(() => showUndoToast('Task completed', 'u1'))

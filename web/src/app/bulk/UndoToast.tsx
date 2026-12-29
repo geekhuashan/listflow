@@ -117,12 +117,12 @@ function CompletionMark({ five }: { five: boolean }) {
 }
 
 export function UndoToast() {
-  const toast = useBulkToast()
+  const active = useBulkToast()
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   // After Undo the result reads for one task's action time (issue 348).
-  useToastTimer(toast?.key, toast?.result, toast?.result ? ACTION_TOAST_MS : toast?.ttl ?? TOAST_MS, hovered || focused)
-  useResetOnChange([toast?.key], () => { setHovered(false); setFocused(false) })
+  useToastTimer(active?.key, active?.result, active?.result ? ACTION_TOAST_MS : active?.ttl ?? TOAST_MS, hovered || focused)
+  useResetOnChange([active?.key], () => { setHovered(false); setFocused(false) })
   const region = useRef<HTMLDivElement>(null)
   // Undo removes its own button while it has focus, and the browser may not report that
   // focus left (issue 348): a new message reads the hold from the page, not from events.
@@ -133,7 +133,7 @@ export function UndoToast() {
     // Android can keep :hover after a finger leaves. Only a real pointer
     // entering can pause the timer, a sticky CSS state cannot restart a hold.
     if (!el.matches(':hover')) setHovered(false)
-  }, [toast?.result])
+  }, [active?.result])
   /** Where focus was before it entered the toast, to give it back on dismiss. */
   const returnTo = useRef<HTMLElement | null>(null)
   const dismiss = (key: number) => {
@@ -141,40 +141,30 @@ export function UndoToast() {
     hideBulkToast(key)
     if (inside && returnTo.current?.isConnected) returnTo.current.focus()
   }
-  const leaving = useLeaving(toast)
+  const leaving = useLeaving(active)
+  const toast = active ?? leaving
   const side = useToastClearance(region, !!toast)
-  const undoId = toast?.undoId ?? null
+  const undoId = active?.undoId ?? null
   const history = useUndoHistory()
   // Multi-step undo/redo (#1488): Ctrl/⌘+Z and Ctrl/⌘+Shift+Z (and Ctrl+Y) reach the whole
   // batch log, not only the batch this toast shows. The toast's undoId/redoId are synchronous
   // fallbacks, so each direction fires the instant the offer appears, before the live query catches up.
   // Either may be stale on a fast second press, so the step reads the stack as it stands (`latest`).
   const undoTop = history.undo?.id ?? undoId
-  const redoTop = history.redo?.id ?? toast?.redoId ?? null
+  const redoTop = history.redo?.id ?? active?.redoId ?? null
   useShortcutScope('global', {
     'global.undo': () => { if (!undoTop) return false; void undoToast(undoTop, { latest: true }) },
     'global.redo': () => { if (!redoTop) return false; void redoToast(redoTop, { latest: true }) },
   }, { enabled: !!(undoTop || redoTop) })
-  if (!toast) {
-    // The toast that just closed fades out; it takes no input.
-    const text = leaving ? (leaving.result ?? leaving.label) : ''
-    return leaving && (
-      <ToastRegion label={t('Last action')} side={side} regionRef={region}>
-        <div aria-hidden="true" inert data-theme="dark" data-closing="" className={TOAST_CLASS}>
-          {isPositiveToast(text) && (
-            <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-(--ot-line-strong) text-strong">
-              <Icon name="check" size="xs" />
-            </span>
-          )}
-          <p className="min-w-0 flex-1">{text}</p>
-        </div>
-      </ToastRegion>
-    )
-  }
+  if (!toast) return null
+  // Fade the same layout in place. The exiting controls keep the message and
+  // the five in position, but stop accepting input or announcements at once.
+  const live = active ? '' : undefined
   const messageText = toast.result ?? toast.label
   return (
     <ToastRegion label={t('Last action')} side={side} regionRef={region}>
-      <div key={toast.key} data-theme="dark" className={TOAST_CLASS} data-bulk-toast
+      <div key={toast.key} data-theme="dark" className={TOAST_CLASS} data-bulk-toast={live}
+        data-closing={active ? undefined : ''} aria-hidden={!active || undefined} inert={!active}
         onPointerEnter={(e) => setHovered(e.pointerType !== 'touch')} onPointerLeave={() => setHovered(false)}
         onFocus={(e) => {
           setFocused(true)
@@ -188,23 +178,23 @@ export function UndoToast() {
             <Icon name="check" size="xs" />
           </span>
         )}
-        <p role="status" className="min-w-0 flex-1">{messageText}</p>
+        <p role={active ? 'status' : undefined} className={toast.completion && !toast.result ? 'min-w-0 flex-1 text-balance break-keep wrap-anywhere' : 'min-w-0 flex-1'}>{messageText}</p>
         {toast.undoId && (
           <Tooltip label={t('Undo')} shortcut="Ctrl+Z">
-            <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-accent hover:bg-(--ot-line-strong) hover:text-on-accent-soft" data-toast-undo onClick={() => void undoToast(toast.undoId!)}>{t('Undo')}</Button>
+            <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-accent hover:bg-(--ot-line-strong) hover:text-on-accent-soft" data-toast-undo={live} onClick={() => void undoToast(toast.undoId!)}>{t('Undo')}</Button>
           </Tooltip>
         )}
         {toast.action && !toast.result && (
-          <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-accent hover:bg-(--ot-line-strong) hover:text-on-accent-soft" data-toast-action
+          <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-accent hover:bg-(--ot-line-strong) hover:text-on-accent-soft" data-toast-action={live}
             onClick={() => { toast.action!.run(); hideBulkToast(toast.key) }}>{toast.action.label}</Button>
         )}
         {toast.second && !toast.result && (
-          <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-accent hover:bg-(--ot-line-strong) hover:text-on-accent-soft" data-toast-second
+          <Button variant="ghost" size="sm" className="px-2.5 py-1 font-semibold text-accent hover:bg-(--ot-line-strong) hover:text-on-accent-soft" data-toast-second={live}
             onClick={() => toast.second!.run()}>{toast.second.label}</Button>
         )}
         {/* Dismiss is not one of the toast's two actions: it only closes it (app-shell "Notices are toasts"). */}
         <Tooltip label={t('Dismiss')} shortcut="Esc">
-          <Button variant="ghost" size="sm" className="-me-1 px-1 py-1 text-muted hover:bg-(--ot-line-strong) hover:text-strong" aria-label={t('Dismiss')} data-toast-dismiss
+          <Button variant="ghost" size="sm" className="-me-1 px-1 py-1 text-muted hover:bg-(--ot-line-strong) hover:text-strong" aria-label={t('Dismiss')} data-toast-dismiss={live}
             onClick={() => dismiss(toast.key)}><Icon name="x" size="sm" /></Button>
         </Tooltip>
       </div>
