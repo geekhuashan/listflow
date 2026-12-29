@@ -65,9 +65,11 @@ class QuickAddUiTest {
         compose.onNodeWithTag(FIELD).assertIsFocused()
         compose.onNodeWithText("Task name").assertIsDisplayed()
         compose.runOnIdle {
-            assertFalse(s.canSend)
+            // The preview query and the create intent share the name "quick-add".
+            assertEquals("quick-add", lastQuery().getString("name"))
+            assertFalse("An empty title must not be sendable", s.canSend)
             s.send()
-            assertTrue(sent.none { it.optString("name") == "quick-add" })
+            assertTrue("Sending a blank title dispatched an intent", sent.none { it.getString("kind") == "intent" })
         }
         // The dashed dates of a line without one (kept from TalkBack: the Date tool offers them).
         assertEquals(listOf("today", "tomorrow", "next-week"), s.preview!!.dates.map { it.id })
