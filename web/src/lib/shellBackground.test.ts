@@ -3,7 +3,7 @@
 // native-shells "A background run ends when the app is done", design D4).
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { db } from './db'
+import { bumpLocalEpoch, db } from './db'
 import { resetModuleState } from './moduleState'
 import type { OpenTodoShell } from './shell'
 import { addReminder } from './reminders'
@@ -184,6 +184,37 @@ describe('startBackgroundRun', () => {
     expect(retry).toHaveBeenCalledTimes(outcome === 'recovery' ? 2 : outcome === 'timeout' ? 4 : 0)
     expect((await db.outbox.count()) > 0).toBe(outcome !== 'recovery')
     expect(c.at()).toBeLessThanOrEqual(BACKGROUND_LIMIT_MS + 1000)
+    expect(done).toHaveBeenCalledTimes(1)
+    expect(done).toHaveBeenCalledWith()
+  })
+
+  it.each(['during startup', 'after storage', 'during backoff'] as const)('binds a cold widget write to its session when sync resets %s', async (reset) => {
+    const id = await createTask({ title: 'Walk' })
+    const search = `?complete=${id}`
+    const hist = { state: null, replaceState: () => undefined } as unknown as History
+    const c = clock()
+    const retry = vi.spyOn(sync, 'requestSync').mockImplementation(() => {})
+    vi.spyOn(sync, 'syncStarted').mockReturnValue(true)
+    const snapshot = sync.syncSnapshot()
+    const status = vi.spyOn(sync, 'syncSnapshot').mockReturnValue({ ...snapshot, state: 'error', serviceUnavailable: true })
+    let written = false
+    await startBackgroundRun({ ...c, search, sleep: async (ms) => {
+      await c.sleep(ms)
+      if (!written) {
+        // App's initial stopSync may run after the observer starts but before the account is ready.
+        if (reset === 'during startup') bumpLocalEpoch()
+        await handleShellUrl(() => false, { pathname: '/', search, hash: '' } as Location, hist)
+        written = true
+        if (reset === 'after storage') bumpLocalEpoch()
+      } else if (reset === 'during backoff' && ms >= 2000) bumpLocalEpoch()
+      if (retry.mock.calls.length) {
+        await db.outbox.clear()
+        status.mockReturnValue({ ...snapshot, lastSyncedAt: 1 })
+      }
+    } })
+    expect((await db.tasks.get(id))?.completed_at).toBeTruthy()
+    expect(retry).toHaveBeenCalledTimes(reset === 'during startup' ? 1 : 0)
+    expect((await db.outbox.count()) > 0).toBe(reset !== 'during startup')
     expect(done).toHaveBeenCalledTimes(1)
     expect(done).toHaveBeenCalledWith()
   })

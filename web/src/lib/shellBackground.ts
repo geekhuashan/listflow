@@ -6,7 +6,7 @@
 import { db, localEpoch } from './db'
 import { resettable } from './moduleState'
 import { backgroundDone, has, shell } from './shell'
-import { notificationAddsSaved, reminderActionsApplied, reminderActionsFailed, shellUrlAction, stopShellActions } from './shellActions'
+import { notificationAddsSaved, reminderActionsApplied, reminderActionsFailed, savedWidgetEpoch, shellUrlAction, stopShellActions } from './shellActions'
 import { requestSync, syncSnapshot, syncStarted } from './sync'
 
 /** The app gives up waiting after this long; the shell has its own, longer limit. */
@@ -60,17 +60,22 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   const appliedAtStart = reminderActionsApplied()
   const failedAtStart = reminderActionsFailed()
   const widget = shell()?.platform === 'android' && has('widgets')
-  const epoch = localEpoch()
   let delay = 2_000
   for (;;) {
-    const snap = syncSnapshot()
+    // Read the acknowledgement before counting. A write that finishes while
+    // we count will be checked on the next pass, with its outbox entry.
+    const applied = reminderActionsApplied() !== appliedAtStart
+    const pending = wantsAction && !applied && reminderActionsFailed() === failedAtStart
     const outbox = await db.outbox.count().catch(() => 0)
+    const snap = syncSnapshot()
     const elapsed = now() - started
-    const storedTick = widget && action?.kind === 'complete' && reminderActionsApplied() !== appliedAtStart
+    // The initial stopSync can run after this observer starts on a cold page.
+    // Bind the retry to the edit, never to the earlier page load.
+    const epoch = widget && action?.kind === 'complete' && applied ? savedWidgetEpoch() : undefined
     // The page loaded but the sync API is restarting. Android schedules a
     // separate flush only for its offline copy. Retry just the exchange here,
     // within the existing deadline and only in the session that saved the tick.
-    if (storedTick && outbox && snap.serviceUnavailable &&
+    if (epoch !== undefined && outbox && snap.serviceUnavailable &&
         elapsed + delay < BACKGROUND_LIMIT_MS && syncStarted() && localEpoch() === epoch) {
       await sleep(delay)
       delay *= 2
@@ -82,7 +87,7 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
     const settled = backgroundSettled({
       elapsed,
       sync: { state: snap.state, lastSyncedAt: snap.lastSyncedAt },
-      actionPending: wantsAction && reminderActionsApplied() === appliedAtStart && reminderActionsFailed() === failedAtStart,
+      actionPending: pending,
       outbox,
     })
     if (settled) break
