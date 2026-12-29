@@ -1,5 +1,6 @@
 package app.opentodo.surfaces
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.opentodo.SurfaceChannel
@@ -84,17 +86,27 @@ class QuickAddUiTest {
         compose.waitUntil(2_000) { lastQuery().getJSONObject("args").getString("text").endsWith("#Home") }
         compose.runOnIdle { answer(lastQuery().getString("id"), data("quick-add-en.json")) }
         compose.waitForIdle()
-        compose.onNodeWithContentDescription("Project: Home").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Keep “#Home” as text").assertIsDisplayed()
-
-        compose.onNodeWithContentDescription("Project").performClick()
-        compose.onNodeWithText("Work").performClick()
+        // The selected project opens its picker. Its dismissal is a TalkBack
+        // action on the same chip, even when it starts outside the viewport.
+        val project = compose.onNodeWithContentDescription("Home").performScrollTo().assertIsDisplayed()
+        val actions = project.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertTrue(actions.any { it.label == "Keep “#Home” as text" })
+        project.performClick()
+        compose.onNodeWithText("Work").assertIsDisplayed().performClick()
         compose.waitForIdle()
         assertEquals("Call Sam tomorrow 9 p1 #Work", s.value.text)
 
-        compose.onNodeWithContentDescription("Keep “tomorrow” as text").performClick()
+        val date = compose.onNodeWithContentDescription("Oct 23").performScrollTo().assertIsDisplayed()
+        val keep = date.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+            .single { it.label == "Keep “tomorrow” as text" }
+        compose.runOnIdle { assertTrue(keep.action()) }
         compose.waitForIdle()
-        assertTrue(lastQuery().getJSONObject("args").has("dismissed"))
+        val line = lastQuery().getJSONObject("args")
+        assertEquals("Call Sam tomorrow 9 p1 #Work", line.getString("text"))
+        val dismissed = line.getJSONArray("dismissed")
+        assertEquals(1, dismissed.length())
+        assertEquals(9, dismissed.getJSONObject(0).getInt("start"))
+        assertEquals(17, dismissed.getJSONObject(0).getInt("end"))
     }
 
     @Test
