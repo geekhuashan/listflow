@@ -11,6 +11,7 @@ import type { User } from '../lib/types'
 import { click, key, render, minWidthPx, type, waitFor } from '../ui/test-utils'
 import { saveViewMode } from '../lib/sections'
 import { createNote } from '../lib/noteOps'
+import { storeWorkspaces } from '../lib/workspaces'
 import { applyCatalog } from '../lib/i18n/catalog'
 import { t } from '../lib/i18n'
 import fr from '../locales/fr.json'
@@ -20,6 +21,12 @@ import { frameActions, setFrameOut, setFrameState } from './nativeFrame'
 import { navigate, NOTES_VIEW_KEY } from './router'
 import { Shell } from './Shell'
 
+// Keep the real daily-note page pending until the first Back tap.
+const dailyNoteChunk = vi.hoisted(() => Promise.withResolvers<void>())
+vi.mock(import('./notes/DailyNote'), async (load) => {
+  await dailyNoteChunk.promise
+  return load()
+})
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 let width = 390
@@ -348,14 +355,40 @@ describe('the tab bar while the list scrolls', () => {
     await r.unmount()
   })
 
-  it('hides the New note plus for a daily note and keeps Back', async () => {
+  it('hides the New note plus and goes back to Notes during and after daily note loading', async () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await act(async () => { navigate({ view: 'notes', day: '2026-11-27' }) })
-    await waitFor(() => !!document.querySelector('[data-page-back]'))
-    expect(document.querySelector('[data-add-button]')).toBeNull()
-    expect(bar()).toBeTruthy()
-    await click(document.querySelector('[data-page-back]')!)
-    await waitFor(() => document.querySelector('[data-add-button]')?.getAttribute('aria-label') === 'New note')
+    try {
+      for (const loaded of [false, true]) {
+        if (loaded) dailyNoteChunk.resolve()
+        await act(async () => { navigate({ view: 'notes', day: '2026-11-27' }) })
+        await waitFor(() => !!document.querySelector('[data-page-back]'))
+        if (loaded) await waitFor(() => !!document.querySelector('[data-daily-note]'))
+        else expect(document.querySelector('[data-daily-note]')).toBeNull()
+        const back = document.querySelector('[data-page-back]')!
+        expect(back.getAttribute('aria-label')).toBe('Notes')
+        expect(document.querySelector('[data-add-button]')).toBeNull()
+        expect(bar()).toBeTruthy()
+        await click(back)
+        await waitFor(() => location.pathname === '/notes' && document.querySelector('[data-add-button]')?.getAttribute('aria-label') === 'New note')
+      }
+    } finally {
+      dailyNoteChunk.resolve()
+      await r.unmount()
+    }
+  })
+
+  it('goes back to Browse from a daily note link when Notes is off', async () => {
+    await storeWorkspaces([{
+      id: 'w-p', default: true, name: 'Personal', color: '', icon: '', role: 'owner',
+      ownerId: user.id, members: [], groups: [], features: { notes: false },
+    }])
+    navigate({ view: 'notes', day: '2026-11-27' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!r.container.textContent?.includes('Notes is off in this workspace.'))
+    const back = r.container.querySelector('[data-page-back]')!
+    expect(back.getAttribute('aria-label')).toBe('Browse')
+    await click(back)
+    await waitFor(() => location.pathname === '/projects')
     await r.unmount()
   })
 })

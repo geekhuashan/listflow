@@ -475,7 +475,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <main ref={frame} className={`flex min-w-0 flex-1 flex-col md:!pb-0 md:overflow-hidden md:bg-surface ${tabletUi && !framed.sidebar ? 'ms-[calc(5.25rem+var(--safe-start))]' : ''}`} data-app-frame data-phone-chrome={phoneChrome || undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
 >
         {/* Below 768 px the phone bar carries the page title and its actions. */}
-        <PhoneBar route={route} shown={phoneChrome} /><PullHost scroller={content} />
+        <PhoneBar route={route} shown={phoneChrome} notesOn={!noneShown && on('notes')} /><PullHost scroller={content} />
         {/* relative: the containing block of absolutely positioned content (every
             .sr-only label), which would otherwise be the page and stretch the
             document below the frame (issue #95). */}
@@ -627,7 +627,7 @@ function SidebarResizer({ width }: { width: number }) {
  * so its bar holds only the menu button and the actions, without a hairline; a page
  * with Back (a task, a nested page) puts Back where the menu button is (precision-phone D1).
  */
-function PhoneBar({ route, shown }: { route: Route; shown: boolean }) {
+function PhoneBar({ route, shown, notesOn }: { route: Route; shown: boolean; notesOn: boolean }) {
   const bar = usePageBar()
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   // A phone UI screen draws its own bar (phone-ui-trial D2).
@@ -635,10 +635,14 @@ function PhoneBar({ route, shown }: { route: Route; shown: boolean }) {
   if (!shown || desktop || own) return null
   const day = !!bar?.day
   const rootTab = route.view === 'inbox' || route.view === 'today' || route.view === 'upcoming' || route.view === 'projects'
+  // A daily note loads on demand. Its Back destination is known before its header mounts.
+  const back = bar?.back ?? (route.view === 'notes' && route.day && notesOn
+    ? { label: t('Notes'), onClick: () => navigate({ view: 'notes' }) }
+    : undefined)
   return (
     <header className={`${PHONE_BAR_FRAME} ${day ? '' : PHONE_BAR_LINE}`} data-phone-bar data-phone-bar-day={day || undefined}>
-      {bar?.back
-        ? <IconButton icon="arrow-left" label={bar.back.label} onClick={bar.back.onClick} className="touch-target" data-page-back />
+      {back
+        ? <IconButton icon="arrow-left" label={back.label} onClick={back.onClick} className="touch-target" data-page-back />
         : rootTab
           ? null
           : <IconButton icon="arrow-left" label={t('Browse')} onClick={() => navigate({ view: 'projects' })} className="touch-target" data-page-back />}
