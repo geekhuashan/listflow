@@ -3,7 +3,6 @@ package app.opentodo.surfaces
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -21,6 +20,7 @@ import app.opentodo.surfaces.add.QuickAddSurface
 import app.opentodo.surfaces.add.SEND
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -58,13 +58,23 @@ class QuickAddUiTest {
     }
 
     @Test
-    fun theFieldHasTheFocusAndSendWaitsForATitle() {
+    fun theFieldHasFocusAndAnEmptyLineOffersVoiceInsteadOfSending() {
         val s = show()
         compose.onNodeWithTag(FIELD).assertIsFocused()
-        compose.onNodeWithTag(SEND).assertIsNotEnabled()
-        compose.onNodeWithText("Add a task…").assertIsDisplayed()
+        compose.onNodeWithText("Task name").assertIsDisplayed()
+        compose.runOnIdle {
+            assertFalse(s.canSend)
+            s.send()
+            assertTrue(sent.none { it.optString("name") == "quick-add" })
+        }
         // The dashed dates of a line without one (kept from TalkBack: the Date tool offers them).
         assertEquals(listOf("today", "tomorrow", "next-week"), s.preview!!.dates.map { it.id })
+        compose.onNodeWithTag(SEND).assertIsEnabled().performClick()
+        compose.runOnIdle {
+            val voice = sent.single { it.optString("kind") == "intent" }
+            assertEquals("shortcut", voice.getString("name"))
+            assertEquals("voice.ramble", voice.getJSONObject("args").getString("id"))
+        }
     }
 
     @Test
