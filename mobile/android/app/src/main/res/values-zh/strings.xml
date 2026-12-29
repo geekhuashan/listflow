@@ -57,6 +57,7 @@
     <string name="widget_more">另外 %1$d 项</string>
     <string name="widget_earlier">较早</string>
     <string name="widget_complete">完成：%1$s</string>
+    <string name="widget_five">今天已完成 5 项任务</string>
     <string name="widget_completed">已完成</string>
     <string name="widget_completed_description">本周完成了多少任务</string>
     <string name="widget_completed_locked">已锁定：仅显示今天的数量</string>
@@ -119,7 +120,6 @@
     <string name="frame_browse">浏览</string>
     <string name="frame_open_menu">打开菜单</string>
     <string name="frame_add_task">添加任务</string>
-    <string name="widget_voice_ramble_label">语音转任务清单</string>
     <string name="frame_tabs">主要目标位置</string>
     <plurals name="frame_tasks">
         <item quantity="other">%d 项任务</item>

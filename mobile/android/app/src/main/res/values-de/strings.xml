@@ -57,6 +57,7 @@
     <string name="widget_more">+ %1$d weitere</string>
     <string name="widget_earlier">Von früher</string>
     <string name="widget_complete">Erledigen: %1$s</string>
+    <string name="widget_five">Heute 5 Aufgaben erledigt</string>
     <string name="widget_completed">Erledigt</string>
     <string name="widget_completed_description">Wie viele Aufgaben du diese Woche erledigt hast</string>
     <string name="widget_completed_locked">Gesperrt: nur die Zahl von heute</string>
@@ -119,7 +120,6 @@
     <string name="frame_browse">Durchsuchen</string>
     <string name="frame_open_menu">Menü öffnen</string>
     <string name="frame_add_task">Aufgabe hinzufügen</string>
-    <string name="widget_voice_ramble_label">Sprache zur Aufgabenliste</string>
     <string name="frame_tabs">Hauptziele</string>
     <plurals name="frame_tasks">
         <item quantity="one">%d Aufgabe</item>

@@ -4,10 +4,13 @@
 import { useEffect, useRef } from 'react'
 import { resettable } from '../../lib/moduleState'
 import { createStore } from '../../lib/store'
+import { t } from '../../lib/i18n'
 
 export interface BulkToast {
   key: number
   label: string
+  /** Only from a successful local tick, independent of the translated toast text. */
+  completion?: 'done' | 'five'
   undoId: string | null
   /** After Undo: the batch that can now be redone (multi-step undo/redo, #1488), so Ctrl+Shift+Z fires at once. */
   redoId?: string | null
@@ -62,8 +65,8 @@ export function rewordToasts(fn: Reword): () => void {
 }
 
 /** Show (or replace) the toast for a bulk action. */
-export function showBulkToast(label: string, undoId: string | null, opts: { ttl?: number; action?: BulkToast['action']; second?: BulkToast['second'] } = {}): void {
-  const toast: BulkToast = { key: ++seq, label, undoId, ...(opts.ttl ? { ttl: opts.ttl } : {}), ...(opts.action ? { action: opts.action } : {}), ...(opts.second ? { second: opts.second } : {}) }
+export function showBulkToast(label: string, undoId: string | null, opts: Pick<BulkToast, 'ttl' | 'action' | 'second' | 'completion'> = {}): void {
+  const toast: BulkToast = { key: ++seq, label: opts.completion === 'five' ? t('5 tasks done today') : label, undoId, ...opts }
   store.set(reword ? reword(toast) : toast)
 }
 

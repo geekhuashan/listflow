@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.text.format.DateFormat
 import android.view.View
 import android.widget.RemoteViews
+import androidx.core.net.toUri
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -26,6 +27,7 @@ object WidgetStore {
         val model = WidgetModel.parse(json) ?: return
         val prefs = Prefs(context)
         val before = prefs.widget
+        if (model.locked) WidgetMotion.forget()
         prefs.widget = json
         // android-widget-list D2: a completion the publication confirms (the row is gone) is done.
         val pending = WidgetPending.parse(prefs.widgetPending)
@@ -48,6 +50,7 @@ object WidgetStore {
 
     fun clear(context: Context) {
         val prefs = Prefs(context)
+        WidgetMotion.forget()
         prefs.widget = null
         prefs.widgetPending = null
         prefs.clearCalendarOffsets()
@@ -76,17 +79,22 @@ object WidgetStore {
      * complete the task in a background run, as its own op. Never written here. [date] is the
      * day of an Upcoming row, null for a Today row (android-upcoming-calendar-widgets D3).
      */
-    fun complete(context: Context, taskId: String, date: String? = null) {
+    fun complete(context: Context, taskId: String, date: String? = null, widget: Int = AppWidgetManager.INVALID_APPWIDGET_ID) {
         val prefs = Prefs(context)
         val model = WidgetModel.parse(prefs.widget) ?: return
         val row = model.row(taskId, date)
         // A projected date is read-only (upcoming-widget-options D2).
-        if (!model.canComplete || row == null || row.projected) return
-        prefs.widgetPending = WidgetPending.toJson(WidgetPending.add(WidgetPending.parse(prefs.widgetPending), WidgetPending.key(taskId, date), System.currentTimeMillis()))
-        // `<id>@<due>` where the web app reads it, so a repeating task is advanced once (D6).
-        prefs.queueWidgetCompletion(model.completion(row))
-        redraw(context)
+        if (!model.canComplete || model.locked || row == null || row.projected) return
+        val now = System.currentTimeMillis()
+        val pending = WidgetPending.parse(prefs.widgetPending)
+        val key = WidgetPending.key(taskId, date)
+        if (key in WidgetPending.active(pending, now)) return
+        val tick = model.completion(row)
+        prefs.queueWidgetCompletion(tick)
+        prefs.widgetPending = WidgetPending.toJson(WidgetPending.add(pending, key, now))
         HiddenRun.enqueueWidgetRun(context)
+        WidgetMotion.start(context, widget, tick, key)
+        redraw(context)
     }
 
     /** One background run's queued completions (shared fixture bridge/actions.json `completePaths`). */
@@ -212,9 +220,12 @@ internal object WidgetRows {
      * completes it, [day] telling which Upcoming day it was ticked under. The row's accessible name
      * says every part in words (D5).
      */
-    fun row(context: Context, row: WidgetModel.Row, canComplete: Boolean, shownDate: String?, day: String?, style: Style): RemoteViews = RemoteViews(context.packageName, R.layout.widget_today_row).apply {
+    fun row(context: Context, row: WidgetModel.Row, canComplete: Boolean, shownDate: String?, day: String?, style: Style, leaving: Boolean = false): RemoteViews = RemoteViews(context.packageName, R.layout.widget_today_row).apply {
         val title = row.title ?: context.getString(R.string.widget_untitled)
-        setTextViewText(R.id.title, title)
+        setTextViewText(R.id.title, if (leaving) android.text.SpannableString(title).apply {
+            setSpan(android.text.style.StrikethroughSpan(), 0, length, 0)
+        } else title)
+        setViewVisibility(R.id.check_done, if (leaving) View.VISIBLE else View.GONE)
         val days = row.deadline?.let { TodayWidget.deadlineDays(it, style.today) }
         val countdown = days?.let { TodayWidget.countdown(it, context.getString(R.string.widget_today), context.getString(R.string.widget_deadline_days), context.getString(R.string.widget_deadline_over)) }
         val late = days != null && TodayWidget.deadlineLate(days, row.deadline!!, row.due)
@@ -244,10 +255,13 @@ internal object WidgetRows {
             row.subtasks?.let { context.getString(R.string.widget_subtasks_label, it.done, it.total) },
             row.project,
         )))
-        setOnClickFillInIntent(R.id.body, WidgetAction.fillOpen(row.id))
+        setOnClickFillInIntent(R.id.body, if (leaving) Intent() else WidgetAction.fillOpen(row.id))
         setImageViewResource(R.id.check, TodayWidget.circle(row.priority))
         WidgetTheme.applyTaskRow(this, row.priority, style.theme)
-        if (canComplete) {
+        if (leaving) {
+            setViewVisibility(R.id.check, View.GONE)
+            setContentDescription(R.id.body, context.getString(R.string.widget_completed))
+        } else if (canComplete) {
             setViewVisibility(R.id.check, View.VISIBLE)
             setContentDescription(R.id.check, context.getString(R.string.widget_complete, title))
             setOnClickFillInIntent(R.id.check, WidgetAction.fillComplete(row.id, day))
@@ -290,9 +304,13 @@ sealed interface WidgetAction {
          * starts an activity is a background start, which Android 10 and later block). Mutable
          * so each row's fill-in adds its extras; the component is explicit and fixed.
          */
-        fun template(context: Context): PendingIntent {
+        fun template(context: Context, widget: Int = AppWidgetManager.INVALID_APPWIDGET_ID): PendingIntent {
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
-            return PendingIntent.getActivity(context, 400, Intent(context, WidgetActionActivity::class.java), flags)
+            // Distinct templates keep taps anchored when two widgets show the same task.
+            val target = Intent(context, WidgetActionActivity::class.java)
+                .setData("opentodo-widget-action:$widget".toUri())
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widget)
+            return PendingIntent.getActivity(context, 400, target, flags)
         }
 
         fun fillOpen(taskId: String): Intent = Intent().putExtra(EXTRA_KIND, KIND_OPEN).putExtra(EXTRA_ID, taskId)
@@ -318,7 +336,10 @@ class WidgetActionActivity : Activity() {
         super.onCreate(savedInstanceState)
         when (val action = WidgetAction.route(intent?.getStringExtra(WidgetAction.EXTRA_KIND), intent?.getStringExtra(WidgetAction.EXTRA_ID), intent?.getStringExtra(WidgetAction.EXTRA_DATE))) {
             is WidgetAction.Open -> startActivity(WidgetStore.openIntent(this, action.path))
-            is WidgetAction.Complete -> WidgetStore.complete(this, action.taskId, action.date)
+            is WidgetAction.Complete -> WidgetStore.complete(
+                this, action.taskId, action.date,
+                intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID),
+            )
             null -> {}
         }
         finish()

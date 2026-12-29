@@ -5,6 +5,9 @@
     <color name="launch_background">#FFFCFAF8</color>
     <color name="text">#FF1B1F24</color>
     <color name="text_muted">#FF5B6470</color>
+    <color name="widget_check_fill">#FFE44332</color>
+    <color name="widget_spark_gold">#FFF7AE34</color>
+    <color name="widget_spark_mint">#FF20B499</color>
     <color name="accent">#FFE44332</color>
     <color name="widget_background">#FFFFFFFF</color>
     <color name="widget_header_bg">#FFEFF5F1</color>

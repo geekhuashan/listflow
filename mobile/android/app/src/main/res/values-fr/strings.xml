@@ -57,6 +57,7 @@
     <string name="widget_more">+ %1$d de plus</string>
     <string name="widget_earlier">Plus tôt</string>
     <string name="widget_complete">Terminer : %1$s</string>
+    <string name="widget_five">5 tâches terminées aujourd’hui</string>
     <string name="widget_completed">Terminées</string>
     <string name="widget_completed_description">Combien de tâches vous avez terminées cette semaine</string>
     <string name="widget_completed_locked">Verrouillé : seulement le nombre du jour</string>
@@ -119,7 +120,6 @@
     <string name="frame_browse">Parcourir</string>
     <string name="frame_open_menu">Ouvrir le menu</string>
     <string name="frame_add_task">Ajouter la tâche</string>
-    <string name="widget_voice_ramble_label">De la voix à la liste de tâches</string>
     <string name="frame_tabs">Destinations principales</string>
     <plurals name="frame_tasks">
         <item quantity="one">%d tâche</item>

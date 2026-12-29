@@ -190,6 +190,9 @@
   "45m, 1h30 or 90 (minutes); it ends now, or at 17:00 on another day": [
     "web/src/app/task-detail/TimeTab.tsx"
   ],
+  "5 tasks done today": [
+    "web/src/app/bulk/toastStore.ts"
+  ],
   "7 days": [
     "web/src/app/WorkspaceInvites.tsx"
   ],

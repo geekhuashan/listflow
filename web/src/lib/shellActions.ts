@@ -22,7 +22,8 @@ import { pauseSession, resumeSession } from './focus/session'
 import { dismissReminder, snoozeReminder } from './reminders'
 import { resettable } from './moduleState'
 import type { Span } from './nlp'
-import { has } from './shell'
+import { has, shell } from './shell'
+import { completionGesture } from './completionFeedback'
 import { seriesRule } from './recurring'
 import { deadlineFireAt, relativeFireAt } from './reminderTime'
 import type { Reminder, Task } from './types'
@@ -182,7 +183,13 @@ export async function applyWidgetComplete(id: string, now = Date.now(), on?: str
   const task = await db.tasks.get(id)
   if (!task || task.deleted_at || task.completed_at) return
   if (on !== undefined && (task.due ? localDueOf(task.due).date : null) !== on) return
+  const gesture = completionGesture([id], now)
   await completeTask(task.id, { now })
+  const host = has('background') && has('widgets') ? shell() : null
+  if (host?.celebrateWidget && await gesture.claim() && gesture.current()) {
+    // An obsolete or unavailable launcher must never turn a written tick into a retry.
+    try { host.celebrateWidget(on ? `${id}@${on}` : id) } catch { /* feedback only */ }
+  }
 }
 
 /**

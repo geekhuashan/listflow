@@ -6,7 +6,7 @@
 // into it by itself, Ctrl/⌘+Z outside a text field undoes. It never covers the focused
 // element (useToastClearance). It slides up 8 px as it enters and fades out as it
 // leaves (web-app "Overlay motion", motion-v2 D5); under reduced motion it only fades.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Button, Icon, Tooltip, ToastRegion, useToastClearance } from '../../ui'
 import { redoBatch, undoBatch, undoTaskCount, type StepOptions, type UndoResult } from '../../lib/undo'
 import { useUndoHistory } from '../../lib/undoHistory'
@@ -40,7 +40,7 @@ export async function undoToast(undoId: string, opts: StepOptions = {}): Promise
   cancelDepartures()
   // Redoable the instant the undo starts, so Ctrl+Shift+Z fires without waiting for the list
   // transition or the live query (#1488); the id is known upfront.
-  updateBulkToast({ redoId: undoId })
+  updateBulkToast({ redoId: undoId, completion: undefined })
   // The rows Undo brings back or moves slide into place, up to the cap (motion-v2 D4).
   const r = await withListTransition(await undoTaskCount(undoId), () => undoBatch(undoId, opts))
   // A keyboard step that moved on to the next batch offers that batch's redo.
@@ -67,7 +67,7 @@ export async function redoToast(redoId: string, opts: StepOptions = {}): Promise
 }
 
 /** Drawn on the dark side's tokens in both modes (`data-theme="dark"`), so it stands out from the page and follows the dark theme. */
-const TOAST_CLASS = 'ui-toast pointer-events-auto flex min-h-12 items-center gap-2.5 rounded-popover border border-strong bg-hover px-3.5 py-2 text-prose font-medium text-strong shadow-3'
+const TOAST_CLASS = 'ui-toast relative pointer-events-auto flex min-h-12 items-center gap-2.5 rounded-popover border border-strong bg-hover px-3.5 py-2 text-prose font-medium text-strong shadow-3'
 
 function isPositiveToast(message: string): boolean {
   const lower = message.toLowerCase()
@@ -92,6 +92,30 @@ function useLeaving(toast: BulkToast | null): BulkToast | null {
   return leaving
 }
 
+// Short, deterministic arcs around the existing confirmation. No timer or
+// animation loop runs in JS, and replacing the toast cancels the whole effect.
+const spray = [
+  [-15, -46], [-8, -84], [6, -55], [13, -104], [26, -70],
+  [44, -117], [52, -52], [65, -86], [90, -61], [108, -89],
+]
+
+function CompletionMark({ five }: { five: boolean }) {
+  return (
+    <>
+      <span aria-hidden="true" data-completion={five ? 'five' : 'done'} className="relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent">
+        {five ? <strong className="text-meta">5</strong> : <Icon name="check" size="xs" />}
+      </span>
+      {five && ['start', 'end'].map(side => (
+        <span aria-hidden="true" key={side} data-spray={side}>
+          {spray.map(([x, y], i) => (
+            <i key={i} style={{ '--x': `${x}px`, '--y': `${y}px`, '--i': i } as CSSProperties} />
+          ))}
+        </span>
+      ))}
+    </>
+  )
+}
+
 export function UndoToast() {
   const toast = useBulkToast()
   const [hovered, setHovered] = useState(false)
@@ -106,7 +130,9 @@ export function UndoToast() {
     const el = region.current?.querySelector('[data-bulk-toast]')
     if (!el) return
     setFocused(el.contains(document.activeElement))
-    setHovered(el.matches(':hover'))
+    // Android can keep :hover after a finger leaves. Only a real pointer
+    // entering can pause the timer, a sticky CSS state cannot restart a hold.
+    if (!el.matches(':hover')) setHovered(false)
   }, [toast?.result])
   /** Where focus was before it entered the toast, to give it back on dismiss. */
   const returnTo = useRef<HTMLElement | null>(null)
@@ -149,7 +175,7 @@ export function UndoToast() {
   return (
     <ToastRegion label={t('Last action')} side={side} regionRef={region}>
       <div key={toast.key} data-theme="dark" className={TOAST_CLASS} data-bulk-toast
-        onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}
+        onPointerEnter={(e) => setHovered(e.pointerType !== 'touch')} onPointerLeave={() => setHovered(false)}
         onFocus={(e) => {
           setFocused(true)
           const from = e.relatedTarget as HTMLElement | null
@@ -157,7 +183,7 @@ export function UndoToast() {
         }}
         onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false) }}
         onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dismiss(toast.key) } }}>
-        {isPositiveToast(messageText) && (
+        {toast.completion && !toast.result ? <CompletionMark five={toast.completion === 'five'} /> : isPositiveToast(messageText) && (
           <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-(--ot-line-strong) text-strong">
             <Icon name="check" size="xs" />
           </span>

@@ -72,8 +72,7 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
     // The initial stopSync can run after this observer starts on a cold page.
     // Bind the retry to the edit, never to the earlier page load.
     const epoch = widget && action?.kind === 'complete' && applied ? savedWidgetEpoch() : undefined
-    // The page loaded but the sync API is restarting. Android schedules a
-    // separate flush only for its offline copy. Retry just the exchange here,
+    // The page loaded but the sync API is restarting. Retry just the exchange here,
     // within the existing deadline and only in the session that saved the tick.
     if (epoch !== undefined && outbox && snap.serviceUnavailable &&
         elapsed + delay < BACKGROUND_LIMIT_MS && syncStarted() && localEpoch() === epoch) {
@@ -105,6 +104,11 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   // page can load while the server is still down. Check again after handoff,
   // and never replay a saved completion just because delivery is still pending.
   const refresh = !action && widget
-  const failed = actionFailed || (refresh && await db.outbox.count().catch(() => 1) > 0)
-  backgroundDone({ added: [...notificationAddsSaved()], ...(failed ? { failed } : {}) })
+  // A page served online can also have a frozen leader or lose the network.
+  // Acknowledge storage separately so Android retries only the outbox at "/".
+  const saved = widget && action?.kind === 'complete' && !actionFailed
+  const pending = (refresh || saved) && await db.outbox.count().catch(() => 1) > 0
+  const failed = actionFailed || (refresh && pending)
+  const pendingSync = saved && pending && savedWidgetEpoch() === localEpoch()
+  backgroundDone({ added: [...notificationAddsSaved()], ...(failed ? { failed } : {}), ...(pendingSync ? { pendingSync } : {}) })
 }

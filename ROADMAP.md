@@ -366,6 +366,7 @@ The phone apps stay web-view shells and are made to feel like apps, in the order
 
 | Change | What | Issues |
 | --- | --- | --- |
+| [`task-completion-celebration`](openspec/changes/archive/2026-12-29-task-completion-celebration/) | A check for each task and a shared fifth-task celebration in the app and Android widgets |  |
 | [`shell-repairs`](openspec/changes/archive/2026-11-21-shell-repairs/) | Saving files from both apps, Back on Android, haptics through the bridge, Face ID on iPhone, Done on the iPhone notification, status bar icons that follow the theme | |
 | [`shell-reminders-on`](openspec/changes/archive/2026-11-21-shell-reminders-on/) | Reminders on by default in the apps with the task's name, the permission asked with the first reminder, exact alarms asked for with an explanation, background runs that end when they are done | |
 | [`touch-keyboard-hints`](openspec/changes/archive/2026-11-21-touch-keyboard-hints/) | No keyboard shortcuts or key hints on a device without a keyboard | [#1337](https://github.com/OpenTodoApp/OpenTodo/issues/1337) |

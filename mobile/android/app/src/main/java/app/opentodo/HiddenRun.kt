@@ -175,9 +175,9 @@ class HiddenRunWorker(context: Context, params: WorkerParameters) : CoroutineWor
             if (prefs.server != origin || !prefs.isWidgetBinding(binding)) return Result.success()
             if (widgetRun && !notStored(heard, loadFailed, result)) {
                 prefs.finishWidgetBatch(binding, ticks)
-                // The copy has stored the operation. A connected run opens "/" to flush the
-                // outbox, never the completion URL a second time.
-                if (heard && fromCopy.get()) HiddenRun.syncWidgetChanges(applicationContext, binding)
+                // An online page can also save the operation while the app's sync loop
+                // is asleep. Only open "/" to send the outbox, never tick a second time.
+                if (heard && (fromCopy.get() || runNeedsSync(result))) HiddenRun.syncWidgetChanges(applicationContext, binding)
             }
         } else if (path == "/" && heard && !fromCopy.get()) {
             // A successful scheduled refresh can also recover a batch that exhausted its retries.
@@ -252,8 +252,13 @@ internal fun retriesWidget(heard: Boolean, loadFailed: Boolean, result: String?,
 internal fun notStored(heard: Boolean, loadFailed: Boolean, result: String?): Boolean = runFailed(result) || (!heard && loadFailed)
 
 /** The `failed` of a run's `backgroundDone(json)`; false for none, an older web app or malformed JSON. */
-internal fun runFailed(json: String?): Boolean = try {
-    JSONObject(json ?: return false).optBoolean("failed", false)
+internal fun runFailed(json: String?): Boolean = resultFlag(json, "failed")
+
+/** Optional Android widget acknowledgement. Old clients simply omit it. */
+internal fun runNeedsSync(json: String?): Boolean = resultFlag(json, "pendingSync")
+
+private fun resultFlag(json: String?, key: String): Boolean = try {
+    JSONObject(json ?: return false).optBoolean(key, false)
 } catch (e: Exception) {
     false
 }

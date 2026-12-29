@@ -23,6 +23,7 @@ abstract class ListWidgetProvider : AppWidgetProvider() {
     override fun onDeleted(context: Context, ids: IntArray) {
         val prefs = Prefs(context)
         for (id in ids) {
+            WidgetMotion.forget(id)
             prefs.setWidgetTheme(id, WidgetTheme.SYSTEM)
             prefs.setWidgetSource(id, null)
         }
@@ -51,6 +52,7 @@ internal object WidgetLists {
     @Synchronized
     fun select(context: Context, manager: AppWidgetManager, id: Int, choice: WidgetSource) {
         val previous = source(context, manager, id) ?: return
+        if (previous != choice) WidgetMotion.forget(id)
         Prefs(context).setWidgetSource(id, choice)
         draw(context, manager, intArrayOf(id), resetScroll = previous != choice)
     }
@@ -62,7 +64,7 @@ internal object WidgetLists {
         val pending = WidgetStore.pending(context)
         for (id in ids) {
             val source = source(context, manager, id) ?: continue
-            val list = WidgetList(context, source, model, pending, prefs.widgetTheme(id))
+            val list = WidgetList(context, source, model, pending, prefs.widgetTheme(id), WidgetMotion.frame(id))
             val options = manager.getAppWidgetOptions(id)
             val views = list.views(
                 id,
@@ -88,6 +90,7 @@ internal class WidgetList(
     private val model: WidgetModel?,
     pending: Set<String>,
     private val theme: WidgetTheme,
+    private val frame: WidgetFrame = WidgetFrame(),
 ) {
     private val style = WidgetRows.Style.of(model, theme)
     private val project = (source as? WidgetSource.Collection)?.let { model?.collection(it.id, it.kind) }
@@ -115,11 +118,13 @@ internal class WidgetList(
         is WidgetSource.Collection -> project?.let { model?.projectCount(it, pending) }
     }
 
+    // Counts change at the tap. Keep the last image of that row in this widget alone.
+    private val hidden = pending - frame.leaving
     val items = when (source) {
-        WidgetSource.Today -> model?.items(pending)
-        WidgetSource.Inbox -> model?.inboxItems(pending)
-        WidgetSource.Upcoming -> model?.upcomingItems(pending)
-        is WidgetSource.Collection -> project?.let { model?.projectItems(it, pending) }
+        WidgetSource.Today -> model?.items(hidden)
+        WidgetSource.Inbox -> model?.inboxItems(hidden)
+        WidgetSource.Upcoming -> model?.upcomingItems(hidden)
+        is WidgetSource.Collection -> project?.let { model?.projectItems(it, hidden) }
     }.orEmpty()
 
     private fun message(): String {
@@ -159,7 +164,10 @@ internal class WidgetList(
             bindListflowLogo(context)
             setTextViewText(R.id.widget_title, title)
             setTextViewTextSize(R.id.widget_title, android.util.TypedValue.COMPLEX_UNIT_SP, if (shortHeader) 15f else 17f)
-            setContentDescription(R.id.header, listOfNotNull(title, count).joinToString(", "))
+            val five = frame.five && model?.locked == false
+            setViewVisibility(R.id.source_label, if (five) View.INVISIBLE else View.VISIBLE)
+            setViewVisibility(R.id.five, if (five) View.VISIBLE else View.GONE)
+            setContentDescription(R.id.header, listOfNotNull(title, count, if (five) context.getString(R.string.widget_five) else null).joinToString(", "))
             setViewVisibility(R.id.count, if (width in 1..159 || shortHeader) View.GONE else View.VISIBLE)
             setTextViewText(R.id.count, count?.toString().orEmpty())
             setTextViewText(R.id.message, message())
@@ -187,7 +195,7 @@ internal class WidgetList(
                 setRemoteAdapter(R.id.list, service)
             }
             setEmptyView(R.id.list, R.id.message)
-            setPendingIntentTemplate(R.id.list, WidgetAction.template(context))
+            setPendingIntentTemplate(R.id.list, WidgetAction.template(context, id))
         }
     }
 
@@ -201,7 +209,8 @@ internal class WidgetList(
             }
             val day = if (source == WidgetSource.Upcoming) task.date else null
             WidgetRows.row(context, task, model?.canComplete == true && !task.projected,
-                date?.let { TodayWidget.shortDate(it, style.monthDay) }, day, style)
+                date?.let { TodayWidget.shortDate(it, style.monthDay) }, day, style,
+                leaving = WidgetPending.key(task.id, day) in frame.leaving)
         }
         is WidgetModel.Item.Day -> WidgetRows.heading(context, TodayWidget.dayHeading(
             item.date, style.today, context.getString(R.string.widget_tomorrow), style.longDate,
@@ -236,7 +245,7 @@ internal class WidgetListFactory(private val context: Context, private val id: I
     override fun onDataSetChanged() {
         val prefs = Prefs(context)
         snapshot = WidgetLists.source(context, AppWidgetManager.getInstance(context), id)?.let {
-            WidgetList(context, it, WidgetModel.parse(prefs.widget), WidgetStore.pending(context), prefs.widgetTheme(id))
+            WidgetList(context, it, WidgetModel.parse(prefs.widget), WidgetStore.pending(context), prefs.widgetTheme(id), WidgetMotion.frame(id))
         }
     }
 

@@ -18,6 +18,7 @@
         android:layout_weight="1">
 
         <LinearLayout
+            android:id="@+id/source_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
@@ -53,5 +54,15 @@
                 android:textColor="@color/widget_muted"
                 android:textSize="14sp" />
         </LinearLayout>
+        <ProgressBar
+            android:id="@+id/five"
+            android:layout_width="100dp"
+            android:layout_height="46dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:indeterminate="true"
+            android:indeterminateDrawable="@drawable/widget_five"
+            android:indeterminateTint="@null"
+            android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>

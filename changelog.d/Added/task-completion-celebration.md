@@ -1,0 +1,1 @@
+- **A little celebration for five.** Completing a task gives a quick check. The app and Android list widgets celebrate together once when you reach five tasks in a day. Undo is still one tap away in the app. The widget can also finish syncing a saved check while the app is asleep.

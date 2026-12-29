@@ -420,6 +420,49 @@ class WidgetTest {
         }
     }
 
+    @Test fun theLauncherCanReuseACompletedRowAndTheCelebratingHeader() {
+        val model = WidgetModel.parse(
+            """{"updatedAt":1,"locked":false,"actions":["complete"],"inbox":{"count":2,"tasks":[{"id":"a","title":"First"},{"id":"b","title":"Next"}]}}"""
+        )
+        val pending = setOf("a")
+        fun list(frame: WidgetFrame) = WidgetList(context, WidgetSource.Inbox, model, pending, WidgetTheme.SYSTEM, frame)
+        val marking = list(WidgetFrame(pending))
+        val five = list(WidgetFrame(five = true))
+        val settled = list(WidgetFrame())
+        assertEquals(2, marking.items.size)
+        assertEquals(1, settled.items.size)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val row = marking.row(marking.items.first()).apply(context, view)
+            assertEquals(View.VISIBLE, row.findViewById<View>(R.id.check_done).visibility)
+            assertEquals(View.GONE, row.findViewById<View>(R.id.check).visibility)
+            val title = row.findViewById<TextView>(R.id.title)
+            val marked = title.text as android.text.Spanned
+            assertEquals(1, marked.getSpans(0, marked.length, android.text.style.StrikethroughSpan::class.java).size)
+            settled.row(settled.items.single()).reapply(context, row)
+            assertEquals("Next", title.text.toString())
+            assertEquals(View.GONE, row.findViewById<View>(R.id.check_done).visibility)
+            assertEquals(View.VISIBLE, row.findViewById<View>(R.id.check).visibility)
+            val next = title.text as? android.text.Spanned
+            assertTrue(next == null || next.getSpans(0, next.length, android.text.style.StrikethroughSpan::class.java).isEmpty())
+            for (width in listOf(110, 300)) {
+                val root = five.views(widgetId, width).apply(context, view)
+                val header = root.findViewById<View>(R.id.header)
+                val badge = root.findViewById<View>(R.id.five)
+                val source = root.findViewById<View>(R.id.source_label)
+                val speech = context.getString(R.string.widget_five)
+                assertTrue(header.contentDescription.contains(speech))
+                assertEquals(View.VISIBLE, badge.visibility)
+                assertEquals(View.INVISIBLE, source.visibility)
+                assertTrue(root.findViewById<View>(R.id.widget_logo).isClickable)
+                settled.views(widgetId, width).reapply(context, root)
+                assertEquals(View.GONE, badge.visibility)
+                assertEquals(View.VISIBLE, source.visibility)
+                assertTrue(!header.contentDescription.contains(speech))
+                assertTrue(header.contentDescription.contains(context.getString(R.string.widget_inbox)))
+            }
+        }
+    }
+
     @Test fun resizingEvenTheNarrowestProjectKeepsItsListPickerAndAllActions() {
         val model = WidgetModel.parse("""{"updatedAt":1,"locked":false,"inbox":{"count":4,"tasks":[]}}""")
         val inbox = WidgetList(context, WidgetSource.Inbox, model, emptySet(), WidgetTheme.SYSTEM)

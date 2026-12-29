@@ -56,6 +56,7 @@
     <string name="widget_more">+ jeszcze %1$d</string>
     <string name="widget_earlier">Wcześniejsze</string>
     <string name="widget_complete">Ukończ: %1$s</string>
+    <string name="widget_five">Dziś ukończono 5 zadań</string>
     <string name="widget_completed">Ukończone</string>
     <string name="widget_completed_description">Ile zadań ukończyłeś w tym tygodniu</string>
     <string name="widget_completed_locked">Zablokowane: tylko dzisiejsza liczba</string>
@@ -118,7 +119,6 @@
     <string name="frame_browse">Przeglądaj</string>
     <string name="frame_open_menu">Otwórz menu</string>
     <string name="frame_add_task">Dodaj zadanie</string>
-    <string name="widget_voice_ramble_label">Głos na listę zadań</string>
     <string name="frame_tabs">Główne miejsca</string>
     <plurals name="frame_tasks">
         <item quantity="one">%d zadanie</item>

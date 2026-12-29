@@ -152,7 +152,7 @@ describe('startBackgroundRun', () => {
     ])
     expect((await db.tasks.get(id))?.completed_at).toBeTruthy()
     expect(await db.outbox.count()).toBeGreaterThan(0)
-    expect(done).toHaveBeenCalledWith()
+    expect(done).toHaveBeenCalledWith('{"added":[],"pendingSync":true}')
   })
 
   it('does not change another platform’s background acknowledgement', async () => {
@@ -185,7 +185,8 @@ describe('startBackgroundRun', () => {
     expect((await db.outbox.count()) > 0).toBe(outcome !== 'recovery')
     expect(c.at()).toBeLessThanOrEqual(BACKGROUND_LIMIT_MS + 1000)
     expect(done).toHaveBeenCalledTimes(1)
-    expect(done).toHaveBeenCalledWith()
+    if (outcome === 'recovery') expect(done).toHaveBeenCalledWith()
+    else expect(done).toHaveBeenCalledWith('{"added":[],"pendingSync":true}')
   })
 
   it.each(['during startup', 'after storage', 'during backoff'] as const)('binds a cold widget write to its session when sync resets %s', async (reset) => {

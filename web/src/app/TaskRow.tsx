@@ -974,6 +974,7 @@ function FullRow({ task, contextual = false, project, phoneDestination, labels =
       role={inBlock ? 'listitem' : undefined}
       // A departing row is not a row of the list: no id for the cursor, drops or tests.
       data-task-id={departing ? undefined : task.id}
+      data-completing={checked && !done || undefined}
       data-departing={departing ? task.id : undefined}
       data-rolled={motion === 'rolled' || undefined}
       data-restored={motion === 'restored' || undefined}

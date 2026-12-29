@@ -57,6 +57,7 @@
     <string name="widget_more">+ altre %1$d</string>
     <string name="widget_earlier">Da prima</string>
     <string name="widget_complete">Completa: %1$s</string>
+    <string name="widget_five">5 attività completate oggi</string>
     <string name="widget_completed">Completate</string>
     <string name="widget_completed_description">Quante attività hai completato questa settimana</string>
     <string name="widget_completed_locked">Bloccato: solo il numero di oggi</string>
@@ -119,7 +120,6 @@
     <string name="frame_browse">Sfoglia</string>
     <string name="frame_open_menu">Apri menu</string>
     <string name="frame_add_task">Aggiungi attività</string>
-    <string name="widget_voice_ramble_label">Dalla voce alla lista</string>
     <string name="frame_tabs">Destinazioni principali</string>
     <plurals name="frame_tasks">
         <item quantity="one">%d attività</item>

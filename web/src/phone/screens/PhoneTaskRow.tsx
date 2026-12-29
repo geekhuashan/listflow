@@ -51,7 +51,10 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
         ) : undefined}
         attrs={{
           'data-task-id': departing ? undefined : task.id,
+          'data-completing': checked && !task.completed_at ? '' : undefined,
           'data-departing': departing ? task.id : undefined,
+          'data-rolled': motion === 'rolled' ? '' : undefined,
+          'data-restored': motion === 'restored' ? '' : undefined,
           'data-contextual': contextual ? '' : undefined,
           'data-held': held ? '' : undefined,
           'data-drop-target': dropKey,
@@ -62,6 +65,7 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
           'aria-current': selected && !departing ? true : undefined,
           'aria-level': treeItem ? depth + 1 : undefined,
           'aria-hidden': departing || undefined,
+          inert: departing || undefined,
           // The screen's drag owns the hold on a row it can lift; elsewhere the row's own hold opens the menu.
           onPointerDown: selectMode || departing ? undefined : (e) => holdForRow(e, drag, onRowMenu),
           onContextMenu,

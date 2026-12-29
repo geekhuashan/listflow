@@ -2124,6 +2124,68 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 .briefing-link { @apply inline cursor-pointer rounded-chip text-inherit underline-offset-2 outline-none hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-focus; font: inherit; text-align: inherit; }
 }
 
+/* A tick draws from heel to tip. Only local departures and their live toast
+   get the ripple. A tick restored from history or received by sync stays still. */
+:is([data-completing], [data-departing]) [data-check-mark] {
+  transition: none;
+  position: relative;
+  background-color: var(--ot-accent);
+  border-color: var(--ot-accent);
+  color: var(--ot-on-accent);
+}
+@keyframes check-draw { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
+@keyframes check-ring {
+  from { transform: scale(.84); opacity: .85; }
+  to { transform: scale(1.85); opacity: 0; }
+}
+@keyframes five-flight {
+  0% { transform: translate(0, 0) scale(.3); opacity: 0; }
+  9% { opacity: 1; }
+  50% { transform: translate(var(--x), var(--y)) rotate(calc(var(--i) * 78deg)); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translate(calc(var(--x) * 1.36), calc(var(--y) + 36px)) rotate(calc(var(--i) * 78deg + 165deg)) scale(.55); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="none"]) [data-completion] {
+    animation: row-check-pop var(--duration-emphasis) var(--ease-spring) backwards;
+  }
+  :root:not([data-motion="none"]) :is([data-departing] [data-check-mark], [data-rolled] [data-check-mark], [data-completion])::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ot-accent);
+    pointer-events: none;
+    animation: check-ring var(--duration-moment) ease-out both;
+  }
+  :root:not([data-motion="none"]) :is([data-departing] [data-check-mark], [data-rolled] [data-check-mark], [data-completion]) svg path {
+    stroke-dasharray: 28;
+    stroke-width: 2.6;
+    animation: check-draw var(--duration-emphasis) ease-out both;
+  }
+  :where(:root:not([data-motion="none"])) [data-spray] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 9%;
+    pointer-events: none;
+  }
+  [data-spray="end"] { inset-inline: auto 9%; transform: scale(-1, .86); }
+  :dir(rtl) [data-spray="start"] { transform: scaleX(-1); }
+  :dir(rtl) [data-spray="end"] { transform: scaleY(.86); }
+  :where(:root:not([data-motion="none"])) [data-spray] i {
+    position: absolute;
+    pointer-events: none;
+    width: 4px;
+    height: 8px;
+    border-radius: 1.5px;
+    background: var(--ot-accent);
+    animation: five-flight calc(var(--duration-moment) * 2.5) ease-out calc(65ms + var(--i) * 12ms) both;
+  }
+  [data-spray="end"] i { animation-delay: calc(130ms + var(--i) * 11ms); }
+  [data-spray] i:nth-of-type(3n) { background: var(--ot-warning); }
+  [data-spray] i:nth-of-type(3n + 2) { background: var(--ot-success); }
+  [data-spray] i:nth-of-type(2n) { border-radius: 50%; height: 5px; width: 5px; }
+}
+
 /* A link inside a page header's lead line (statistics-time-entries D7): the line's own
    colour and size, always underlined so it is not told apart by colour alone. On touch it
    is an inline box 44 px tall that takes real room in the line, so its target overlaps

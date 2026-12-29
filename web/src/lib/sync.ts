@@ -30,6 +30,7 @@ import { uuid } from './ids'
 import { onTestTeardown } from './testTeardown'
 import { resettable } from './moduleState'
 import { platform, type Channel } from './platform'
+import { has, shell } from './shell'
 import { messageOf } from './errorText'
 import { createStore } from './store'
 import { holdLiveSnapshots } from './liveSnapshot'
@@ -1064,7 +1065,12 @@ function requestLock(steal: boolean): void {
   lockAbort = abort
   missedPongs = 0
   if (probeTimer) clearInterval(probeTimer)
-  probeTimer = setInterval(() => void checkLeader(), LEADER_PROBE.everyMs)
+  // Android may freeze the app's WebView while it holds the lock. Its
+  // background page has only 10 s before giving up on sync. Allow both
+  // unanswered probes in that window, still deferring to a responsive app.
+  const probe = shell()?.platform === 'android' && has('widgets') && has('background')
+    ? { everyMs: 2_500, waitMs: 2_000 } : LEADER_PROBE
+  probeTimer = setInterval(() => void checkLeader(abort, probe.waitMs), probe.everyMs)
   locks.request(LOCK_NAME, () => new Promise<void>((resolve) => {
     if (abort.signal.aborted || !started) return resolve()
     releaseLock = resolve
@@ -1086,15 +1092,15 @@ let missedPongs = 0
  * two checks (a frozen or closed-but-not-released tab) loses the lock to this tab
  * (sync-leader-takeover D1, D2): one silent holder never stops a browser's sync again.
  */
-async function checkLeader(): Promise<void> {
+async function checkLeader(abort: AbortController, waitMs: number): Promise<void> {
   if (leader || !started || !channel) return
   const id = uuid()
   const answered = await new Promise<boolean>((resolve) => {
-    const timeout = setTimeout(() => { pongs.delete(id); resolve(false) }, LEADER_PROBE.waitMs)
+    const timeout = setTimeout(() => { pongs.delete(id); resolve(false) }, waitMs)
     pongs.set(id, () => { clearTimeout(timeout); pongs.delete(id); resolve(true) })
     post({ type: 'ping', id })
   })
-  if (leader || !started) return
+  if (leader || !started || lockAbort !== abort) return
   missedPongs = answered ? 0 : missedPongs + 1
   if (missedPongs < LEADER_PROBE.misses) return
   lockAbort?.abort()
