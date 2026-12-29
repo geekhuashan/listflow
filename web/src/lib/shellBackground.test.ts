@@ -121,6 +121,46 @@ describe('startBackgroundRun', () => {
     expect(await db.outbox.count()).toBe(before)
   })
 
+  it('asks Android to retry a refresh that still has queued operations, without changing them', async () => {
+    await createTask({ title: 'Pending on reconnect' })
+    const pending = await db.outbox.toArray()
+    expect(pending.length).toBeGreaterThan(0)
+    await startBackgroundRun({ ...clock(), search: '' })
+    expect(done).toHaveBeenCalledWith('{"added":[],"failed":true}')
+    expect(await db.outbox.toArray()).toEqual(pending)
+  })
+
+  it('uses the final queue state when a refresh finishes during the handoff', async () => {
+    await createTask({ title: 'Sent during handoff' })
+    const c = clock()
+    await startBackgroundRun({ ...c, search: '', sleep: async (ms) => {
+      await c.sleep(ms)
+      if (c.at() > BACKGROUND_NO_SYNC_MS) await db.outbox.clear()
+    } })
+    expect(await db.outbox.count()).toBe(0)
+    expect(done).toHaveBeenCalledWith()
+  })
+
+  it('acknowledges a stored widget checkmark even if delivery is pending', async () => {
+    const id = await createTask({ title: 'Water the plants' })
+    const search = `?complete=${id}`
+    const hist = { state: null, replaceState: () => undefined } as unknown as History
+    await Promise.all([
+      startBackgroundRun({ ...clock(), search }),
+      handleShellUrl(() => false, { pathname: '/', search, hash: '' } as Location, hist),
+    ])
+    expect((await db.tasks.get(id))?.completed_at).toBeTruthy()
+    expect(await db.outbox.count()).toBeGreaterThan(0)
+    expect(done).toHaveBeenCalledWith()
+  })
+
+  it('does not change another platform’s background acknowledgement', async () => {
+    window.opentodoShell = { ...window.opentodoShell!, platform: 'ios' }
+    await createTask({ title: 'Queued' })
+    await startBackgroundRun({ ...clock(), search: '' })
+    expect(done).toHaveBeenCalledWith()
+  })
+
   it('runs once per page', async () => {
     const c = clock()
     await Promise.all([startBackgroundRun({ ...c, search: '' }), startBackgroundRun({ ...c, search: '' })])

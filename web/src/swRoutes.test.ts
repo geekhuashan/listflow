@@ -99,6 +99,9 @@ describe('offline Android widget completion', () => {
       network.mockClear()
       expect(await navigate('/?complete=one')!.then((r) => r.text())).toBe(cached['index.html'])
       expect(fromServer()).toBe(false)
+      served = () => new Response('maintenance', { status: 503 })
+      await expect(navigate('/?complete=one')).rejects.toThrow('unavailable')
+      expect(await navigate('/')!.then((r) => r.text())).toBe(cached['index.html'])
       served = () => { throw new TypeError('offline') }
       await expect(navigate('/?complete=one&complete=two')).rejects.toThrow('offline')
       expect(await navigate('/today')!.then((r) => r.text())).toBe(cached['index.html'])

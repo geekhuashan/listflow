@@ -5,7 +5,7 @@
 // one is not cut off. Loaded only in such a run (main.tsx).
 import { db } from './db'
 import { resettable } from './moduleState'
-import { backgroundDone, has } from './shell'
+import { backgroundDone, has, shell } from './shell'
 import { notificationAddsSaved, reminderActionsApplied, reminderActionsFailed, shellUrlAction, stopShellActions } from './shellActions'
 import { syncSnapshot } from './sync'
 
@@ -77,7 +77,12 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   // A reply that is not in `added` comes back as a notification (android-quick-add-notification D4).
   // An action not applied by now (it failed, or is still waiting) is `failed`: the shell runs it
   // again, so one still waiting stops rather than write as well (#2183).
-  const failed = wantsAction && reminderActionsApplied() === appliedAtStart
-  if (failed) stopShellActions()
+  const actionFailed = wantsAction && reminderActionsApplied() === appliedAtStart
+  if (actionFailed) stopShellActions()
+  // Android retries a widget's connected refresh at "/" on this signal. A cached
+  // page can load while the server is still down. Check again after handoff,
+  // and never replay a saved completion just because delivery is still pending.
+  const refresh = !action && shell()?.platform === 'android' && has('widgets')
+  const failed = actionFailed || (refresh && await db.outbox.count().catch(() => 1) > 0)
   backgroundDone({ added: [...notificationAddsSaved()], ...(failed ? { failed } : {}) })
 }

@@ -168,13 +168,17 @@ async function refreshPolicy(): Promise<boolean> {
   let reached = false
   try {
     const res = await fetch('/', { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' })
-    reached = true
+    reached = !temporaryFailure(res)
     const policy = res.ok ? res.headers.get('Content-Security-Policy') : null
     if (policy) await (await caches.open(POLICY_CACHE)).put(POLICY_KEY, new Response(policy))
   } catch {
     // Offline: the last policy stays.
   }
   return reached
+}
+
+function temporaryFailure(res: Response): boolean {
+  return res.status === 408 || res.status === 429 || res.status >= 500
 }
 
 /** The headers the server sends with a task page and a public list (task-pages D8, public-links D7), kept when the worker serves them. */
@@ -219,6 +223,7 @@ async function page(event: FetchEvent, t: TrustState, file: string, extra: Recor
   if (url.pathname === '/' && url.searchParams.has('complete') && /; wv\)/.test(self.navigator.userAgent) && !(await reachable)) {
     const probe = await fetch(event.request)
     void probe.body?.cancel().catch(() => {})
+    if (temporaryFailure(probe)) throw new TypeError('Widget server unavailable')
   }
   // A task's page offers the iPhone app in Safari, as the server's copy does (ios-app-banner):
   // only on the page checked here, so the network's answer passes through untouched.
