@@ -32,6 +32,31 @@ func (e fixtureEntity) workspace() string {
 	return *e.WorkspaceID
 }
 
+func TestHabitRecordWorkspace(t *testing.T) {
+	for _, tc := range []struct{ name, project, workspace, want string }{
+		{"another Inbox", "", "work", "work"},
+		{"default Inbox", "", "", ""},
+		{"project takes precedence", "site", "old-inbox", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			series := Entity{"habit": JSONOf(true)}
+			if tc.project != "" {
+				series["project_id"] = JSONOf(tc.project)
+			}
+			if tc.workspace != "" {
+				series["workspace_id"] = JSONOf(tc.workspace)
+			}
+			row := HabitRecordFields(series, "s", "2026-12-29", 5)
+			if v, ok := row["workspace_id"]; ok != (tc.want != "") || StringOf(v) != tc.want {
+				t.Errorf("occurrence workspace = %s, want %q", v, tc.want)
+			}
+			if StringOf(row["project_id"]) != tc.project {
+				t.Error("record lost its project")
+			}
+		})
+	}
+}
+
 func TestPartitionMatchesSharedFixture(t *testing.T) {
 	t.Parallel()
 	raw, err := os.ReadFile("testdata/workspaces_fixture.json")
