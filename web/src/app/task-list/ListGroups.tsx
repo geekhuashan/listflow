@@ -20,6 +20,7 @@ import { logWinRequest } from '../signals'
 import { sectionTarget, type BoardColumn } from '../boardShared'
 import { requestQuickAddSheet } from '../QuickAddSheet'
 import { groupKey } from '../collapsedGroups'
+import { phoneDestination } from '../../lib/phoneLayout'
 import { groupFold, summaryOpenKey } from './groupFold'
 import { FieldColumnsRow, FieldColumnsTable } from '../FieldColumns'
 import { AddSection, SectionHeader, SectionQuickAdd } from '../Sections'
@@ -41,6 +42,7 @@ import { keysBetween } from '../../lib/taskDelta'
 const SiblingInput = lazy(() => import('./SiblingInput'))
 
 export interface RowContext {
+  phone?: boolean
   /** Touch rows follow a swipe (phone-v2 D3): coarse pointer, nothing ticked, not select mode. */
   swipe?: boolean
   view: ListRoute['view']
@@ -189,6 +191,7 @@ export function rowRenderer(c: RowContext): RenderRow {
           hasChildren={r.hasChildren}
           collapsed={r.collapsed}
           project={r.task.project_id ? c.projectMap.get(r.task.project_id) : undefined}
+          phoneDestination={c.phone ? phoneDestination(r.task.project_id, c.projectMap) : undefined}
           labelMap={c.labelMap}
           assignee={r.task.assignee_id && r.task.project_id && c.memberMap.has(r.task.project_id)
             ? (r.task.assignee_id === c.userId ? t('You') : memberName(r.task.assignee_id, c.memberMap) ?? t('Former member')) : null}
@@ -638,8 +641,7 @@ type RowList = (children: ReactNode[], extra?: Record<string, string>) => ReactN
 function RowList({ children, extra }: { children: ReactNode[]; extra?: Record<string, string> }) {
   const memory = useRef<{ of: Map<string, string>; on: boolean; next: number; ids: string[]; blocks: RowBlock[] }>({ of: new Map(), on: false, next: 0, ids: [], blocks: [] })
   const m = memory.current
-  // The phone list (its group headings have no fill): the rows of one list are one card. A mark on the
-  // list, not a `:has()` rule over it, which would restyle the list on every change (issue 1179).
+  // Mark the phone list once so its individual cards need no :has() query on every change.
   const card = use(GroupBarContext) ? undefined : ''
   const shown = children.filter(isValidElement) as ReactElement[]
   m.on = shown.length >= BLOCKS_FROM || (m.on && shown.length >= BLOCK_ROWS)
@@ -712,7 +714,7 @@ function SectionGroup({ g, later, first, last, rowList, project, ...p }: Omit<Gr
         { 'data-revealed-completed': '' },
       )}
       {later && <SectionLater g={later} fieldColumns={p.fieldColumns} rowList={rowList} renderRow={p.renderRow} onToggle={() => p.toggleCollapsed(later.openKey!)} />}
-      {project && row(<div data-section-add-section><AddSection projectId={project.id} layout="list" /></div>)}
+      {project && p.editable && row(<div data-section-add-section><AddSection projectId={project.id} layout="list" /></div>)}
     </section>
   )
 }
@@ -759,12 +761,6 @@ function HeadedGroup({ g, rowList, view, today, collapsedGroups, toggleCollapsed
         g.dropDay === today ? t('Today') : g.dropDay === addDaysISO(today ?? g.dropDay, 1) ? t('Tomorrow') : null,
         weekday(g.dropDay)].filter(Boolean).join(' ‧ ')
     : null
-  const phoneHeading = upcomingHeading ? (
-    <>
-      <span data-desktop-group-heading>{upcomingHeading}</span>
-      <span data-phone-group-heading>{upcomingHeading}</span>
-    </>
-  ) : heading
   // A summarised later day (sidebar-brand-and-row-grid D8) is closed until this device opens it.
   const summary = !earlier && !!summarised?.has(g.key)
   // The heading's fold, as a native list folds it too (groupFold).
@@ -784,7 +780,7 @@ function HeadedGroup({ g, rowList, view, today, collapsedGroups, toggleCollapsed
           actions={view === 'today' && g.key === 'done' ? <LogWinAction /> : undefined}
           actionsAlwaysVisible={g.key === 'done'} />
       ))) : heading && inTable(fieldColumns, barDrop(g.dropPart && `part:${g.dropPart}`, (
-        <ListGroupHeader title={phoneHeading} count={g.note || ((events || emptyDay) && liveRows(g.rows) === 0) ? undefined : liveRows(g.rows)} note={activeTodayDrop === g.key ? t('Move to {project}', { project: heading }) : g.note} kind={g.named ? 'named' : 'generated'}
+        <ListGroupHeader title={upcomingHeading ?? heading} count={g.note || ((events || emptyDay) && liveRows(g.rows) === 0) ? undefined : liveRows(g.rows)} note={activeTodayDrop === g.key ? t('Move to {project}', { project: heading }) : g.note} kind={g.named ? 'named' : 'generated'}
           icon={project?.icon} countLabel={view === 'completed' ? completedCount : undefined}
           collapsed={collapsed} onToggle={toggle} detail={closedDay ? <SummaryTitles rows={g.rows} /> : undefined}
           actions={earlier ? earlierActions?.(g.rows.filter((r) => !isGhost(r.task)).map((r) => r.task.id)) : undefined} actionsAlwaysVisible={earlier} />
@@ -813,7 +809,10 @@ function HeadedGroup({ g, rowList, view, today, collapsedGroups, toggleCollapsed
         <div className="mt-1 px-1" data-upcoming-add={g.dropDay}>
           {renderDayAdd && dayAddDate === g.dropDay
             ? renderDayAdd(g.dropDay)
-            : <button type="button" className="group inline-flex items-center gap-2 rounded-control px-1.5 py-1 text-prose text-muted hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus" onClick={() => onOpenDayAdd?.(g.dropDay!)}>
+            : <button type="button" className="group inline-flex items-center gap-2 rounded-control px-1.5 py-1 text-prose text-muted hover:bg-hover hover:text-strong focus-visible:outline-2 focus-visible:outline-focus" onClick={(e) => {
+                if (onOpenDayAdd) onOpenDayAdd(g.dropDay!)
+                else requestQuickAddSheet({ day: g.dropDay!, trigger: e.currentTarget })
+              }}>
               <span className="flex size-5 items-center justify-center rounded-full border border-current text-accent" aria-hidden="true">+</span>
               <span>{t('Add task')}</span>
             </button>}

@@ -43,6 +43,7 @@
     <string name="widget_today">Aujourd’hui</string>
     <string name="widget_today_description">Vos tâches du jour</string>
     <string name="widget_quick_add">Ajout rapide</string>
+    <string name="widget_voice_ramble_label">Saisie vocale</string>
     <string name="widget_quick_add_label">Ajouter une tâche</string>
     <string name="shortcut_voice_note">Note vocale</string>
     <string name="shortcut_voice_note_long">Nouvelle note vocale</string>
@@ -65,7 +66,7 @@
     <string name="widget_upcoming_empty">Rien à venir.</string>
     <string name="widget_upcoming_locked">Verrouillé. Tâches à venir : %1$d</string>
     <string name="widget_inbox">Boîte de réception</string>
-    <string name="widget_inbox_description">Vos tâches sans projet ni date</string>
+    <string name="widget_inbox_description">Tâches sans projet, y compris les tâches planifiées</string>
     <string name="widget_inbox_empty">Rien dans la boîte de réception.</string>
     <string name="widget_inbox_locked">Verrouillé. Tâches dans la boîte de réception : %1$d</string>
     <string name="widget_project">Projet</string>
@@ -134,4 +135,9 @@
     <string name="widget_menu_refreshing">Actualisation du widget…</string>
     <string name="widget_menu_configure">Paramètres du widget</string>
     <string name="widget_menu_open">Ouvrir dans Listflow</string>
+    <string name="widget_list_pick">Choisir une liste</string>
+    <string name="widget_list_projects">Projets</string>
+    <string name="widget_list_labels">Étiquettes</string>
+    <string name="widget_list_filters">Filtres</string>
+    <string name="quick_added_open">Afficher</string>
 </resources>

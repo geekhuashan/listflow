@@ -1,3 +1,5 @@
+import './phoneBoard.css'
+import { moreEntriesOf } from './sidebarDestinations'
 import { useFeatures } from '../lib/features'
 import { AllWorkspacesEmpty, useAllWorkspacesNone } from './AllWorkspacesEmpty'
 import { removeItem } from '../lib/deviceStorage'
@@ -7,7 +9,7 @@ import { resettable } from '../lib/moduleState'
 import { openHabitForm, useHabitForm } from './habits/habitFormStore'
 import { useNoteComposer } from './notes/noteComposer'
 import { takeRecordLaunch, useVoiceNote } from './notes/voiceNote'
-import { DESKTOP_HEADER_QUERY, IconButton, PageActions, PageBarTitle, Skeleton, TruncatedText, trapTab, useMediaQuery, useOverlay, pageBar, usePageBar, useOverlayDepth } from '../ui'
+import { DESKTOP_HEADER_QUERY, IconButton, PageActions, PageBarTitle, Skeleton, TruncatedText, trapTab, useMediaQuery, useOverlay, pageBar, usePageBar, useOverlayDepth, useWide, usePagedList } from '../ui'
 import { useCommandBar } from './palette/useCommandBar'
 import { Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { lazy, preloadable } from '../lib/lazy'
@@ -19,7 +21,6 @@ import { canonicalPath, navigate, offersQuickAdd, useRoute, type Route } from '.
 import { useProjectViewMode } from '../lib/liveData'
 import type { ListRoute } from './task-list/useListModel'
 import { SIDEBAR_DEFAULT_REM, SIDEBAR_MAX_REM, SIDEBAR_MIN_REM, setSidebarCollapsed, setSidebarWidth } from './sidebarLayout'
-import { Sidebar } from './Sidebar'
 import { SidebarEdgeToggle } from './SidebarEdgeToggle'
 import { openVoiceRamble } from './voiceRamble'
 import { VoiceRambleHost } from './VoiceRambleHost'
@@ -84,11 +85,11 @@ const VimLayer = lazy(() => import('./vim/VimLayer'))
 const WorkspaceActivity = lazy(() => import('./WorkspaceActivity'))
 // The phone UI's screens (phone-ui-trial D2): their own chunks, fetched only below 768 px.
 const PhoneChrome = lazy(() => import('../phone/PhoneChrome').then((m) => ({ default: m.PhoneChrome })))
+const Sidebar = lazy(() => import('./Sidebar').then(m => ({ default: m.Sidebar })))
 const PhoneList = lazy(() => import('../phone/screens/PhoneList').then((m) => ({ default: m.PhoneList })))
 const PhoneTaskPage = preloadable(() => import('../phone/screens/PhoneTaskPage').then((m) => ({ default: m.PhoneTaskPage })))
 // Fetched once the phone UI is idle: the first task opened draws at once, not a blank page while its
 // chunks load (the native frame slides it in once painted, native-chrome-android D1).
-const preloadPhoneTask = () => Promise.all([PhoneTaskPage.preload(), import('./task-detail/TaskNotes').then((m) => m.preloadNotesEditor()), import('./linkedRefsChunk').then((m) => m.loadLinkedReferences()), import('./task-detail/RichComposerField')])
 const noLoad = () => Promise.resolve()
 // The Habits screen drawn for the phone (habits-complete D1): its chunk loads only below 768 px.
 const PhoneHabits = lazy(() => import('../phone/screens/PhoneHabits').then((m) => ({ default: m.PhoneHabits })))
@@ -96,8 +97,7 @@ const PhoneHabits = lazy(() => import('../phone/screens/PhoneHabits').then((m) =
 const PhoneProjects = lazy(() => import('../phone/screens/PhoneProjects').then((m) => ({ default: m.PhoneProjects })))
 /** A task list: the phone UI's list below 768 px (phone-lists D7); a project in another layout keeps the present screen. */
 function ListScreen({ route, user, phoneUi, onMenu }: { route: ListRoute; user: User; phoneUi: boolean; onMenu: () => void }) {
-  const layout = useProjectViewMode(phoneUi && route.view === 'project' ? route.id : null)
-  if (!phoneUi || layout !== 'list') return <TaskListView userId={user.id} userRole={user.role} route={route} />
+  if (!phoneUi) return <TaskListView userId={user.id} userRole={user.role} route={route} />
   return <Suspense fallback={null}><PhoneList route={route} userId={user.id} userRole={user.role} onMenu={onMenu} /></Suspense>
 }
 /** The phone UI around the screens below 768 px (phone-all-screens): every page's header is the phone's. */
@@ -202,14 +202,15 @@ function useIdleLoad(load: () => Promise<unknown>) {
     return () => cancelIdleCallback(h)
   }, [load])
 }
-// Screens and dialogs off the Inbox's first screen: fetched once the app is idle, so a
-// shortcut or a click opens them at once, with the rows skeleton until then.
+// Warm the controls when the app is idle, leaving the task list interactive.
 const FilterView = preloadable(() => import('./FilterView').then((m) => ({ default: m.FilterView })))
 const PlacesView = preloadable(() => import('./locations/PlacesView').then((m) => ({ default: m.PlacesView })))
 const ProjectsView = preloadable(() => import('./ProjectsView').then((m) => ({ default: m.ProjectsView })))
 const TrashView = preloadable(() => import('./TrashView').then((m) => ({ default: m.TrashView })))
 const FeedView = preloadable(() => import('./FeedView').then((m) => ({ default: m.FeedView })))
 const ShortcutHelp = preloadable(() => import('./ShortcutHelp').then((m) => ({ default: m.ShortcutHelp })))
+const preloadPhoneControls = () => Promise.all([PhoneTaskPage.preload(), import('./task-detail/TaskNotes').then((m) => m.preloadNotesEditor()), import('./linkedRefsChunk').then((m) => m.loadLinkedReferences()), import('./task-detail/RichComposerField')])
+
 const preloadScreens = () => Promise.all([loadSavedView(), FilterView.preload(), PlacesView.preload(), ProjectsView.preload(), TrashView.preload(), FeedView.preload(), ShortcutHelp.preload(), preloadProjectMenu(), preloadLayouts(), preloadTaskDetail(), preloadTaskPage()])
 const ImportScreen = lazy(() => import('./ImportScreen').then((m) => ({ default: m.ImportScreen })))
 
@@ -243,11 +244,11 @@ function useDrawer(sidebarOpen: boolean) {
   const wide = useMediaQuery(DESKTOP_HEADER_QUERY), tablet = useTabletUi()
   const column = wide && !tablet
   const drawer = useRef<HTMLElement>(null)
-  const open = sidebarOpen && tablet, closed = !column && !sidebarOpen
+  const open = sidebarOpen && tablet, closed = !column && !open
   // The aside's own props: aria-hidden next to inert on purpose, so assistive technology without inert support
   // still skips the closed drawer; open, Tab stays inside it.
   const aside = {
-    ref: drawer, inert: closed || undefined, 'aria-hidden': closed || undefined,
+    ref: drawer, 'aria-hidden': closed || undefined,
     onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => { if (open) trapTab(e, e.currentTarget) },
   }
   return { drawer, open, closed, tablet, aside }
@@ -315,15 +316,27 @@ function startAdd(kind: 'note' | 'habit' | null): void {
   else if (kind === 'habit') openHabitForm()
 }
 
+// The route's saved layout drives the screen and both versions of the bottom bar.
+// A narrow board has its own per-column capture, even before the first task exists.
+function usePhoneLayout(route: Route, phoneChrome: boolean) {
+  const phoneUi = usePhoneUi()
+  const layout = useProjectViewMode(phoneUi && route.view === 'project' ? route.id : null)
+  const paged = usePagedList(route.view)
+  const phoneBoard = !useWide() && (paged || (route.view === 'project' && layout === 'board'))
+  const habitsOn = useHabitsEnabled()
+  const addRoom = phoneChrome && !phoneBoard && offersQuickAdd(route) && (route.view !== 'habits' || habitsOn)
+  return { phoneUi, phoneList: phoneUi && (route.view !== 'project' || layout === 'list'), phoneBoard, habitsOn, addRoom, screenAdd: screenAddOf(route) }
+}
+
 export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {
   const route = useRoute()
   const [sidebarOpen, setSidebarOpen] = useSidebarOpen()
   const drawer = useDrawer(sidebarOpen)
+  const framed = useFrameState()
+  const tabletUi = drawer.tablet
   const drawerByBack = useRootBack(drawer, setSidebarOpen)
   useSidebarRequests(setSidebarOpen)
   useIdleLoad(preloadScreens)
-  const drawerClosed = useRef(drawer.closed)
-  drawerClosed.current = drawer.closed
   useEffect(() => {
     let stop: (() => void) | undefined, gone = false
     void import('./edgeWatch').then(({ watchEdge, headerBack }) => {
@@ -388,9 +401,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const sheetOpen = useOverlayDepth() > 0
   const [panelOpen, panelCoversPage] = [!!usePanel(), usePanelCovering()]
   const phoneChrome = !sheetOpen && !panelOpen && hasPhoneChrome(route)
-  // The add button's room at the end of the page: only where the button is.
-  const habitsOn = useHabitsEnabled(), dailyOn = useUserPrefsRow()?.daily_notes === true
-  const addRoom = phoneChrome && offersQuickAdd(route) && (route.view !== 'habits' || habitsOn), screenAdd = screenAddOf(route)
+  const { phoneUi, phoneList, phoneBoard, habitsOn, addRoom, screenAdd } = usePhoneLayout(route, phoneChrome)
+  const dailyOn = useUserPrefsRow()?.daily_notes === true
   // The one keydown listener (keyboard-shortcuts "One shortcut registry with
   // scopes"); the shell owns the `global` scope: the palette, `g` navigation, the
   // cheat sheet, the sidebar toggle and the assistant.
@@ -426,8 +438,8 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
 
   const openPalette = palette.openSearch
   useEffect(() => { setPhoneSearch(openPalette); return () => setPhoneSearch(null) }, [openPalette])
-  const vim = useVimEnabled(), phoneUi = usePhoneUi(), tabletUi = useTabletUi()
-  useIdleLoad(phoneUi ? preloadPhoneTask : noLoad)
+  const vim = useVimEnabled()
+  useIdleLoad(phoneUi ? preloadPhoneControls : noLoad)
   const [vimHelp, setVimHelp] = useState<HelpSection | null>(null)
   const helpRequest = useHelpRequest()
   const connections = useConnectionsRequest()
@@ -438,30 +450,31 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   // the step's own title takes focus, not the page heading (#2257).
   const focusKey = route.view === 'review' && route.step !== 'monthly' ? 'review' : route
   usePageFocus(focusKey, frame, content)
-  usePhoneChrome(phoneChrome) // the toast sits above the phone's bottom chrome, which stays in place while the page scrolls (phone-v2 D5, calm-steady-bar)
-  const framed = useFrameState() // in the native frame the app draws the bar and the add button (native-chrome-android D3)
+  usePhoneChrome(phoneChrome, addRoom) // the toast sits above the phone's bottom chrome, which stays in place while the page scrolls (phone-v2 D5, calm-steady-bar)
 
   return (
-    <div className="flex h-full overflow-x-clip bg-canvas px-safe" data-app-shell data-todoist-route={route.view}>
+    <div className="flex h-full overflow-x-clip bg-canvas px-safe" data-app-shell data-todoist-route={route.view} data-phone-board={phoneBoard || undefined}>
       <SkipLink frame={frame} content={content} />
-      {/* The sidebar column: a drawer below 768 px, a column from there, resizable and collapsible from 1024 px (app-shell); its colour, shared by the sticky group headers, is --sidebar-bg: the surface in the drawer, the canvas as a column (precision-tokens D1), where it sits beside the inset content surface without an edge (precision-shell D1). */}
+      {/* Touch tablets open the sidebar over the task list. Wider windows have a column. */}
       {tabletUi && drawer.open && !framed.sidebar && <DrawerOverlay panel={drawer.drawer} onClose={() => setSidebarOpen(false)} backToClose={!drawerByBack} />}
       {/* With the native tablet frame's sidebar the page leaves out its own (native-tablet-android D1). Phones (<768px) use the Browse tab instead of a slide-out sidebar drawer. */}
       {!framed.sidebar && <aside {...drawer.aside} id="sidebar" data-sidebar data-sidebar-width={sidebar.collapsed ? 'collapsed' : sidebar.width}
         style={{ '--sidebar-w': `${sidebar.collapsed ? 0 : sidebar.width}rem` } as React.CSSProperties}
-        inert={drawer.aside.inert || (sidebar.collapsed && !tabletUi && !sidebarOpen) || undefined}
+        inert={drawer.closed || (sidebar.collapsed && !tabletUi && !sidebarOpen) || undefined}
         className={tabletUi ? tabletDrawer(sidebarOpen) : `max-md:hidden fixed inset-y-0 inset-s-0 z-drawer flex w-80 max-w-[85vw] transform bg-(--sidebar-bg) [--sidebar-bg:var(--color-surface)] md:[--sidebar-bg:var(--color-canvas)] md:pointer-fine:[--sidebar-bg:var(--color-sidebar)] transition-[transform,visibility] md:visible md:pointer-events-auto md:relative md:z-sticky md:h-full md:min-h-0 md:w-(--sidebar-w) md:max-w-none md:translate-x-0 ${sidebar.collapsed ? 'md:overflow-hidden md:pointer-events-none' : ''}`}
       >
-        <div className="min-w-0 flex-1">
-          <Sidebar route={route} user={user} onSearch={openPalette} onAddTask={palette.quickAdd} onToggleSidebar={toggleSidebar} onShortcuts={() => setShowHelp(true)} onFeedback={() => { setSidebarOpen(false); openFeedback() }} onSignOut={onLogout} onAssistant={showLauncher(assistant) ? openAssistant : undefined} collapsed={sidebar.collapsed && !tabletUi} />
-        </div>
-        {!tabletUi && !sidebar.collapsed && <SidebarResizer width={sidebar.width} />}
+        {!phoneUi && <div className="min-w-0 flex-1">
+          <Suspense fallback={SCREEN_LOADING}>
+            <Sidebar route={route} user={user} onSearch={openPalette} onAddTask={palette.quickAdd} onToggleSidebar={toggleSidebar} onShortcuts={() => setShowHelp(true)} onFeedback={() => { setSidebarOpen(false); openFeedback() }} onSignOut={onLogout} onAssistant={showLauncher(assistant) ? openAssistant : undefined} collapsed={sidebar.collapsed && !tabletUi} />
+          </Suspense>
+        </div>}
+        {!phoneUi && !tabletUi && !sidebar.collapsed && <SidebarResizer width={sidebar.width} />}
       </aside>}
-      {!framed.sidebar && !tabletUi && <SidebarEdgeToggle collapsed={sidebar.collapsed} onToggle={toggleSidebar} controls="sidebar" />}
-      {/* From 768 px the workspace uses Todoist's borderless warm sidebar beside a crisp white main surface. */}
+      {!framed.sidebar && !phoneUi && !tabletUi && <SidebarEdgeToggle collapsed={sidebar.collapsed} onToggle={toggleSidebar} controls="sidebar" />}
+      {/* Wide layouts keep the sidebar and the main surface side by side. */}
       <main ref={frame} className={`flex min-w-0 flex-1 flex-col md:!pb-0 md:overflow-hidden md:bg-surface ${tabletUi && !framed.sidebar ? 'ms-[calc(5.25rem+var(--safe-start))]' : ''}`} data-app-frame data-phone-chrome={phoneChrome || undefined} inert={(drawer.open && !framed.sidebar) || panelCoversPage || undefined}
 >
-        {/* Below 768 px: the bar with the menu button, the page's title and its actions (app-shell "No desktop top bar"). */}
+        {/* Below 768 px the phone bar carries the page title and its actions. */}
         <PhoneBar route={route} shown={phoneChrome} /><PullHost scroller={content} />
         {/* relative: the containing block of absolutely positioned content (every
             .sr-only label), which would otherwise be the page and stretch the
@@ -469,7 +482,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
         {/* Below 768 px the add button's footprint is reserved at the end of every page that shows it, so it never covers the last row
             (phone-v2 D2, phone-fab-scroll-room; a page with its own scroller: `.page-fill` in index.css); the room under the selection bar is in index.css (no-layout-jump). */}
         <div ref={content} id="content" data-main-scroller data-add-room={addRoom || undefined} style={scrollerRoom(phoneChrome && phoneUi, addRoom)}
-          className={`relative min-h-0 flex-1 overflow-y-auto scroll-pb-(--list-scroll-pad) ${addRoom && !phoneChrome ? 'max-md:pb-(--add-room)' : ''} ${sidebarOpen ? 'max-md:overflow-hidden' : ''}`}>
+          className={`relative min-h-0 flex-1 overflow-y-auto scroll-pb-(--list-scroll-pad) ${addRoom && !phoneChrome ? 'max-md:pb-(--add-room)' : ''}`}>
           {/* One screen failing (a render bug, a chunk gone after an upgrade) leaves the shell usable (client-sync-robustness). */}
           {noneShown ? <AllWorkspacesEmpty /> : <PanelBoundary resetKey={route}><PhoneOr on={phoneUi} onMenu={openDrawer}>
           {!on(ROUTE_FEATURES[route.view]) ? <Suspense fallback={null}><FeatureOff id={ROUTE_FEATURES[route.view]!} /></Suspense> : route.view === 'help' ? (
@@ -485,7 +498,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
           ) : route.view === 'rules' ? (
             <Suspense fallback={null}>{route.id || route.create ? <RoutinePage route={route} /> : <RoutinesView route={route} />}</Suspense>
           ) : route.view === 'projects' ? (
-            <Suspense fallback={SCREEN_LOADING}>{phoneUi && !route.archived && location.hash !== '#archived' ? <PhoneProjects user={user} onSearch={openPalette} /> : <ProjectsView archived={route.archived} />}</Suspense>
+            <Suspense fallback={SCREEN_LOADING}>{phoneUi && !route.archived && location.hash !== '#archived' ? <PhoneProjects user={user} onSearch={openPalette} destinations={moreEntriesOf({ on, shared: false, ask: false, reviewDot: null, reviewText: '', unreadBadge: null, unreadTotal: 0 })} /> : <ProjectsView archived={route.archived} />}</Suspense>
           ) : route.view === 'filter' ? (
             <Suspense fallback={SCREEN_LOADING}><FilterView key={route.q ?? ''} initialQuery={route.q} /></Suspense>
           ) : route.view === 'views' ? (
@@ -524,7 +537,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
             <Suspense fallback={null}>{route.view === 'month' ? <MonthView date={route.date} /> : route.view === 'quarter' ? <QuarterView date={route.date} /> : <PlanView date={route.date} />}</Suspense>
           ) : (
             // App renders the invite, reset, capture and display screens itself; a stray /invite, /reset, /share or /display route inside the shell falls back to the Inbox.
-            <ListScreen route={route.view === 'invite' || route.view === 'project-invite' || route.view === 'workspace-invite' || route.view === 'reset' || route.view === 'confirm-email' || route.view === 'forgot' || route.view === 'verify' || route.view === 'public' || route.view === 'share' || route.view === 'display' ? { view: 'inbox' } : route} user={user} phoneUi={phoneUi} onMenu={openDrawer} />
+            <ListScreen route={route.view === 'invite' || route.view === 'project-invite' || route.view === 'workspace-invite' || route.view === 'reset' || route.view === 'confirm-email' || route.view === 'forgot' || route.view === 'verify' || route.view === 'public' || route.view === 'share' || route.view === 'display' ? { view: 'inbox' } : route} user={user} phoneUi={phoneList} onMenu={openDrawer} />
           )}
           </PhoneOr></PanelBoundary>}
         </div>
@@ -539,7 +552,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
       <PanelBoundary><PanelHost user={user} /></PanelBoundary>
       {framed.hosted && <FramedChrome onSearch={openPalette} onDrawer={openDrawer} onQuickAdd={() => (screenAdd ? startAdd(screenAdd) : requestQuickAddSheet())} chrome={{ shown: phoneChrome, minimised: false, add: addRoom, addTask: addRoom && !screenAdd }} insetBottom={framed.insetBottom} />}
       {phoneChrome && !framed.hosted && <TabBar route={route} onSearch={openPalette} withAdd={addRoom || addOpen} />}{tabletUi && !framed.sidebar && !framed.hosted && <TabletRail route={route} onMenu={openDrawer} onSearch={openPalette} onAdd={palette.quickAdd} />}
-      {(addRoom || addOpen) && !framed.hosted && <AddButton ref={addButton} open={addOpen} kind={addOpen ? 'task' : screenAdd ?? 'task'}
+      {!phoneBoard && (addRoom || addOpen) && !framed.hosted && <AddButton ref={addButton} open={addOpen} kind={addOpen ? 'task' : screenAdd ?? 'task'}
         onClick={() => (screenAdd && !addOpen ? startAdd(screenAdd) : addOpen ? closeAdd() : requestQuickAddSheet())} />}
       <QuickAddSheet open={addOpen} onClose={closeAdd} anchor={addRequest?.trigger ? { current: addRequest.trigger } : addButton} route={addRoute} userId={user.id} context={addRequest} />
       {showHelp && <PanelBoundary><Suspense fallback={null}><ShortcutHelp onClose={() => setShowHelp(false)} vim={vim} extraSections={vim && vimHelp ? [vimHelp] : []}
@@ -569,7 +582,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
 /** The open phone drawer as an overlay: its scrim (a swipe on it does not scroll the page behind, sidebar-drawer-scroll), Escape and Back through the stack, focus moved in and back to the menu button on close, and the tab bar and add button out of the page (they hide while an overlay is open). */
 function DrawerOverlay({ panel, onClose, backToClose }: { panel: React.RefObject<HTMLElement | null>; onClose: () => void; backToClose: boolean }) {
   useOverlay({ panel, onClose, backToClose })
-  // Drawn only while the drawer is open: the phone's, and the touch tablet's (calm-mobile).
+  // Drawn only while the tablet drawer is open (calm-mobile).
   return <div className="fixed inset-0 z-drawer touch-none bg-scrim" data-overlay-root onClick={onClose} />
 }
 

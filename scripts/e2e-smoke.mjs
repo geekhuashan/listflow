@@ -61,7 +61,7 @@ await reviews.click()
 await setup.locator('[data-feature-switch="reviews"][aria-checked="true"]').waitFor()
 await setup.locator('[data-setup-next]').click()
 await page.locator('[data-setup="done"]').waitFor()
-await setup.locator('[data-setup-support]').getByRole('link', { name: /Buy me a coffee/ }).waitFor()
+await setup.locator('[data-setup-support]').getByRole('link', { name: /Support Listflow on GitHub/ }).waitFor()
 await snap(page, 'setup-done')
 await setup.locator('[data-setup-next]').click()
 await setup.waitFor({ state: 'detached' })
@@ -84,9 +84,8 @@ await quick.fill('Water the plants tomorrow p2')
 await page.locator('[data-chip="priority"]').filter({ hasText: 'P2' }).waitFor() // the preview chip
 await page.locator('[data-chip="due"]').waitFor()
 await quick.press('Enter')
-// A dated task is not an Inbox task (inbox-means-unplaced): quick add says where it went.
-await page.locator('[data-bulk-toast]', { hasText: 'Added to Tomorrow' }).locator('[data-toast-action]').waitFor()
-if (await row(page, 'Water the plants').count()) throw new Error('a dated task stayed in the Inbox')
+// A scheduled task without a project still belongs to Inbox. Its date also puts it in Upcoming.
+await row(page, 'Water the plants').waitFor()
 
 step('project via sidebar')
 // The sidebar's + is a menu (ux-overhaul); its first item adds a project.
@@ -95,10 +94,13 @@ await page.getByRole('menuitem', { name: 'New project' }).click()
 await page.getByPlaceholder('Project name').fill('Home renovation')
 await page.getByPlaceholder('Project name').press('Enter')
 await page.getByRole('heading', { name: 'Home renovation' }).waitFor()
+// The desktop project opens its editor from the visible section capture row.
+await page.locator('[data-section-add-task]').first().click()
+const projectAdd = page.getByRole('combobox', { name: /Add a task to/ })
 // Priorities and dates come from quick add (the task panel's chips are covered by its own tests).
 for (const t of ['Get three quotes for the kitchen today p1', 'Pick paint colours tomorrow p2', 'Order new taps']) {
-  await quick.fill(t)
-  await quick.press('Enter')
+  await projectAdd.fill(t)
+  await projectAdd.press('Enter')
 }
 await row(page, 'Order new taps').waitFor()
 
@@ -129,7 +131,7 @@ await snap(page, 'today')
 step('upcoming view')
 await page.keyboard.press('g'); await page.keyboard.press('u')
 await row(page, 'Pick paint colours').waitFor()
-await row(page, 'Water the plants').waitFor() // dated without a project: in Upcoming, not the Inbox
+await row(page, 'Water the plants').waitFor() // dated without a project, in both Upcoming and Inbox
 
 step('wait for sync, verify server state via REST')
 // The sync indicator is an icon since ux-overhaul: poll the server until the edits arrived.
@@ -179,8 +181,10 @@ await untilOfflineReady(p2, { label: 'device 2' })
 await ctx2.setOffline(true)
 // On a failure the report keeps device 2's navigations, errors and open requests (e2e-diagnose.mjs).
 await diagnosed(p2, 'offline-add', async () => {
-  await p2.getByRole('combobox', { name: 'Add a task' }).fill('Added while offline')
-  await p2.getByRole('combobox', { name: 'Add a task' }).press('Enter')
+  await p2.locator('[data-section-add-task]').first().click()
+  const editor = p2.getByRole('combobox', { name: /Add a task to/ })
+  await editor.fill('Added while offline')
+  await editor.press('Enter')
   await row(p2, 'Added while offline').waitFor()
 })
 await p2.waitForFunction(() => /Offline/.test(document.body.innerText), null, { timeout: 5000 })
@@ -228,7 +232,9 @@ await page.locator('[data-day-done-back]').click()
 await page.waitForURL(/\/today$/)
 for (let i = 0; i < 75 && (await serverDue(page, 'Get three quotes for the kitchen')) !== tomorrow; i++) await page.waitForTimeout(200)
 if ((await serverDue(page, 'Get three quotes for the kitchen')) !== tomorrow) throw new Error('carry-over did not reach the server')
-await p2.goto(`${base}/today`)
+// Reopen lives on the close-day page. Confirm Today lost the carried task before device 2 reopens it.
+await row(page, 'Get three quotes for the kitchen').waitFor({ state: 'detached' })
+await p2.goto(`${base}/review/close`)
 await p2.locator('[data-reopen-day]').waitFor({ timeout: 40000 })
 await ctx2.setOffline(true)
 await p2.locator('[data-reopen-day]').click()
@@ -236,7 +242,7 @@ await p2.locator('[data-bulk-toast]', { hasText: 'Day reopened' }).waitFor()
 await ctx2.setOffline(false)
 for (let i = 0; i < 75 && (await serverDue(p2, 'Get three quotes for the kitchen')) !== iso; i++) await p2.waitForTimeout(200)
 if ((await serverDue(p2, 'Get three quotes for the kitchen')) !== iso) throw new Error('reopen did not converge on the server')
-await page.locator('[data-close-day="open"]').waitFor({ timeout: 40000 })
+await row(page, 'Get three quotes for the kitchen').waitFor({ timeout: 40000 })
 
 step('template library offline (template-library)')
 // The library is a lazy chunk the service worker precaches: once the page is controlled,
@@ -280,17 +286,18 @@ await page.keyboard.press('j')
 const after = await page.locator('[data-triage-progress]').innerText()
 console.log('  progress:', before, '→', after)
 await page.keyboard.press('Escape')
-await page.locator('[data-triage-start]').waitFor()
+await page.locator('[data-triage-card]').waitFor({ state: 'hidden' })
+await row(page, 'Book dentist appointment').waitFor()
 
-step('Open Loops (open-loops-method, fewer-destinations): the same six destinations in every mode, the walk, a focus on Today')
+step('Open Loops (open-loops-method, fewer-destinations): stable desktop destinations in every mode, the walk, a focus on Today')
 const primary = () => page.locator('nav[data-sidebar-primary] [data-sidebar-item]').evaluateAll((els) => els.map((e) => e.getAttribute('data-destination')))
-const SIX = ['inbox', 'today', 'upcoming', 'anytime', 'day', 'views']
+const desktopNav = ['inbox', 'today', 'upcoming', 'views', 'stats']
 await page.goto(`${base}/settings/account/profile`)
 await page.locator('[data-method-mode="first"]').click()
 await page.locator('[data-offer="contexts"]').getByRole('button', { name: 'Create them' }).click()
 await page.locator('[data-offer="contexts"]').waitFor({ state: 'detached' })
 const firstNav = await primary()
-if (JSON.stringify(firstNav.map((d) => (['week', 'month', 'quarter', 'plan'].includes(d) ? 'day' : d))) !== JSON.stringify(SIX)) throw new Error(`Open Loops first sidebar: ${firstNav}`)
+if (JSON.stringify(firstNav) !== JSON.stringify(desktopNav)) throw new Error(`Open Loops first sidebar: ${firstNav}`)
 // The Loop home's address opens Today (fewer-destinations D4).
 await page.goto(`${base}/loop`)
 await page.waitForURL(`${base}/today`)
@@ -311,7 +318,7 @@ if (await page.locator('[data-group="today"] [data-task-id]').count()) {
 await page.goto(`${base}/settings/account/profile`)
 await page.locator('[data-method-mode="lists"]').click()
 const listsNav = await primary()
-if (listsNav.length !== 6 || JSON.stringify(listsNav.slice(0, 4)) !== JSON.stringify(['inbox', 'today', 'upcoming', 'anytime'])) throw new Error(`Lists only sidebar: ${listsNav}`)
+if (JSON.stringify(listsNav) !== JSON.stringify(desktopNav)) throw new Error(`Lists only sidebar: ${listsNav}`)
 
 step('settings + export')
 await page.keyboard.press('Escape')
@@ -333,7 +340,7 @@ await mp.goto(base)
 await mp.getByLabel('Email').fill('ada@example.com')
 await mp.getByLabel(/Password/).fill('correct horse battery staple')
 await mp.getByRole('button', { name: 'Sign in', exact: true }).click()
-// Triage's t dated the README task, so it is in Today now, not the Inbox (inbox-means-unplaced): any row will do.
+// Triage dated the README task. It now appears in both Today and Inbox.
 await mp.locator('[data-task-id]').first().waitFor({ timeout: 10000 })
 await snap(mp, 'mobile-dark')
 

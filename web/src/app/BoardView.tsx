@@ -10,7 +10,9 @@ import { lazy } from '../lib/lazy'
 import type { Label, Project, Task } from '../lib/types'
 import { AddSection, SectionHeader, SectionMark, SectionQuickAdd } from './Sections'
 import { t } from '../lib/i18n'
-import { isGhost } from './motion'
+import { isGhost, nearestColumn, revealColumn } from './motion'
+import { createSection } from '../lib/sections'
+import { NamePrompt } from './NamePrompt'
 import { requestStatusName } from '../lib/requests'
 import { panBoard } from './boardPan'
 import { announceOnBoard, boardNote, sectionTarget, subscribeNote, type BoardColumn } from './boardShared'
@@ -23,29 +25,8 @@ const byField = (col: BoardColumn) => col.status !== undefined || col.assignee !
 // A folded column's button (board-polish D2): loaded with the first fold, the strip around it is drawn here.
 const FoldedStrip = lazy(() => import('./FoldedStrip'))
 
-/** The gap between columns (gap-3) in px, for the phone's current column. */
-const GAP = 12
-/** A folded strip's width below 640 px (board-polish D2). */
-const STRIP = 48
 
-/** The column whose start is nearest the scroll position, among the unfolded ones (board-polish D9). */
-function nearestColumn(el: HTMLElement): number {
-  const cols = [...el.querySelectorAll<HTMLElement>('[data-column]')]
-  const unit = cols.find((c) => !c.hasAttribute('data-folded'))?.offsetWidth ?? 0
-  let x = 0, best = 0, bestDist = Infinity, n = 0
-  for (const c of cols) {
-    const folded = c.hasAttribute('data-folded')
-    if (!folded) {
-      const d = Math.abs(x - el.scrollLeft)
-      if (d < bestDist) { bestDist = d; best = n }
-      n++
-    }
-    x += (c.offsetWidth || (folded ? STRIP : unit)) + GAP
-  }
-  return best
-}
-
-export function BoardView({ project, columns, editable, addingTo, setAddingTo, projects, labels, renderCard, onCurrentColumn, placeholder = null, onFold }: {
+export function BoardView({ project, columns: source, editable, addingTo, setAddingTo, projects, labels, renderCard, placeholder = null, onFold }: {
   project: Project
   columns: BoardColumn[]
   editable: boolean
@@ -55,44 +36,46 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
   projects: Project[]
   labels: Label[]
   renderCard: (task: Task) => ReactNode
-  /** Below 640 px: the name of the column in view, for the page bar (sections-and-boards "Board on a phone"). */
-  onCurrentColumn?: (name: string | null) => void
   /** While a card is dragged over a column: that column and the card's height (surfaces-v2 D7). */
   placeholder?: { key: string; height: number } | null
   /** Fold or unfold a column on this device (board-polish D1); absent: columns do not fold. */
   onFold?: (key: string, folded: boolean) => void
 }) {
+  const wide = useWide()
+  // An empty project still needs a way to add its first task when the shell has no floating button.
+  const columns: BoardColumn[] = !wide && source.every((c) => c.completed)
+    ? [{ key: '', section: null, cards: [] }, ...source] : source
+  const canAddSection = editable && !columns.some(byField)
   const sections = columns.filter((c) => c.section)
   const nameOf = (col: BoardColumn) => (col.assignee ? col.assignee.name || t('Unassigned') : col.status !== undefined ? (col.status ? requestStatusName(col.status) : t('Not a request')) : col.completed ? t('Completed') : col.section ? col.section.name || t('Untitled section') : t('No section'))
-  // The pager and the page bar know only unfolded columns (D9).
+  // Only unfolded columns have a dot.
   const open = columns.filter((c) => !c.folded)
   const names = open.map(nameOf)
-  // Phones (below 640 px): columns are 88 % of the screen with snapping; a dot pager
-  // follows the scroll position and the current column's name goes to the page bar.
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   const addTo = (col: BoardColumn, trigger: HTMLElement) => {
     if (!desktop && requestQuickAddSheet({ projectId: project.id, sectionId: col.key || null, sectionName: nameOf(col), trigger })) return
     setAddingTo(col.key)
   }
-  const wide = useWide()
   const scroller = useRef<HTMLDivElement>(null)
   // A mouse drags the background to pan (board-drag-pan D1).
   const boardRef = useCallback((el: HTMLDivElement | null) => { scroller.current = el; return panBoard(el) }, [])
-  const [current, setCurrent] = useState(0)
+  const [index, setIndex] = useState(0)
+  const current = Math.max(0, Math.min(index, open.length - 1))
+  const [creating, setCreating] = useState(false)
+  const [revealKey, setRevealKey] = useState<string | null>(null)
+  const dots = useRef<HTMLDivElement>(null)
   const announcement = useSyncExternalStore(subscribeNote, boardNote, () => '')
   useEffect(() => () => announceOnBoard(''), [])
-  // Folding the last columns leaves fewer dots: keep the current one among them.
-  useEffect(() => { if (current > 0 && current >= open.length) setCurrent(Math.max(0, open.length - 1)) }, [current, open.length])
   const onScroll = () => {
-    const el = scroller.current
-    if (el) setCurrent(Math.min(open.length - 1, nearestColumn(el)))
+    if (scroller.current) setIndex(nearestColumn(scroller.current))
   }
-  useEffect(() => {
-    if (wide || !onCurrentColumn) return
-    onCurrentColumn(names[current] ?? null)
-    return () => onCurrentColumn(null)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- names is keyed by its content; onCurrentColumn is an inline parent callback
-  }, [wide, current, names.join('\u0000')])
+  // A long board keeps its active dot visible without moving the page or the add button.
+  useLayoutEffect(() => {
+    const row = dots.current
+    if (row && row.scrollWidth > row.clientWidth) {
+      row.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+    }
+  }, [current, open.length, wide])
   // A column that arrives in front of the others (the tasks without a section load after
   // the sections) would leave the row snapped to the column that was first: until the
   // person moves the board, it stays at its start (phone-board D4).
@@ -102,30 +85,32 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
   useLayoutEffect(() => {
     if (!wide && !moved.current && scroller.current && scroller.current.scrollLeft !== 0) scroller.current.scrollLeft = 0
   }, [wide, firstKey])
-  const goTo = (i: number) => scroller.current?.querySelectorAll<HTMLElement>('[data-column]:not([data-folded])')[i]?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' })
-  // Unfolding from the strip brings the column into view (a tap on a phone, D9).
+  const goTo = useCallback((i: number) => {
+    revealColumn(scroller.current?.querySelectorAll<HTMLElement>('[data-column]:not([data-folded])')[i], wide)
+  }, [wide])
+  // Creation and unfolding both go through a live query. Wait for the full column
+  // to replace the strip before measuring it, even if the write takes several frames.
+  const revealIndex = revealKey === null ? -1 : open.findIndex((c) => c.key === revealKey)
+  useLayoutEffect(() => {
+    if (revealIndex < 0) return
+    moved.current = true
+    const frame = requestAnimationFrame(() => {
+      goTo(revealIndex)
+      setRevealKey(null)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [revealIndex, goTo])
   const unfold = (key: string) => {
     touched()
+    setRevealKey(key)
     onFold?.(key, false)
-    requestAnimationFrame(() => scroller.current?.querySelector<HTMLElement>(`[data-column="${CSS.escape(key)}"]`)?.scrollIntoView?.({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }))
   }
   return (
     <>
     <span className="sr-only" aria-live="polite" data-board-announce>{announcement}</span>
-    {!wide && open.length > 1 && (
-      <div className="mb-2 flex items-center justify-center gap-2" data-board-pager>
-        <span className="sr-only" aria-live="polite">{t('Column {n} of {count}: {name}', { n: current + 1, count: open.length, name: names[current] })}</span>
-        {open.map((col, i) => (
-          <button key={col.key || 'none'} type="button" onClick={() => { touched(); goTo(i) }} aria-label={t('{name}, column {n} of {count}', { name: names[i], n: i + 1, count: open.length })} aria-current={i === current ? 'true' : undefined}
-            className="touch-target flex min-h-6 min-w-6 items-center justify-center" data-board-dot={i === current ? 'current' : ''}>
-            <span aria-hidden="true" className={`block h-2 w-2 rounded-full ${i === current ? 'bg-accent' : 'bg-faint'}`} />
-          </button>
-        ))}
-      </div>
-    )}
     {/* Columns stretch to the board's height, so every band runs to the bottom (precision-boards-timeline D1).
         A held card scrolls the row at its sides and a column's cards at their top and bottom (phone-board D1).
-        Every snap point stops a flick (snap-always, also on the strip and "Add a section" in index.css): a quick one passed a column. */}
+        Every snap point stops a flick, including a folded strip. */}
     <div ref={boardRef} onScroll={wide ? undefined : onScroll} onPointerDown={touched} onWheel={touched} data-edge-scroll="x" className="-mx-4 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-4 pb-6 md:mx-0 md:snap-none md:px-0" data-board data-scroll-x>
       {columns.map((col) => {
         const idx = sections.findIndex((c) => c.key === col.key)
@@ -141,17 +126,17 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
             data-column={col.key}
             aria-label={col.completed ? t('{name}, {n, plural, one {# completed task} other {# completed tasks}}', { name, n: open }) : t('{name}, {n, plural, one {# open task} other {# open tasks}}', { name, n: open })}
             data-column-completed={col.completed || undefined}
-            className="ui-column flex h-[calc(100dvh-14rem)] w-[88vw] shrink-0 snap-start snap-always flex-col sm:w-72 sm:max-w-72"
+            className="ui-column flex h-[calc(100dvh-14rem)] w-full min-w-0 shrink-0 snap-center snap-always flex-col sm:w-72 sm:snap-start sm:max-w-72"
           >
             <SectionHeader
               section={col.section}
               name={col.completed || byField(col) ? name : undefined}
               count={open}
-              layout="board"
+              layout="board" compact={!wide}
               editable={editable}
               first={idx <= 0}
               last={idx === sections.length - 1}
-              onAdd={col.completed || byField(col) ? undefined : (e) => addTo(col, e.currentTarget)}
+              onAdd={!wide || col.completed || byField(col) ? undefined : (e) => addTo(col, e.currentTarget)}
               onFold={onFold && !byField(col) ? () => onFold(col.key, true) : undefined}
             />
             {/* Cards lift on hover and focus; the dragged one fades while its placeholder shows where it lands. */}
@@ -159,7 +144,7 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
               {col.cards.map((tk) => renderCard(tk))}
               {placeholder?.key === col.key && <li aria-hidden data-drop-placeholder className="ui-drop-placeholder" style={{ height: placeholder.height }} />}
             </ul>
-            {/* "Add a task" ends every column's cards (D2); the header's plus opens the same field. */}
+            {/* "Add a task" ends every column's cards (D2); the desktop heading has a shortcut too. */}
             {editable && !col.completed && !byField(col) && addingTo !== col.key && (
               <button type="button" className="group flex min-h-9 w-full items-center gap-2 rounded-control px-1.5 py-1 text-start text-meta text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-focus" data-column-add={col.key} onClick={(e) => addTo(col, e.currentTarget)}>
                 <span aria-hidden="true" className="grid size-4.5 shrink-0 place-items-center rounded-full border border-accent text-accent transition-colors group-hover:bg-accent group-hover:text-on-accent"><Icon name="plus" size="xs" /></span>
@@ -172,8 +157,37 @@ export function BoardView({ project, columns, editable, addingTo, setAddingTo, p
           </section>
         )
       })}
-      {editable && !columns.some(byField) && <AddSection projectId={project.id} layout="board" />}
+      {wide && canAddSection && <AddSection projectId={project.id} layout="board" />}
     </div>
+    {!wide && editable && !canAddSection && (
+      <button type="button" data-board-project-add className="flex items-center justify-center gap-2" onClick={() => requestQuickAddSheet()}>
+        <Icon name="plus" size="xs" />{t('Add task')}
+      </button>
+    )}
+    {!wide && (open.length > 1 || canAddSection) && (
+      <div data-board-pager>
+        {open.length > 0 && <span className="sr-only" aria-live="polite">{t('Column {n} of {count}: {name}', { n: current + 1, count: open.length, name: names[current] })}</span>}
+        <div ref={dots} data-board-dots>
+          {open.map((col, i) => (
+            <button key={col.key || 'none'} type="button" onClick={() => { touched(); goTo(i) }}
+              aria-label={t('{name}, column {n} of {count}', { name: names[i], n: i + 1, count: open.length })}
+              aria-current={i === current ? 'true' : undefined} className="touch-target" data-board-dot={i === current ? 'current' : ''}>
+              <span aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+        {canAddSection && <button type="button" className="touch-target" aria-label={t('Add section')} data-add-section onClick={() => setCreating(true)}>
+          <Icon name="plus" size="xs" />
+        </button>}
+      </div>
+    )}
+    {!wide && canAddSection && creating && (
+      <NamePrompt title={t('Add section')} label={t('New section name')} confirm={t('Create')}
+        onCancel={() => setCreating(false)} onSubmit={async (name) => {
+          setRevealKey(await createSection(project.id, name))
+          setCreating(false)
+        }} />
+    )}
     </>
   )
 }

@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { INBOX_SHOW_COMPLETED_META, saveInboxShowCompleted, saveQueryFilter } from '../../lib/deviceFilters'
+import { canPage, savePagedList } from '../../lib/phoneLayout'
 import { openHelp } from '../../lib/helpRequest'
 import { t } from '../../lib/i18n'
 import { DISPLAY_KINDS, listDisplayOf, listSortOptions, setListDisplay, type DisplayScope, type ListDisplay, type ListGroupBy } from '../../lib/listDisplay'
@@ -13,7 +14,7 @@ import { useMeta, useUserPrefsRow } from '../../lib/localData'
 import { useAccountRowLayout } from '../../lib/rowLayout'
 import { INBOX_HOME, saveShowCompleted, saveViewMode } from '../../lib/sections'
 import type { SortBy } from '../../lib/types'
-import { Icon, isolate, useOverlay, useOverlayRoot } from '../../ui'
+import { Icon, isolate, useOverlay, useOverlayRoot, usePagedList } from '../../ui'
 import { act } from '../actionError'
 import { navigate, routePath, type Route } from '../router'
 import { GROUP_LABEL, hasDisplayPanel, openDisplayPanel, orderPatch, SORT_LABEL } from './DisplayPanel'
@@ -43,7 +44,8 @@ function useDisplayModel(scope: DisplayScope) {
   const inboxCompleted = useMeta<boolean>(INBOX_SHOW_COMPLETED_META, false) === true
   const filterKey = filterKeyFromScope(scope)
   const query = useMeta<string>(filterKey ?? '__unused_filter__', '')
-  const layout: Layout = projectId && (viewMode === 'board' || viewMode === 'calendar') ? viewMode : 'list'
+  const paged = usePagedList(scope.kind)
+  const layout: Layout = projectId && (viewMode === 'board' || viewMode === 'calendar') ? viewMode : paged ? 'board' : 'list'
   const completed = projectId ? projectCompleted : scope.kind === 'today' ? !!display.showCompleted : scope.kind === 'inbox' ? inboxCompleted : null
   /** The Inbox groups by its sections, which reads as no grouping while it has none. */
   const plainSection = scope.kind === 'inbox' && !hasInboxSections
@@ -57,6 +59,8 @@ export function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplaySc
   const [closing, setClosing] = useState(false)
   const [picker, setPicker] = useState<SubPicker | null>(null)
   const model = useDisplayModel(scope)
+  const drag = useRef<{ y: number; time: number } | null>(null)
+  const [pending, chooseLayout] = useState<Layout | null>(null)
   const requestClose = () => {
     if (closing) return
     setClosing(true)
@@ -70,18 +74,13 @@ export function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplaySc
   useOverlay({ panel: panelRef, onClose: requestClose, modal: true, blocking: true })
 
   const { projectId } = model
-  const chooseLayout = (mode: Layout) => {
-    if (projectId) {
-      act(saveViewMode(projectId, mode))
-      if (mode !== 'list') onClose()
-    } else if (mode === 'board') {
-      if (scope.kind === 'inbox') act(setListDisplay({ kind: 'inbox' }, { groupBy: 'section' }))
-      else if (scope.kind === 'today') act(setListDisplay({ kind: 'today' }, { groupBy: 'project' }))
-      onClose()
-    } else if (mode === 'calendar') {
-      onClose()
-      navigate({ view: scope.kind === 'today' ? 'day' : scope.kind === 'upcoming' ? 'week' : 'month' })
+  const confirm = () => {
+    if (pending && pending !== model.layout) {
+      if (projectId) act(saveViewMode(projectId, pending))
+      else if (pending === 'calendar') navigate({ view: scope.kind === 'today' ? 'day' : scope.kind === 'upcoming' ? 'week' : 'month' })
+      else if (canPage(scope.kind)) act(savePagedList(scope.kind, pending === 'board'))
     }
+    requestClose()
   }
   const setCompleted = (next: boolean) => {
     if (projectId) act(saveShowCompleted(projectId, next))
@@ -107,20 +106,42 @@ export function MobileDisplaySheet({ scope, route, onClose }: { scope: DisplaySc
         tabIndex={-1}
         className={`flex h-[calc(100dvh-2.25rem)] max-h-[95dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-canvas text-strong shadow-3 outline-none transition-transform duration-280 ease-[cubic-bezier(0.18,0.9,0.22,1)] motion-reduce:transition-none ${shown ? 'translate-y-0' : 'translate-y-full'}`}
       >
-        <div className="flex justify-center pt-2.5 pb-1" aria-hidden="true">
+        <div data-display-grip data-drag-id="phone-display-dismiss" className="flex touch-none justify-center py-2.5"
+          onPointerDown={e => {
+            if (!e.isPrimary || e.button !== 0 || closing) return
+            e.currentTarget.setPointerCapture(e.pointerId)
+            drag.current = { y: e.clientY, time: e.timeStamp }
+          }}
+          onPointerMove={e => {
+            const panel = panelRef.current
+            if (!panel || !drag.current || !e.isPrimary) return
+            panel.style.transition = 'none'
+            panel.style.transform = `translateY(${Math.max(0, e.clientY - drag.current.y)}px)`
+          }}
+          onLostPointerCapture={() => {
+            drag.current = null
+            panelRef.current?.style.removeProperty('transition')
+            panelRef.current?.style.removeProperty('transform')
+          }}
+          onPointerUp={e => {
+            if (!drag.current || !e.isPrimary) return
+            const distance = e.clientY - drag.current.y
+            const speed = distance / Math.max(1, e.timeStamp - drag.current.time)
+            if (distance > 112 || (distance > 36 && speed > 0.65)) requestClose()
+          }}>
           <div className="h-1 w-9 rounded-full bg-(--ot-line-strong)" />
         </div>
         <SheetHeader picker={picker} onBack={() => setPicker(null)} onHelp={() => { onClose(); openHelp(route.view === 'project' ? 'sections-and-boards' : 'views') }} />
         <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-5">
           {picker
             ? <PickerBody picker={picker} scope={scope} model={model} onDone={() => setPicker(null)} />
-            : <MainBody scope={scope} model={model} onPick={setPicker} onLayout={chooseLayout} onCompleted={setCompleted}
+            : <MainBody scope={scope} model={{ ...model, layout: pending ?? model.layout }} onPick={setPicker} onLayout={chooseLayout} onCompleted={setCompleted}
                 onMore={hasDisplayPanel() ? () => { onClose(); openDisplayPanel() } : undefined} />}
         </div>
         <div className="flex items-center justify-between border-t border-soft bg-canvas px-4 pt-2.5 pb-[max(0.75rem,var(--safe-bottom))]">
-          <button type="button" data-display-reset-all style={{ minHeight: 40 }} onClick={() => { act(resetDisplay(scope)); setPicker(null) }}
+          <button type="button" data-display-reset-all style={{ minHeight: 40 }} onClick={() => { chooseLayout(null); act(resetDisplay(scope)); setPicker(null) }}
             className="rounded-surface bg-hover px-4 py-2 text-h3 text-accent transition-colors active:bg-selected">{t('Reset all')}</button>
-          <button type="button" data-display-done style={{ minHeight: 40 }} onClick={requestClose}
+          <button type="button" data-display-done style={{ minHeight: 40 }} onClick={confirm}
             className="rounded-surface bg-accent px-5 py-2 text-h3 text-on-accent transition-colors active:bg-accent-hover">{t('Done')}</button>
         </div>
       </div>

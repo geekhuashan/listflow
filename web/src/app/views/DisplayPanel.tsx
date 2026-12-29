@@ -96,16 +96,6 @@ export interface DisplayPanelProps<V extends PanelValue = ViewDisplay> {
 
 const OPEN_EVENT = 'opentodo:display-options'
 
-/** Opens the display options: on mobile (< 768 px), opens the Todoist-style Display bottom sheet; on desktop, dispatches to the toolbar popover. */
-export function requestDisplayOptions(targetPath?: unknown): void {
-  const path = typeof targetPath === 'string' ? targetPath : undefined
-  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && !window.matchMedia(DESKTOP_HEADER_QUERY).matches) {
-    void import('./mobileDisplay').then((m) => m.openMobileDisplaySheet(path))
-    return
-  }
-  openDisplayPanel()
-}
-
 /** Whether the page has a display panel without a button of its own, which `openDisplayPanel` opens. */
 export const hasDisplayPanel = () => document.querySelector('[data-display-panel]') !== null
 
@@ -117,7 +107,7 @@ export function openDisplayPanel(): void {
 /** Set by a phone bar whose menu holds Display options: the panels inside draw no button (phone-calm D3). */
 export const DisplayInMenuContext = createContext(false)
 
-/** The toolbar's display button and its panel; in a menu (`DisplayInMenuContext`), the panel alone, opened by `requestDisplayOptions`. */
+/** The toolbar's display button and its panel; in a menu (`DisplayInMenuContext`), the panel alone, opened by `openDisplayPanel`. */
 export function DisplayPanel<V extends PanelValue = ViewDisplay>({ lead, trigger, ...props }: DisplayPanelProps<V> & { lead?: ReactNode; trigger?: ReactNode }) {
   // Loaded once the button is on screen, so the panel opens at once.
   useEffect(() => { void loadBody() }, [])

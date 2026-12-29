@@ -8,10 +8,16 @@ import { TAB_BAR_HEIGHT_REM } from './TabBar'
  * The toast's lift above the tab bar and the add button (above a sheet's bottom row
  * while one is open), published as `--toast-lift` (phone-v2 D5).
  */
-export function usePhoneChrome(phoneChrome: boolean): void {
+export function usePhoneChrome(phoneChrome: boolean, addRoom: boolean): void {
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
   useEffect(() => {
     const lift = desktop ? '0px' : phoneChrome ? `${TAB_BAR_HEIGHT_REM + 1.25}rem` : '5rem'
     document.documentElement.style.setProperty('--toast-lift', lift)
-  }, [desktop, phoneChrome])
+    // Bulk actions also use --toast-lift. Reserve the floating button only for messages.
+    document.documentElement.style.setProperty('--toast-add-room', addRoom && !desktop ? '4rem' : '0px')
+    return () => {
+      document.documentElement.style.removeProperty('--toast-add-room')
+      document.documentElement.style.removeProperty('--toast-lift')
+    }
+  }, [desktop, phoneChrome, addRoom])
 }

@@ -98,6 +98,10 @@ export const DEFS: Record<string, Node> = {
       "status": {
         "$ref": "#/$defs/ShellIntentStatus"
       },
+      "openTask": {
+        "type": "string",
+        "maxLength": 2000
+      },
       "undo": {
         "type": "string",
         "maxLength": 100
@@ -1463,6 +1467,9 @@ export const DEFS: Record<string, Node> = {
         },
         "maxItems": 6
       },
+      "suggestions": {
+        "$ref": "#/$defs/ShellQuickAddTool"
+      },
       "tools": {
         "type": "array",
         "items": {
@@ -2456,6 +2463,20 @@ export const DEFS: Record<string, Node> = {
         "$ref": "#/$defs/ShellWidgetInbox"
       },
       "projects": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetProject"
+        },
+        "maxItems": 50
+      },
+      "labelLists": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellWidgetProject"
+        },
+        "maxItems": 50
+      },
+      "filterLists": {
         "type": "array",
         "items": {
           "$ref": "#/$defs/ShellWidgetProject"

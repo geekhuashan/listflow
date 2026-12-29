@@ -45,6 +45,8 @@ After installing, Listflow also appears in Android's share menu, so you can send
 
 Instead of installing from the browser, you can install the **Listflow** app from [Google Play](https://play.google.com/store/apps/details?id=app.opentodo) or the [GitHub release](https://github.com/geekhuashan/listflow/releases/latest), F-Droid soon, and enter your server's address on its first screen ([switching later](android-app.md#switching-between-google-play-f-droid-and-github)). It works the same and adds reminders without a push service, sharing on phones without Google Play services, home-screen widgets and fingerprint unlock. See [The Android app](android-app.md).
 
+Tap the title of a [home screen widget](android-app.md#widgets) to switch between **Today** and **Inbox**.
+
 ## The iOS app
 
 The **Listflow** app for iPhone and iPad is in the [App Store](https://apps.apple.com/us/app/opentodo/id6832200428), as a first release; with a Mac and Xcode you can also build it yourself. Enter your server's address on its first screen. It appears in the share sheet and adds a Today widget, Face ID unlock of an encrypted account and reminders scheduled on the phone. Unlike the installed web app, the app from the App Store needs the network to start. See [The iOS app](ios-app.md).

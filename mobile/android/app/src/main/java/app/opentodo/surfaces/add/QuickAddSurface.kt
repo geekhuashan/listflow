@@ -51,7 +51,20 @@ class QuickAddSurface(
     /** The last preview drawn, and the line it was for. */
     var preview by mutableStateOf<ShellQuickAddPreview?>(null)
         private set
-    private var previewText = ""
+    private var previewText by mutableStateOf("")
+    // Never apply a delayed answer over a newer edit or an IME composition.
+    val suggestions: ShellQuickAddTool?
+        get() = preview?.suggestions?.takeIf {
+            shown && tool == null && value.composition == null && value.selection.collapsed &&
+                previewText == value.text && it.range?.end == value.selection.end.toLong() && it.options.isNotEmpty()
+        }
+
+    fun chooseSuggestion(source: ShellQuickAddTool, option: ShellQuickAddOption) {
+        if (source != suggestions) return
+        openTool(source)
+        pick(option)
+    }
+
     /** The preview's tint as the line stands now: the edits since it came move it with the words. */
     var spans by mutableStateOf<List<ShellQuickAddSpan>>(emptyList())
         private set
@@ -238,7 +251,7 @@ class QuickAddSurface(
                 is SurfaceChannel.Answer.Data -> {
                     val r = a.data?.let { try { ShellIntentResult.fromJson(it) } catch (e: ContractException) { null } }
                     val message = r?.message
-                    if (!message.isNullOrEmpty()) toast = ListToast(message, r.undo, ++toasts)
+                    if (!message.isNullOrEmpty()) toast = ListToast(message, r.undo, ++toasts, r.openTask)
                 }
                 is SurfaceChannel.Answer.Failed -> {
                     if (value.text.isEmpty()) {
@@ -268,6 +281,13 @@ class QuickAddSurface(
         clear()
         close()
         ch.intent("shortcut", app.opentodo.contract.ShellShortcut(id = "voice.ramble").toJson()) {}
+    }
+
+    fun showAdded(t: ListToast) {
+        val target = t.openTask?.takeIf { it.startsWith("/task/") } ?: return
+        if (toast?.serial != t.serial) return
+        close()
+        channel?.intent("navigate", app.opentodo.contract.ShellNavigate(route = target).toJson()) {}
     }
 
     fun undo(t: ListToast) {

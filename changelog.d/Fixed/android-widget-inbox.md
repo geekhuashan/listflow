@@ -1,0 +1,1 @@
+- **Android widgets show the latest Inbox rows when you switch back.** Tap the list title to switch sources. Each widget remembers its own choice. Tap the Listflow logo in the upper left to open the app.

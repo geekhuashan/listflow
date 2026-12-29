@@ -18,6 +18,8 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <include layout="@layout/widget_logo" />
+
         <ImageView
             android:id="@+id/previous"
             android:layout_width="48dp"

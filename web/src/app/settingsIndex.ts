@@ -5,12 +5,12 @@
 // same index.
 import { getHosted } from '../lib/hosted'
 import { t } from '../lib/i18n'
-import { requestSettingsFocus } from './settingsFocus'
 import { SETTINGS_COPY, type CardCopyEntry, type CopyText, type SettingsCopyId } from '../lib/settingsCopy'
 import type { User } from '../lib/types'
 import { prepare, prepareQuery } from '../ui'
 import { navigate, type Route, type SettingsSectionId } from './router'
 import { resolveSection, SETTINGS_SECTIONS, type SettingsSection, visiblePages, visibleSections } from './settingsSections'
+import { requestSettingsFocus } from './settingsFocus'
 
 export interface SettingsEntry {
   section: SettingsSectionId
@@ -166,23 +166,17 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'voice-settings': { section: 'capture', page: 'voice', keywords: 'dictation microphone' },
   capture: { section: 'capture', page: 'browser', keywords: 'browser bookmarklet extension' },
   'email-inbox': { section: 'capture', page: 'email', keywords: 'mail inbox' },
-  // About
+  // Only expose rows that still exist on the Listflow About screen.
   about: {
     section: 'about',
     rowAnchors: {
+      updates: 'about-updates',
       help: 'about-help',
-      docs: 'about-docs',
-      website: 'about-website',
       feedback: 'about-feedback',
-      community: 'about-community',
-      x: 'about-x',
       source: 'about-source',
-      welcome: 'about-welcome',
+      channel: 'about-channel',
     },
-    rowVisible: { welcome: owner },
   },
-  'about-news': { section: 'about', anchor: 'about-whats-new', keywords: "news changelog what's new release notes version updates" },
-  'about-support': { section: 'about', keywords: 'donate sponsor sponsors github sponsors support coffee' },
   // Integrations
   caldav: { section: 'integrations', page: 'calendars', keywords: 'caldav app password' },
   'calendar-feeds': { section: 'integrations', page: 'calendars', keywords: 'ics subscribe google outlook apple calendar' },

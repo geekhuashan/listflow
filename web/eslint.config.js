@@ -32,6 +32,9 @@ const PHONE_MAY_IMPORT = [
   'router', 'undoable', 'motion', 'actionError', 'signals', 'taskTrail', 'panel', 'PanelHost', 'useViews', 'DateTimePrefsProvider', 'shortcuts',
   'task-list/useListModel', 'task-list/useClosedList', 'task-list/RowSwipe', 'task-list/slotChoices', 'calendar/TodayAgenda',
   'task-detail/useTaskDetail', 'task-detail/useTaskFacts', 'task-detail/usePropertiesModel', 'task-detail/occurrenceView', 'task-detail/taskPageProps',
+  'builtinViews', 'useFavourites',
+  // Shared controls used unchanged by Browse and the phone task page.
+  'NotificationBell', 'ViewMark', 'task-detail/TaskPath',
   // Editors and sections shown unchanged.
   'task-detail/Facets', 'task-detail/AddFactMenu', 'task-detail/TaskActionsMenu', 'task-detail/TaskNotes', 'task-detail/Subtasks', 'task-detail/FieldsGroup',
   'task-detail/AttachmentsRow', 'task-detail/TaskTimeline', 'task-detail/TaskHead', 'task-detail/TaskPageDialog', 'task-detail/RotationLine',

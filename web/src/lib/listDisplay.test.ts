@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { currentDateTime } from './dates'
 import { db, useDatabase } from './db'
 import { defaultListDisplay, isDefaultDisplay, listDisplayOf, listSortOptions, resetListDisplay, setListDisplay } from './listDisplay'
-import { listGroups, sectionBuckets, type GroupInput } from './listGroups'
+import { laterOpenKey, listGroups, sectionBuckets, type GroupInput } from './listGroups'
 import { buildTaskTree } from './subtasks'
 import { fieldSortBy, type FieldDef, type Label, type Op, type Project, type Section, type Task } from './types'
 import { compareTasks } from './views'
@@ -148,11 +148,10 @@ describe('project list with display options', () => {
     const empty = task({ title: 'Empty' })
     const parked = task({ title: 'Parked', start: 'someday', fields: { 'cccccccc-cccc-4ccc-8ccc-cccccccccccc': 1 } })
     const g = listGroups({
-      ...projectInput([parent, child, sibling, empty], { laterTasks: [parked] }), fields: [field],
+      ...projectInput([parent, child, sibling, empty], { projectId: 'p', laterTasks: [parked], collapsed: new Set([laterOpenKey('p', '')]) }), fields: [field],
       display: { groupBy: 'section', sortBy: fieldSortBy('cccccccc-cccc-4ccc-8ccc-cccccccccccc'), sortDir: 'asc', rowLayout: 'line' },
     })
-    // A project always keeps its "No section" group, also empty or alone, so a task can be added there (f43f1bb98).
-    expect(g.map((group) => [group.key, titles(group)])).toEqual([['section:', ['Sibling', 'Parent', 'Child', 'Empty']], ['later:', []]]) // its Later is folded under it
+    expect(g.map((group) => [group.key, titles(group)])).toEqual([['section:', ['Sibling', 'Parent', 'Child', 'Empty']], ['later:', ['Parked']]])
   })
 
   it('orders roots by urgency, most urgent first when ascending, subtasks under their parent and Later at the end', () => {
@@ -163,11 +162,11 @@ describe('project list with display options', () => {
     const mid = task({ title: 'Mid' })
     const parked = task({ title: 'Parked', start: 'someday' })
     const score = (x: Task) => scores[x.title] ?? null
-    const input = { ...projectInput([low, high, child, mid], { laterTasks: [parked] }), score }
+    const input = { ...projectInput([low, high, child, mid], { projectId: 'p', laterTasks: [parked], collapsed: new Set([laterOpenKey('p', '')]) }), score }
     const asc = listGroups({ ...input, display: { groupBy: 'section', sortBy: 'urgency', sortDir: 'asc', rowLayout: 'line' } })
-    expect(asc.map((g) => [g.key, titles(g)])).toEqual([['section:', ['High', 'Child', 'Mid', 'Low']], ['later:', []]]) // the project's own group, its Later folded (f43f1bb98)
+    expect(asc.map((g) => [g.key, titles(g)])).toEqual([['section:', ['High', 'Child', 'Mid', 'Low']], ['later:', ['Parked']]])
     const desc = listGroups({ ...input, display: { groupBy: 'section', sortBy: 'urgency', sortDir: 'desc', rowLayout: 'line' } })
-    expect(desc.flatMap(titles)).toEqual(['Low', 'Mid', 'High', 'Child'])
+    expect(desc.map((g) => [g.key, titles(g)])).toEqual([['section:', ['Low', 'Mid', 'High', 'Child']], ['later:', ['Parked']]])
     // Without the scorer (never on screen) the order reads as due date, not as reversed manual order.
     const none = listGroups({ ...projectInput([low, high, mid]), display: { groupBy: 'section', sortBy: 'urgency', sortDir: 'asc', rowLayout: 'line' } })
     expect(none.flatMap(titles)).toEqual(['Low', 'High', 'Mid'])

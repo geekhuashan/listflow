@@ -131,7 +131,7 @@ fun TaskRow(
             RowLook.check(row, pending),
             row.checkLabel,
             onCheck,
-            Modifier.heightIn(min = if (facts.isNotEmpty()) 42.dp else minHeight).padding(start = 2.dp),
+            Modifier.heightIn(min = if (facts.isNotEmpty()) 46.dp else minHeight).padding(start = 2.dp),
             enabled = !row.readOnly,
         )
         Column(
@@ -180,11 +180,14 @@ fun TaskRow(
                     }
                     rightFact?.let { rf ->
                         Row(
+                            // Long paths must leave room for the date and for the trailing icon.
+                            modifier = if (leftFacts.isEmpty()) Modifier else Modifier.weight(1.2f),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
                         ) {
                             BasicText(
                                 rf.text,
+                                modifier = Modifier.weight(1f, fill = false),
                                 style = kit.text(Tokens.Type.META, "muted"),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,

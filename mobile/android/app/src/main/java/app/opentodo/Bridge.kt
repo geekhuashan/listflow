@@ -29,6 +29,7 @@ class Bridge(
     private val context: Context,
     private val origin: String,
     private val host: Host?,
+    private val widgetBinding: String? = null,
     private val backgroundDone: ((String?) -> Unit)? = null,
 ) {
     interface Host {
@@ -120,6 +121,7 @@ class Bridge(
             !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return false
         val rules = setOf(origin)
         WebViewCompat.addWebMessageListener(webView, "opentodoNative", rules) { _, message, sourceOrigin, isMainFrame, reply ->
+            if (widgetBinding != null && !Prefs(context).isWidgetBinding(widgetBinding)) return@addWebMessageListener
             if (isMainFrame && originOf(sourceOrigin) == origin) handle(message.data ?: return@addWebMessageListener, reply)
         }
         channel?.let { ch ->

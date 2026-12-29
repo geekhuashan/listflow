@@ -105,11 +105,30 @@ function MobileSettingsHeader({ title, menu = false, onBack }: { title: string; 
 }
 
 function MobileSettingsMenu({ user }: { user: User }) {
-  const groups = useMemo(() => mobileSettingsGroups(user), [user])
+  const [query, setQuery] = useState('')
+  const [index, setIndex] = useState(0)
+  const [all, setAll] = useState(false)
+  const hits = useMemo(() => searchSettingsRanked(query, user), [query, user])
+  const groups: readonly MobileSettingsGroup[] = all
+    ? groupedSections(user).map(({ group, sections }) => ({
+        id: group.id, heading: group.label,
+        items: sections.map(({ id, label, icon }) => ({ section: id, label, icon })),
+      }))
+    : mobileSettingsGroups(user)
   return (
     <div data-mobile-settings data-mobile-settings-menu data-settings-overview>
       <MobileSettingsHeader title={t('Settings')} menu />
-      <nav aria-label={t('Settings')} data-mobile-settings-items>
+      <div className="px-4 py-2">
+        <SettingsSearch user={user} query={query} hits={hits} activeIndex={index} showInlineResults
+          onActiveIndexChange={setIndex} onQueryChange={(q) => { setQuery(q); setIndex(0) }}
+          onOpen={({ entry }) => openSetting(user, { section: entry.section, page: entry.page, anchor: entry.anchor })} />
+      </div>
+      {!query.trim() && <nav aria-label={t('Settings')} data-mobile-settings-items>
+        <button type="button" data-all-settings aria-pressed={all} onClick={() => setAll(!all)}
+          className="flex min-h-11 items-center justify-between px-4 font-medium text-accent">
+          {all ? t('Frequently used settings') : t('All settings')}
+          <Icon name="chevron-down" className={all ? 'rotate-180' : ''} />
+        </button>
         {groups.map((group) => (
           <section key={group.id} data-mobile-settings-group={group.id}>
             {group.heading && <h2 data-mobile-settings-group-heading>{t(group.heading)}</h2>}
@@ -128,7 +147,7 @@ function MobileSettingsMenu({ user }: { user: User }) {
             })}
           </section>
         ))}
-      </nav>
+      </nav>}
       <span className="sr-only">{user.email}</span>
     </div>
   )

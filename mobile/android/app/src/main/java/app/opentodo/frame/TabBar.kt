@@ -5,6 +5,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -18,6 +19,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -125,11 +128,9 @@ class FrameUi {
 const val TAB_BAR_ROOM_DP = 72
 
 /**
- * The native tab bar (app-shell "Phone navigation", as `web/src/app/TabBar.tsx` draws it):
- * a capsule 12 dp in from the sides and 8 dp above the bottom, four icons (calm-mobile D2: the
- * name is the tab's spoken name), the current one in the accent on a raised pill, one accent
- * dot where a list has open tasks, shorter while minimised, and the add button beside it where
- * the page offers quick add. Under reduced motion nothing minimises.
+ * The four phone destinations share their actions with the web tab bar. Pressing
+ * tints the icon. Only the current destination has a pill. The whole tab is a target.
+ * The add button above the bar keeps its own feedback.
  */
 @Composable
 fun FrameTabBar(
@@ -195,12 +196,19 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
     val height by animateDpAsState(if (minimised) 40.dp else 56.dp, if (reduceMotion) snap() else tween(Tokens.Duration.UI), label = "tab")
     val label = stringResource(labelOf(tab))
     val name = if (count > 0) "$label, ${pluralStringResource(R.plurals.frame_tasks, count.toInt(), count.toInt())}" else label
+    val interactions = remember { MutableInteractionSource() }
+    val pressed by interactions.collectIsPressedAsState()
+    val focused by interactions.collectIsFocusedAsState()
+    val indicatorAlpha by animateFloatAsState(
+        if (active) 1f else 0f,
+        if (reduceMotion || !active) snap() else tween(Tokens.Duration.UI),
+        label = "tab indicator",
+    )
     Box(
         modifier.height(height)
-            .clip(RoundedCornerShape(12.dp))
             .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = kit.ripple,
+                interactionSource = interactions,
+                indication = null, // Tint the icon without drawing a ripple over its label.
                 onClick = onTap,
                 onLongClick = onHold?.let { hold -> { haptic.performHapticFeedback(HapticFeedbackType.LongPress); hold() } },
             )
@@ -213,24 +221,25 @@ private fun Tab(tab: ShellTab, active: Boolean, count: Long, minimised: Boolean,
             val activeAccent = if (kit.dark) Color(0xFFE55B55) else Color(0xFFD63C2F)
             val activeText = if (kit.dark) Color(0xFFE55B55) else Color(0xFFB83227)
             val inactiveColor = if (kit.dark) Color(0xFFA0A0A0) else Color(0xFF5C5C5C)
-            val cutoutColor = if (active) pillColor else (if (kit.dark) Color(0xFF252525) else Color(0xFFFFFFFF))
+            val iconColor = if (active || pressed) activeAccent else inactiveColor
             Box(
                 Modifier.size(width = 62.dp, height = 32.dp)
                     .clip(CircleShape)
-                    .then(if (active) Modifier.background(pillColor) else Modifier),
+                    .then(if (active) Modifier.background(pillColor.copy(alpha = indicatorAlpha)) else Modifier)
+                    .then(if (focused) Modifier.border(2.dp, activeAccent, CircleShape) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     if (active && tab != ShellTab.SEARCH) {
-                        ActiveTodoistTabGlyph(tab, fill = activeAccent, cutout = cutoutColor)
+                        ActiveTodoistTabGlyph(tab, fill = activeAccent, cutout = pillColor)
                     } else {
-                        Image(painterResource(iconOf(tab)), null, Modifier.size(25.dp), colorFilter = ColorFilter.tint(if (active) activeAccent else inactiveColor))
+                        Image(painterResource(iconOf(tab)), null, Modifier.size(25.dp), colorFilter = ColorFilter.tint(iconColor))
                         if (tab == ShellTab.TODAY) {
                             val day = Calendar.getInstance().get(Calendar.DAY_OF_MONTH).toString()
                             BasicText(
                                 text = day,
                                 modifier = Modifier.offset(y = 2.3.dp),
-                                style = TextStyle(color = inactiveColor, fontSize = 8.8.sp, fontWeight = FontWeight.Bold),
+                                style = TextStyle(color = iconColor, fontSize = 8.8.sp, fontWeight = FontWeight.Bold),
                                 maxLines = 1,
                             )
                         }

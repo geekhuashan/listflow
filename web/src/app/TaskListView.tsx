@@ -13,7 +13,7 @@ import { canEditTasks, roleOf } from '../lib/sharing'
 import { LOGBOOK_PAGE } from '../lib/logbook'
 import { setCompletedDisplay } from '../lib/completedDisplay'
 import type { AccountRole, Task } from '../lib/types'
-import { DESKTOP_HEADER_QUERY, frameKind, hueFor, Icon, PAGE_FRAME, Skeleton, useFinePointer, useMediaQuery, WeekStrip } from '../ui'
+import { DESKTOP_HEADER_QUERY, frameKind, hueFor, Icon, PAGE_FRAME, Skeleton, useFinePointer, useMediaQuery, useWide, WeekStrip } from '../ui'
 import { UrgencyContext } from './useUrgency'
 import { BulkActionsMenu, ListReorderContext, SelectionBar } from './bulk/BulkActions'
 import { EarlierActions } from './task-list/EarlierActions'
@@ -72,7 +72,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
   const s = useListScreen(route, userId, userRole)
   const {
     m, workspaceName, rows, taskGroups, groups, columns, board, timeline, projectId, today, taskMap, isReadOnly, viewMode,
-    upcomingCal, selectedId, setSelectedId, currentColumn, setCurrentColumn, revealed, setRevealed, collapsedGroups, summarised,
+    upcomingCal, selectedId, setSelectedId, revealed, setRevealed, collapsedGroups, summarised,
     selection, ticked, contextIds, inline, renderInline, ui, actions, actionsFrom, selectMode, setSelectMode, addingTo, expandedId, rowMenu,
     quickAddRef, listRoot, toggleViewMode, chooseViewMode, toggleSection, dayOrderIds, ownOrder, manual, drag, onAdd, onAddAndOpen, onAddMany,
     setPrompt, acceptPrompt, rowActions, edgeOf, boardGroups, queryFilter, cardNotes, own, hiddenDone, showCompleted,
@@ -82,6 +82,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
   const [dayAddDate, setDayAddDate] = useState<string | null>(null)
   const fine = useFinePointer()
   const desktop = useMediaQuery(DESKTOP_HEADER_QUERY)
+  const phoneBoard = !useWide() && board
   const todoistToday = route.view === 'today'
   const renderRow = useRowRenderer({
     view: route.view, labelId: route.view === 'label' ? route.id : undefined, withSubProjectsOf: m.withSubProjects ? projectId ?? undefined : undefined, userId, projectMap: m.projectMap, labelMap: m.labelMap, memberMap: m.memberMap, selectedId, progress: m.progress, blocked: m.blocked, flow: m.flow,
@@ -118,8 +119,8 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
           data-page-read={frame.read ? '' : undefined}
           data-page-project={route.view === 'project' ? '' : undefined}>
           {headerProject ? (
-            <ProjectHeader project={headerProject} userId={userId} actions={pageActions} subtitle={board ? currentColumn : undefined} extraGroups={boardGroups} print={!board && !timeline}
-              phone={phone ? { slots: phoneActions.slots, groups: phoneGroups(phoneActions.projectItems) } : undefined}
+            <ProjectHeader project={headerProject} userId={userId} actions={pageActions} extraGroups={boardGroups} print={!board && !timeline}
+              phone={phone ? { board: phoneBoard, slots: phoneActions.slots, groups: phoneGroups(phoneActions.projectItems) } : undefined}
               menuGroups={phoneGroups(phoneActions.projectItems.filter((i) => !i.id.startsWith('layout-') && (i.id !== 'select' || !fine)))} />
           ) : (
             <ListHeader route={route} title={title} label={currentLabel}
@@ -182,8 +183,8 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
                 completed={hiddenDone} onShowCompleted={showCompleted} />)}
 
           {board && currentProject ? (
-            <Suspense fallback={<Skeleton shape="row" count={4} />}><BoardView project={currentProject} columns={columns} editable={m.projectEditable} addingTo={addingTo} setAddingTo={ui.setAddingTo}
-              projects={m.projects} labels={m.labels} renderCard={(task) => renderRow(flatRow(task))} onCurrentColumn={setCurrentColumn} placeholder={drag.placeholder} onFold={toggleSection} /></Suspense>
+            <Suspense fallback={<Skeleton shape="row" count={4} />}><BoardView key={currentProject.id} project={currentProject} columns={columns} editable={m.projectEditable} addingTo={addingTo} setAddingTo={ui.setAddingTo}
+              projects={m.projects} labels={m.labels} renderCard={(task) => renderRow(flatRow(task))} placeholder={drag.placeholder} onFold={toggleSection} /></Suspense>
           ) : timeline && currentProject ? (
             <Suspense fallback={<Skeleton shape="row" count={4} />}><TimelineView groups={upcomingCal.groups} today={today} zone={m.zone} editable={m.projectEditable} selectedId={selectedId}
               onSelect={setSelectedId} onOpen={(id) => { setSelectedId(id); setOpenId(id) }} byId={taskMap} hue={hueFor(currentProject.color)}
@@ -200,7 +201,7 @@ export function TaskListView({ route, userId, userRole }: { route: ListRoute; us
                 projectId={headerProject?.id ?? null} projects={m.projects} labels={m.labels} hideHint placeholder={t('Add a task')} label={t('Add a task')} voiceShortcut day={date} />}
               onReveal={(key) => setRevealed((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n })} />
           )}
-          {(todoistToday || (route.view === 'project' && !desktop)) && !m.projectReadOnly && (
+          {(todoistToday || (route.view === 'project' && !desktop && !phoneBoard && !timeline)) && !m.projectReadOnly && (
             <div className="todoist-inline-add mb-4" data-todoist-inline-add>
               <QuickAdd ref={quickAddRef} draftKey={QUICK_ADD_DRAFT_KEYS.list} onAdd={onAdd} onAddAndOpen={onAddAndOpen} onAddMany={onAddMany}
                 projectId={currentProject?.id ?? null}

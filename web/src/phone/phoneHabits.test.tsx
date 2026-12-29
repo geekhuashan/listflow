@@ -53,6 +53,27 @@ async function open() {
 }
 
 describe('Habits on a phone', () => {
+  it('Today counts each habit once and its header arrow returns to the updated strip', async () => {
+    const read = await habit('Read', 'every day', '2026-11-11')
+    await habit('Walk', 'every day', '2026-11-11')
+    const other = await createTask({ title: 'One task', due: { date: '2026-11-11' } })
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const row = () => document.querySelector<HTMLElement>('[data-habits-row]')
+    const count = () => row()?.querySelector('[data-habits-count]')?.textContent
+    await waitFor(() => count() === '0 of 2', 'the Today strip')
+    expect([...document.querySelectorAll('[data-phone-row]')].map((el) => el.getAttribute('data-phone-row'))).toEqual([other])
+    await click(row()!)
+    await waitFor(() => !!ring(read), 'opened Habits')
+    await click(ring(read)!)
+    await waitFor(() => meta() === '1 of 2 today', 'checked in')
+    const back = () => document.querySelector<HTMLElement>('[data-page-back][aria-label="Today"]')
+    await waitFor(() => !!back(), 'Today back arrow')
+    await click(back()!)
+    await waitFor(() => count() === '1 of 2', 'back to Today')
+    await r.unmount()
+  })
+
   it('Check in with a thumb, and take it back with a second tap', async () => {
     const read = await habit('Read', 'every day', '2026-11-11', { evening: true })
     await habit('Run', 'every mon, wed, fri', '2026-11-11')

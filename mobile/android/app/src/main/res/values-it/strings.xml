@@ -43,6 +43,7 @@
     <string name="widget_today">Oggi</string>
     <string name="widget_today_description">Le tue attività di oggi</string>
     <string name="widget_quick_add">Aggiunta rapida</string>
+    <string name="widget_voice_ramble_label">Inserimento vocale</string>
     <string name="widget_quick_add_label">Aggiungi attività</string>
     <string name="shortcut_voice_note">Nota vocale</string>
     <string name="shortcut_voice_note_long">Nuova nota vocale</string>
@@ -65,7 +66,7 @@
     <string name="widget_upcoming_empty">Niente in programma.</string>
     <string name="widget_upcoming_locked">Bloccato. Attività in programma: %1$d</string>
     <string name="widget_inbox">In arrivo</string>
-    <string name="widget_inbox_description">Le tue attività senza progetto né data</string>
+    <string name="widget_inbox_description">Attività senza progetto, incluse quelle pianificate</string>
     <string name="widget_inbox_empty">Niente in arrivo.</string>
     <string name="widget_inbox_locked">Bloccato. Attività in arrivo: %1$d</string>
     <string name="widget_project">Progetto</string>
@@ -134,4 +135,9 @@
     <string name="widget_menu_refreshing">Aggiornamento widget…</string>
     <string name="widget_menu_configure">Impostazioni widget</string>
     <string name="widget_menu_open">Apri in Listflow</string>
+    <string name="widget_list_pick">Scegli un elenco</string>
+    <string name="widget_list_projects">Progetti</string>
+    <string name="widget_list_labels">Etichette</string>
+    <string name="widget_list_filters">Filtri</string>
+    <string name="quick_added_open">Mostra</string>
 </resources>

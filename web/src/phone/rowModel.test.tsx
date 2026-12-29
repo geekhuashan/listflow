@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { Label, Project, Task, Workspace } from '../lib/types'
 import { MAX_ROW_FACTS } from './components/PhoneRow'
 import { factsOf, rowOf, shownTitle } from './rowModel'
+import { phoneDestination } from '../lib/phoneLayout'
 
 const TODAY = '2026-10-14'
 const work = { id: 'p1', name: 'Work', color: '#3b82c4' } as Project
@@ -12,6 +13,18 @@ const full = { ...of, project: work, progress: { done: 1, total: 3 } }
 const task = (patch: Partial<Task>) => ({ id: 't', title: 'Send the invoice', priority: 4, ...patch }) as Task
 
 describe('a phone row', () => {
+  it('puts a project path or Inbox after the date, except when hidden or already in the heading', () => {
+    const child = { id: 'p2', parent_id: work.id, name: 'Tests' } as Project
+    const map = new Map([work, child].map(p => [p.id, p]))
+    const due = task({ due: { date: '2026-10-11' } })
+    const inbox = { ...of, destination: phoneDestination(null, map) }
+    expect(factsOf(due, undefined, inbox).map(f => f.id)).toEqual(['due', 'inbox'])
+    expect(factsOf(due, undefined, { ...inbox, hidden: ['project'] }).map(f => f.id)).toEqual(['due'])
+    expect(factsOf(due, { project: true }, inbox).map(f => f.id)).toEqual(['due'])
+    const destination = phoneDestination(child.id, map)
+    expect(factsOf({ ...due, project_id: child.id }, undefined, { ...of, destination, project: child })[1].text).toBe('Work / Tests')
+    expect(phoneDestination('not-synced', map)).toBeUndefined()
+  })
   it('shows the workspace only when a view turns it on (row-workspace-chip)', () => {
     const studio = { id: 'w2', name: 'Studio', icon: '', color: '', default: false, role: 'owner', ownerId: 'u' } as Workspace
     expect(factsOf(task({ project_id: work.id }), undefined, { ...of, project: work }).map((f) => f.id)).toEqual(['project'])

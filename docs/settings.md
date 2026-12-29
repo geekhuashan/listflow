@@ -79,7 +79,7 @@ How the app behaves: [Settings: How you work](settings-app.md).
 
 ## About
 
-[About](feedback-and-support.md#settings--about): version, docs, feedback and support, from **About and support** at the end of the list.
+Open [About](feedback-and-support.md#settings--about) to check for updates, see the installed versions, open help or send feedback.
 
 ## This server
 

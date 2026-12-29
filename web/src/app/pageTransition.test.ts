@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import css from '../index.css?raw'
 import { canTransitionPage, installPageTransitions, navDirection, routeDepth, showRouteChange } from './pageTransition'
+import { openTaskPage, resetTaskTrail, settleTrail } from './taskTrail'
 import { setFrameState } from './nativeFrame'
 import { navigate, setRouteShow, type Route } from './router'
 import { installShortcutDispatcher } from './shortcuts/dispatch'
@@ -51,6 +52,8 @@ describe('showing a route change', () => {
     delete (document as unknown as { startViewTransition?: unknown }).startViewTransition
     delete document.documentElement.dataset.motion
     delete document.documentElement.dataset.nav
+    delete document.documentElement.dataset.phoneNav
+    resetTaskTrail()
     document.body.innerHTML = ''
     vi.unstubAllGlobals()
     setRouteShow(null)
@@ -64,6 +67,40 @@ describe('showing a route change', () => {
     expect(document.documentElement.dataset.nav).toBe('forward')
     finish()
     await vi.waitFor(() => expect(document.documentElement.dataset.nav).toBeUndefined())
+  })
+
+  it('does not interrupt a phone screen transition with a second browser transition', () => {
+    const apply = vi.fn()
+    document.documentElement.dataset.phoneNav = 'pop'
+    showRouteChange(apply, '/task/t', '/today', true)
+    expect(apply).toHaveBeenCalledTimes(1)
+    expect(calls).toEqual([])
+  })
+
+  it('a history Back captures the board after its layout loads, before animation frames resume', async () => {
+    const board = '<div data-phone-board><main id="content"><div data-list-columns><div data-column="p4"><div data-task-id="t"></div></div></div></main></div>'
+    const page = () => document.querySelector<HTMLElement>('[data-column]')
+    history.replaceState(null, '', '/today')
+    document.body.innerHTML = board
+    page()!.scrollTop = 278
+    openTaskPage('t')
+    settleTrail('/task/t')
+    document.body.innerHTML = '<div data-phone-screen="task"></div>'
+    const capture = vi.fn()
+    ;(document as unknown as { startViewTransition: unknown }).startViewTransition = (update: () => void | Promise<void>) => {
+      const finished = Promise.resolve(update()).then(() => capture(page()?.scrollTop))
+      return { finished, skipTransition: () => {} }
+    }
+    history.replaceState(null, '', '/today')
+    vi.stubGlobal('requestAnimationFrame', () => 0)
+    showRouteChange(() => {
+      settleTrail('/today')
+      document.body.innerHTML = '<main id="content"><div data-task-id="t"></div></main>'
+      const main = document.getElementById('content')!
+      setTimeout(() => { main.outerHTML = board }, 32)
+    }, '/task/t', '/today', true)
+    await vi.waitFor(() => expect(capture).toHaveBeenCalled())
+    expect(capture).toHaveBeenCalledWith(278)
   })
 
   it('from 1024 px a change inside Settings applies at once; entering and leaving still slide (settings-wide-navigation D2)', () => {

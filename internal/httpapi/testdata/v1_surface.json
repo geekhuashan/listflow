@@ -12830,6 +12830,20 @@
         "200"
       ]
     },
+    "POST /api/v1/updates/check": {
+      "policy": "signed-in.session-only",
+      "request": {
+        "channel": "string"
+      },
+      "response": {
+        "android": "boolean",
+        "server": "string",
+        "version": "string"
+      },
+      "statuses": [
+        "200"
+      ]
+    },
     "POST /api/v1/users/{id}/deactivate": {
       "policy": "admins-only.credential.recent",
       "response": {

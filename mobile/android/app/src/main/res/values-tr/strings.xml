@@ -134,4 +134,10 @@
     <string name="widget_menu_refreshing">Widget yenileniyor…</string>
     <string name="widget_menu_configure">Widget ayarları</string>
     <string name="widget_menu_open">Listflow’da aç</string>
+    <string name="widget_list_pick">Liste seçin</string>
+    <string name="widget_list_projects">Projeler</string>
+    <string name="widget_list_labels">Etiketler</string>
+    <string name="widget_list_filters">Filtreler</string>
+    <string name="quick_added_open">Göster</string>
+    <string name="widget_voice_ramble_label">Sesle giriş</string>
 </resources>

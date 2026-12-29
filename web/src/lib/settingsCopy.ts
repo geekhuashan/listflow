@@ -596,35 +596,17 @@ export const SETTINGS_COPY = {
     title: msg('About Listflow'),
     icon: 'heart',
     description: {
-      version: msg('Listflow {version} · free and open source · no tracking, no telemetry.'),
+      // Search previews use the first description before the version is known.
       plain: msg('Free and open source · no tracking, no telemetry.'),
+      version: msg('Listflow {version} · free and open source · no tracking, no telemetry.'),
     },
     rows: {
+      updates: { label: msg('Check for updates'), description: msg('Compare installed versions with the latest stable release on GitHub.'), keywords: ['version', 'release', 'android', 'apk', 'github', 'update'] },
       help: { label: msg('Help'), description: msg('The guides of this version, inside the app and offline.') },
-      docs: { label: msg('Documentation'), description: msg('The same guides on the website, with setup and self-hosting.') },
-      website: { label: msg('Website'), description: msg('News, guides, comparisons and what is new in each release.') },
       feedback: { label: msg('Feedback and problems'), description: msg('Write it here. It opens as a GitHub issue or an email.'), keywords: ['feedback', 'issue', 'bug', 'problem', 'github', 'report'] },
-      community: { label: msg('Community'), description: msg('Questions, ideas and other people who use Listflow, on Discord.'), keywords: ['discord', 'community', 'chat', 'forum'] },
-      x: { label: msg('Follow on X'), description: msg('Releases and what is being built, on X.'), keywords: ['x', 'twitter', 'social'] },
       source: { label: msg('Source code'), description: msg('A star on GitHub helps other people find it.') },
-      welcome: { label: msg('Welcome note'), description: msg('The thank-you shown the first time you opened this server.') },
       channel: { label: msg('Native channel'), description: msg('Dropped messages: {list}') },
     },
-  },
-  // Settings → About → What's new (OpenSpec whats-new): the card's copy; its entries are English.
-  'about-news': {
-    title: msg("What's new"),
-    icon: 'sparkles',
-    description: msg('What changed in each version, in English.'),
-    keywords: ['news', 'changelog', "what's new", 'release notes'],
-    rows: {
-      notices: { label: msg('Version notices'), description: msg('A dot shows when this version has notes you have not read yet.') },
-    },
-  },
-  'about-support': {
-    title: msg('Support Listflow'),
-    icon: 'messages-square',
-    description: msg('No paid plan: if it saves you a subscription, a coffee helps.'),
   },
 
   // Settings → Integrations

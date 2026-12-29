@@ -43,6 +43,7 @@
     <string name="widget_today">Hoy</string>
     <string name="widget_today_description">Tus tareas de hoy</string>
     <string name="widget_quick_add">Añadir rápido</string>
+    <string name="widget_voice_ramble_label">Entrada de voz</string>
     <string name="widget_quick_add_label">Añadir tarea</string>
     <string name="shortcut_voice_note">Nota de voz</string>
     <string name="shortcut_voice_note_long">Nueva nota de voz</string>
@@ -65,7 +66,7 @@
     <string name="widget_upcoming_empty">Nada próximo.</string>
     <string name="widget_upcoming_locked">Bloqueado. Próximas tareas: %1$d</string>
     <string name="widget_inbox">Bandeja de entrada</string>
-    <string name="widget_inbox_description">Tus tareas sin proyecto ni fecha</string>
+    <string name="widget_inbox_description">Tareas sin proyecto, incluidas las que tienen fecha</string>
     <string name="widget_inbox_empty">Nada en la bandeja de entrada.</string>
     <string name="widget_inbox_locked">Bloqueado. Tareas en la bandeja de entrada: %1$d</string>
     <string name="widget_project">Proyecto</string>
@@ -134,4 +135,9 @@
     <string name="widget_menu_refreshing">Actualizando widget…</string>
     <string name="widget_menu_configure">Ajustes del widget</string>
     <string name="widget_menu_open">Abrir en Listflow</string>
+    <string name="widget_list_pick">Elegir lista</string>
+    <string name="widget_list_projects">Proyectos</string>
+    <string name="widget_list_labels">Etiquetas</string>
+    <string name="widget_list_filters">Filtros</string>
+    <string name="quick_added_open">Mostrar</string>
 </resources>

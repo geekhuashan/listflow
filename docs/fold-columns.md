@@ -22,7 +22,7 @@ To unfold it, select the strip, or focus it and press <kbd>Enter</kbd> or <kbd>z
 - **It still takes cards.** Drag a card onto the strip, or select a card next to it and press <kbd>Shift</kbd>+<kbd>→</kbd> or <kbd>Shift</kbd>+<kbd>←</kbd>. The card goes to the bottom of that column, the count goes up and the column stays folded.
 - **On this device only.** Folding a column is the same as folding its section in the list layout: fold **Done** on the board and it is folded in the list too. Your other devices and other members keep their own choice.
 - **The keyboard skips it.** <kbd>h</kbd> and <kbd>l</kbd> jump over folded columns.
-- **On a phone** a folded column is a thin strip between the others. The dots above the board count only the unfolded columns; tap the strip to unfold it.
+- **On a phone** a folded column is a thin strip between the others. The dots below the project board count the unfolded columns. Tap a strip to unfold that column and bring it into view.
 - **Viewers** of a shared project can fold columns too; they still can't move cards.
 
 A [saved view](saved-views.md) in the board layout folds its columns the same way; in the list layout that group is collapsed. On a board of filters, a panel folds to its header line with its fold button or <kbd>z</kbd>, and still takes dropped cards.

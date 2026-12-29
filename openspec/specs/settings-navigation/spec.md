@@ -775,3 +775,10 @@ Features SHALL be a section of its own at `/settings/features`, in the How you w
 #### Scenario: Desk offline
 - **WHEN** the server owner opens Features while the device is offline
 - **THEN** the Desk switch is disabled
+
+### Requirement: Search from phone settings
+The phone menu SHALL expose search and the full index of sections visible to that user.
+
+#### Scenario: Find a less frequent setting
+- **WHEN** a user expands all settings
+- **THEN** the menu shows the same permitted sections as the desktop index

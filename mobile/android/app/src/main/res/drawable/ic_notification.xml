@@ -2,6 +2,6 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
     <!-- Listflow brand mark. Part of Listflow, AGPL-3.0 (see LICENSE). -->
-    <path android:pathData="M4.8 11.1 8.9 15.2 19.2 4.9" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <path android:pathData="M9.9 19.1 19.2 9.8M14.8 19.1 19.2 14.7" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M3.4 5.9H13.3M3.4 10.3H8.8" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M3.4 14.7H6.9Q7.85 14.7 8.5 15.4L10.95 18Q11.65 18.75 12.35 17.95L20.6 6.6" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>
