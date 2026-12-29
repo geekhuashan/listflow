@@ -3934,7 +3934,7 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
 [data-mobile-settings-page="about"] { background: var(--ot-canvas); }
 [data-listflow-about] [data-settings-card] > .bg-surface { border-radius: 1rem; }
 [data-listflow-about] [data-setting-control] { line-height: 1.5rem; }
-[data-listflow-about] [data-setting-control] [data-setting-status] { max-width: 12ch; overflow-wrap: anywhere; }
+[data-listflow-about] [data-setting-control] [data-setting-status] { max-width: 15ch; overflow-wrap: anywhere; text-align: end; }
 [data-listflow-about] [data-about-links] .ui-btn {
   justify-content: flex-start;
   min-width: 0;

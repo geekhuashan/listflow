@@ -296,7 +296,8 @@ function materialize(r: RawSettingsEntry): SettingsEntry {
     cardId: r.cardId,
     ...(r.rowKey ? { rowKey: r.rowKey } : {}),
     label: t(r.labelKey),
-    description: r.descriptionKey ? t(r.descriptionKey) : '',
+    // Values such as the native channel's dropped-message list exist only on the row itself.
+    description: r.descriptionKey && !/\{\w+\}/.test(r.descriptionKey) ? t(r.descriptionKey) : '',
     ...(r.page ? { page: r.page } : {}),
     anchor: r.anchor,
     ...(r.keywords ? { keywords: r.keywords } : {}),

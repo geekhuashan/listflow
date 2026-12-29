@@ -41,7 +41,7 @@ func TestUpdateCheck(t *testing.T) {
 	if requests != 0 {
 		t.Fatal("a request was made before a valid, explicit check")
 	}
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if i == 2 {
 			e.now.Advance(time.Minute)
 		}

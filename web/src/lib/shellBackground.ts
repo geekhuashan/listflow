@@ -3,11 +3,11 @@
 // notification's button. It used to run for a fixed time. In a run that lists
 // `background` the app says when it is done, so a quick run ends early and a slow
 // one is not cut off. Loaded only in such a run (main.tsx).
-import { db } from './db'
+import { db, localEpoch } from './db'
 import { resettable } from './moduleState'
 import { backgroundDone, has, shell } from './shell'
 import { notificationAddsSaved, reminderActionsApplied, reminderActionsFailed, shellUrlAction, stopShellActions } from './shellActions'
-import { syncSnapshot } from './sync'
+import { requestSync, syncSnapshot, syncStarted } from './sync'
 
 /** The app gives up waiting after this long; the shell has its own, longer limit. */
 export const BACKGROUND_LIMIT_MS = 45_000
@@ -59,11 +59,28 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   const wantsAction = action?.kind === 'reminder' || action?.kind === 'complete' || (action?.kind === 'add' && !!action.text.trim())
   const appliedAtStart = reminderActionsApplied()
   const failedAtStart = reminderActionsFailed()
+  const widget = shell()?.platform === 'android' && has('widgets')
+  const epoch = localEpoch()
+  let delay = 2_000
   for (;;) {
     const snap = syncSnapshot()
     const outbox = await db.outbox.count().catch(() => 0)
+    const elapsed = now() - started
+    const storedTick = widget && action?.kind === 'complete' && reminderActionsApplied() !== appliedAtStart
+    // The page loaded but the sync API is restarting. Android schedules a
+    // separate flush only for its offline copy. Retry just the exchange here,
+    // within the existing deadline and only in the session that saved the tick.
+    if (storedTick && outbox && snap.serviceUnavailable &&
+        elapsed + delay < BACKGROUND_LIMIT_MS && syncStarted() && localEpoch() === epoch) {
+      await sleep(delay)
+      delay *= 2
+      if (now() - started >= BACKGROUND_LIMIT_MS || !syncStarted() || localEpoch() !== epoch) break
+      if (syncSnapshot().serviceUnavailable) requestSync(0)
+      await sleep(POLL_MS)
+      continue
+    }
     const settled = backgroundSettled({
-      elapsed: now() - started,
+      elapsed,
       sync: { state: snap.state, lastSyncedAt: snap.lastSyncedAt },
       actionPending: wantsAction && reminderActionsApplied() === appliedAtStart && reminderActionsFailed() === failedAtStart,
       outbox,
@@ -82,7 +99,7 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   // Android retries a widget's connected refresh at "/" on this signal. A cached
   // page can load while the server is still down. Check again after handoff,
   // and never replay a saved completion just because delivery is still pending.
-  const refresh = !action && shell()?.platform === 'android' && has('widgets')
+  const refresh = !action && widget
   const failed = actionFailed || (refresh && await db.outbox.count().catch(() => 1) > 0)
   backgroundDone({ added: [...notificationAddsSaved()], ...(failed ? { failed } : {}) })
 }

@@ -51,6 +51,8 @@ export const FIRST_COPY_META = 'firstCopy'
 
 interface Snapshot {
   state: SyncState
+  /** The sync endpoint answered with a temporary service or gateway failure. */
+  serviceUnavailable?: boolean
   pending: number
   lastSyncedAt: number | null
   error: string | null
@@ -116,7 +118,11 @@ let openTimer: ReturnType<typeof setTimeout> | null = null
 let attempts = 0
 
 function publish(patch: Partial<Snapshot>) {
-  status.update((cur) => ({ ...cur, ...patch }))
+  status.update((cur) => ({
+    ...cur,
+    ...patch,
+    serviceUnavailable: patch.state ? patch.serviceUnavailable : cur.serviceUnavailable,
+  }))
   // The tabs that do not sync show the leader's status (one tab syncs).
   if (leader && channel) post({ type: 'status', snapshot: status.get() })
 }
@@ -587,7 +593,8 @@ function reportFailure(err: unknown): void {
     scheduleRetry()
     return
   }
-  publish({ state: 'error', error: messageOf(err) })
+  const serviceUnavailable = err instanceof ApiError && [502, 503, 504].includes(err.status)
+  publish({ state: 'error', error: messageOf(err), serviceUnavailable })
 }
 
 // ---- log generation (server restored from a backup) ----

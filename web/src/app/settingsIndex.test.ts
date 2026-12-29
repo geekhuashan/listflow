@@ -74,6 +74,12 @@ describe('settings search ranking', () => {
     expect(memberHits.some((h) => h.entry.cardId === 'outgoing-email')).toBe(false)
   })
 
+  it('leaves runtime diagnostic values out of About search results', () => {
+    const result = searchSettingsRanked('Native channel', owner).find(({ entry }) => entry.anchor === 'about-channel')
+    expect(result?.entry.label).toBe('Native channel')
+    expect(result?.entry.description).not.toContain('{list}')
+  })
+
   it('takes APK and update searches to the check button, for owners and members', () => {
     for (const user of [owner, member]) {
       for (const query of ['Check for updates', 'APK']) {
