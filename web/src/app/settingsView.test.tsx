@@ -7,6 +7,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useState } from 'react'
 import { closeHelp, useHelpRequest } from '../lib/helpRequest'
+import { applyCatalog } from '../lib/i18n/catalog'
 import type { User } from '../lib/types'
 import { click, render, type, minWidthPx, waitFor } from '../ui/test-utils'
 import { HelpPanel } from './help/HelpPanel'
@@ -129,6 +130,23 @@ describe('from 1024 px', () => {
 })
 
 describe('below 1024 px', () => {
+  it('translates the phone menu, including the path to Habits', async () => {
+    width = 390
+    applyCatalog('zh', 'zh-CN', (await import('../locales/zh.json')).default)
+    const r = await render(<SettingsView user={member} onLogout={() => {}} />)
+    try {
+      const menu = r.container.querySelector('[data-mobile-settings-items]')
+      expect(menu?.textContent).toContain('功能与笔记')
+      expect(menu?.textContent).toContain('提醒与快速收集')
+      expect(menu?.textContent).toContain('备份与数据')
+      expect(menu?.textContent).not.toContain('Quick Add')
+    } finally {
+      await r.unmount()
+      applyCatalog('en', 'en', {})
+      width = 1280
+    }
+  })
+
   it('/settings is the list alone; an entry opens its section as a page with a back action, and focus lands on the heading', async () => {
     // A tablet: one column, the header renders its own row with the back action.
     width = 800

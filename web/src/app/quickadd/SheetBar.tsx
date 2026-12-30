@@ -101,19 +101,19 @@ export function SheetBar({ chips, projects, labels, line, onDismiss, onStart, ca
         {date && (
           <button type="button" data-sheet-tool="when" onMouseDown={keepFocus} onClick={() => { reminder?.hide(); date.toggle() }} aria-label={FIELD_NAME.when} aria-expanded={date.open} aria-controls={date.id}
             className={`inline-flex h-[2.375rem] w-[2.375rem] items-center justify-center rounded-control hover:bg-hover hover:text-default ${date.open ? 'bg-selected text-default' : 'text-muted'}`}>
-            <Icon name={FIELD_ICON.when} size={18} />
+            <Icon name={FIELD_ICON.when} size={16} /><span>{FIELD_NAME.when}</span>
           </button>
         )}
         {reminder && (
           <button type="button" data-sheet-tool="reminder" onMouseDown={keepFocus} onClick={() => { date?.hide(); reminder.toggle() }} aria-label={FIELD_NAME.reminder} aria-expanded={reminder.open} aria-controls={reminder.id}
             className={`inline-flex h-[2.375rem] w-[2.375rem] items-center justify-center rounded-control hover:bg-hover hover:text-default ${reminder.open ? 'bg-selected text-default' : 'text-muted'}`}>
-            <Icon name={FIELD_ICON.reminder} size={18} />
+            <Icon name={FIELD_ICON.reminder} size={16} /><span>{FIELD_NAME.reminder}</span>
           </button>
         )}
         {tools.map((k) => (
           <button key={k} type="button" data-sheet-tool={k} onMouseDown={keepFocus} onClick={() => onStart(k)} aria-label={FIELD_NAME[k]}
             className="inline-flex h-[2.375rem] w-[2.375rem] items-center justify-center rounded-control text-muted hover:bg-hover hover:text-default">
-            <Icon name={FIELD_ICON[k]} size={18} />
+            <Icon name={FIELD_ICON[k]} size={16} /><span>{FIELD_NAME[k]}</span>
           </button>
         ))}
         {notes && (

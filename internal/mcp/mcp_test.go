@@ -320,7 +320,7 @@ func TestListTasksTodayInTimezone(t *testing.T) {
 	if got := strings.Join(titles(ranged["tasks"]), ","); got != "Standup,Water plants,Call dentist" {
 		t.Fatalf("due range = %s", got)
 	}
-	// The Inbox holds every open task without a project, dated or not (b5ae37e13): all but Water plants.
+	// Open tasks without a project remain in Inbox regardless of their date.
 	inbox := f.tool("u1", "list_tasks", map[string]any{"view": "inbox"})
 	if got := strings.Join(titles(inbox["tasks"]), ","); got != "Pay rent,Standup,Call dentist,Someday" {
 		t.Fatalf("inbox = %v", titles(inbox["tasks"]))
@@ -480,7 +480,7 @@ func TestTodaySummaryCounts(t *testing.T) {
 		t.Fatalf("due today = %s", got)
 	}
 	counts := res["counts"].(map[string]any)
-	// Both open tasks without a project count, the overdue one too (b5ae37e13).
+	// Both the overdue task and the undated task have no project.
 	if counts["overdue"].(float64) != 1 || counts["due_today"].(float64) != 1 || counts["inbox"].(float64) != 2 {
 		t.Fatalf("counts = %v", counts)
 	}

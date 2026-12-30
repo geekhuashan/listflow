@@ -56,6 +56,7 @@
     <string name="widget_more">+ %1$d meer</string>
     <string name="widget_earlier">Eerder</string>
     <string name="widget_complete">Voltooien: %1$s</string>
+    <string name="widget_five">Vandaag 5 taken voltooid</string>
     <string name="widget_completed">Afgerond</string>
     <string name="widget_completed_description">Hoeveel taken je deze week hebt afgerond</string>
     <string name="widget_completed_locked">Vergrendeld: alleen het aantal van vandaag</string>
@@ -118,7 +119,6 @@
     <string name="frame_browse">Bladeren</string>
     <string name="frame_open_menu">Menu openen</string>
     <string name="frame_add_task">Taak toevoegen</string>
-    <string name="widget_voice_ramble_label">Spraak naar takenlijst</string>
     <string name="frame_tabs">Hoofdbestemmingen</string>
     <plurals name="frame_tasks">
         <item quantity="one">%d taak</item>
@@ -134,4 +134,10 @@
     <string name="widget_menu_refreshing">Widget wordt vernieuwd…</string>
     <string name="widget_menu_configure">Widgetinstellingen</string>
     <string name="widget_menu_open">Openen in Listflow</string>
+    <string name="widget_list_pick">Kies een lijst</string>
+    <string name="widget_list_projects">Projecten</string>
+    <string name="widget_list_labels">Labels</string>
+    <string name="widget_list_filters">Filters</string>
+    <string name="quick_added_open">Tonen</string>
+    <string name="widget_voice_ramble_label">Spraakinvoer</string>
 </resources>

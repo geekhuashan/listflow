@@ -1,0 +1,1 @@
+- **Today and Browse on Android.** Open today's habits from the progress row and return to the same list or board. Use the list menu for task actions and the arrow next to your name in Browse to switch workspaces. Android widgets retry saved checkmarks when the server takes longer to reconnect or the sync service is restarting.

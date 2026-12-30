@@ -13,7 +13,7 @@ import type { ThemeModePref, UserPrefs } from './types'
 import { USER_PREFS_ID } from './userPrefs'
 import { readJSON, writeJSON } from './deviceStorage'
 import { applyTheme, readThemeCache, writeThemeCache, type ThemeCache } from './theme/apply'
-import { setSystemBars } from './shell'
+import { has, setSystemBars } from './shell'
 import { hexToRgb, labToRgb, lchToLab, toHex } from './colourMath'
 import { resettable } from './moduleState'
 
@@ -333,9 +333,12 @@ export function applyAppearance(a: Appearance, doc: Document = document, derived
   // A native shell's bars take the colour the page draws under the status bar: the
   // canvas, also in light mode, where the browser's bar is the accent (native-shells
   // "System bars follow the app's theme", GitHub issue 2259).
-  const theme = themesNow[side]
-  const shown = (theme && canvasHex(theme.tokens)) ?? (side === 'dark' ? DARK_BAR : LIGHT_BAR)
-  if (doc === document && shown !== barsSent && setSystemBars(shown)) barsSent = shown
+  if (doc === document && has('system-bars')) {
+    // The built-in canvas can differ from the browser's theme-colour fallback.
+    const tokens = themesNow[side]?.tokens ?? { canvas: getComputedStyle(root).getPropertyValue('--ot-canvas') }
+    const shown = canvasHex(tokens) ?? (side === 'dark' ? DARK_BAR : LIGHT_BAR)
+    if (shown !== barsSent && setSystemBars(shown)) barsSent = shown
+  }
   // Private mode or blocked storage: the next start shows the defaults until the row is read.
   writeJSON(CACHE_KEY, { mode: a.mode, accent, bar, ...(custom ? { custom: { input: a.custom, ...custom } } : {}) })
   if (doc === document) for (const fn of appliedListeners) fn()

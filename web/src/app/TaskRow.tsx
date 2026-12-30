@@ -83,12 +83,13 @@ const CardSubtasks = lazy(() => import('./CardSubtasks'))
 const OneLineLabels = lazy(() => import('./OneLineLabels'))
 
 /** The project's name; in All workspaces after its workspace's mark, read out as "Family: House" (all-workspaces D8). */
-function ProjectCell({ name, workspace, named }: { name: string; workspace: Workspace | undefined; named: boolean }) {
+function ProjectCell({ name, workspace, named, mark }: { name: string; workspace: Workspace | undefined; named: boolean; mark?: ReactNode }) {
   return (
     <span data-project="" data-workspace={workspace?.id} className="inline-flex max-w-48 min-w-0 items-center gap-1 text-meta text-muted">
       {workspace && <WorkspaceMark workspace={workspace} size={16} />}
       {workspace && named && <span className="sr-only">{workspaceLabel(workspace.name, workspace.default)}: </span>}
       <TruncatedText text={name} />
+      {mark}
     </span>
   )
 }
@@ -170,6 +171,13 @@ export function RowCounts({ counts }: { counts: RowCount[] }) {
       ))}
     </span>
   )
+}
+
+/** On a card subtask progress leads the line. The remaining counts close it. */
+function cardCounts(counts: RowCount[]): Pick<MetaValues, 'progress' | 'counts'> {
+  const progress = counts.find(c => c.key === 'progress')
+  const rest = counts.filter(c => c.key !== 'progress')
+  return { progress, counts: rest.length > 0 ? <RowCounts counts={rest} /> : null }
 }
 
 /** The part of the day the column shows when there is no time (sidebar-brand-and-row-grid D4): none under a heading that states it. */
@@ -500,6 +508,8 @@ export interface TaskRowProps {
   assignedToMe?: boolean
   selected: boolean
   showProject: boolean
+  /** The resolved parent path or Inbox for the trailing position on a phone. */
+  phoneDestination?: string
   depth?: number
   progress?: Progress
   /** Open blockers (task-dependencies): above 0 the row is dimmed with a lock marker. */
@@ -840,7 +850,7 @@ function useOriginChip(task: Task, hidden: boolean): ReactNode {
   return link && !hidden ? <OriginChip origin={linkOrigin(link)} quiet attached /> : null
 }
 
-function FullRow({ task, contextual = false, project, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
+function FullRow({ task, contextual = false, project, phoneDestination, labels = [], assignee, assignedToMe = false, selected, showProject, depth = 0, groupSeparator, progress, blockedBy = 0, held = false, waitsFor = null, habit = null, breadcrumb, hasChildren = false, collapsed = false, readOnly = false, onToggle, onOpen, selectOnClick, onOpenPage, onEditTitle, onEdit, onToggleCollapse, shape = 'row', timeColumn = false, slotsOff, actions = true, onMore, forceActions = false, onPointerDown, onContextMenu, onRowMenu, onGripDown, onGripClick, dropKey, dropIndicator = null, dropDepth, dropNote, dragging = false, ticked = false, showCheckbox = false, selectMode = false, onTick, hideFieldBadges = false, treeItem = false, implied, omitLabel, tracked: trackedProp, inline, motion, swipe = false, forceSwipe, hidden = NO_HIDDEN, workspace: space, logbook = false, expanded = false, onExpand, layout, edge, notes = false, score }: TaskRowProps) {
   const card = shape === 'card'
   // The row's layout (row-layouts D1): the list's own choice, else the account's; a card keeps its shape.
   const accountLayout = useAccountRowLayout()
@@ -890,7 +900,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
   const originChip = useOriginChip(task, hides('origin'))
   // In All workspaces the chip carries the task's workspace: its mark before the project, its name without one (all-workspaces D8).
   const workspace = useTaskWorkspace(task, showProject && !hides('project') && !space)
-  const projectName = showProject && !hides('project') ? project?.name ?? (workspace ? workspaceLabel(workspace.name, workspace.default) : null) : null
+  const projectName = showProject && !hides('project') ? phoneDestination ?? project?.name ?? (workspace ? workspaceLabel(workspace.name, workspace.default) : null) : null
   const hint = zoneHint(task.due)
   // A task without a do-on date shows its time sector in the date slot (time-sectors D4); a dated task never does.
   const sector = !task.due && !hides('date') ? sectorLabel(task.sector, logicalToday(), dt.resolved) : null
@@ -910,19 +920,12 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
     assignee: assignee && task.assignee_id && !hides('assignee') ? <AssigneeChip id={task.assignee_id} name={assignee} me={assignedToMe} turns={rowTakesTurns(task)} /> : null,
     origin: null, space,
     labels: card ? <LabelChips labels={labels} omit={omitLabel} /> : <RowLineLabels labels={labels} omit={omitLabel} projectColumn={showProject && !hides('project')} />,
-    counts: null,
+    ...(card ? cardCounts(counts) : { counts: null }),
   }
   if (hides('labels') || !labels.some((l) => l.id !== omitLabel)) m.labels = null
   // The project: a cell of a list row's column (precision-rows D1), the end of a card's line.
-  if (projectName) m.project = <ProjectCell name={projectName} workspace={workspace} named={!!project} />
-  // The subtask progress stays in the counts beside the title (sidebar-brand-and-row-grid D2); a card leads its property row with it.
-  const progressCount = counts.find((c) => c.key === 'progress')
-  if (card) {
-    // The card's progress leads its property row; the other counts close it (precision-boards-timeline D3).
-    const rest = counts.filter((c) => c.key !== 'progress')
-    m.progress = progressCount
-    m.counts = rest.length > 0 ? <RowCounts counts={rest} /> : null
-  }
+  if (projectName) m.project = <ProjectCell name={projectName} workspace={workspace} named={!!project}
+    mark={phoneDestination && (project ? <ProjectMark project={project} size="xs" /> : <Icon name="inbox" size="xs" />)} />
   const [cardSubtasksOpen, setCardSubtasksOpen] = useState(true)
   const priority = !done && task.priority < 4 ? task.priority : null
   const projectMark = projectName && project?.color && !card ? <ProjectMark project={project} size="xs" /> : null
@@ -971,6 +974,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       role={inBlock ? 'listitem' : undefined}
       // A departing row is not a row of the list: no id for the cursor, drops or tests.
       data-task-id={departing ? undefined : task.id}
+      data-completing={checked && !done || undefined}
       data-departing={departing ? task.id : undefined}
       data-rolled={motion === 'rolled' || undefined}
       data-restored={motion === 'restored' || undefined}

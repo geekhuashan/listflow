@@ -6,7 +6,7 @@
 import type { ShellQuickAddChip, ShellQuickAddLine, ShellQuickAddOption, ShellQuickAddPreview, ShellQuickAddRange, ShellQuickAddTool } from '../../generated/bridge'
 import { distinctChoices, quickChoices, type ResolvedDateTime } from '../../lib/dates'
 import { t } from '../../lib/i18n'
-import { labelToken, projectToken, PRIORITY_SUGGESTIONS } from '../../lib/nlp/suggest'
+import { tokenAtCaret, labelToken, projectToken, PRIORITY_SUGGESTIONS } from '../../lib/nlp/suggest'
 import { parse, type Chip, type LabelRef, type ParseContext, type Span } from '../../lib/nlp'
 import type { ParseResult } from '../../lib/nlp/parse'
 import { duePhrase, withDue } from '../../lib/nlp/lineDue'
@@ -132,7 +132,23 @@ export function quickAddPreview(input: QuickAddInput): ShellQuickAddPreview {
     tool('project', FIELD_NAME.project, at('project'), projects.map((p) => ({ id: p.id, label: p.name, token: tokensOf(input.projects).get(p.id)!, color: p.color }))),
     tool('label', FIELD_NAME.label, { start: text.length, end: text.length }, input.labels.filter((l) => !l.deleted_at && !onLine.has(l.name.toLowerCase())).map((l) => ({ id: l.id, label: l.name, token: labelToken(l), color: l.color }))),
   ]
+  // The shell only presents the choices. Matching and the replacement range
+  // belong to the same parser as the sheet on the web.
+  const caret = input.line.caret ?? text.length
+  const token = tokenAtCaret(text, caret)
+  const source = token && tools.find(item => item.id === token.kind)
+  let suggestions: ShellQuickAddTool | undefined
+  if (token && source && token.end === caret) {
+    const prefix = token.query.toLowerCase()
+    const options = source.options.filter(o => o.label.toLowerCase().includes(prefix) && o.label.toLowerCase() !== prefix).map(o => {
+      const word = token.kind === 'priority' && text.startsWith('!!', token.start)
+        ? '!!' + o.id.slice(1) : o.insert?.trim()
+      return { ...o, insert: word + (token.end === text.length ? ' ' : '') }
+    })
+    if (options.length) suggestions = { ...source, range: range(token), options }
+  }
   return {
+    ...(suggestions && { suggestions }),
     parsing: true, locked: false,
     // Each in its chip's hue, as the web field tints it (QuickAddTint; native-lists-polish D7).
     spans: r.chips.flatMap((c) => c.spans.map((s) => ({ ...range(s), kind: c.kind, ...hueOf(c.kind) }))).slice(0, 60),

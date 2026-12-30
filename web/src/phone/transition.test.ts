@@ -3,6 +3,7 @@
 // direction is set for the length of the transition; without the API, with reduced
 // motion or in Display mode the screen just changes.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { openTaskPage, resetTaskTrail } from '../app/taskTrail'
 import { waitFor } from '../ui/test-utils'
 import { animatesScreens, leaveScreen, openTaskFromList, SHARED_TITLE, withScreenTransition } from './transition'
 
@@ -28,6 +29,7 @@ beforeEach(() => {
   window.matchMedia = ((q: string) => ({ matches: q.includes('reduce') ? reduced : false, media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia
 })
 afterEach(() => {
+  resetTaskTrail()
   delete doc.startViewTransition
   window.matchMedia = original
   vi.unstubAllGlobals()
@@ -84,6 +86,29 @@ describe('screen transitions', () => {
     leaveScreen(back)
     await waitFor(() => back.mock.calls.length === 1 && document.documentElement.dataset.phoneNav === undefined, 'the pop finished')
     expect(seen).toEqual(['pop'])
+  })
+
+  it('puts the column in place before the pop takes its picture, while animation frames are suspended', async () => {
+    let captured: number | undefined
+    const board = '<div data-phone-board><main id="content"><div data-list-columns><div data-column="p4"><div data-task-id="t1"></div></div></div></main></div>'
+    const page = () => document.querySelector<HTMLElement>('[data-column]')!
+    history.replaceState(null, '', '/inbox')
+    document.body.innerHTML = board
+    page().scrollTop = 312
+    openTaskPage('t1')
+    document.body.innerHTML = '<div data-phone-screen="task"></div>'
+    doc.startViewTransition = (update: () => Promise<void>) => {
+      const finished = update().then(() => { captured = page()?.scrollTop })
+      return { finished, updateCallbackDone: finished }
+    }
+    leaveScreen(() => {
+      history.replaceState(null, '', '/inbox')
+      document.body.innerHTML = '<main id="content"><div data-task-id="t1"></div></main>'
+      const list = document.getElementById('content')!
+      setTimeout(() => { list.outerHTML = board }, 30)
+    })
+    await waitFor(() => document.documentElement.dataset.phoneNav === undefined, 'the board returned')
+    expect(captured).toBe(312)
   })
 
   // phone-delight D2: the tapped row's title and the page's title share one name, one element per capture.

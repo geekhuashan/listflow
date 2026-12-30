@@ -17,7 +17,7 @@ const board = (editable: boolean) => render(<BoardView project={project} columns
   renderCard={(t) => <li key={t.id} data-task-id={t.id}>{t.title}</li>} />)
 
 describe('Add a section column', () => {
-  it('ends an editable board as a dashed column and opens the name field', async () => {
+  it('ends an editable board as the final column and opens the name field', async () => {
     const r = await board(true)
     const add = document.querySelector<HTMLButtonElement>('[data-board] > [data-add-section]')!
     expect(add.className).toContain('ui-column-add')

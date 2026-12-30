@@ -1,0 +1,1 @@
+- **Switch between Today and Inbox on Android.** Tap the widget title to choose a list for that widget. Voice capture and quick add sit beside the menu.

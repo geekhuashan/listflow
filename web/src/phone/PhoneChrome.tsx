@@ -1,3 +1,4 @@
+import './phoneFlow.css'
 // The phone UI around a screen (OpenSpec change phone-all-screens): while the phone
 // screens are on, every page draws its header as the phone's (the bar with the menu
 // button or Back, the page's controls and menu, then the title large), its group
@@ -21,7 +22,7 @@ const preview = (task: Task) => <RowPreview task={task} />
 // A row menu's Schedule… opens the sheet its swipe opens (phone-one-date-sheet D1).
 const scheduleSheet = (task: Task, onClose: () => void) => <TaskDateSheet task={task} schedule onClose={onClose} />
 
-export function PhoneChrome({ onMenu, children }: { onMenu: () => void; children: ReactNode }) {
-  const header = useCallback((p: PageHeaderProps) => <PhonePageHeader {...p} onMenu={onMenu} />, [onMenu])
+export function PhoneChrome({ onMenu, children, paged = false }: { onMenu: () => void; children: ReactNode; paged?: boolean }) {
+  const header = useCallback((p: PageHeaderProps) => <PhonePageHeader {...p} kind={paged ? 'board' : p.kind} onMenu={onMenu} />, [onMenu, paged])
   return <PageHeaderDrawContext value={header}><GroupBarContext value={false}><TaskRowDrawContext value={row}><CalendarRowDrawContext value={calendarRow}><RowPreviewContext value={preview}><ItemRowDrawContext value={itemRow}><ScheduleSheetDrawContext value={scheduleSheet}>{children}</ScheduleSheetDrawContext></ItemRowDrawContext></RowPreviewContext></CalendarRowDrawContext></TaskRowDrawContext></GroupBarContext></PageHeaderDrawContext>
 }

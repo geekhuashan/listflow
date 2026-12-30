@@ -172,7 +172,7 @@ function Body({ m, task, viewer, readOnly, locked, root, facts: props, nav, onBa
         rest={(
           <div className="min-w-0 space-y-4" data-task-rest>
             <FieldsGroup task={task} readOnly={locked} />
-            <Subtasks task={task} items={m.children} progress={m.progress} readOnly={locked} boxed onToggle={m.toggle} onOpen={onOpen} />
+            <Subtasks phone task={task} items={m.children} progress={m.progress} readOnly={locked} boxed onToggle={m.toggle} onOpen={onOpen} />
             <AttachmentsRow taskId={task.id} userId={userId} role={roleOf(task.project_id, m.memberships ?? new Map())} dropTarget={root} />
             <TaskTimeline task={task} userId={userId} readOnly={readOnly} onOpen={onOpen} composerHost={footer} page />
             {/* Above the conversation's sticky tab bar (z 5), which would otherwise paint over the open composer. */}

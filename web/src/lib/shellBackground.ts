@@ -3,11 +3,11 @@
 // notification's button. It used to run for a fixed time. In a run that lists
 // `background` the app says when it is done, so a quick run ends early and a slow
 // one is not cut off. Loaded only in such a run (main.tsx).
-import { db } from './db'
+import { db, localEpoch } from './db'
 import { resettable } from './moduleState'
-import { backgroundDone, has } from './shell'
-import { notificationAddsSaved, reminderActionsApplied, reminderActionsFailed, shellUrlAction, stopShellActions } from './shellActions'
-import { syncSnapshot } from './sync'
+import { backgroundDone, has, shell } from './shell'
+import { notificationAddsSaved, reminderActionsApplied, reminderActionsFailed, savedWidgetEpoch, shellUrlAction, stopShellActions } from './shellActions'
+import { requestSync, syncSnapshot, syncStarted } from './sync'
 
 /** The app gives up waiting after this long; the shell has its own, longer limit. */
 export const BACKGROUND_LIMIT_MS = 45_000
@@ -59,13 +59,34 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   const wantsAction = action?.kind === 'reminder' || action?.kind === 'complete' || (action?.kind === 'add' && !!action.text.trim())
   const appliedAtStart = reminderActionsApplied()
   const failedAtStart = reminderActionsFailed()
+  const widget = shell()?.platform === 'android' && has('widgets')
+  let delay = 2_000
   for (;;) {
-    const snap = syncSnapshot()
+    // Read the acknowledgement before counting. A write that finishes while
+    // we count will be checked on the next pass, with its outbox entry.
+    const applied = reminderActionsApplied() !== appliedAtStart
+    const pending = wantsAction && !applied && reminderActionsFailed() === failedAtStart
     const outbox = await db.outbox.count().catch(() => 0)
+    const snap = syncSnapshot()
+    const elapsed = now() - started
+    // The initial stopSync can run after this observer starts on a cold page.
+    // Bind the retry to the edit, never to the earlier page load.
+    const epoch = widget && action?.kind === 'complete' && applied ? savedWidgetEpoch() : undefined
+    // The page loaded but the sync API is restarting. Retry just the exchange here,
+    // within the existing deadline and only in the session that saved the tick.
+    if (epoch !== undefined && outbox && snap.serviceUnavailable &&
+        elapsed + delay < BACKGROUND_LIMIT_MS && syncStarted() && localEpoch() === epoch) {
+      await sleep(delay)
+      delay *= 2
+      if (now() - started >= BACKGROUND_LIMIT_MS || !syncStarted() || localEpoch() !== epoch) break
+      if (syncSnapshot().serviceUnavailable) requestSync(0)
+      await sleep(POLL_MS)
+      continue
+    }
     const settled = backgroundSettled({
-      elapsed: now() - started,
+      elapsed,
       sync: { state: snap.state, lastSyncedAt: snap.lastSyncedAt },
-      actionPending: wantsAction && reminderActionsApplied() === appliedAtStart && reminderActionsFailed() === failedAtStart,
+      actionPending: pending,
       outbox,
     })
     if (settled) break
@@ -77,7 +98,17 @@ export async function startBackgroundRun(opts: { now?: () => number; sleep?: (ms
   // A reply that is not in `added` comes back as a notification (android-quick-add-notification D4).
   // An action not applied by now (it failed, or is still waiting) is `failed`: the shell runs it
   // again, so one still waiting stops rather than write as well (#2183).
-  const failed = wantsAction && reminderActionsApplied() === appliedAtStart
-  if (failed) stopShellActions()
-  backgroundDone({ added: [...notificationAddsSaved()], ...(failed ? { failed } : {}) })
+  const actionFailed = wantsAction && reminderActionsApplied() === appliedAtStart
+  if (actionFailed) stopShellActions()
+  // Android retries a widget's connected refresh at "/" on this signal. A cached
+  // page can load while the server is still down. Check again after handoff,
+  // and never replay a saved completion just because delivery is still pending.
+  const refresh = !action && widget
+  // A page served online can also have a frozen leader or lose the network.
+  // Acknowledge storage separately so Android retries only the outbox at "/".
+  const saved = widget && action?.kind === 'complete' && !actionFailed
+  const pending = (refresh || saved) && await db.outbox.count().catch(() => 1) > 0
+  const failed = actionFailed || (refresh && pending)
+  const pendingSync = saved && pending && savedWidgetEpoch() === localEpoch()
+  backgroundDone({ added: [...notificationAddsSaved()], ...(failed ? { failed } : {}), ...(pendingSync ? { pendingSync } : {}) })
 }

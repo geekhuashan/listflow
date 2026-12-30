@@ -26,6 +26,7 @@ export interface FactsOf {
   zone?: string
   dateTime?: ResolvedDateTime
   project?: Project
+  destination?: string
   progress?: Progress
   /** The task's labels, resolved; deleted ones are left out. */
   labels?: readonly Label[]
@@ -61,7 +62,10 @@ export function factsOf(task: Task, implied: ListRow['implied'], of: FactsOf): P
   const sub = of.progress
   if (sub && sub.total > 0) facts.push({ id: 'subtasks', text: `${sub.done}/${sub.total}`, icon: 'list-checks' })
   if (task.recurrence) facts.push({ id: 'repeat', text: task.recurrence, icon: 'repeat' })
-  if (of.project && !implied?.project && !hides('project')) facts.push({ id: 'project', text: of.project.name, mark: <ProjectMark project={of.project} /> })
+  if (!implied?.project && !hides('project')) {
+    if (of.project) facts.push({ id: 'project', text: of.destination ?? of.project.name, mark: <ProjectMark project={of.project} size="xs" /> })
+    else if (of.destination && !task.project_id) facts.push({ id: 'inbox', text: of.destination, icon: 'inbox' })
+  }
   if (of.workspace) facts.push({ id: 'workspace', text: workspaceLabel(of.workspace.name, of.workspace.default), mark: <WorkspaceMark workspace={of.workspace} size={16} /> })
   const names = hides('labels') ? [] : (of.labels ?? []).filter((l) => l.id !== of.omitLabel && !l.deleted_at).map((l) => l.name)
   if (names.length) facts.push({ id: 'labels', text: names.join(', '), icon: 'tag' })

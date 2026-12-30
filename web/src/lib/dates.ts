@@ -526,6 +526,11 @@ function dateOf(iso: string): Date {
   return new Date(y, m - 1, d || 1)
 }
 
+export function formatDayNumber(iso: string): string {
+  // Keep local digits, omitting any literal day suffix in a compact calendar cell.
+  return fmt({ day: 'numeric' }).formatToParts(dateOf(iso)).find((p) => p.type === 'day')!.value
+}
+
 /**
  * A calendar date (`YYYY-MM-DD`, or `YYYY-MM`) written with Intl options in the
  * date locale, or in `locale`: for a part the date styles do not cover (a

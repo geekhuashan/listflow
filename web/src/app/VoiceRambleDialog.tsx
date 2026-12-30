@@ -78,7 +78,7 @@ export function VoiceRambleDialog({ defaultProjectId, autoRecord, onClose }: {
 
   return (
     <Dialog title={t('Voice to Todo List')} onClose={cancelAndClose} size="md" testId="voice-ramble-dialog">
-      <div className="space-y-4" data-voice-ramble-modal>
+      <div className="space-y-4" data-voice-ramble-modal data-listening={ramble.recording || undefined} data-paused={ramble.paused || undefined}>
         {error && (
           <Notice tone="danger">
             <span data-ramble-error>{error}</span>
@@ -110,12 +110,12 @@ type Ramble = ReturnType<typeof useRamble>
 
 /** Say it, or type it. */
 function RecordStep({ ramble, text, onText }: { ramble: Ramble; text: string; onText: (text: string) => void }) {
-  const { recording, seconds } = ramble
+  const { recording, paused, seconds, clip } = ramble
   const submit = () => { if (text.trim()) ramble.submitText(text.trim()) }
   return (
     <>
-      <div className="flex flex-col items-center justify-center rounded-card border border-soft bg-canvas px-5 py-6 text-center">
-        <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent">
+      <div data-ramble-stage className="flex flex-col items-center justify-center rounded-card border border-soft bg-canvas px-5 py-6 text-center">
+        <div data-ramble-meter className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent">
           {recording ? (
             <div className="flex items-center gap-1" aria-hidden="true" data-ramble-wave>
               <span className="h-3 w-1 animate-pulse rounded-full bg-accent" />
@@ -129,16 +129,31 @@ function RecordStep({ ramble, text, onText }: { ramble: Ramble; text: string; on
           )}
         </div>
         <div className="text-title font-semibold text-strong">
-          {recording ? t('Listening… {time}', { time: formatTimer(seconds) }) : t('Say what you need to do')}
+          {paused ? t('Paused {time}', { time: formatTimer(seconds) })
+            : recording ? t('Listening… {time}', { time: formatTimer(seconds) })
+              : clip ? t('Recording stopped. It hasn’t been sent.') : t('Say what you need to do')}
         </div>
-        <p className="mt-1 max-w-sm text-meta text-muted">
+        <p data-ramble-example className="order-first mb-3 max-w-sm text-meta text-muted">
           {t('For example: “Call the dentist tomorrow at nine, send the handbook to the team by Friday, and buy bananas.”')}
         </p>
-        <div className="mt-4 flex items-center gap-2.5">
-          {recording ? (
-            <Button variant="primary" icon="check" onClick={ramble.finishRecording} data-ramble-finish>
-              {t('Done, make the list')}
-            </Button>
+        <p className="mt-1 max-w-sm text-meta text-muted">
+          {t('Record up to 85 seconds. When you send, Gemini receives the recording or text along with project and label names. You can review the tasks before adding them.')}
+        </p>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+          {clip ? (
+            <>
+              <Button variant="ghost" onClick={() => void ramble.startRecording()}>{t('Record again')}</Button>
+              <Button variant="primary" data-ramble-send onClick={() => void ramble.sendClip(clip)}>{t('Send recording')}</Button>
+            </>
+          ) : recording ? (
+            <>
+              <Button variant="ghost" data-ramble-pause onClick={ramble.togglePause}>
+                {paused ? t('Resume recording') : t('Pause recording')}
+              </Button>
+              <Button variant="primary" icon="arrow-up" onClick={ramble.finishRecording} data-ramble-finish>
+                {t('Send recording')}
+              </Button>
+            </>
           ) : (
             <Button variant="primary" icon="mic" onClick={() => void ramble.startRecording()} data-ramble-start>
               {t('Start recording')}
@@ -171,7 +186,7 @@ function RecordStep({ ramble, text, onText }: { ramble: Ramble; text: string; on
             data-ramble-text-submit
             onClick={submit}
           >
-            {t('Split into tasks')}
+            {t('Send text')}
           </Button>
         </div>
       </div>

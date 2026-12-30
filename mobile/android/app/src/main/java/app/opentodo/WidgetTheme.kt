@@ -38,6 +38,9 @@ enum class WidgetTheme(val wire: String) {
     DARK("dark"),
     ;
 
+    /** Keep Android's day/night resources live when returning from an explicit theme. */
+    fun layout(system: Int, fixed: Int): Int = if (this == SYSTEM) system else fixed
+
     /** Explicit color palette when overriding system theme; null for [SYSTEM] (use XML defaults). */
     fun palette(): Palette? = when (this) {
         SYSTEM -> null
@@ -102,31 +105,16 @@ enum class WidgetTheme(val wire: String) {
             v.setInt(viewId, "setColorFilter", color)
         }
 
-        /** Themes a list widget container (Today, Upcoming, Inbox, Project, View, Habits) when overriding SYSTEM. */
-        fun applyListContainer(
-            v: RemoteViews,
-            theme: WidgetTheme,
-            titleId: Int,
-            hasAdd: Boolean = true,
-            moreId: Int? = null,
-            ring: Boolean = false,
-        ) {
+        /** All list sources use the same header. The full-color app icon keeps its brand colors. */
+        fun applyListContainer(v: RemoteViews, theme: WidgetTheme) {
             val p = applySurface(v, R.id.widget_root, theme) ?: return
-            v.setTextColor(titleId, p.text)
+            v.setTextColor(R.id.widget_title, p.text)
             v.setTextColor(R.id.count, p.muted)
-            v.setTextColor(R.id.updated, p.muted)
             v.setTextColor(R.id.message, p.muted)
-            // The Today widget's ring (widget-ring-dial D1).
-            if (ring) {
-                v.setTextColor(R.id.ring_count, p.text)
-                tintIcon(v, R.id.ring_track, p.track)
-                tintIcon(v, R.id.ring, p.accent)
-            }
-            if (hasAdd) {
-                tintIcon(v, R.id.add, p.accent)
-                tintIcon(v, R.id.ramble, p.accent)
-            }
-            if (moreId != null) tintIcon(v, moreId, p.muted)
+            tintIcon(v, R.id.widget_chevron, p.muted)
+            tintIcon(v, R.id.more, p.muted)
+            tintIcon(v, R.id.add, p.accent)
+            tintIcon(v, R.id.ramble, p.accent)
         }
 
         /** Themes a list heading row when overriding SYSTEM. */
@@ -145,7 +133,13 @@ enum class WidgetTheme(val wire: String) {
             v.setTextColor(R.id.deadline_late, p.overdue)
             v.setTextColor(R.id.subtasks, p.muted)
             v.setTextColor(R.id.project, p.muted)
-            if (priority !in 1..3) tintIcon(v, R.id.check, p.muted)
+            // A reused row can move between unprioritized and colored tasks.
+            tintIcon(v, R.id.check, when (priority) {
+                1 -> p.priority1
+                2 -> p.priority2
+                3 -> p.priority3
+                else -> p.muted
+            })
         }
 
         /** Themes a Calendar widget container and its weekday header when overriding SYSTEM. */

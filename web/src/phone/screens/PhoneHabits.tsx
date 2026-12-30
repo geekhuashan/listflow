@@ -99,6 +99,8 @@ export function PhoneHabits({ id }: { id?: string }) {
   const progress = useMemo(() => new Map(strip.map((d) => [d, dayProgress(model.open, model.rowsOf, d, today, model.opts)])), [strip, model.open, model.rowsOf, today, model.opts])
   if (!on) return model.loaded ? <HabitsOff /> : null
   if (id) return <HabitPage key={id} id={id} />
+  const back = (history.state as { habitsFromToday?: boolean } | null)?.habitsFromToday
+    ? { label: t('Today'), href: '/today', onClick: () => history.back() } : undefined
   const past = day !== today
   // An earlier day lists the habits with that day in their history (D2).
   const groups = past
@@ -107,7 +109,7 @@ export function PhoneHabits({ id }: { id?: string }) {
   return (
     <PageBody width="form" data-habits-page data-phone-habits>
       {/* The round add button starts a habit here (phone-steady-places D1): the header has no add of its own. */}
-      <PageHeader title={t('Habits')} help="habits" meta={progressText(model.progress, !past)} barActions />
+      <PageHeader title={t('Habits')} back={back} help="habits" meta={progressText(model.progress, !past)} barActions />
       {model.count > 0 && <DayStrip days={strip} chosen={day} today={today} progressOf={(d) => progress.get(d) ?? { kept: 0, due: 0 }} onChoose={setChosen} />}
       {model.count === 0 && model.graduated.length === 0 && (
         <EmptyState title={t('Start with something small')}

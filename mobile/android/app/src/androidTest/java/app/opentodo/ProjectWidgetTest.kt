@@ -62,7 +62,7 @@ class ProjectWidgetTest {
 
     /** The titles (or headings) a widget's list draws. */
     private fun lines(widget: Int): List<String> {
-        val factory = ProjectListFactory(context, ids[widget])
+        val factory = WidgetListFactory(context, ids[widget])
         factory.onDataSetChanged()
         val out = ArrayList<String>()
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
@@ -88,7 +88,7 @@ class ProjectWidgetTest {
     @Test fun withoutAChoiceItAsksForAProject() {
         WidgetStore.publish(context, publication)
         waitForWidget("the choice asked") { text(0, R.id.message) == context.getString(R.string.widget_project_choose) }
-        assertEquals(context.getString(R.string.widget_project), text(0, R.id.pick))
+        assertEquals(context.getString(R.string.widget_project), text(0, R.id.widget_title))
         assertTrue(lines(0).isEmpty())
     }
 
@@ -97,14 +97,14 @@ class ProjectWidgetTest {
         choose(0, "garden")
         choose(1, "work")
         // A redraw can still be landing once the titles show: wait for the count too.
-        waitForWidget("both titles and the count") { text(0, R.id.pick) == "Garden" && text(1, R.id.pick) == "Work" && text(0, R.id.count) == "3" }
+        waitForWidget("both titles and the count") { text(0, R.id.widget_title) == "Garden" && text(1, R.id.widget_title) == "Work" && text(0, R.id.count) == "3" }
         assertEquals(listOf("Buy seeds", "Plan the beds", context.getString(R.string.widget_more, 1)), lines(0))
         assertEquals(listOf("Send the report"), lines(1))
         // Switching one leaves the other as it was.
         choose(1, "garden")
-        waitForWidget("the switched title") { text(1, R.id.pick) == "Garden" }
+        waitForWidget("the switched title") { text(1, R.id.widget_title) == "Garden" }
         assertEquals(listOf("Buy seeds", "Plan the beds", context.getString(R.string.widget_more, 1)), lines(1))
-        assertEquals("Garden", text(0, R.id.pick))
+        assertEquals("Garden", text(0, R.id.widget_title))
     }
 
     @Test fun aProjectNoLongerPublishedAsksAgain() {
@@ -118,7 +118,7 @@ class ProjectWidgetTest {
         WidgetStore.publish(context, """{"updatedAt":1,"locked":true,"count":0,"overdue":0,"tasks":[],"projects":[{"id":"garden","count":3,"tasks":[]}]}""")
         choose(0, "garden")
         waitForWidget("the locked widget") { text(0, R.id.message) == context.getString(R.string.widget_project_locked, 3) }
-        assertEquals(context.getString(R.string.widget_project), text(0, R.id.pick))
+        assertEquals(context.getString(R.string.widget_project), text(0, R.id.widget_title))
         assertTrue(lines(0).isEmpty())
     }
 

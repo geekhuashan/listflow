@@ -1,7 +1,5 @@
 import { Fragment, Suspense, useMemo, useRef, useState } from 'react'
 import { BrandMark, BrandWordmark, hueFor, Icon, ReadAs, SidebarGroup, SidebarGroupAction, SidebarHeader, SidebarItem, Tooltip, useMediaQuery, useScrollEdges } from '../ui'
-// ProjectHeader imports through this re-export to preserve the entry chunk split (see the bundle budget).
-export { ProjectMark } from './ProjectMark'
 import { keysOf } from '../lib/shortcuts'
 import { useShortcutHints } from '../lib/shortcutHints'
 import { lazy } from '../lib/lazy'

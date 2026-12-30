@@ -1,0 +1,1 @@
+- **Back returns to the same board column.** Opening a task in Today or Inbox on a phone and going back keeps the column and its scroll position, even when the board loads after the list.

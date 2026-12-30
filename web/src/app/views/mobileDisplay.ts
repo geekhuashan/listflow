@@ -23,6 +23,7 @@ import { saveShowCompleted, saveViewMode } from '../../lib/sections'
 import { createStore } from '../../lib/store'
 import type { SortBy } from '../../lib/types'
 import { parseRoute, type Route } from '../router'
+import { canPage, savePagedList } from '../../lib/phoneLayout'
 import { orderPatch } from './DisplayPanel'
 
 /** The lists whose phone bar has the Display button; their pages draw no second one. */
@@ -136,6 +137,7 @@ export function encodeDisplayState(opts: {
 
 /** Puts a list's display back: grouping, order, layout, completed tasks and the quick filter. */
 export async function resetDisplay(scope: DisplayScope): Promise<void> {
+  if (canPage(scope.kind)) await savePagedList(scope.kind, false)
   if (scope.kind === 'today' || scope.kind === 'upcoming' || scope.kind === 'inbox') {
     await resetListDisplay({ kind: scope.kind })
   } else {
@@ -202,6 +204,10 @@ export async function applyNativeDisplayPatch(
     await saveQueryFilter(filterKey, buildQuickQuery(nextDate, nextPrio))
   }
 
+  const layout = kv.get('layout')
+  if (canPage(scope.kind) && (layout === 'list' || layout === 'board')) {
+    await savePagedList(scope.kind, layout === 'board')
+  }
   if (projectId && kv.has('layout')) {
     const mode = kv.get('layout')
     if (mode === 'list' || mode === 'board' || mode === 'calendar') {

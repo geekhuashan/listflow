@@ -211,6 +211,8 @@ export function recordFields(series: Task, date: string, now: number, today: str
     ...dates, occurrence_date: date, completed_at: null, skipped: false,
     // Whoever created the series created its records (task-created-by D5), never the writer.
     created_by: series.created_by ?? null,
+    // An Inbox check-in stays with its series even if the device has switched workspaces.
+    ...(!series.project_id && series.workspace_id ? { workspace_id: series.workspace_id } : {}),
     // Same project, same column (board-view); only sent when set.
     ...(series.section_id ? { section_id: series.section_id } : {}),
     ...(series.start === 'someday' ? { start: series.start } : {}),

@@ -139,6 +139,25 @@ describe('the partition on this device (task 5.1, 5.6, 5.7)', () => {
     ])
   }
 
+  it('keeps a daily Inbox check-in with its habit in a second workspace', async () => {
+    await twoWorkspaces()
+    const { createHabit, checkIn } = await import('./habitActions')
+    const { readWorkspaceState, tasksIn } = await import('./workspaces')
+    const { habitDays } = await import('./habits')
+    await switchTo('w-work')
+    const habit = await createHabit({ title: 'Walk', rule: 'every day', anchor: '', tiny: '', part: null })
+    const id = habit!.id
+    const today = (await db.tasks.get(id))!.due!.date
+    const result = await checkIn(id, false, { today })
+    const all = await db.tasks.toArray()
+    const here = tasksIn(await readWorkspaceState(), [], all)
+    expect(here.map((row) => row.id).sort()).toEqual([id, result!.recordId].sort())
+    expect(habitDays(here.find((row) => row.id === id)!, here, today, today, today)[0].state).toBe('done')
+    expect(await db.outbox.filter((op) => op.entityId === result!.recordId && op.field === 'workspace_id').count()).toBe(1)
+    await switchTo('w-p')
+    expect(tasksIn(await readWorkspaceState(), [], all)).toEqual([])
+  })
+
   it('new entities carry the current workspace; lists never leak across', async () => {
     await twoWorkspaces()
     const { createProject, createTask } = await import('./ops')

@@ -616,8 +616,11 @@ export function navigate(r: Route, opts: { replace?: boolean; resetScroll?: bool
   // so Back returns to the page the overlay was opened from, not to a stale marker. (A marker
   // kept across a reload sits over the page's own entry: replacing it leaves Back on that page.)
   const onMarker = ((history.state as { overlay?: number } | null)?.overlay ?? 0) > 0
-  if (opts.replace || onMarker) history.replaceState(null, '', path)
-  else history.pushState(null, '', path)
+  // The phone's Habits header goes back to the Today strip only on the entry it opened.
+  const state = !opts.replace && r.view === 'habits' && !r.id && parseRoute(current).view === 'today'
+    ? { habitsFromToday: true } : null
+  if (opts.replace || onMarker) history.replaceState(state, '', path)
+  else history.pushState(state, '', path)
   step = opts.replace ? 'replace' : 'push'
   const from = current
   track(path)

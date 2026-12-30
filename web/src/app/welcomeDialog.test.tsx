@@ -57,12 +57,22 @@ describe('Settings → About', () => {
   it('lists clean personal About actions (Help, Feedback, GitHub) and server version without upstream clutter', async () => {
     const r = await render(<AboutSection user={member} />)
     await waitFor(() => document.querySelectorAll('[data-about-link]').length > 0, 'the links')
+    expect(document.querySelector('[data-listflow-about] [data-brand-mark="colour"]')).not.toBeNull()
+    expect(document.querySelector('[data-brand-wordmark]')?.textContent).toBe('Listflow')
+    expect(document.querySelector('#about-updates button')?.textContent).toBe('Check for updates')
+    expect(document.querySelector('#about-updates a')).toBeNull()
+    for (const id of ['about-help', 'about-feedback', 'about-source']) {
+      expect(document.getElementById(id)?.matches('button, a[href]')).toBe(true)
+    }
     expect(links()).toEqual({ source: REPO_URL })
     expect(document.querySelector('[data-about-feedback]')).not.toBeNull()
     for (const a of document.querySelectorAll('[data-about-link]')) expect(a.getAttribute('target')).toBe('_blank')
     expect(document.querySelector('[data-about-help]')).not.toBeNull()
     expect(document.querySelector('[data-about-welcome]')).toBeNull()
     await waitFor(() => document.body.textContent!.includes('Listflow v0.7.2'))
+    expect(document.querySelector('#about-server-version [data-setting-status]')?.textContent).toBe('v0.7.2')
+    expect(document.querySelector('[data-about-shell-server]')?.textContent).toBe(window.location.origin)
+    expect(document.querySelector('#about-shell')).toBeNull()
     await r.unmount()
   })
 

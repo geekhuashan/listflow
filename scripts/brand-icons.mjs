@@ -100,7 +100,7 @@ export function symbolGroup(source, id) {
   return g[1]
 }
 
-/** The path data of one symbol: the tray, then the tick. */
+/** The path data of one symbol, list lines followed by the tick. */
 export const symbolPaths = (source, id) => symbolStrokes(source, id).map((p) => p.d)
 
 function symbolBody(source, id) {
@@ -127,14 +127,13 @@ export function androidXml(source, kind) {
   const vector = (dp, viewport, inner) =>
     `${head}<vector ${ANDROID_NS}\n    android:width="${dp}dp" android:height="${dp}dp" android:viewportWidth="${viewport}" android:viewportHeight="${viewport}">\n    ${NOTICE}\n${inner}</vector>\n`
   if (kind === 'background') {
-    const slate = /<rect [^>]*fill="(#[0-9a-f]{6})"/i.exec(symbolBody(source, 'colour').body)?.[1] ?? '#DC4C3E'
-    return vector(108, 108, `    <path android:fillColor="${argb(slate)}" android:pathData="M0,0h108v108h-108z" />\n`)
+    const coral = /<rect [^>]*fill="(#[0-9a-f]{6})"/i.exec(symbolBody(source, 'colour').body)?.[1] ?? '#E4483C'
+    return vector(108, 108, `    <path android:fillColor="${argb(coral)}" android:pathData="M0,0h108v108h-108z" />\n`)
   }
   const mono = symbolStrokes(source, 'mono')
   if (kind === 'notification') return vector(24, 24, mono.map((p) => `    ${strokePath(p.d, '#FFFFFFFF', 2)}\n`).join(''))
   const width = /stroke-width="([^"]+)"/.exec(symbolBody(source, 'mono').body)[1]
-  const fallback = ['#FFFFFFFF', '#B3FFFFFF']
-  const paths = mono.map((p, index) => `        ${strokePath(p.d, kind === 'monochrome' ? '#FFFFFFFF' : argb(p.stroke ?? fallback[index] ?? fallback[0]), width)}\n`).join('')
+  const paths = mono.map((p) => `        ${strokePath(p.d, kind === 'monochrome' ? '#FFFFFFFF' : argb(p.stroke ?? '#FFFFFF'), width)}\n`).join('')
   if (kind !== 'foreground' && kind !== 'monochrome') throw new Error(`unknown Android icon "${kind}"`)
   return vector(108, 108, `    <group android:translateX="21" android:translateY="21" android:scaleX="2.75" android:scaleY="2.75">\n${paths}    </group>\n`)
 }

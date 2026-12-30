@@ -71,11 +71,12 @@ describe('the channel host', () => {
 
     const call = await createTask({ title: 'Call the plumber', due: { date: DAY, time: '17:30' } })
     await createTask({ title: 'Buy stamps' })
-    await waitFor(() => lastCounts()?.today === 1 && lastCounts()?.inbox === 2, 'added tasks counted') // both have no project (b5ae37e13)
+    // A date puts the task on Today. It also stays in Inbox until assigned to a project.
+    await waitFor(() => lastCounts()?.today === 1 && lastCounts()?.inbox === 2, 'added tasks counted')
     expect(lastCounts()!.nextTimedToday).toEqual({ id: call, time: '17:30', title: 'Call the plumber' })
 
     await completeTask(call)
-    await waitFor(() => lastCounts()?.today === 0 && !lastCounts()?.nextTimedToday, 'completed task gone')
+    await waitFor(() => lastCounts()?.today === 0 && lastCounts()?.inbox === 1 && !lastCounts()?.nextTimedToday, 'completed task gone')
 
     // A task another device made, arriving by sync.
     const ts = Date.now() + 10_000
@@ -84,7 +85,7 @@ describe('the channel host', () => {
       { id: 'o2', entity: 'task', entityId: 't-sync', field: 'due', value: { date: DAY }, ts, device: 'laptop' },
       { id: 'o3', entity: 'task', entityId: 't-sync', field: 'position', value: 1, ts, device: 'laptop' },
     ])
-    await waitFor(() => lastCounts()?.today === 1, 'synced task counted')
+    await waitFor(() => lastCounts()?.today === 1 && lastCounts()?.inbox === 2, 'synced task counted in both views')
     const pushes = sent.filter((m) => m.kind === 'push')
     expect(pushes.map((m) => m.seq)).toEqual(pushes.map((_, i) => i + 1))
 
@@ -314,21 +315,37 @@ describe('the channel host', () => {
     await r.unmount()
   })
 
+  it('replaces stale sheet state when a widget opens another document before dismissal', async () => {
+    asShell()
+    const sheet = pushOverlay(() => {})
+    const reports = () => sent.filter((m) => m.name === 'covered').map((m) => (m.data as { covered: boolean }).covered)
+    const oldPage = await render(<ShellChannelGate />)
+    await waitFor(() => reports().length === 1, 'the sheet covers its page')
+    expect(reports()).toEqual([true])
+    await oldPage.unmount()
+    sheet.pop()
+    expect(reports()).toEqual([true])
+    const nextPage = await render(<ShellChannelGate />)
+    await waitFor(() => reports().length === 2, 'the next page clears the previous sheet')
+    expect(reports()).toEqual([true, false])
+    await nextPage.unmount()
+  })
+
   it('says when the page covers its list: an overlay or selection (native-today-android D5)', async () => {
     asShell()
     const r = await render(<ShellChannelGate />)
     await waitFor(() => events().includes('ready'), 'ready')
     const covered = () => sent.filter((m) => m.name === 'covered').map((m) => (m.data as { covered: boolean }).covered)
-    expect(covered()).toEqual([])
+    expect(covered()).toEqual([false])
     let sheet: { pop: () => void } | undefined
     await act(async () => { sheet = pushOverlay(() => {}) })
-    await waitFor(() => covered().length === 1, 'covered')
+    await waitFor(() => covered().length === 2, 'covered')
     await act(async () => { sheet!.pop() })
-    await waitFor(() => covered().length === 2, 'uncovered')
+    await waitFor(() => covered().length === 3, 'uncovered')
     await act(async () => { reportSelecting('today') })
     await act(async () => { reportSelecting(null) })
-    await waitFor(() => covered().length === 4, 'selection')
-    expect(covered()).toEqual([true, false, true, false])
+    await waitFor(() => covered().length === 5, 'selection')
+    expect(covered()).toEqual([false, true, false, true, false])
     await r.unmount()
   })
 })

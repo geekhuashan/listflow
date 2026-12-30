@@ -14,7 +14,7 @@ import { setQuickAddPrefill } from '../../lib/shellActions'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { createLabelByName, pastedInputs, useAssignable, useParseContext } from '../QuickAdd'
 import { addLine, addLines, requestQuickAddSheet } from '../QuickAddSheet'
-import { parseRoute } from '../router'
+import { parseRoute, routePath } from '../router'
 import { channelState } from '../../lib/shellChannelState'
 import { dismissedSpans, parseLine, quickAddPreview, REMINDER_TOOL_SINCE } from './quickAddView'
 
@@ -75,8 +75,8 @@ export default function QuickAddHost({ feed }: { feed: QuickAddFeed }): null {
         // Only attributes so far, or nothing: the web sheet waits for a title too.
         if (!text || (parsed && !parsed.title)) return { error: 'invalid', message: 'no title' }
         const input = parsed ? await toTaskInput(parsed, { labels, createLabel: createLabelByName }) : { title: text }
-        const undo = await addLine(input, route, userId, section)
-        return { status: status(), ...(undo ? { undo } : {}), message: t('Added') }
+        const { undo, taskId } = await addLine(input, route, userId, section)
+        return { status: status(), ...(undo ? { undo } : {}), openTask: routePath({ view: 'task', id: taskId }), message: t('Added') }
       },
     }
     const waiting = feed.waiting.splice(0)

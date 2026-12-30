@@ -30,6 +30,8 @@ data class WidgetModel(
     val deadlineDates: Boolean = false,
     /** The sidebar's projects with their first rows (android-project-widget D1); null when the web app publishes none. */
     val projects: List<Project>? = null,
+    val labelLists: List<Project>? = null,
+    val filterLists: List<Project>? = null,
 ) {
     data class Row(
         val id: String,
@@ -140,6 +142,15 @@ data class WidgetModel(
     }
 
     /** The project a Project widget chose (android-project-widget D2); null when none is chosen or the publication no longer lists it. */
+    fun collection(id: String?, kind: CollectionKind): Project? =
+        collections(kind).firstOrNull { it.id == id }
+
+    fun collections(kind: CollectionKind): List<Project> = when (kind) {
+        CollectionKind.PROJECT -> projects
+        CollectionKind.LABEL -> labelLists
+        CollectionKind.FILTER -> filterLists
+    }.orEmpty()
+
     fun project(id: String?): Project? = if (id == null) null else projects?.firstOrNull { it.id == id }
 
     /** The projects the picker offers (D3): every published one with its name; none while locked. */
@@ -162,7 +173,7 @@ data class WidgetModel(
     /** The row a tick is for: in Today, the Inbox or a project ([date] null) or in Upcoming on [date]; null when the publication does not list it. */
     fun row(taskId: String, date: String?): Row? =
         if (date == null) rows.firstOrNull { it.id == taskId } ?: inbox?.rows?.firstOrNull { it.id == taskId }
-            ?: projects?.firstNotNullOfOrNull { p -> p.rows.firstOrNull { it.id == taskId } }
+            ?: CollectionKind.entries.firstNotNullOfOrNull { kind -> collections(kind).firstNotNullOfOrNull { p -> p.rows.firstOrNull { it.id == taskId } } }
         else upcoming?.rows?.firstOrNull { it.id == taskId && it.date == date }
 
     fun lists(taskId: String, date: String?): Boolean = row(taskId, date) != null
@@ -255,7 +266,7 @@ data class WidgetModel(
                 Inbox(inCount, shown, (inCount - shown.size).coerceAtLeast(0))
             }
             // android-project-widget D1: each project's rows carry their due date (the occurrence a tick names) and time.
-            val projects = o.optJSONArray("projects")?.let { list ->
+            fun lists(key: String) = o.optJSONArray(key)?.let { list ->
                 val out = ArrayList<Project>()
                 for (n in 0 until list.length()) {
                     val p = list.optJSONObject(n) ?: continue
@@ -298,7 +309,9 @@ data class WidgetModel(
                 upcoming = upcoming,
                 inbox = inbox,
                 deadlineDates = o.optBoolean("deadlineDates", false),
-                projects = projects,
+                projects = lists("projects"),
+                labelLists = lists("labelLists"),
+                filterLists = lists("filterLists"),
             )
         }
 
@@ -361,7 +374,7 @@ object WidgetPending {
     /** After a new publication: keep only the ticks it still lists (Today, the Inbox and the projects by id, Upcoming by occurrence) and that are not too old. */
     fun prune(pending: Map<String, Long>, published: WidgetModel?, now: Long): Map<String, Long> {
         val listed = (published?.rows?.map { it.id }.orEmpty() + published?.inbox?.rows?.map { it.id }.orEmpty() +
-            published?.projects?.flatMap { p -> p.rows.map { it.id } }.orEmpty() +
+            CollectionKind.entries.flatMap { kind -> published?.collections(kind).orEmpty().flatMap { p -> p.rows.map { it.id } } } +
             published?.upcoming?.rows?.map { key(it.id, it.date) }.orEmpty()).toSet()
         return pending.filter { (id, at) -> id in listed && now - at in 0 until HIDE_MS }
     }

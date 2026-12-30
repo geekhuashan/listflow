@@ -367,7 +367,7 @@ describe('listGroups', () => {
     expect(listGroups({ ...base, collapsedSections: ['s1'] }).some((g) => g.key === 'later:s1')).toBe(false)
   })
 
-  it('without sections, grouped otherwise or on the timeline, Later stays one group at the end', () => {
+  it('Later follows the unnamed section in a project and stays a single group for other groupings or the timeline', () => {
     const s1 = section('s1', 'p', 1)
     const active = task({ title: 'Active', project_id: 'p', section_id: 's1', priority: 1 })
     const deferred = task({ title: 'Deferred', project_id: 'p', section_id: 's1', start: '2026-11-20' })
@@ -375,9 +375,9 @@ describe('listGroups', () => {
     const buckets = sectionBuckets('p', tree, [s1])
     const base = input({ view: 'project', projectId: 'p', tasks: [active], laterTasks: [deferred], tree, buckets, sectionCount: 1 })
     const keys = (over: Partial<GroupInput>) => listGroups({ ...base, ...over }).map((g) => g.key)
-    // A project always keeps its "No section" group, also empty or alone, so a task can be added there (f43f1bb98).
+    // The empty first section remains an insertion target, above named sections.
     expect(keys({ timeline: true })).toEqual(['section:', 'section:s1', 'later'])
-    expect(keys({ sectionCount: 0, buckets: sectionBuckets('p', tree, []) })).toEqual(['section:', 'later:']) // No section's own Later
+    expect(keys({ sectionCount: 0, buckets: sectionBuckets('p', tree, []) })).toEqual(['section:', 'later:'])
     expect(keys({ display: { groupBy: 'none', sortBy: 'position', sortDir: 'asc', rowLayout: 'line' } as GroupInput['display'] })).toEqual(['all', 'later'])
     expect(keys({ display: { groupBy: 'priority', sortBy: 'position', sortDir: 'asc', rowLayout: 'line' } as GroupInput['display'] }).at(-1)).toBe('later')
     expect(listGroups({ ...base, timeline: true }).at(-1)).toMatchObject({ heading: 'Later', rows: [expect.objectContaining({ task: deferred })] })
@@ -455,7 +455,6 @@ describe('implied metadata', () => {
     const tree = buildTaskTree([one])
     const buckets = sectionBuckets('p', tree, [s1])
     const sectioned = listGroups(input({ view: 'project', projectId: 'p', tree, buckets, sectionCount: 1, laterTasks: [later], collapsed: new Set([laterOpenKey('p', 's1')]) }))
-    // The empty "No section" group first (f43f1bb98), then the section and its Later.
     expect(sectioned.map(implied)).toEqual([[], [null], [null]])
     expect(listGroups(input({ view: 'inbox', tree: buildTaskTree([later]) })).map(implied)).toEqual([[null]])
     const board = listGroups(input({ view: 'project', board: true, columns: boardColumns(buckets) }))
@@ -740,7 +739,7 @@ describe('built-in view options (builtin-view-options)', () => {
     expect(g.some((x) => x.dropPart)).toBe(false)
   })
 
-  it('Today by project names the tasks without a project "Inbox", where they are (b5ae37e13)', () => {
+  it('Today by project retains Inbox for scheduled tasks without a project', () => {
     const loose = task({ title: 'From the phone', due: { date: TODAY } })
     const w1 = task({ title: 'W1', due: { date: TODAY }, project_id: 'work' })
     const g = listGroups(today([loose, w1], { display: d('today', { groupBy: 'project' }) }))
@@ -749,7 +748,7 @@ describe('built-in view options (builtin-view-options)', () => {
     expect(up.find((x) => x.key === 'day:inbox')?.heading).toBe('Inbox')
   })
 
-  it('Someday, Anytime and a label head open tasks without a project "Inbox", scheduled or not (b5ae37e13)', () => {
+  it('the Inbox heading follows project membership across Someday, Anytime and labels', () => {
     const parked = task({ title: 'Learn Welsh', start: 'someday' })
     const loose = task({ title: 'Loose' })
     const dated = task({ title: 'Dated', due: { date: TODAY }, labels: ['l1'] })

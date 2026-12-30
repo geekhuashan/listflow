@@ -3,6 +3,8 @@
 // seeded day gives the same groups, in the same order, with the same rows; each row's facts
 // carry the phone row's words and tones; a locked account gives the title alone.
 import 'fake-indexeddb/auto'
+import { act } from 'react'
+import { frameState, setFrameState } from '../nativeFrame'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDatabase } from '../../lib/db'
 import { setDateTime } from '../../lib/dates'
@@ -72,6 +74,26 @@ async function open() {
   const r = await render(<><TaskListView route={{ view: 'today' }} /><Probe /></>)
   mounted.push(r)
 }
+
+it('keeps Android phone list actions on the page and lets the tablet use its native pane', async () => {
+  const original = frameState()
+  const frame = { available: true, setting: true, hosted: true, insetBottom: 56 }
+  window.opentodoShell = { platform: 'android', bridge: 1, app: '1.26.16', capabilities: ['frame'] }
+  try {
+    setFrameState(frame)
+    await seed()
+    await open()
+    await waitFor(() => seen?.native === false, 'the page shows its full menu on a phone')
+    expect(frameState().hosted).toBe(true)
+    await act(async () => setFrameState({ ...frame, sidebar: true }))
+    await waitFor(() => !!seen?.sections.length && seen?.native !== false, 'the native tablet pane')
+    await act(async () => setFrameState(frame))
+    await waitFor(() => seen?.native === false, 'the phone page again')
+  } finally {
+    delete window.opentodoShell
+    await act(async () => setFrameState(original))
+  }
+})
 
 describe('the today view', () => {
   it('holds the groups and rows the web Today draws, with the phone row facts', async () => {

@@ -1,0 +1,1 @@
+- **Habit check-ins stay in the right workspace.** Today keeps showing a completed habit from a second Inbox. Repeating tasks in that Inbox keep their history there too.

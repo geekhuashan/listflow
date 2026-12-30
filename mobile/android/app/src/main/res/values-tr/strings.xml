@@ -56,6 +56,7 @@
     <string name="widget_more">+ %1$d daha</string>
     <string name="widget_earlier">Daha önce</string>
     <string name="widget_complete">Tamamla: %1$s</string>
+    <string name="widget_five">Bugün 5 görev tamamlandı</string>
     <string name="widget_completed">Tamamlanan</string>
     <string name="widget_completed_description">Bu hafta kaç görev tamamladığın</string>
     <string name="widget_completed_locked">Kilitli: yalnızca bugünün sayısı</string>
@@ -118,7 +119,6 @@
     <string name="frame_browse">Göz at</string>
     <string name="frame_open_menu">Menüyü aç</string>
     <string name="frame_add_task">Görev ekle</string>
-    <string name="widget_voice_ramble_label">Sesten görev listesine</string>
     <string name="frame_tabs">Birincil hedefler</string>
     <plurals name="frame_tasks">
         <item quantity="one">%d görev</item>
@@ -134,4 +134,10 @@
     <string name="widget_menu_refreshing">Widget yenileniyor…</string>
     <string name="widget_menu_configure">Widget ayarları</string>
     <string name="widget_menu_open">Listflow’da aç</string>
+    <string name="widget_list_pick">Liste seçin</string>
+    <string name="widget_list_projects">Projeler</string>
+    <string name="widget_list_labels">Etiketler</string>
+    <string name="widget_list_filters">Filtreler</string>
+    <string name="quick_added_open">Göster</string>
+    <string name="widget_voice_ramble_label">Sesle giriş</string>
 </resources>

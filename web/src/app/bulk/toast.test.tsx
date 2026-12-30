@@ -5,7 +5,7 @@
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from '../../ui/test-utils'
-import { ACTION_TOAST_MS, hideBulkToast, showBulkToast, showUndoToast } from './toastStore'
+import { ACTION_TOAST_MS, hideBulkToast, showBulkToast, showUndoToast, updateBulkToast } from './toastStore'
 import { TRASH_TOAST_MS } from './BulkActions'
 import { TOAST_MS, UndoToast } from './UndoToast'
 
@@ -32,6 +32,21 @@ describe('the toast primitive', () => {
     expect(toastEl()).not.toBeNull()
     advance(200)
     expect(toastEl()).toBeNull()
+    await r.unmount()
+  })
+
+  it('clears the result after touch Undo even if the browser keeps :hover on the toast', async () => {
+    const r = await render(<UndoToast />)
+    act(() => showUndoToast('Completed', 'u1'))
+    const toast = toastEl()!
+    act(() => { toast.dispatchEvent(new PointerEvent('pointerover', { pointerType: 'touch', bubbles: true, relatedTarget: document.body })) })
+    const hover = vi.spyOn(toast, 'matches').mockImplementation(rule => rule === ':hover')
+    act(() => updateBulkToast({ result: 'Undone.', undoId: null }))
+    advance(ACTION_TOAST_MS - 100)
+    expect(toastEl()).not.toBeNull()
+    advance(100)
+    expect(toastEl()).toBeNull()
+    hover.mockRestore()
     await r.unmount()
   })
 

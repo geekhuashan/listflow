@@ -78,7 +78,7 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, peop
     // `~` offers the three levels and never a Create entry (task-energy D4).
     if (at.kind === 'energy') return energySuggestions(q).map((s) => ({ key: s.level, label: energyName(s.level), run: () => s.token }))
     // `p` lists the levels as "p1 · Must" (priority-names D4); never a Create entry.
-    if (at.kind === 'priority') return PRIORITY_SUGGESTIONS.map((s) => ({ key: s.token, label: `${s.token} · ${priorityName(s.level)}`, level: s.level, run: () => s.token }))
+    if (at.kind === 'priority') return PRIORITY_SUGGESTIONS.map((s) => ({ key: s.token, label: `${s.token} · ${priorityName(s.level)}`, level: s.level, run: () => value.startsWith('!!', at.start) ? `!!${s.level}` : s.token }))
     // `&` lists the target project's members; never a Create entry (quick-add-assignee D5).
     if (at.kind === 'member') return memberSuggestions(q, people).map((s) => ({ key: s.member.id, label: s.member.name || s.member.email || s.member.id, secondary: s.member.name ? s.member.email : undefined, run: () => s.token }))
     const list: Item[] = at.kind === 'project'
@@ -93,7 +93,7 @@ export function useTokenSuggest({ input, value, setValue, projects, labels, peop
         : { key: 'create', label: t('Create label “{name}”', { name }), create: true, run: () => labelToken({ id: '', name }) })
     }
     return list
-  }, [at, projects, labels, people])
+  }, [at, projects, labels, people, value])
 
   // Create is never highlighted on its own: not first in a list of only Create, not after
   // ↑ from the first entry, not left there when the list narrows (#2409). -1 is none.

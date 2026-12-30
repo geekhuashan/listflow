@@ -4,6 +4,7 @@
 // its prompts, the row menu, the keyboard, the row actions and the header's actions.
 // The desktop list (TaskListView) and the phone list (src/phone) both draw from it,
 // so neither holds list logic of its own.
+import { requestQuickAddSheet } from '../QuickAddSheet'
 import { useWithMethod } from '../help/MethodLink'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { lazy } from '../../lib/lazy'
@@ -244,7 +245,6 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   // Completed rows stay on screen for their sequence (motion-v2); data stays as read.
   const { groups, columns } = useListMotion(upcomingCal.groups, dataColumns)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [currentColumn, setCurrentColumn] = useState<string | null>(null)
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set())
   const collapsedGroups = useCollapsedGroups()
   // Calm Upcoming (sidebar-brand-and-row-grid D8): the later days are closed bars unless Later days is In full.
@@ -394,7 +394,7 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   const { currentProject, currentLabel, currentPlace } = m
   // Below 768 px the list's actions sit in the shell's bar and its overflow (phone-v2 D1); in a narrow column the header's row takes the same (tablet-header-room).
   const { phone, room, ...phoneActions } = usePhoneListActions({ route, root: listRoot, userRole, rowCount: own.length,
-    onSelectMode: () => setSelectMode(true), extraSlot: displayControl, displayInMenu: false, filterKey: m.filterKey, duration: m.duration, onDuration: m.chooseDuration, queryFilter,
+    onSelectMode: () => setSelectMode(true), extraSlot: displayControl, displayInMenu: ['inbox', 'today', 'upcoming', 'project', 'label'].includes(route.view), filterKey: m.filterKey, duration: m.duration, onDuration: m.chooseDuration, queryFilter,
     project: currentProject && { row: currentProject, editable: m.projectEditable, viewMode, onViewMode: chooseViewMode } })
   // The Open Loops move this screen serves (open-loops "References to the method").
   const methodMove = route.view === 'inbox' ? 'catch' as const : route.view === 'someday' ? 'place' as const : undefined
@@ -411,9 +411,9 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
   const { ready, briefing } = useListReady(route, m.loaded, !!currentProject)
   return {
     m, workspaceName, rows, taskGroups, groups, columns, board, timeline, projectId, today, taskMap, isReadOnly, viewMode,
-    upcomingCal, selectedId, setSelectedId, currentColumn, setCurrentColumn, revealed, setRevealed, collapsedGroups, summarised,
+    upcomingCal, selectedId, setSelectedId, revealed, setRevealed, collapsedGroups, summarised,
     selection, ticked, contextIds, inline, renderInline, editTitle, menuItems, ui, actions, actionsFrom, selectMode, setSelectMode, addingTo, expandedId, rowMenu,
-    quickAddRef, listRoot, toggleViewMode, chooseViewMode, toggleSection, dayOrderIds, ownOrder, manual, listReorder, drag, onAdd, onAddAndOpen, onAddMany,
+    requestQuickAddSheet, quickAddRef, listRoot, toggleViewMode, chooseViewMode, toggleSection, dayOrderIds, ownOrder, manual, listReorder, drag, onAdd, onAddAndOpen, onAddMany,
     toggleComplete, setPrompt, acceptPrompt, listedTasks, rowActions, edgeOf, boardGroups, queryFilter, cardNotes,
     // The query filter is the Filter menu's Custom… step now (quick-filters D1); kept for the phone screen, which still renders it.
     queryHost: null as ReactNode, own, hiddenDone, showCompleted,

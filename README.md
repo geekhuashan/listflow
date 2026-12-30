@@ -138,6 +138,8 @@ The Android APK in the latest Release is a locally built test package. It is not
 
 The Android app includes **Today**, **Upcoming**, **Inbox**, **Project**, **Calendar**, **Completed** and **Quick add** widgets. List widgets can open the corresponding Listflow view, complete a task and refresh from the app's latest published data. Project and calendar widgets keep their own selection or month, and each widget can follow the system, light or dark appearance.
 
+Listflow gives a brief check when you complete a task. The app and Android list widgets share a daily celebration when you reach five completed tasks on this device.
+
 The iPhone and iPad app includes a **Today** widget with task completion, Today counts and lock-screen accessory sizes, a **Completed** widget with the seven-day completion view, and a **Focus** Live Activity. The widgets read the shared Listflow publication and send task changes back through the app's existing sync bridge.
 
 Widgets do not store a separate task database. Open Listflow once after signing in so the app can publish the current task snapshot, then add the widgets from the device's widget picker.

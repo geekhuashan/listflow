@@ -3,12 +3,13 @@
 // native-shells "A background run ends when the app is done", design D4).
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { db } from './db'
+import { bumpLocalEpoch, db } from './db'
 import { resetModuleState } from './moduleState'
 import type { OpenTodoShell } from './shell'
 import { addReminder } from './reminders'
 import { createTask, mutate } from './ops'
 import { handleShellUrl } from './shellActions'
+import * as sync from './sync'
 import { BACKGROUND_LIMIT_MS, BACKGROUND_NO_SYNC_MS, backgroundSettled, startBackgroundRun, type BackgroundState } from './shellBackground'
 
 const state = (over: Partial<BackgroundState> = {}): BackgroundState => ({ elapsed: 1000, sync: { state: 'idle', lastSyncedAt: 1 }, actionPending: false, outbox: 0, ...over })
@@ -55,7 +56,7 @@ describe('startBackgroundRun', () => {
     done = vi.fn()
     window.opentodoShell = { bridge: 1, platform: 'android', app: '1.6.0', capabilities: ['reminders', 'widgets', 'background'], backgroundDone: done } as unknown as OpenTodoShell
   })
-  afterEach(() => { delete window.opentodoShell })
+  afterEach(() => { vi.restoreAllMocks(); delete window.opentodoShell })
 
   /** A clock the run's own sleeps advance, so no test waits for real time. */
   const clock = () => {
@@ -119,6 +120,104 @@ describe('startBackgroundRun', () => {
     await late
     expect((await db.tasks.get(id))!.due?.date).toBe('2026-10-23')
     expect(await db.outbox.count()).toBe(before)
+  })
+
+  it('asks Android to retry a refresh that still has queued operations, without changing them', async () => {
+    await createTask({ title: 'Pending on reconnect' })
+    const pending = await db.outbox.toArray()
+    expect(pending.length).toBeGreaterThan(0)
+    await startBackgroundRun({ ...clock(), search: '' })
+    expect(done).toHaveBeenCalledWith('{"added":[],"failed":true}')
+    expect(await db.outbox.toArray()).toEqual(pending)
+  })
+
+  it('uses the final queue state when a refresh finishes during the handoff', async () => {
+    await createTask({ title: 'Sent during handoff' })
+    const c = clock()
+    await startBackgroundRun({ ...c, search: '', sleep: async (ms) => {
+      await c.sleep(ms)
+      if (c.at() > BACKGROUND_NO_SYNC_MS) await db.outbox.clear()
+    } })
+    expect(await db.outbox.count()).toBe(0)
+    expect(done).toHaveBeenCalledWith()
+  })
+
+  it('acknowledges a stored widget checkmark even if delivery is pending', async () => {
+    const id = await createTask({ title: 'Water the plants' })
+    const search = `?complete=${id}`
+    const hist = { state: null, replaceState: () => undefined } as unknown as History
+    await Promise.all([
+      startBackgroundRun({ ...clock(), search }),
+      handleShellUrl(() => false, { pathname: '/', search, hash: '' } as Location, hist),
+    ])
+    expect((await db.tasks.get(id))?.completed_at).toBeTruthy()
+    expect(await db.outbox.count()).toBeGreaterThan(0)
+    expect(done).toHaveBeenCalledWith('{"added":[],"pendingSync":true}')
+  })
+
+  it('does not change another platform’s background acknowledgement', async () => {
+    window.opentodoShell = { ...window.opentodoShell!, platform: 'ios' }
+    await createTask({ title: 'Queued' })
+    await startBackgroundRun({ ...clock(), search: '' })
+    expect(done).toHaveBeenCalledWith()
+  })
+
+  it.each(['recovery', 'timeout', 'signed out', 'permanent error'] as const)('retries delivery of a saved tick only while sync can recover (%s)', async (outcome) => {
+    const id = await createTask({ title: 'Weekly review' })
+    const search = `?complete=${id}`
+    const hist = { state: null, replaceState: () => undefined } as unknown as History
+    const c = clock()
+    const retry = vi.spyOn(sync, 'requestSync').mockImplementation(() => {})
+    vi.spyOn(sync, 'syncStarted').mockImplementation(() => outcome !== 'signed out' || c.at() < 2000)
+    const snapshot = sync.syncSnapshot()
+    const failed = { ...snapshot, state: 'error' as const, serviceUnavailable: outcome !== 'permanent error' }
+    const status = vi.spyOn(sync, 'syncSnapshot').mockReturnValue(failed)
+    const run = startBackgroundRun({ ...c, search, sleep: async (ms) => {
+      await c.sleep(ms)
+      if (outcome === 'recovery' && retry.mock.calls.length === 2) {
+        await db.outbox.clear()
+        status.mockReturnValue({ ...snapshot, lastSyncedAt: 1 })
+      }
+    } })
+    await Promise.all([run, handleShellUrl(() => false, { pathname: '/', search, hash: '' } as Location, hist)])
+    expect((await db.tasks.get(id))?.completed_at).toBeTruthy()
+    expect(retry).toHaveBeenCalledTimes(outcome === 'recovery' ? 2 : outcome === 'timeout' ? 4 : 0)
+    expect((await db.outbox.count()) > 0).toBe(outcome !== 'recovery')
+    expect(c.at()).toBeLessThanOrEqual(BACKGROUND_LIMIT_MS + 1000)
+    expect(done).toHaveBeenCalledTimes(1)
+    if (outcome === 'recovery') expect(done).toHaveBeenCalledWith()
+    else expect(done).toHaveBeenCalledWith('{"added":[],"pendingSync":true}')
+  })
+
+  it.each(['during startup', 'after storage', 'during backoff'] as const)('binds a cold widget write to its session when sync resets %s', async (reset) => {
+    const id = await createTask({ title: 'Walk' })
+    const search = `?complete=${id}`
+    const hist = { state: null, replaceState: () => undefined } as unknown as History
+    const c = clock()
+    const retry = vi.spyOn(sync, 'requestSync').mockImplementation(() => {})
+    vi.spyOn(sync, 'syncStarted').mockReturnValue(true)
+    const snapshot = sync.syncSnapshot()
+    const status = vi.spyOn(sync, 'syncSnapshot').mockReturnValue({ ...snapshot, state: 'error', serviceUnavailable: true })
+    let written = false
+    await startBackgroundRun({ ...c, search, sleep: async (ms) => {
+      await c.sleep(ms)
+      if (!written) {
+        // App's initial stopSync may run after the observer starts but before the account is ready.
+        if (reset === 'during startup') bumpLocalEpoch()
+        await handleShellUrl(() => false, { pathname: '/', search, hash: '' } as Location, hist)
+        written = true
+        if (reset === 'after storage') bumpLocalEpoch()
+      } else if (reset === 'during backoff' && ms >= 2000) bumpLocalEpoch()
+      if (retry.mock.calls.length) {
+        await db.outbox.clear()
+        status.mockReturnValue({ ...snapshot, lastSyncedAt: 1 })
+      }
+    } })
+    expect((await db.tasks.get(id))?.completed_at).toBeTruthy()
+    expect(retry).toHaveBeenCalledTimes(reset === 'during startup' ? 1 : 0)
+    expect((await db.outbox.count()) > 0).toBe(reset !== 'during startup')
+    expect(done).toHaveBeenCalledTimes(1)
+    expect(done).toHaveBeenCalledWith()
   })
 
   it('runs once per page', async () => {

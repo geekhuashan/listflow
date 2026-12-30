@@ -2,6 +2,7 @@ package app.opentodo
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 
 /** App-private settings: the server, the handed-over schedule, location reminders and widget data, the quick-add notification, the wrapped key. Never backed up. */
 class Prefs(context: Context) {
@@ -117,14 +118,62 @@ class Prefs(context: Context) {
     fun setCalendarOffset(widgetId: Int, offset: Int) =
         p.edit().apply { if (offset == 0) remove("calendarOffset:$widgetId") else putInt("calendarOffset:$widgetId", offset) }.apply()
 
-    /** The project a Project widget shows (android-project-widget D2): this home screen's choice, never synced; null removes it. */
-    fun widgetProject(widgetId: Int): String? = p.getString("widgetProject:$widgetId", null)
+    /** All four keys were used by installed widgets. Read one snapshot, including after an upgrade. */
+    fun widgetSource(widgetId: Int, fallback: WidgetSource): WidgetSource {
+        val saved = p.all
+        val id = saved["widgetProject:$widgetId"] as? String
+        if (id != null) {
+            val kind = CollectionKind.entries.firstOrNull { it.route == saved["widgetKind:$widgetId"] }
+            return WidgetSource.Collection(id, kind ?: CollectionKind.PROJECT)
+        }
+        if (saved["widgetUpcoming:$widgetId"] == true) return WidgetSource.Upcoming
+        return when (saved["widgetInbox:$widgetId"]) {
+            true -> WidgetSource.Inbox
+            false -> WidgetSource.Today
+            else -> fallback
+        }
+    }
+
+    fun widgetProject(widgetId: Int): String? =
+        (widgetSource(widgetId, WidgetSource.Today) as? WidgetSource.Collection)
+            ?.takeIf { it.kind == CollectionKind.PROJECT }?.id
 
     fun setWidgetProject(widgetId: Int, projectId: String?) =
-        p.edit().apply { if (projectId == null) remove("widgetProject:$widgetId") else putString("widgetProject:$widgetId", projectId) }.apply()
+        setWidgetSource(widgetId, projectId?.let { WidgetSource.Collection(it, CollectionKind.PROJECT) })
 
-    /** Every Project widget's choice (WidgetStore.clear: signing out). */
-    fun clearWidgetProjects() = p.edit().apply { p.all.keys.filter { it.startsWith("widgetProject:") }.forEach { remove(it) } }.apply()
+    // Commit the whole choice together. Older widgets still read their original Inbox flag.
+    fun setWidgetSource(widgetId: Int, source: WidgetSource?) {
+        p.edit().apply {
+            remove("widgetInbox:$widgetId")
+            remove("widgetUpcoming:$widgetId")
+            remove("widgetKind:$widgetId")
+            remove("widgetProject:$widgetId")
+            when (source) {
+                WidgetSource.Today, WidgetSource.Inbox -> putBoolean("widgetInbox:$widgetId", source == WidgetSource.Inbox)
+                WidgetSource.Upcoming -> putBoolean("widgetUpcoming:$widgetId", true)
+                is WidgetSource.Collection -> putString("widgetProject:$widgetId", source.id).putString("widgetKind:$widgetId", source.kind.route)
+                null -> Unit
+            }
+        }.apply()
+    }
+
+    /** Local namespace for widget adapters and background work. Contains no address, account or task data. */
+    fun widgetBinding(): String = synchronized(LOCK) {
+        p.getString("widgetBinding", null) ?: java.util.UUID.randomUUID().toString().also {
+            p.edit { putString("widgetBinding", it) }
+        }
+    }
+
+    fun isWidgetBinding(binding: String): Boolean = p.getString("widgetBinding", null) == binding
+
+    fun clearWidgetLists() = synchronized(LOCK) {
+        p.edit {
+            remove("widgetBinding")
+            remove("widgetQueue")
+            val keys = setOf("widgetProject", "widgetKind", "widgetInbox", "widgetUpcoming")
+            p.all.keys.filter { it.substringBefore(':') in keys }.forEach { remove(it) }
+        }
+    }
 
     /** Per-widget theme override (android-widget-theme): system (default), light, or dark. */
     fun widgetTheme(widgetId: Int): WidgetTheme = WidgetTheme.parse(p.getString("widgetTheme:$widgetId", null))
@@ -142,20 +191,30 @@ class Prefs(context: Context) {
 
     /** Adds a tick to the ids the next background run completes (android-widget-list D2). */
     fun queueWidgetCompletion(taskId: String) = synchronized(LOCK) {
-        val queue = queueOf(p.getString("widgetQueue", null))
-        if (taskId !in queue) p.edit().putString("widgetQueue", org.json.JSONArray(queue + taskId).toString()).commit()
+        val queue = widgetQueue()
+        if (taskId !in queue) p.edit(commit = true) { putString("widgetQueue", org.json.JSONArray(queue + taskId).toString()) }
     }
 
-    /** The queued ids, removed from the queue at once, so each is sent to the web app once. */
-    fun takeWidgetQueue(): List<String> = synchronized(LOCK) {
-        val queue = queueOf(p.getString("widgetQueue", null))
-        if (queue.isNotEmpty()) p.edit().remove("widgetQueue").commit()
-        queue
+    fun hasWidgetQueue(): Boolean = p.contains("widgetQueue")
+
+    /** Leave the batch on disk while WebView is loading. WorkManager may stop the process at any point. */
+    fun widgetBatch(binding: String): List<String> = synchronized(LOCK) {
+        if (isWidgetBinding(binding)) widgetQueue().take(WidgetModel.MAX_ROWS) else emptyList()
     }
 
-    private fun queueOf(json: String?): List<String> = try {
-        val a = org.json.JSONArray(json ?: "[]")
-        (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() }.take(WidgetModel.MAX_ROWS)
+    /** A late answer must not erase a newer tap or a different server's batch. */
+    fun finishWidgetBatch(binding: String, sent: List<String>) = synchronized(LOCK) {
+        if (!isWidgetBinding(binding)) return@synchronized
+        val remaining = widgetQueue() - sent.toSet()
+        p.edit(commit = true) {
+            if (remaining.isEmpty()) remove("widgetQueue")
+            else putString("widgetQueue", org.json.JSONArray(remaining).toString())
+        }
+    }
+
+    private fun widgetQueue(): List<String> = try {
+        val a = org.json.JSONArray(p.getString("widgetQueue", null) ?: "[]")
+        (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() }
     } catch (e: Exception) { emptyList() }
 
     /**
@@ -202,9 +261,11 @@ class Prefs(context: Context) {
     private companion object { val LOCK = Any() }
 
     /** Everything that belongs to the server: kept only the address when [keepServer]. */
-    fun clearServerData(keepServer: Boolean) {
+    fun clearServerData(keepServer: Boolean) = synchronized(LOCK) {
         val server = this.server
-        p.edit().clear().commit()
-        if (keepServer) this.server = server
+        p.edit(commit = true) {
+            clear()
+            if (keepServer) putString("server", server)
+        }
     }
 }

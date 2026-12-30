@@ -1,0 +1,1 @@
+- **Check for updates in Settings → About.** Check the latest stable Listflow release on demand. Android and the server are compared separately, with a link to the matching APK when available.

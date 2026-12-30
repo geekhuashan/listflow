@@ -2,6 +2,8 @@
 // (useListModel), Upcoming's calm days and events, a project's completed tasks and note, the
 // Inbox's routines, handed to listView(). Mounted by the channel host only while a surface
 // subscribes to the route. `fold` applies a fold where the web list stores it (D3).
+import { usePagedList, useWide } from '../../ui'
+import { usePhoneListPage } from './usePhoneListPage'
 import { useCallback, useMemo } from 'react'
 import type { ShellListView } from '../../generated/bridge'
 import { act } from '../actionError'
@@ -52,6 +54,8 @@ export function nativeListRoute(path: string): ListRoute | null {
 export function useListView(path: string): LiveList {
   const userId = useCurrentUserId() ?? undefined
   const known = nativeListRoute(path)
+  const phonePage = usePhoneListPage()
+  const paged = usePagedList(known?.view ?? '')
   const route = known ?? INBOX
   const list = route.view as NativeList
   const deadlineDates = useDeadlineDates()
@@ -61,6 +65,9 @@ export function useListView(path: string): LiveList {
   const locked = enc.enabled && !enc.unlocked
   const collapsedGroups = useCollapsedGroups()
   const upcoming = list === 'upcoming'
+  // A fixed seven-day snapshot cannot follow the month as the list scrolls.
+  const wide = useWide()
+  const rollingWeek = upcoming && !wide
   const upcomingCal = useUpcomingList(upcoming, m.groups, m.today, m.upcomingThrough, m.zone, m.dt.resolved)
   const cal = useUpcomingAgenda(upcoming, m.today, m.upcomingThrough, m.zone)
   const groups = upcomingCal.groups
@@ -94,7 +101,7 @@ export function useListView(path: string): LiveList {
   const view = useMemo((): ShellListView | null => {
     const title = list === 'project' ? project?.name ?? t('Project') : list === 'label' ? m.currentLabel?.name ?? t('Label') : list === 'inbox' ? t('Inbox') : t('Upcoming')
     // A board, a timeline, a gone project or label, or a route that is no list: the page shows.
-    if (!known || (list === 'project' && (!project || m.board || m.timeline)) || (list === 'label' && (!m.currentLabel || m.currentLabel.deleted_at))) return m.loaded || locked ? notNative(title) : null
+    if (phonePage || paged || rollingWeek || !known || (list === 'project' && (!project || m.board || m.timeline)) || (list === 'label' && (!m.currentLabel || m.currentLabel.deleted_at))) return m.loaded || locked ? notNative(title) : null
     if (!m.loaded && !locked) return null
     const filtered = !!(m.duration || m.queryFilter?.query)
     // A project led by its Sub-projects group is not empty (#3180).
@@ -143,7 +150,7 @@ export function useListView(path: string): LiveList {
       ...(quiet ? { empty: filtered ? t('No task matches this filter.') : emptyTitle(list) } : {}),
       locked,
     })
-  }, [known, list, project, m, locked, path, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, inboxShowCompleted])
+  }, [phonePage, paged, rollingWeek, known, list, project, m, locked, path, groups, upcomingCal.hasEvents, foldCtx, eventsFor, routines, briefing, projectMeta, upcoming, cal.toggle, deadlineDates, inboxShowCompleted])
 
   const fold = useCallback((section: string, open: boolean): boolean => {
     if (section === COMPLETED_SECTION && m.projectId) {

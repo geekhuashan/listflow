@@ -23,7 +23,7 @@ sealed interface ListMenu {
 }
 
 /** A toast: the web app's words for a change, and the token that undoes it. */
-data class ListToast(val message: String, val undo: String?, val serial: Long)
+data class ListToast(val message: String, val undo: String?, val serial: Long, val openTask: String? = null)
 
 /**
  * A native list's state and its way to the web app (native-today-android D2, D3; native-lists-android

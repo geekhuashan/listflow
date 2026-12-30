@@ -48,6 +48,8 @@ import css from '../index.css?raw'
 import { parseRgba, toHex } from '../ui/tokens/resolve'
 import { deriveTheme } from './theme/derive'
 import type { ThemeDocument } from './theme/format'
+import reference from './theme/reference.json'
+import { oklchToHex } from './theme/oklch'
 import { modeTokens } from './theme/generate'
 import { NATIVE_ROLES, nativeTheme, roleName } from './theme/nativeRoles'
 
@@ -693,7 +695,7 @@ function todayFixtures(): Record<string, unknown> {
     },
   })
   return {
-    'today-seeded.json': view('a late task with subtasks, a timed task with a passed deadline and a plain one; Up next, Done today and Late.', todayView(base([earlier, day], {
+    'today-seeded.json': view('a late task with subtasks, a timed task with a passed deadline and a plain one; Up next, Done today and Late, without extra cards.', todayView(base([earlier, day], {
       glance: { done: 1, total: 3, next: byId('call'), late: 1, open: 3 },
       briefing: { mode: 'today', facts: [], open: 3, planned: 0 },
     }))),
@@ -736,7 +738,7 @@ function listFixtures(): Record<string, unknown> {
       { key: '2026-10-23', heading: 'Tomorrow', rows: [row(byId('call')), row(byId('plain'))] },
       { key: '2026-10-25', heading: 'Sunday 25 October', rows: [row(byId('late'))] },
     ], { eventsFor: (key) => (key === '2026-10-23' ? [{ title: 'Dentist', when: '09:00–10:00' }] : undefined) }))),
-    'list-project.json': view('a project: its colour and dot, a plain group with a parent and its subtask, a folded section, both taking an add, its completed tasks folded, its note, and its layouts in the menu.', listView(base('project', '/project/home', 'Zuhause', [
+    'list-project.json': view('a project: its colour and dot, a plain group with a parent and its subtask, a folded section with a contextual add, its completed tasks folded, its note, and its layouts in the menu.', listView(base('project', '/project/home', 'Zuhause', [
       { key: 'section:', heading: 'No section', section: null, rows: [{ ...row(byId('call')), hasChildren: true }, { ...row(byId('late')), depth: 1, parent: 'call' }] },
       { key: 'section:s-later', heading: 'Later', section: section('s-later', 'Later'), sectionCollapsed: true, rows: [row(byId('plain'))] },
     ], {
@@ -908,6 +910,12 @@ function channelFixtures(): Record<string, unknown> {
  */
 function themeFixtures(): Record<string, unknown> {
   const byte = (x: number) => Math.round(x * 255).toString(16).padStart(2, '0')
+  // Keep the bundled Listflow palette (available before the first event) and
+  // the running page's theme separate. Both cross the same native decoder.
+  const bundled = (kind: 'light' | 'dark'): ShellRoles => Object.fromEntries(NATIVE_ROLES.map(n => {
+    const [L, C, H, alpha = 1] = (reference[kind] as Record<string, number[]>)[n]
+    return [roleName(n), oklchToHex({ L, C, H: H ?? 0 }) + (alpha < 1 ? byte(alpha) : '')]
+  }))
   const stylesheet = (kind: 'light' | 'dark'): ShellRoles => {
     const tokens = modeTokens(css, kind)
     return Object.fromEntries(NATIVE_ROLES.map((n) => {
@@ -928,10 +936,12 @@ function themeFixtures(): Record<string, unknown> {
   })
   return {
     'theme-default.json': event("Listflow Light and Dark, coral, comfortable rows, the system's side: the roles equal the shells' generated FallbackRoles.",
+      nativeTheme({ themes: {}, mode: 'system', density: 'comfortable', shown: 'light', probe: bundled })),
+    'theme-stylesheet.json': event("Listflow after the page sends its live colour roles.",
       nativeTheme({ themes: {}, mode: 'system', density: 'comfortable', shown: 'light', probe: stylesheet })),
     'theme-palette.json': event('Solarized Light and Dark, with the colours the derivation adapted to pass their pairs.',
       nativeTheme({ themes: { light: applied(doc('solarized-light')), dark: applied(doc('solarized-dark')) }, mode: 'system', density: 'comfortable', shown: 'dark', probe: stylesheet })),
-    'theme-user.json': event("a user's dark theme with its own radius, a serif face, 15 px lists and bolder titles, forced dark in compact rows; the light side is OpenTodo's.",
+    'theme-user.json': event("a user's dark theme with its own radius, a serif face, 15 px lists and bolder titles, forced dark in compact rows; the light side is Listflow's.",
       nativeTheme({ themes: { dark: applied(user) }, mode: 'dark', density: 'compact', shown: 'dark', probe: stylesheet })),
   }
 }

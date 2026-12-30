@@ -1,0 +1,1 @@
+- **Swipe through Today and Inbox on your phone.** Choose Board in Display and tap Done. Add a task from its column, set priority with `!!1`, pick a label or project, and open the saved task to add subtasks. Each Android widget can now show a different cached list.

@@ -107,7 +107,7 @@ export function matchLabel(token: string): string | null {
 
 /** `p1`–`p4` (any case) → priority. */
 export function matchPriority(token: string): Priority | null {
-  const m = /^p([1-4])$/i.exec(token.replace(/[,;]+$/, ''))
+  const m = /^(?:p|!!)([1-4])$/i.exec(token.replace(/[,;]+$/, ''))
   return m ? (Number(m[1]) as Priority) : null
 }
 

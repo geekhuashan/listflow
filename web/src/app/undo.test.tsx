@@ -13,6 +13,7 @@ import { TOAST_MS, UndoToast, undoToast } from './bulk/UndoToast'
 import { ACTION_TOAST_MS, actionToast, bulkToast, hideActionToast, hideBulkToast } from './bulk/toastStore'
 import { PanelHost } from './PanelHost'
 import { resetPanel } from './panel'
+import { runBulk } from './bulk/BulkActions'
 import { TaskListView } from './TaskListView'
 import { completeWithUndo, deleteWithUndo, moveWithUndo, parkWithUndo, setDueWithUndo } from './undoable'
 
@@ -117,6 +118,36 @@ describe('single-action undo', () => {
     hideActionToast()
   })
 
+  it('the fifth tick keeps Undo, has its own feedback and never celebrates twice', async () => {
+    for (let i = 0; i < 4; i++) await completeTask(await createTask({ title: 'Earlier' }))
+    const id = await createTask({ title: 'Fifth' })
+    await completeWithUndo(id, true)
+    const r = await render(<UndoToast />)
+    await waitFor(() => !!toast()?.querySelector('[data-completion="five"]'))
+    expect(toast()!.querySelector('[role=status]')!.textContent).toBe('5 tasks done today')
+    await click(toast()!.querySelector('[data-toast-undo]')!)
+    await waitFor(() => !!bulkToast()?.result)
+    expect(toast()!.querySelector('[data-completion]')).toBeNull()
+    expect((await db.tasks.get(id))!.completed_at).toBeNull()
+    await r.unmount()
+    await completeWithUndo(id, true)
+    expect(bulkToast()?.completion).toBe('done')
+    await completeWithUndo(id, false)
+    expect(bulkToast()?.completion).toBeUndefined()
+  })
+
+  it('crossing five with one bulk completion keeps the whole batch reversible', async () => {
+    for (let i = 0; i < 4; i++) await completeTask(await createTask({ title: 'Earlier' }))
+    const ids = [await createTask({ title: 'Fifth' }), await createTask({ title: 'Sixth' })]
+    await runBulk(ids, { kind: 'complete' })
+    const offer = bulkToast()!
+    expect(offer.completion).toBe('five')
+    await undoToast(offer.undoId!)
+    for (const id of ids) expect((await db.tasks.get(id))?.completed_at).toBeNull()
+    await runBulk(ids, { kind: 'complete' })
+    expect(bulkToast()?.completion).toBe('done')
+  })
+
   it('the list checkbox shows the toast with Undo, which reopens the row', async () => {
     const id = await createTask({ title: 'Pay rent' })
     const r = await render(<><TaskListView route={{ view: 'inbox' }} /><PanelHost /><UndoToast /></>)
@@ -124,6 +155,7 @@ describe('single-action undo', () => {
     await click(document.querySelector('[data-task-id] button[aria-label^="Complete"]')!)
     await waitFor(() => !!toast())
     expect(toast()!.textContent).toContain('Task completed')
+    expect(toast()!.querySelector('[data-completion="done"]')).not.toBeNull()
     expect(ACTION_TOAST_MS).toBeLessThan(TOAST_MS)
     await click([...toast()!.querySelectorAll('button')].find((b) => b.textContent === 'Undo')!)
     await waitFor(() => toast()?.textContent?.includes('Undone') ?? false)
