@@ -40,9 +40,8 @@ OpenTodo asks people to put their whole working life on a server they run themse
 - **A published report.** The reviewer's full report and a plain summary go in `docs/security/`. They're published when the fixes ship, and no later than 90 days after delivery.
 - **`/.well-known/security.txt` on every instance** (RFC 9116), pointing to the project's reporting channels and `SECURITY.md`.
 - **A disclosure policy in `SECURITY.md`:**
-  - acknowledgement within 3 business days and an assessment within 10;
-  - fix targets of 7 days (Critical), 30 (High), 90 (Medium) and the next minor (Low);
-  - coordinated disclosure within 90 days, with GitHub security advisories and CVE ids;
+  - a reply and a fix as soon as possible, the most serious first, without fixed deadlines;
+  - coordinated disclosure on a date agreed with the reporter, with GitHub security advisories and CVE ids;
   - credit and a good-faith safe-harbour statement;
   - supported versions after 1.0: the latest 1.x minor gets all fixes, the previous minor gets Critical and High fixes for 3 months, and the last 0.x gets Critical fixes for 3 months after 1.0.
 - **Recurring reviews.** After a first review, a new one happens before every new major version and at least every 24 months.
@@ -65,7 +64,7 @@ Advances ROADMAP-1.0 milestone 1.0 "Trust", item `external-security-review`.
 
 ### New Capabilities
 
-- `security-review`: the threat model, the external review scope and independence, the findings record and fix rule, the release gate, the published report, the disclosure policy with response times and supported versions, and the review cadence.
+- `security-review`: the threat model, the external review scope and independence, the findings record and fix rule, the release gate, the published report, the disclosure policy with supported versions, and the review cadence.
 
 ### Modified Capabilities
 

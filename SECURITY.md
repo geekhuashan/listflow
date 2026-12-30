@@ -8,10 +8,11 @@ Every Listflow server also answers `GET /.well-known/security.txt` ([RFC 9116](h
 
 ## What to expect
 
-- **Acknowledgement within 3 business days** of your report.
-- **An assessment within 10 business days**: whether we can reproduce it, the affected versions and a severity (Critical, High, Medium, Low), shared with you in the private advisory.
-- **Fix targets** from the assessment: **7 days** for Critical, **30 days** for High, **90 days** for Medium, and **the next minor release** for Low. When a fix needs longer we tell you why and agree a new date with you.
-- **Coordinated disclosure within 90 days** of your report, or later only when you agree. We publish a GitHub security advisory with the fix and request a **CVE id** through GitHub for every vulnerability that affected a released version.
+Listflow is maintained by one person, so there are no fixed deadlines.
+
+- **A reply and a fix as soon as possible**, the most serious problems first.
+- **An assessment** of whether we can reproduce it, the affected versions and a severity (Critical, High, Medium, Low), shared with you in the private advisory.
+- **Coordinated disclosure**: we agree the date with you, publish a GitHub security advisory with the fix and request a **CVE id** through GitHub when the vulnerability affected a released version.
 - **Credit** in the advisory and the CHANGELOG, under the name you choose, unless you prefer to stay anonymous. There is no paid bounty.
 
 ## Safe harbour

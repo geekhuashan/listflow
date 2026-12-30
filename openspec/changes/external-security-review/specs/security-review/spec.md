@@ -55,12 +55,12 @@ The full report and a plain-language summary SHALL be published in `docs/securit
 - **WHEN** 1.0.0 is released after the review
 - **THEN** its notes link the summary and the full report in `docs/security/`
 
-### Requirement: Disclosure policy with response times and supported versions
-`SECURITY.md` SHALL state the reporting channels; acknowledgement within 3 business days; an assessment with a severity within 10 business days; fix targets of 7 days for Critical, 30 for High, 90 for Medium and the next minor release for Low; coordinated disclosure within 90 days unless the reporter agrees to longer; GitHub security advisories with CVE ids; credit to reporters; a good-faith safe-harbour statement that excludes testing instances the researcher does not own; and the supported versions: the latest 1.x minor receives all security fixes, the previous minor receives Critical and High fixes for 3 months after the next minor ships, and the last 0.x release receives Critical fixes for 3 months after 1.0.0. A repo check SHALL fail when any of these sections or numbers is missing.
+### Requirement: Disclosure policy and supported versions
+`SECURITY.md` SHALL state the reporting channels; that reports are answered and fixed as soon as possible, the most serious first, without fixed deadlines; an assessment with a severity; coordinated disclosure on a date agreed with the reporter; GitHub security advisories with CVE ids; credit to reporters; a good-faith safe-harbour statement that excludes testing instances the researcher does not own; and the supported versions: the latest 1.x minor receives all security fixes, the previous minor receives Critical and High fixes for 3 months after the next minor ships, and the last 0.x release receives Critical fixes for 3 months after 1.0.0. A repo check SHALL fail when any of these sections or numbers is missing.
 
 #### Scenario: Reporter reads the policy
 - **WHEN** a researcher opens `SECURITY.md`
-- **THEN** it shows where to report, the response times, the fix targets per severity, the disclosure window, the supported versions table and the safe-harbour statement
+- **THEN** it shows where to report, what to expect, how disclosure is agreed, the supported versions table and the safe-harbour statement
 
 #### Scenario: Response time removed
 - **WHEN** a change deletes the acknowledgement time from `SECURITY.md`

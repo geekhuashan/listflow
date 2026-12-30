@@ -1,7 +1,7 @@
 // Security review records and the disclosure policy (OpenSpec change external-security-review,
 // tasks 2.1 and 2.3): the review scope names a threat model section for every item, every review
 // file under docs/security/reviews/ is well formed and names regression tests that exist, and
-// SECURITY.md keeps its response times, fix targets and supported versions.
+// SECURITY.md keeps its disclosure policy and supported versions.
 // Run: node --test scripts/security-review.test.mjs   (make repo-check)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -120,7 +120,7 @@ test('the fix rule per severity', () => {
 
 // --- SECURITY.md (task 2.3, design D6): the promises cannot silently disappear.
 
-test('SECURITY.md keeps its disclosure policy: channels, response times, fix targets, disclosure, safe harbour, versions', () => {
+test('SECURITY.md keeps its disclosure policy: channels, what to expect, disclosure, safe harbour, versions', () => {
   const s = read('SECURITY.md')
   const ids = headingIds(s)
   for (const h of ['reporting-a-vulnerability', 'what-to-expect', 'safe-harbour', 'supported-versions', 'security-reviews']) {
@@ -134,13 +134,10 @@ test('SECURITY.md keeps its disclosure policy: channels, response times, fix tar
   }
   const expect = section('what-to-expect')
   for (const [what, re] of [
-    ['acknowledgement within 3 business days', /Acknowledgement within 3 business days/i],
-    ['an assessment within 10 business days', /assessment within 10 business days/i],
-    ['the Critical fix target of 7 days', /7 days\*\* for Critical/],
-    ['the High fix target of 30 days', /30 days\*\* for High/],
-    ['the Medium fix target of 90 days', /90 days\*\* for Medium/],
-    ['the Low fix target of the next minor release', /next minor release\*\* for Low/],
-    ['coordinated disclosure within 90 days', /disclosure within 90 days/i],
+    ['a reply and a fix as soon as possible', /reply and a fix as soon as possible/i],
+    ['the most serious problems first', /most serious problems first/i],
+    ['an assessment with a severity', /assessment[\s\S]*severity/i],
+    ['coordinated disclosure', /Coordinated disclosure/],
     ['GitHub security advisories with CVE ids', /security advisory[\s\S]*CVE id/],
     ['credit to reporters', /Credit/],
   ]) assert.match(expect, re, `SECURITY.md "What to expect" lost ${what}`)
