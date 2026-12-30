@@ -29,6 +29,7 @@ class Bridge(
     private val context: Context,
     private val origin: String,
     private val host: Host?,
+    private val widgetBinding: String? = null,
     private val backgroundDone: ((String?) -> Unit)? = null,
 ) {
     interface Host {
@@ -120,6 +121,7 @@ class Bridge(
             !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return false
         val rules = setOf(origin)
         WebViewCompat.addWebMessageListener(webView, "opentodoNative", rules) { _, message, sourceOrigin, isMainFrame, reply ->
+            if (widgetBinding != null && !Prefs(context).isWidgetBinding(widgetBinding)) return@addWebMessageListener
             if (isMainFrame && originOf(sourceOrigin) == origin) handle(message.data ?: return@addWebMessageListener, reply)
         }
         channel?.let { ch ->
@@ -146,6 +148,7 @@ class Bridge(
             "scheduleGeofences" -> scheduleGeofences(args.optString(0, ""), answer)
             "testNotification" -> answer(Notifier.test(context))
             "publishWidget" -> WidgetStore.publish(context, args.optString(0, ""))
+            "celebrateWidget" -> if (widgetBinding != null && host == null) WidgetMotion.celebrate(context, args.optString(0, ""))
             // focus-live-activity D1: the whole session each time; only the visible app has a session to show.
             "publishFocus" -> if (host != null) Focus.publish(context, args.optString(0, ""))
             "biometricStore" -> {
@@ -331,6 +334,7 @@ class Bridge(
                 scheduleGeofences: function (json) { return call('scheduleGeofences', [String(json)]) },
                 testNotification: function () { return call('testNotification', []) },
                 publishWidget: function (json) { send('publishWidget', [String(json)]) },
+                celebrateWidget: function (tick) { send('celebrateWidget', [String(tick)]) },
                 publishFocus: function (json) { send('publishFocus', [String(json)]) },
                 biometricStore: function (key) { return call('biometricStore', [String(key)]) },
                 biometricRead: function () { return call('biometricRead', []) },

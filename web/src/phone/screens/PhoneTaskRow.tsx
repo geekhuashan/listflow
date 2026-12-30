@@ -19,7 +19,7 @@ import { rowOf } from '../rowModel'
 import { openTaskFromList } from '../transition'
 import { TaskDateSheet } from './TaskDateSheet'
 
-export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, project, showProject = true, progress, labels, omitLabel, hidden, workspace, implied, hasChildren, collapsed, readOnly = false, swipe = false, selectMode = false, ticked = false, dragging = false, held = false,
+export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, project, phoneDestination, showProject = true, progress, labels, omitLabel, hidden, workspace, implied, hasChildren, collapsed, readOnly = false, swipe = false, selectMode = false, ticked = false, dragging = false, held = false,
   dropIndicator, dropDepth, dropNote, dropKey, inline, treeItem, motion, logbook = false, onToggle, onTick, onToggleCollapse, onPointerDown, onRowMenu, onContextMenu, onEditTitle }: TaskRowProps) {
   const today = useToday()
   const zone = useViewerZone()
@@ -33,7 +33,7 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
   // The tick shows with the tap, before the write has come back through the list, as the desktop row's does
   // (a completion draws only its own row; found by the phone profile of the time benchmark).
   const checked = usePendingDone(task) || departing
-  const row = { ...rowOf(task, implied, { today, zone, dateTime, project: showProject ? project : undefined, progress, labels, omitLabel, hidden, workspace, deadlineDates }), done: checked }
+  const row = { ...rowOf(task, implied, { today, zone, dateTime, project: showProject ? project : undefined, destination: showProject ? phoneDestination : undefined, progress, labels, omitLabel, hidden, workspace, deadlineDates }), done: checked }
   const feedback = dragFeedback(prefersReducedMotion())
   const drag = departing ? undefined : onPointerDown
   return (
@@ -51,7 +51,10 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
         ) : undefined}
         attrs={{
           'data-task-id': departing ? undefined : task.id,
+          'data-completing': checked && !task.completed_at ? '' : undefined,
           'data-departing': departing ? task.id : undefined,
+          'data-rolled': motion === 'rolled' ? '' : undefined,
+          'data-restored': motion === 'restored' ? '' : undefined,
           'data-contextual': contextual ? '' : undefined,
           'data-held': held ? '' : undefined,
           'data-drop-target': dropKey,
@@ -62,6 +65,7 @@ export function PhoneTaskRow({ task, selected = false, contextual, depth = 0, pr
           'aria-current': selected && !departing ? true : undefined,
           'aria-level': treeItem ? depth + 1 : undefined,
           'aria-hidden': departing || undefined,
+          inert: departing || undefined,
           // The screen's drag owns the hold on a row it can lift; elsewhere the row's own hold opens the menu.
           onPointerDown: selectMode || departing ? undefined : (e) => holdForRow(e, drag, onRowMenu),
           onContextMenu,

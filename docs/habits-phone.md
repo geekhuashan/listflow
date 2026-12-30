@@ -11,9 +11,16 @@ order: 52
 
 <picture><source srcset="images/habits-phone-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/habits-phone-light.webp" alt="The Habits screen on a phone: the last seven days as a strip of rings under the title, then Run, Stretch and Read, each with a ring to check in, how many of the last seven days were kept and its week as small marks."></picture>
 
-With the [phone screens](phone-screens.md) on, the [Habits screen](habits.md) is drawn for the thumb.
+## Start your first habit
 
-- **New habit** is the **+** in the bar.
+Open **Browse**, tap the settings gear and choose **Features & Notes → All features**. Turn on **Habits**, then tap **Open Habits**. Choose a suggestion or tap **+** to create your first habit. You can use **Open Habits** here any time the feature is on, even on days with no habits due.
+
+## Check in from Today
+
+Tap the **Habits** row at the top of Today to see the week and check in. It shows your progress in both list and board layouts. The row appears when a habit is due or checked in today. If you create a habit in a workspace's Inbox, its check-ins stay in that workspace.
+
+On the [Habits screen](habits.md), tap **+** to add another habit. If you came from a board in Today, use either back button to return to the column you were reading.
+
 - **The last seven days** are a strip under the title. Each day's ring fills as you keep its habits; today is chosen.
 - **Each habit** has a ring at the start. Tap it to check in, and again to take the check-in back. Its title opens the habit, and its week is drawn small beside it.
 - **Hold a habit** for its other actions: the tiny version, Skip this day, Open and Edit. An amount habit offers Subtract and Set amount.

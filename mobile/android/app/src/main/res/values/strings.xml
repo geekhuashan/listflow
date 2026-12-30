@@ -56,6 +56,7 @@
     <string name="widget_more">+ %1$d more</string>
     <string name="widget_earlier">Earlier</string>
     <string name="widget_complete">Complete: %1$s</string>
+    <string name="widget_five">5 tasks done today</string>
     <string name="widget_completed">Completed</string>
     <string name="widget_completed_description">How many tasks you completed this week</string>
     <string name="widget_completed_locked">Locked: today’s count only</string>
@@ -65,7 +66,7 @@
     <string name="widget_upcoming_empty">Nothing upcoming.</string>
     <string name="widget_upcoming_locked">Locked. Upcoming tasks: %1$d</string>
     <string name="widget_inbox">Inbox</string>
-    <string name="widget_inbox_description">Your tasks without a project or a date</string>
+    <string name="widget_inbox_description">Tasks without a project, including scheduled tasks</string>
     <string name="widget_inbox_empty">Nothing in the Inbox.</string>
     <string name="widget_inbox_locked">Locked. Inbox tasks: %1$d</string>
     <string name="widget_project">Project</string>
@@ -118,7 +119,7 @@
     <string name="frame_browse">Browse</string>
     <string name="frame_open_menu">Open menu</string>
     <string name="frame_add_task">Add task</string>
-    <string name="widget_voice_ramble_label">Voice to TodoList</string>
+    <string name="widget_voice_ramble_label">Voice capture</string>
     <string name="frame_tabs">Primary destinations</string>
     <plurals name="frame_tasks">
         <item quantity="one">%d task</item>
@@ -134,4 +135,9 @@
     <string name="widget_menu_refreshing">Refreshing widget…</string>
     <string name="widget_menu_configure">Widget settings</string>
     <string name="widget_menu_open">Open in Listflow</string>
+    <string name="widget_list_pick">Pick one</string>
+    <string name="widget_list_projects">Projects</string>
+    <string name="widget_list_labels">Labels</string>
+    <string name="widget_list_filters">Filters</string>
+    <string name="quick_added_open">Show</string>
 </resources>

@@ -25,7 +25,7 @@ import { cardCopy, rowCopy } from '../lib/settingsCopy'
 import type { Workspace } from '../lib/types'
 import { formattingButtonOn, setFormattingButton, setUnlinkedMentions, unlinkedMentionsOn } from '../lib/userPrefs'
 import { workspaceApi } from '../lib/workspaceApi'
-import { LearnMore, SettingRow, SettingsSection, Switch, type IconName } from '../ui'
+import { DESKTOP_HEADER_QUERY, LearnMore, SettingRow, SettingsSection, Switch, useMediaQuery, type IconName } from '../ui'
 import { act } from './actionError'
 import { BillingSnippetsRow } from './method/BillingSnippetsRow'
 import { navigate } from './router'
@@ -105,6 +105,7 @@ function WorkspaceRow({ feature, scope }: { feature: WorkspaceKey; scope: Scope 
 /** Habits (D3): on when the workspace allows it and the user's preference is on; on turns both on, off only the user's. */
 function HabitsRow({ scope }: { scope: Scope }) {
   const on = useHabitsEnabled()
+  const phone = !useMediaQuery(DESKTOP_HEADER_QUERY)
   const [allowed, allow] = useWorkspaceSwitch(scope.ws, 'habits')
   const [said, setSaid] = useState(false)
   const locked = !allowed && !scope.canChange
@@ -116,7 +117,10 @@ function HabitsRow({ scope }: { scope: Scope }) {
   return (
     <FeatureRow feature="habits" checked={on} disabled={locked} onChange={(v) => act(flip(v))}
       status={locked && !scope.manager ? <SetByOwner />
-        : said && on ? <span data-habits-on-note>{t('Habits has its own space in the sidebar.')} <button type="button" className="text-accent underline" onClick={() => navigate({ view: 'habits' })}>{t('Open Habits')}</button></span> : null} />
+        : on && (phone || said) ? <span data-habits-on-note>
+          {!phone && <>{t('Habits has its own space in the sidebar.')} </>}
+          <button type="button" className="text-accent underline" onClick={() => navigate({ view: 'habits' })}>{t('Open Habits')}</button>
+        </span> : null} />
   )
 }
 

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="36dp" android:height="36dp"
+            android:viewportWidth="36" android:viewportHeight="36">
+            <group android:name="disc" android:pivotX="11" android:pivotY="18">
+                <path android:fillColor="@color/widget_check_fill"
+                    android:pathData="M11,8a10,10 0,1 0,0 20a10,10 0,1 0,0 -20" />
+                <path android:name="check" android:pathData="M6,18l3.4,3.4L16.5,14"
+                    android:strokeColor="@android:color/white" android:strokeLineCap="round"
+                    android:strokeLineJoin="round" android:strokeWidth="2.2" />
+            </group>
+            <path android:name="rays" android:strokeColor="@color/widget_check_fill" android:strokeAlpha="0"
+                android:strokeLineCap="round" android:strokeWidth="1.8"
+                android:pathData="M11,5v-3M19.6,8.4l2,-2.3M24,18h3M19.6,27.6l2,2.3M11,31v3M2.4,8.4l-2,-2.3M2.4,27.6l-2,2.3" />
+        </vector>
+    </aapt:attr>
+    <target android:name="disc">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="0.45" android:valueTo="1"
+                    android:duration="175" android:startOffset="0" android:interpolator="@android:interpolator/linear_out_slow_in" />
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="0.45" android:valueTo="1"
+                    android:duration="175" android:startOffset="0" android:interpolator="@android:interpolator/linear_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="check">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                    android:duration="195" android:startOffset="50" android:interpolator="@android:interpolator/linear_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="rays">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="0.98"
+                    android:duration="100" android:startOffset="72" android:interpolator="@android:interpolator/linear_out_slow_in" />
+                <objectAnimator android:propertyName="strokeAlpha" android:valueFrom="0.98" android:valueTo="0"
+                    android:duration="195" android:startOffset="182" android:interpolator="@android:interpolator/linear_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

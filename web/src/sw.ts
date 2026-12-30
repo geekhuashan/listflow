@@ -164,14 +164,21 @@ const DATA_PATHS = [/^\/api\//, /^\/healthz/, /^\/dav\//, /^\/feeds\//, /^\/oaut
 const CODE_DESTINATIONS = new Set(['script', 'worker', 'sharedworker', 'style', 'serviceworker'])
 
 
-async function refreshPolicy(): Promise<void> {
+async function refreshPolicy(): Promise<boolean> {
+  let reached = false
   try {
     const res = await fetch('/', { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' })
+    reached = !temporaryFailure(res)
     const policy = res.ok ? res.headers.get('Content-Security-Policy') : null
     if (policy) await (await caches.open(POLICY_CACHE)).put(POLICY_KEY, new Response(policy))
   } catch {
     // Offline: the last policy stays.
   }
+  return reached
+}
+
+function temporaryFailure(res: Response): boolean {
+  return res.status === 408 || res.status === 429 || res.status >= 500
 }
 
 /** The headers the server sends with a task page and a public list (task-pages D8, public-links D7), kept when the worker serves them. */
@@ -180,7 +187,8 @@ const PUBLIC_LIST_HEADERS = { 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Pol
 
 /** A page of the verified set (index.html, or t.html once refusal is on) with the build's policy and `extra` headers. */
 async function page(event: FetchEvent, t: TrustState, file: string, extra: Record<string, string> = {}): Promise<Response> {
-  event.waitUntil(Promise.all([refreshPolicy(), check()]))
+  const reachable = refreshPolicy()
+  event.waitUntil(Promise.all([reachable, check()]))
   let doc: Response | null
   try {
     doc = await cachedFile(env, t.record, file)
@@ -207,9 +215,18 @@ async function page(event: FetchEvent, t: TrustState, file: string, extra: Recor
   headers.set('Content-Security-Policy', pagePolicy(stored ? await stored.text() : null))
   headers.set('Cache-Control', 'no-cache')
   for (const [k, v] of Object.entries(extra)) headers.set(k, v)
+  const url = new URL(event.request.url)
+  // The Android widget's hidden WebView schedules a network-bound flush only
+  // when it sees the load fail and opens its own offline copy. A cached page
+  // would mask that failure. On its second load WidgetShellCopy answers this
+  // exact request locally. Keep serving the verified page in either case.
+  if (url.pathname === '/' && url.searchParams.has('complete') && /; wv\)/.test(self.navigator.userAgent) && !(await reachable)) {
+    const probe = await fetch(event.request)
+    void probe.body?.cancel().catch(() => {})
+    if (temporaryFailure(probe)) throw new TypeError('Widget server unavailable')
+  }
   // A task's page offers the iPhone app in Safari, as the server's copy does (ios-app-banner):
   // only on the page checked here, so the network's answer passes through untouched.
-  const url = new URL(event.request.url)
   const task = file === 'index.html' && doc.ok ? taskPageId(url.pathname) : null
   if (task !== null) {
     headers.delete('Content-Length')

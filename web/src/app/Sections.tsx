@@ -109,13 +109,15 @@ export function SectionMark({ section }: { section: Pick<Section, 'color' | 'ico
   return dot
 }
 
-export function SectionHeader({ section, name: heading, count, layout, editable, first, last, collapsed, onToggleCollapse, onAdd, completed = 0, revealed = false, onReveal, onFold }: {
+export function SectionHeader({ section, name: heading, count, layout, compact = false, editable, first, last, collapsed, onToggleCollapse, onAdd, completed = 0, revealed = false, onReveal, onFold }: {
   /** null: the "No section" heading. */
   section: Section | null
   /** A column that is not a section names itself (the board's Completed column). */
   name?: string
   count: number
   layout: 'list' | 'board'
+  /** The phone board keeps folding in the menu and leaves zero counts out. */
+  compact?: boolean
   /** Editors and above (project-sharing roles); viewers get no menu or quick add. */
   editable: boolean
   first: boolean
@@ -132,7 +134,7 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
 }) {
   const [renaming, setRenaming] = useState(false)
   const [name, setName] = useState(section?.name ?? '')
-  const title = heading ?? (section ? section.name || t('Untitled section') : layout === 'board' ? t('(No Section)') : t('No section'))
+  const title = heading ?? (section ? section.name || t('Untitled section') : layout === 'board' && !compact ? t('(No Section)') : t('No section'))
   const hue = section?.color ? hueFor(section.color) : undefined
 
   async function commit() {
@@ -186,9 +188,9 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
   // A coloured section tints its header, in the list and on the board (section-tint).
   return (
     <div data-section-heading={section?.id ?? ''} onKeyDown={editable && section && !renaming ? onRowKey : undefined}>
-      <ListGroupHeader title={titleNode} count={count} bar={layout === 'board' ? false : undefined} kind={section ? 'named' : 'generated'}
+      <ListGroupHeader title={titleNode} count={compact && !count ? undefined : count} bar={layout === 'board' ? false : undefined} kind={section ? 'named' : 'generated'}
         hue={hue}
-        collapsed={collapsed} onToggle={layout === 'board' ? (section ? onFold : undefined) : onToggleCollapse}
+        collapsed={collapsed} onToggle={layout === 'board' ? (section && !compact ? onFold : undefined) : onToggleCollapse}
         actionsAlwaysVisible={layout === 'board'}
         note={count === 0 && completed > 0 ? (
           <span className="flex items-center gap-1">
@@ -200,10 +202,10 @@ export function SectionHeader({ section, name: heading, count, layout, editable,
         ) : undefined}
         actions={((editable && (onAdd || section)) || groups.length > 0) ? (
           <>
-            {editable && onAdd && layout !== 'board' && (
+            {editable && onAdd && (
               <IconButton icon="plus" size="sm" label={t('Add a task to {title}', { title })} onClick={onAdd} />
             )}
-            {groups.length > 0 && (layout !== 'board' || section) && (
+            {groups.length > 0 && (layout !== 'board' || section || compact) && (
               <ActionMenu label={t('Section menu for {title}', { title })} title={title} groups={groups} width="sm:w-60" open={menuOpen} onOpenChange={setMenuOpen}
                 triggerClassName="ui-btn ui-btn--ghost ui-btn--sm touch-target px-1.5 py-0.5 text-meta text-muted hover:text-strong" />
             )}
@@ -268,7 +270,7 @@ export function SectionQuickAdd({ project, sectionId, sectionName, projects, lab
 }
 
 /** "+ Add section" button that turns into a name input. */
-export function AddSection({ projectId, layout }: { projectId: string; layout: 'list' | 'board' }) {
+export function AddSection({ projectId, layout }: { projectId: string; layout: 'list' | 'board' | 'pager' }) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   async function submit(e: FormEvent) {
@@ -276,8 +278,12 @@ export function AddSection({ projectId, layout }: { projectId: string; layout: '
     if (!name.trim()) return
     setName('')
     await createSection(projectId, name)
+    if (layout === 'pager') setOpen(false)
   }
   if (!open) {
+    if (layout === 'pager') return <button type="button" data-add-section aria-label={t('Add section')} onClick={() => setOpen(true)}>
+      <Icon name="plus" size="xs" />
+    </button>
     // On the board, a dashed column the height of the board (precision-boards-timeline D4).
     if (layout === 'board') return (
       <button type="button" className="ui-column-add" data-add-section onClick={() => setOpen(true)}>

@@ -23,11 +23,12 @@ export function tokenAtCaret(value: string, caret: number, opts: { energy?: bool
   const sym = value[start]
   let end = caret
   while (end < value.length && !/\s/.test(value[end])) end++
-  const priority = start > 0 && /^p$/i.test(value.slice(start, end))
+  const word = value.slice(start, end)
+  const priority = word === '!!' || (start > 0 && /^p$/i.test(word))
   if (sym !== '#' && sym !== '@' && !(sym === '~' && opts.energy) && !(sym === '&' && opts.members) && !priority) return null
   // An odd number of quotes before the token: it is quoted text.
   if ((value.slice(0, start).match(/"/g)?.length ?? 0) % 2 === 1) return null
-  if (priority) return { kind: 'priority', start, end, query: value.slice(start + 1, caret) }
+  if (priority) return { kind: 'priority', start, end, query: '' }
   return { kind: sym === '#' ? 'project' : sym === '@' ? 'label' : sym === '&' ? 'member' : 'energy', start, end, query: value.slice(start + 1, caret) }
 }
 

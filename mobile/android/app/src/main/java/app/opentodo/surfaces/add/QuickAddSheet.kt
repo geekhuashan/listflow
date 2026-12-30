@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -132,9 +133,16 @@ fun QuickAddSheet(s: QuickAddSurface) {
             s.toast?.let { t ->
                 androidx.compose.runtime.key(t.serial) {
                     UndoToast(
-                        t.message, words?.undo ?: "", onUndo = { s.undo(t) }, onGone = { s.toastGone(t) },
+                        t.message, if (t.undo == null) "" else words?.undo ?: "", onUndo = { s.undo(t) }, onGone = { s.toastGone(t) },
                         Modifier.padding(horizontal = 12.dp, vertical = 4.dp).widthIn(max = 480.dp),
+                        openLabel = if (t.openTask == null) null else androidx.compose.ui.res.stringResource(app.opentodo.R.string.quick_added_open),
+                        onOpen = { s.showAdded(t) },
                     )
+                }
+            }
+            s.suggestions?.let { choices ->
+                androidx.compose.runtime.key(choices.id) {
+                    InlineChoices(choices) { s.chooseSuggestion(choices, it) }
                 }
             }
             Field(s, words?.placeholder, focus)
@@ -197,7 +205,7 @@ private fun FloatingQuickAddCard(
         Box(
             Modifier.fillMaxSize()
                 .graphicsLayer { alpha = enter.value }
-                .background(Color.Black.copy(alpha = if (kit.dark) 0.48f else 0.28f))
+                .background(Color.Black.copy(alpha = if (kit.dark) 0.56f else 0.48f))
                 .clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss),
         )
         Column(
@@ -541,6 +549,30 @@ private fun ActionChip(
                 contentAlignment = Alignment.Center,
             ) {
                 GlyphIcon(Glyph.X, fg.copy(alpha = 0.75f), Modifier.size(11.dp))
+            }
+        }
+    }
+}
+
+/** Kept inside the same window so a choice never takes focus from the IME. */
+@Composable
+private fun InlineChoices(tool: ShellQuickAddTool, onPick: (ShellQuickAddOption) -> Unit) {
+    val kit = Kit.current
+    val glyph = when (tool.id) {
+        ShellQuickAddToolId.PRIORITY -> Glyph.FLAG
+        ShellQuickAddToolId.PROJECT -> Glyph.FOLDER
+        else -> Glyph.TAG
+    }
+    val height = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.22f).dp
+    LazyColumn(Modifier.fillMaxWidth().heightIn(max = minOf(184.dp, height))) {
+        items(tool.options, key = { it.id }) { option ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 46.dp)
+                .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button) { onPick(option) }
+                .padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                val tint = option.color?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+                GlyphIcon(glyph, tint ?: kit.color("muted"), Modifier.size(19.dp))
+                Spacer(Modifier.width(14.dp))
+                BasicText(option.label, style = kit.text(Tokens.Type.PROSE, "textStrong"), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

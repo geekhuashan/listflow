@@ -68,24 +68,30 @@ test('the iOS app icon is the opaque colour mark at 1024 px', () => {
   const png = read(IOS_ICON)
   assert.equal(png[24], 8, 'bit depth')
   assert.equal(png[25], 2, 'colour type 2: RGB without alpha, as the App Store requires')
-  assert.deepEqual(firstPixel(png), [0xe5, 0x54, 0x45], 'the corner is the coral red square')
+  // Chromium can dither the gradient down one step in each channel.
+  const coral = [0xf4, 0x5b, 0x4b]
+  assert.ok(firstPixel(png).every((c, i) => Math.abs(c - coral[i]) <= 1), 'the corner is the coral red square')
 })
 
 test('the Android icons are written from the brand source', () => {
   const source = read(SOURCE).toString()
-  const [tray, tick] = symbolPaths(source, 'mono')
+  const [lines, tick] = symbolPaths(source, 'mono')
   const android = OUTPUTS.filter((o) => o.android)
   assert.deepEqual(android.map((o) => o.android).sort(), ['background', 'foreground', 'launcher', 'monochrome', 'notification'])
   for (const { path, android: kind } of android) {
     const xml = read(path).toString()
     assert.equal(xml, androidXml(source, kind), `${path} differs from its render: ${regenerate}`)
     if (kind !== 'launcher' && kind !== 'background') {
-      assert.ok(xml.includes(`android:pathData="${tray}"`) && xml.includes(`android:pathData="${tick}"`), `${path} draws the tray and the tick`)
+      assert.ok(xml.includes(`android:pathData="${lines}"`) && xml.includes(`android:pathData="${tick}"`), `${path} draws the lines and the tick`)
     }
   }
   const launcher = read(android.find((o) => o.android === 'launcher').path).toString()
   for (const layer of ['background', 'foreground', 'monochrome']) assert.match(launcher, new RegExp(`<${layer} android:drawable="@drawable/ic_launcher_${layer}"`))
   assert.match(launcher, /^<\?xml[^>]*\?>\s*<adaptive-icon /)
+  for (const layer of ['foreground', 'monochrome']) {
+    const svg = read(android.find((o) => o.android === layer).path).toString()
+    assert.deepEqual(svg.match(/strokeColor="[^"]+"/g), ['strokeColor="#FFFFFFFF"', 'strokeColor="#FFFFFFFF"'])
+  }
   const notification = read(android.find((o) => o.android === 'notification').path).toString()
   assert.doesNotMatch(notification, /fillColor/)
   assert.deepEqual([...new Set(notification.match(/strokeColor="[^"]+"/g))], ['strokeColor="#FFFFFFFF"'])
@@ -182,11 +188,11 @@ test('the brand kit is generated, and brand/ holds nothing else', () => {
 
 test('the lockups draw the mark, with its stroke, and the outlined wordmark, not text', () => {
   const source = read(SOURCE).toString()
-  const [tray, tick] = symbolPaths(source, 'mono')
+  const [lines, tick] = symbolPaths(source, 'mono')
   const word = /<path d="([^"]+)"/.exec(read(WORDMARK).toString())[1]
   for (const v of ['on-light', 'on-dark']) {
     const svg = read(`brand/svg/lockup-${v}.svg`).toString()
-    for (const d of [tray, tick, word]) assert.ok(svg.includes(`d="${d}"`), `lockup-${v} draws ${d.slice(0, 20)}…`)
+    for (const d of [lines, tick, word]) assert.ok(svg.includes(`d="${d}"`), `lockup-${v} draws ${d.slice(0, 20)}…`)
     assert.ok(svg.includes(`<g ${symbolGroup(source, 'mono')}>`), `lockup-${v} uses the mono symbol's stroke`)
     assert.doesNotMatch(svg, /<text/)
   }

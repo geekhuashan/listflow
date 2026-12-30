@@ -40,22 +40,14 @@ describe('index', () => {
     expect(searchSettingsRanked('', member)).toEqual([])
   })
 
-  it('"discord" and "community" list the About › Community row (discord-community)', () => {
-    for (const q of ['discord', 'community']) {
-      const entries = searchSettingsRanked(q, member).map((h) => h.entry)
-      expect(entries).toContainEqual(expect.objectContaining({ section: 'about', label: 'Community', anchor: 'about-community' }))
-    }
-  })
-
-  it('"twitter" lists the About › Follow on X row (x-account-link)', () => {
-    const entries = searchSettingsRanked('twitter', member).map((h) => h.entry)
-    expect(entries).toContainEqual(expect.objectContaining({ section: 'about', label: 'Follow on X', anchor: 'about-x' }))
-  })
-
-  it('"news" and "changelog" list the About › What\'s new card (whats-new)', () => {
-    for (const q of ['news', 'changelog']) {
-      const entries = searchSettingsRanked(q, member).map((h) => h.entry)
-      expect(entries).toContainEqual(expect.objectContaining({ section: 'about', label: "What's new", anchor: 'about-whats-new' }))
+  it('finds Check for updates on the current About screen and skips retired cards', () => {
+    for (const user of [owner, member]) {
+      const rows = visibleEntries(user).filter((entry) => entry.section === 'about')
+      expect(rows.map((entry) => entry.anchor).sort()).toEqual([
+        'about-channel', 'about-feedback', 'about-heading', 'about-help', 'about-source', 'about-updates',
+      ])
+      const hits = searchSettingsRanked('apk', user).map((h) => h.entry)
+      expect(hits).toContainEqual(expect.objectContaining({ section: 'about', label: 'Check for updates', anchor: 'about-updates' }))
     }
   })
 

@@ -144,6 +144,8 @@ class WidgetMenuActivity : ComponentActivity() {
 
         val manager = AppWidgetManager.getInstance(this)
         val info = if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) manager.getAppWidgetInfo(widgetId) else null
+        val fallback = info?.provider?.let { WidgetLists.defaultFor(this, it) }
+        val chooseList = intent.getBooleanExtra(EXTRA_CHOOSE_LIST, false)
         val configureComponent: ComponentName? = info?.configure?.takeIf { it.packageName == packageName }
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -161,7 +163,15 @@ class WidgetMenuActivity : ComponentActivity() {
             ComposeView(this).apply {
                 setContent {
                     ProvideKit(theme) {
-                        WidgetMenuPopover(
+                        if (chooseList && fallback != null) {
+                            val selected = prefs.widgetSource(widgetId, fallback)
+                            WidgetListPicker(model, selected, onDismiss = { finish() }) { choice ->
+                                if (!isFinishing) {
+                                    WidgetLists.select(applicationContext, manager, widgetId, choice)
+                                    finish()
+                                }
+                            }
+                        } else WidgetMenuPopover(
                             title = title,
                             subtitle = updatedText,
                             actions = WidgetMenu.actions(configureComponent != null),
@@ -224,6 +234,7 @@ class WidgetMenuActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val EXTRA_CHOOSE_LIST = "chooseList"
         const val EXTRA_TITLE = "title"
         const val EXTRA_OPEN_PATH = "openPath"
         const val EXTRA_REFRESH_PATH = "refreshPath"
@@ -234,6 +245,7 @@ class WidgetMenuActivity : ComponentActivity() {
             title: String,
             openPath: String,
             refreshPath: String = "/",
+            chooseList: Boolean = false,
         ): PendingIntent = PendingIntent.getActivity(
             context,
             5000 + widgetId,
@@ -242,7 +254,8 @@ class WidgetMenuActivity : ComponentActivity() {
                 .putExtra(EXTRA_TITLE, title)
                 .putExtra(EXTRA_OPEN_PATH, openPath)
                 .putExtra(EXTRA_REFRESH_PATH, refreshPath)
-                .setData(Uri.parse("opentodo-widget-menu:$widgetId")),
+                .putExtra(EXTRA_CHOOSE_LIST, chooseList)
+                .setData(Uri.parse(if (chooseList) "opentodo-widget-lists:$widgetId" else "opentodo-widget-menu:$widgetId")),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }

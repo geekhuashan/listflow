@@ -5,10 +5,11 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, useDatabase } from '../lib/db'
-import { setDateTime } from '../lib/dates'
+import { currentDateTime, setDateTime } from '../lib/dates'
 import { createTask, resetDeviceId } from '../lib/ops'
 import { USER_PREFS_ID } from '../lib/userPrefs'
 import { click, render, waitFor } from '../ui/test-utils'
+import { groupsWithDateSlots, EMPTY_DAY_SLOTS } from './calendar/UpcomingAgenda'
 import { TaskListView } from './TaskListView'
 
 let n = 0
@@ -28,6 +29,21 @@ afterEach(() => {
 const groupKeys = (root: Element) => [...root.querySelectorAll('[data-group]')].map((e) => e.getAttribute('data-group'))
 
 describe('Start with Today in Upcoming', () => {
+  it('keeps separate parts of Today and distant tasks without expanding years of empty dates', () => {
+    const today = '2026-10-14'
+    const far = '2036-10-14'
+    const groups = [
+      { key: 'morning', heading: 'Morning', dropDay: today, rows: [] },
+      { key: 'evening', heading: 'Evening', dropDay: today, rows: [] },
+      { key: far, heading: far, dropDay: far, rows: [] },
+    ]
+    const filled = groupsWithDateSlots(groups, today, currentDateTime())
+    expect(filled.slice(0, 2)).toEqual(groups.slice(0, 2))
+    expect(filled[2].key).toBe('2026-10-15')
+    expect(filled.at(-1)).toBe(groups[2])
+    expect(filled).toHaveLength(EMPTY_DAY_SLOTS + groups.length)
+  })
+
   it('is off by default; turned on, Upcoming leads with Earlier and Today, and the choice is one synced preference', async () => {
     await createTask({ title: 'Late', due: { date: '2026-10-12' } })
     await createTask({ title: 'Now', due: { date: '2026-10-14' } })

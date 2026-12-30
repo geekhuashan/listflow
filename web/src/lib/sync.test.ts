@@ -876,6 +876,7 @@ describe('server errors (test-integrity)', () => {
     }) as never)
     await syncNow()
     expect(syncSnapshot().state).toBe('error')
+    expect(syncSnapshot().serviceUnavailable).toBe(true)
     expect(await db.outbox.count()).toBe(1)
     expect(await getMeta('cursor', -1)).toBe(3)
     await syncNow()
@@ -884,6 +885,7 @@ describe('server errors (test-integrity)', () => {
     expect(sent[2].map((o) => o.field)).toContain('title')
     expect(await db.outbox.count()).toBe(0)
     expect(syncSnapshot().state).toBe('idle')
+    expect(syncSnapshot().serviceUnavailable).toBeFalsy()
   })
 })
 

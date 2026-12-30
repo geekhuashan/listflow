@@ -74,6 +74,23 @@ describe('settings search ranking', () => {
     expect(memberHits.some((h) => h.entry.cardId === 'outgoing-email')).toBe(false)
   })
 
+  it('leaves runtime diagnostic values out of About search results', () => {
+    const result = searchSettingsRanked('Native channel', owner).find(({ entry }) => entry.anchor === 'about-channel')
+    expect(result?.entry.label).toBe('Native channel')
+    expect(result?.entry.description).not.toContain('{list}')
+  })
+
+  it('takes APK and update searches to the check button, for owners and members', () => {
+    for (const user of [owner, member]) {
+      for (const query of ['Check for updates', 'APK']) {
+        const hits = searchSettingsRanked(query, user)
+        const hit = hits.find(({ entry }) => entry.section === 'about' && entry.anchor === 'about-updates')
+        expect(hit).toBeDefined()
+        expect(hit?.entry.description).toContain('latest stable release on GitHub')
+      }
+    }
+  })
+
   it('ranks "two factor" with two-factor rows first', () => {
     const hits = searchSettingsRanked('two factor', owner)
     expect(hits.length).toBeGreaterThan(0)

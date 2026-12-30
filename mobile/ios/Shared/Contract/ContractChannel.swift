@@ -103,17 +103,22 @@ public enum ShellIntentStatus: String, Codable, CaseIterable, Sendable {
 /// The data of an intent's answer when it did not fail. `undo` is the token of the Undo intent, `message` the text of the toast.
 public struct ShellIntentResult: Codable, Equatable, Sendable, ContractValidating {
     public var status: ShellIntentStatus
+    public var openTask: String?
     public var undo: String?
     public var message: String?
 
-    public init(status: ShellIntentStatus, undo: String? = nil, message: String? = nil) {
+    public init(status: ShellIntentStatus, openTask: String? = nil, undo: String? = nil, message: String? = nil) {
         self.status = status
+        self.openTask = openTask
         self.undo = undo
         self.message = message
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
     public func validate() throws {
+        if let v = openTask {
+            guard v.utf16.count <= 2000 else { throw ContractError.invalid("ShellIntentResult.openTask") }
+        }
         if let v = undo {
             guard v.utf16.count <= 100 else { throw ContractError.invalid("ShellIntentResult.undo") }
         }
@@ -1499,18 +1504,20 @@ public struct ShellQuickAddPreview: Codable, Equatable, Sendable, ContractValida
     public var chips: [ShellQuickAddChip]
     public var unmatched: [ShellQuickAddMiss]
     public var dates: [ShellQuickAddOption]
+    public var suggestions: ShellQuickAddTool?
     public var tools: [ShellQuickAddTool]
     public var words: ShellQuickAddWords
     /// Dashed chips for what the line does not name yet, Project and Label (native-lists-polish D7): each opens its tool.
     public var placeholders: [ShellQuickAddPlaceholder]?
 
-    public init(parsing: Bool, locked: Bool, spans: [ShellQuickAddSpan], chips: [ShellQuickAddChip], unmatched: [ShellQuickAddMiss], dates: [ShellQuickAddOption], tools: [ShellQuickAddTool], words: ShellQuickAddWords, placeholders: [ShellQuickAddPlaceholder]? = nil) {
+    public init(parsing: Bool, locked: Bool, spans: [ShellQuickAddSpan], chips: [ShellQuickAddChip], unmatched: [ShellQuickAddMiss], dates: [ShellQuickAddOption], suggestions: ShellQuickAddTool? = nil, tools: [ShellQuickAddTool], words: ShellQuickAddWords, placeholders: [ShellQuickAddPlaceholder]? = nil) {
         self.parsing = parsing
         self.locked = locked
         self.spans = spans
         self.chips = chips
         self.unmatched = unmatched
         self.dates = dates
+        self.suggestions = suggestions
         self.tools = tools
         self.words = words
         self.placeholders = placeholders
@@ -1533,6 +1540,9 @@ public struct ShellQuickAddPreview: Codable, Equatable, Sendable, ContractValida
         guard dates.count <= 6 else { throw ContractError.invalid("ShellQuickAddPreview.dates") }
         for item in dates {
             try item.validate()
+        }
+        if let v = suggestions {
+            try v.validate()
         }
         guard tools.count <= 8 else { throw ContractError.invalid("ShellQuickAddPreview.tools") }
         for item in tools {

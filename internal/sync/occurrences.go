@@ -259,6 +259,10 @@ func recordFields(row Entity, id, from, date string, now int64) map[string]json.
 	if by := StringOf(row["created_by"]); by != "" {
 		rec["created_by"] = JSONOf(by)
 	}
+	// Projectless records need their own workspace to stay with the series.
+	if ws := StringOf(row["workspace_id"]); ws != "" && StringOf(row["project_id"]) == "" {
+		rec["workspace_id"] = JSONOf(ws)
+	}
 	encrypted := e2ee.IsCiphertextJSON(row["title"])
 	for _, f := range []string{"title", "description", "project_id", "parent_id", "priority", "labels", "position", "estimate_minutes"} {
 		if v, has := row[f]; has && !(encrypted && e2ee.IsContentField("task", f)) {

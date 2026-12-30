@@ -87,4 +87,21 @@ class HiddenRunTest {
         assertTrue(HiddenRunWorker.COPY_DEADLINE_MS >= ShellCache.COPY_DEADLINE_MS)
         assertTrue(HiddenRunWorker.COPY_DEADLINE_MS < HiddenRunWorker.LIMIT_MS)
     }
+
+    @Test fun aStoredTickRequestsDeliveryWithoutAnotherCompletion() {
+        val pending = """{"added":[],"pendingSync":true}"""
+        assertTrue(runNeedsSync(pending))
+        assertFalse(notStored(heard = true, loadFailed = false, result = pending))
+        assertFalse(retriesWidget(heard = true, loadFailed = false, result = pending, attempt = 0))
+        for (old in listOf(null, "bad json", "{}", """{"failed":true}""", """{"pendingSync":false}""")) {
+            assertFalse(runNeedsSync(old))
+        }
+    }
+
+    @Test fun aWidgetSyncDoesNotWaitAgainAfterTheNetworkReturns() {
+        assertEquals(0L, widgetSyncDelay(at = 9_000, now = 15_000))
+        assertEquals(0L, widgetSyncDelay(at = 9_000, now = 9_000))
+        assertEquals(1_000L, widgetSyncDelay(at = 9_000, now = 8_000))
+        assertEquals(HiddenRunWorker.RECONNECT_MS, widgetSyncDelay(at = 99_000, now = 0))
+    }
 }

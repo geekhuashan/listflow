@@ -399,6 +399,7 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
     override fun onResume() {
         super.onResume()
         Focus.foreground = true
+        HiddenRun.resumeWidgets(this)
         bridge?.channel?.takeIf { it.connected }?.event("visible")
         // android-urgent-alarms D4: back from one urgent-alarm settings page, the next one (if any).
         if (urgentAsking) { urgentAsking = false; allowUrgentAlarms() }
@@ -1084,7 +1085,12 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
             .setTitle(R.string.change_server)
             .setMessage(R.string.change_server_confirm)
             .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.change_server) { _, _ -> forgetServer(); setup.launch(Intent(this, SetupActivity::class.java)) }
+            .setPositiveButton(R.string.change_server) { _, _ ->
+                // A new server needs a fresh WebView (origin-bound bridge and scripts) and a
+                // fresh native frame. Start at setup without replaying an old link or share.
+                forgetServer()
+                startActivity(Intent.makeRestartActivityTask(componentName))
+            }
             .apply { if (certKey != null) setNeutralButton(R.string.client_cert_forget) { _, _ -> forgetCertificate(certKey) } }
             .show()
     }
@@ -1097,6 +1103,9 @@ class MainActivity : AppCompatActivity(), Bridge.Host {
 
     /** "Change server": the old server's storage, schedule, location reminders, widget data, push registration and stored key go. */
     private fun forgetServer() {
+        // Do not save the old list or its picture back to disk when this activity stops.
+        frame = null
+        bridge?.channel?.disconnect()
         web.loadUrl("about:blank")
         WebStorage.getInstance().deleteAllData()
         CookieManager.getInstance().removeAllCookies(null)

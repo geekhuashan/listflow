@@ -25,9 +25,10 @@ import { canUndoBatch, useUndoneBatches } from '../../lib/undoHistory'
 import { canEditTask } from '../../lib/sharing'
 import type { Membership, Project, Task } from '../../lib/types'
 import { completeUndoable } from '../../lib/undoActions'
+import { completionGesture } from '../../lib/completionFeedback'
 import { Button, DESKTOP_HEADER_QUERY, Dialog, Icon, Input, PageBody, PageHeader, Skeleton, Tooltip, TruncatedText, useMediaQuery, type IconName } from '../../ui'
 import { act } from '../actionError'
-import { showBulkToast, showUndoToast } from '../bulk/toastStore'
+import { ACTION_TOAST_MS, showBulkToast, showUndoToast } from '../bulk/toastStore'
 import { undoToast } from '../bulk/UndoToast'
 import { DateField } from '../datetime/DateField'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
@@ -158,9 +159,13 @@ export function CloseDay({ initialStep = 'done', initialDay }: { initialStep?: C
   }
   // A tick on the Done step (D4): the task reopens, or completes again, as one ordinary write with its toast.
   const toggleDone = async (task: Task) => {
-    const r = await completeUndoable(task.id, !task.completed_at)
+    const gesture = completionGesture([task.id])
+    const r = await completeUndoable(task.id, !task.completed_at, gesture)
     if (!r.entry) return
-    showUndoToast(r.label, r.entry.id)
+    const five = r.completed && await gesture.claim()
+    if (!gesture.current()) return
+    if (r.completed) showBulkToast(r.label, r.entry.id, { completion: five ? 'five' : 'done', ttl: ACTION_TOAST_MS })
+    else showUndoToast(r.label, r.entry.id)
     setHistory((h) => [...h, { kind: 'write', id: r.entry!.id }])
   }
   const undo = async () => {

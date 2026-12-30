@@ -103,7 +103,7 @@ export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
   icon?: IconName
   testId?: string
   /** The head (precision-shell D1): `day` (Today, Upcoming) puts the title at the display step under a top row; `tool` (default) is one compact row. */
-  kind?: 'day' | 'tool'
+  kind?: 'day' | 'tool' | 'board'
   /** A day page's briefing under the title: one or two sentences at the prose step. */
   briefing?: ReactNode
   /** The page shows its title itself (a note's title field, notes-foglio D3): on a phone the large title is left for screen readers only, and the bar takes it once scrolled. */

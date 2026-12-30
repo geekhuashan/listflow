@@ -56,11 +56,24 @@ describe('every screen has the phone header', () => {
       const r = await render(<Shell user={user} onLogout={() => {}} />)
       await waitFor(() => !!header() && title() === name, `${name} under the phone header`)
       expect(shellBar()).toBeNull()
-      // The bar starts with the way back to Browse, which took the drawer's place (4084fd4ca).
-      expect(header()!.querySelector('button')!.getAttribute('aria-label')).toBe('Browse')
+      expect(header()!.querySelector('[data-page-back]')?.getAttribute('aria-label')).toBe('Browse')
       await r.unmount()
     })
   }
+
+  it('Browse has the profile header, Settings and no duplicate shell bar', async () => {
+    navigate({ view: 'projects' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-phone-projects] header [data-page-title]'))
+    expect(document.querySelector('[data-phone-projects] [data-page-title]')!.textContent).toBe(user.name)
+    expect(shellBar()).toBeNull()
+    expect(document.querySelector('[data-tab="projects"]')?.getAttribute('aria-current')).toBe('page')
+    await click(document.querySelector('[data-phone-projects] button[aria-label="Settings"]')!)
+    await waitFor(() => !!document.querySelector('[data-mobile-settings-close]'))
+    expect(document.querySelector('[data-mobile-settings-header] h1')?.textContent).toBe('Settings')
+    expect(shellBar()).toBeNull()
+    await r.unmount()
+  })
 
   it('is the page\'s own header from 768 px', async () => {
     navigate({ view: 'labels' })
@@ -156,6 +169,12 @@ describe('the phone row on the other screens that list tasks', () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!document.querySelector(`[data-task-id="${card}"]`), 'the card')
     expect(document.querySelector('[data-phone-row]')).toBeNull()
+    expect(header()?.querySelector('[data-page-title]')?.textContent).toBe('Work')
+    expect(header()?.querySelector('[data-project-share]')).toBeTruthy()
+    expect(header()?.querySelector('[data-phone-display-button]')).toBeTruthy()
+    expect(header()?.querySelector('[aria-label="Project menu"]')).toBeTruthy()
+    expect(document.querySelector('[data-add-button], [data-todoist-inline-add], [data-phone-head]')).toBeNull()
+    expect(document.querySelector('[data-tab="projects"]')?.getAttribute('aria-current')).toBe('page')
     expect(document.querySelector(`[data-task-id="${card}"]`)!.getAttribute('data-drag-id')).toBe('task-row')
     await r.unmount()
   })
@@ -176,13 +195,21 @@ describe('the page menu under the phone header', () => {
     await waitFor(() => items().length === 0, 'the menu closed')
     return found
   }
+  it('keeps templates, archived projects and Help in the My Projects menu in Browse', async () => {
+    navigate({ view: 'projects' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const projects = () => document.querySelector('[data-browse-projects]')
+    await waitFor(() => triggers(projects()).length > 0, 'the project menu')
+    expect(await menuOf(projects)).toEqual(['Archived projects', 'From a template…', 'Help'])
+    await r.unmount()
+  })
+
   const helpIn = (bar: Element | null | undefined) => !!bar?.querySelector('[data-help-screen]')
 
   // Help is a button where the page has no menu, and the menu's last item where it has one.
   const NO_MENU = { menu: null, help: true }
   const PAGES: [Route, string, { menu: string[] | null; help: boolean }][] = [
-    // The task lists have no Help in their bar (f43f1bb98).
-    [{ view: 'labels' }, 'Filters & Labels', NO_MENU], [{ view: 'views' }, 'Views', { menu: ['Help', 'New dashboard'], help: false }], [{ view: 'anytime', first: true }, 'Anytime', { menu: ['First task per project'], help: false }], [{ view: 'waiting' }, 'ViewsWaiting', NO_MENU],
+    [{ view: 'labels' }, 'Filters & Labels', { menu: ['Help', 'Views'], help: false }], [{ view: 'views' }, 'Views', { menu: ['Help', 'New dashboard'], help: false }], [{ view: 'anytime', first: true }, 'Anytime', { menu: ['First task per project', 'Help'], help: false }], [{ view: 'waiting' }, 'ViewsWaiting', NO_MENU],
   ]
   for (const [route, name, offered] of PAGES) {
     it(`${name} offers its menu and Help in the phone header`, async () => {

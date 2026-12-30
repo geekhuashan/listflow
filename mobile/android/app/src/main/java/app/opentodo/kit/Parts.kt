@@ -146,6 +146,8 @@ fun UndoToast(
     durationMs: Long = 4000,
     closing: Boolean = false,
     onExited: () -> Unit = {},
+    openLabel: String? = null,
+    onOpen: () -> Unit = {},
 ) {
     val kit = Kit.current
     val reduced = rememberReducedMotion()
@@ -251,6 +253,12 @@ fun UndoToast(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        if (openLabel != null) {
+            BasicText(openLabel, Modifier.defaultMinSize(minHeight = 44.dp)
+                .clickable(remember { MutableInteractionSource() }, kit.ripple, enabled = !closing, role = Role.Button, onClick = onOpen)
+                .padding(horizontal = 8.dp, vertical = 12.dp),
+                style = kit.text(Tokens.Type.BODY).copy(color = undoColor, fontWeight = FontWeight.SemiBold))
+        }
         if (undoLabel.isNotEmpty()) {
             Box(
                 Modifier.defaultMinSize(minHeight = 40.dp)

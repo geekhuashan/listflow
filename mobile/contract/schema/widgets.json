@@ -392,6 +392,16 @@
           },
           "maxItems": 50
         },
+        "labelLists": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ShellWidgetProject" },
+          "maxItems": 50
+        },
+        "filterLists": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ShellWidgetProject" },
+          "maxItems": 50
+        },
         "deadlineDates": {
           "const": true,
           "description": "The account shows deadlines as dates (deadline-dates D1); absent when off."

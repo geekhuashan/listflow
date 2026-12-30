@@ -1,6 +1,7 @@
 // The live `today` view (native-today-android D1): the phone Today's own list model, its
 // briefing, glance and day state, handed to todayView(). Mounted by the channel host only
 // while a surface subscribes, so a shell that never asks for it pays nothing.
+import { usePagedList } from '../../ui'
 import { useCallback, useMemo } from 'react'
 import { withoutLate } from '../../lib/briefing'
 import { useDeadlineDates } from '../../lib/deadlineDates'
@@ -27,6 +28,8 @@ import type { ShellListView } from '../../generated/bridge'
 import { encodeDisplayState } from '../views/mobileDisplay'
 import { todayView, type TodayEvent } from './todayView'
 
+import { usePhoneListPage } from './usePhoneListPage'
+
 const TODAY = { view: 'today' } as const
 
 export interface LiveToday {
@@ -43,6 +46,8 @@ export interface LiveToday {
 export function useTodayView(now: number): LiveToday {
   const userId = useCurrentUserId() ?? undefined
   const deadlineDates = useDeadlineDates()
+  const phonePage = usePhoneListPage()
+  const paged = usePagedList('today')
   const m = useListModel(TODAY, userId)
   const briefing = useDayBriefing(TODAY)
   const collapsedGroups = useCollapsedGroups()
@@ -104,5 +109,6 @@ export function useTodayView(now: number): LiveToday {
     f.setOpen(open)
     return true
   }, [groups, collapsedGroups, toggleCollapsed])
-  return { view, dayOrder, tasks: m.allTasks, fold }
+  const shown = useMemo(() => (phonePage || paged) && view ? { ...view, native: false } : view, [phonePage, paged, view])
+  return { view: shown, dayOrder, tasks: m.allTasks, fold }
 }

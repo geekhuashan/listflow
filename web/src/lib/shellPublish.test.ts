@@ -3,9 +3,9 @@
 // scheduled on the device", "Widgets", and external links in "The bridge is optional").
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installShellLinks, type OpenTodoShell } from './shell'
-import { inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, shellWithdrawals, widgetTasks } from './shellPublish'
+import { widgetCollections, inboxUrgency, shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, shellWithdrawals, widgetTasks } from './shellPublish'
 import { progressMap } from './subtasks'
-import type { Reminder, Task, Workspace } from './types'
+import type { Reminder, Task, Workspace, Label, View } from './types'
 import type { WorkspaceState } from './workspaces'
 
 const NOW = Date.UTC(2026, 9, 22, 12, 0)
@@ -588,5 +588,17 @@ describe('external links in a shell', () => {
     expect(window.open('https://sso.example/login', '_blank')).toBeNull()
     expect(openExternal).toHaveBeenCalledWith('https://sso.example/login')
     off()
+  })
+})
+
+describe('launcher list picker', () => {
+  it('publishes matching open rows and omits the entire picker when locked', () => {
+    const tasks = [task('a', { labels: ['l'], priority: 1 }), task('b', { labels: [] })]
+    const ctx = { tasks, projects: [], labels: [{ id: 'l', name: 'Calls' } as Label], today: '2026-12-28' }
+    const views = [{ id: 'v', name: 'High', query: 'p1' } as View]
+    const lists = widgetCollections(ctx, views, new Map(), false)
+    expect(lists.labelLists?.[0].tasks.map(t => t.id)).toEqual(['a'])
+    expect(lists.filterLists?.[0].tasks.map(t => t.id)).toEqual(['a'])
+    expect(widgetCollections(ctx, views, new Map(), true)).toEqual({})
   })
 })

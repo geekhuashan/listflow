@@ -1,10 +1,9 @@
-// Package inbox decides Inbox membership (OpenSpec change inbox-means-unplaced,
-// design D1, D2): a task is in the Inbox while it is open, live, not placed, and
-// no parent of it is placed either (a subtask follows its parent out of the
-// Inbox). Placed means a project: a do-on date, a start date, Someday or a time
-// sector leaves a task in the Inbox (b5ae37e13). Membership is derived from synced fields
-// only, so it needs no clock and converges with them. The same rule is
-// implemented in web/src/lib/inbox.ts; both read web/src/lib/inbox.vectors.json.
+// Package inbox decides Listflow Inbox membership. An open, live task is in
+// Inbox when neither it nor a known ancestor is in a project. Dates, time
+// sectors, deadlines and labels do not move a task out of Inbox. Scheduling
+// is independent and a task may appear in both Inbox and a calendar view.
+// The rule uses only synced fields. The Go and web implementations share
+// web/src/lib/inbox.vectors.json.
 package inbox
 
 // Task is the part of a task the rule reads.

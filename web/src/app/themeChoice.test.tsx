@@ -65,6 +65,29 @@ const fields = async () => (await db.outbox.toArray()).map((o) => `${o.field}=${
 const bars = () => [...document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map((m) => [m.content, m.getAttribute('media') ?? ''])
 
 describe('Settings › Appearance › Theme', () => {
+  it('keeps native bars in step with the system without an optional theme', async () => {
+    const sent: { color: string; dark: boolean }[] = []
+    const w = window as unknown as { opentodoShell?: unknown }
+    w.opentodoShell = { bridge: 1, platform: 'android', app: '1.26.13', capabilities: ['system-bars'], setSystemBars: (raw: string) => sent.push(JSON.parse(raw)) }
+    const initial = listeners.size
+    const r = await render(<AppearanceProvider><div /></AppearanceProvider>)
+    try {
+      await waitFor(() => sent.length > 0, 'initial status bar')
+      expect(sent.at(-1)?.dark).toBe(false)
+      root().style.setProperty('--ot-canvas', '#202020')
+      setSystemDark(true)
+      expect(sent.at(-1)).toEqual({ color: '#202020', dark: true })
+      root().style.setProperty('--ot-canvas', '#FCFAF8')
+      setSystemDark(false)
+      expect(sent.at(-1)).toEqual({ color: '#fcfaf8', dark: false })
+    } finally {
+      await r.unmount()
+      delete w.opentodoShell
+      root().style.removeProperty('--ot-canvas')
+    }
+    expect(listeners.size).toBe(initial)
+  })
+
   it('under System shows a Light and a Dark list, each named with its selected theme', async () => {
     const r = await render(<AppearanceProvider><AppearanceSection /></AppearanceProvider>)
     await showSide('light')

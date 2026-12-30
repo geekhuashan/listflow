@@ -1,11 +1,13 @@
 package app.opentodo.frame
 
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -20,6 +22,7 @@ import app.opentodo.kit.KitTheme
 import app.opentodo.kit.ProvideKit
 import app.opentodo.kit.ThemeStore
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -82,6 +85,57 @@ class FrameTabBarTest {
     }
 
     @Test
+    fun pressingAndCancellingOnlyTintsTheIcon() {
+        show(bar(), reduceMotion = true)
+        val tab = compose.onNodeWithTag("frame-tab-upcoming")
+        val idle = tab.captureToImage().toPixelMap()
+        tab.performTouchInput { down(center) }
+        compose.mainClock.advanceTimeBy(200)
+        val held = tab.captureToImage().toPixelMap()
+        // Sample the pill beside the 25 dp glyph, and the clear space outside the pill.
+        val x = held.width / 2 - with(compose.density) { 21.dp.roundToPx() }
+        val y = with(compose.density) { 18.dp.roundToPx() }
+        fun hasRedIcon(pixels: androidx.compose.ui.graphics.PixelMap): Boolean {
+            val radius = with(compose.density) { 12.dp.roundToPx() }
+            return (y - radius..y + radius).any { row ->
+                (pixels.width / 2 - radius..pixels.width / 2 + radius).any { col ->
+                    val c = pixels[col, row]
+                    c.red > c.green + 0.25f && c.red > c.blue + 0.25f
+                }
+            }
+        }
+        assertTrue(!hasRedIcon(idle) && hasRedIcon(held))
+        assertEquals(idle[x, y], held[x, y])
+        assertEquals(idle[held.width / 2, 1], held[held.width / 2, 1])
+        assertEquals(idle[held.width / 12, held.height / 2], held[held.width / 12, held.height / 2])
+        tab.performTouchInput { cancel() }
+        assertTrue(!hasRedIcon(tab.captureToImage().toPixelMap()))
+        tab.assertIsNotSelected()
+        compose.onNodeWithTag("frame-tab-today").assertIsSelected()
+        assertTrue(taps.isEmpty())
+    }
+
+    @Test
+    fun switchingTabsClearsTheOldPillImmediately() {
+        val ui = bar()
+        show(ui)
+        val today = compose.onNodeWithTag("frame-tab-today")
+        val selected = today.captureToImage().toPixelMap()
+        val x = selected.width / 2 - with(compose.density) { 21.dp.roundToPx() }
+        val y = with(compose.density) { 18.dp.roundToPx() }
+        assertTrue(selected[x, y].red > selected[x, y].green)
+        compose.mainClock.autoAdvance = false
+        try {
+            compose.runOnIdle { ui.current = ShellTab.UPCOMING }
+            compose.mainClock.advanceTimeByFrame()
+            val cleared = today.captureToImage().toPixelMap()
+            assertEquals(cleared[cleared.width / 2, 1], cleared[x, y])
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+    }
+
+    @Test
     fun minimisedTheTabsShrinkAndTheAddButtonGoes() {
         val ui = bar().apply { minimised = true }
         show(ui)
@@ -108,7 +162,7 @@ class FrameTabBarTest {
             }
         }
         compose.onNodeWithTag("frame-tab-upcoming").assertHeightIsEqualTo(56.dp)
-        assertEquals("Projects", description("frame-tab-projects"))
+        assertEquals("Browse", description("frame-tab-projects"))
     }
 
     @Test

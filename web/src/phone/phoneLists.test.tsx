@@ -89,7 +89,12 @@ describe('every task list is a phone screen', () => {
       const r = await render(<Shell user={user} onLogout={() => {}} />)
       await waitFor(() => !!list() && (!before || rowIds().join() === before.ids.join()), 'the phone list with the same rows')
       expect(list()!.getAttribute('data-phone-list')).toBe(route(s).view)
-      if (before) expect(headings()).toEqual(before.headings.filter((h) => h !== 'No section')) // a phone leaves that heading out (b5ae37e13)
+      // The phone starts a project with the loose rows, without a visible No section bar.
+      if (route(s).view === 'project') {
+        expect(before.headings).toEqual(['No section', 'Backlog'])
+        expect(headings()).toEqual(['Backlog'])
+        expect(row(s.late).closest('[aria-label="No section"]')).not.toBeNull()
+      } else expect(headings()).toEqual(before.headings)
       // It draws its own bar, and no desktop row or add line at the top.
       expect(document.querySelector('[data-phone-bar]')).toBeNull()
       expect(document.querySelector('[data-drag-id="task-row"]')).toBeNull()
@@ -134,11 +139,35 @@ describe('rows of the phone list', () => {
     expect(row(s.late).querySelector('[data-fact="project"]')).toBeNull()
     navigate({ view: 'today' })
     await waitFor(() => list()?.getAttribute('data-phone-list') === 'today' && !!row(s.late), 'Today')
-    expect(row(s.late).querySelector('[data-fact="project"]')!.textContent).toBe('Work') // the # is drawn (55dbd9b8f)
+    const project = row(s.late).querySelector('[data-fact="project"]')!
+    expect(project.textContent).toBe('Work')
+    expect(project.querySelector('[data-icon="hash"]')).not.toBeNull()
     await r.unmount()
   })
 
   it('shows the labels on a row, not on their own label page, and follows Show on rows (phone-row-labels)', async () => {
+    const s = await seed()
+    const milk = await createTask({ title: 'Buy milk', labels: [s.errand] })
+    navigate({ view: 'inbox' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!row(milk), 'the Inbox')
+    expect(row(milk).querySelector('[data-fact="labels"]')!.textContent).toBe('errand')
+    expect(row(s.loose).querySelector('[data-fact="labels"]')).toBeNull()
+    // Labels off in the Inbox's Display options, on the phone.
+    await click(document.querySelector<HTMLElement>('[data-phone-header] [data-phone-overflow], [data-phone-header] button[aria-haspopup="menu"]')!)
+    await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].some((el) => el.textContent === 'Display options'), 'Display options in the menu')
+    await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent === 'Display options')!)
+    const prop = () => document.querySelector<HTMLButtonElement>('[role="dialog"][aria-label="Display options"] [data-prop="labels"]')
+    await waitFor(() => !!prop(), 'Show on rows in the panel')
+    await click(prop()!)
+    await waitFor(() => !row(milk).querySelector('[data-fact="labels"]'), 'the row without its labels')
+    navigate({ view: 'label', id: s.errand })
+    await waitFor(() => list()?.getAttribute('data-phone-list') === 'label' && !!row(milk), 'the label page')
+    expect(row(milk).querySelector('[data-fact="labels"]')).toBeNull()
+    await r.unmount()
+  })
+
+  it('opens Show on rows from the dedicated display sheet as well as the menu', async () => {
     const s = await seed()
     const milk = await createTask({ title: 'Buy milk', labels: [s.errand] })
     navigate({ view: 'inbox' })
@@ -340,17 +369,15 @@ describe('the page menu of the phone list', () => {
     return found
   }
 
-  // Every item of each list's menu, sorted: its own items, the filters, Select tasks and Print. Display options
-  // is the bar's button and Help is left out (f43f1bb98).
+  // Every item of each list's menu, sorted: its own items, the filters, Select tasks, Print and Help.
   const DURATIONS = ['Over 1 h', 'Quick wins', 'Under 30 min', 'Unestimated']
   const MENUS: Record<string, string[]> = {
-    'the Inbox': ['Print…', 'Process the Inbox', 'Select tasks', ...DURATIONS],
-    // No Hide briefing: the briefing left the day pages (f43f1bb98).
-    Today: ['Away…', 'Show on a display', 'Print…', 'Select tasks', ...DURATIONS],
+    'the Inbox': ['Display options', 'Help', 'Print…', 'Process the Inbox', 'Select tasks', ...DURATIONS],
+    Today: ['Away…', 'Show on a display', 'Display options', 'Help', 'Print…', 'Select tasks', ...DURATIONS],
     // Where Filter… is offered the quick filters are its own first choices (menus-one-order).
-    Upcoming: ['Show on a display', 'Filter…', 'Print…', 'Select tasks', 'Show repeating occurrencesFuture dates of repeating tasks, read-only', 'Start with TodayShow Today’s tasks before Tomorrow'],
-    'a label': ['Appearance…', 'Delete label…', 'Pin to sidebar', 'Print…', 'Rename', 'Select tasks'],
-    'a project': ['ActivityShift+H', 'Add a note', 'Appearance…', 'Archive…', 'Delete project…', 'Desk…', 'Show on a display', 'Duplicate…', 'Fields…Shift+F', 'Filter…', 'History', 'Layout…List', 'Reusable list…', 'Move to…m', 'Pin to sidebar', 'Print…', 'Rename', 'Routines', 'Save as template…', 'Select tasks', 'Share project…', 'Show completed tasks'],
+    Upcoming: ['Show on a display', 'Display options', 'Filter…', 'Help', 'Print…', 'Select tasks', 'Show repeating occurrencesFuture dates of repeating tasks, read-only', 'Start with TodayShow Today’s tasks before Tomorrow'],
+    'a label': ['Appearance…', 'Delete label…', 'Display options', 'Help', 'Pin to sidebar', 'Print…', 'Rename', 'Select tasks'],
+    'a project': ['ActivityShift+H', 'Add a note', 'Appearance…', 'Archive…', 'Delete project…', 'Desk…', 'Show on a display', 'Display options', 'Duplicate…', 'Fields…Shift+F', 'Filter…', 'Help', 'History', 'Layout…List', 'Reusable list…', 'Move to…m', 'Pin to sidebar', 'Print…', 'Rename', 'Routines', 'Save as template…', 'Select tasks', 'Share project…', 'Show completed tasks'],
   }
   for (const [name, route] of ROUTES.filter(([n]) => n in MENUS)) {
     it(`${name} offers every item of its menu`, async () => {
@@ -380,6 +407,25 @@ describe('adding and the layout from the phone list', () => {
     await waitFor(async () => (await db.tasks.toArray()).some((t) => t.title === 'Buy stamps' && t.labels.includes(s.errand)), 'the task with the label')
     await waitFor(() => [...document.querySelectorAll('[data-phone-row] [data-row-title]')].some((el) => el.textContent === 'Buy stamps'), 'the task in the list')
     await r.unmount()
+  })
+
+  it('a phone timeline has one project add control and no field under the floating button', async () => {
+    const s = await seed()
+    await saveViewMode(s.work, 'timeline')
+    navigate({ view: 'project', id: s.work })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    try {
+      await waitFor(() => !!document.querySelector('[data-timeline]') && !!document.querySelector('[data-add-button]'), 'the timeline and the add button')
+      expect(document.querySelector('[data-todoist-inline-add]')).toBeNull()
+      await click(document.querySelector('[data-add-button]')!)
+      const field = () => document.querySelector<HTMLTextAreaElement>('[data-overlay="sheet"] textarea')
+      await waitFor(() => !!field(), 'the project add sheet')
+      await type(field()!, 'Book a survey')
+      field()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+      await waitFor(async () => (await db.tasks.toArray()).some((task) => task.title === 'Book a survey' && task.project_id === s.work), 'the new task in the project')
+    } finally {
+      await r.unmount()
+    }
   })
 
   it('Board in a project\'s menu shows the project as its board, and List returns to the phone list', async () => {
@@ -413,4 +459,39 @@ describe('a project the person can only read', () => {
     await waitFor(() => !!document.querySelector('[data-phone-screen="task"]'), 'the task page')
     await r.unmount()
   })
+})
+
+it('opens Filters & Labels from Browse and can add a label to a folded list', async () => {
+  navigate({ view: 'projects' })
+  const r = await render(<Shell user={user} onLogout={() => {}} />)
+  const destination = () => document.querySelector('[data-browse-destination-row="labels"]')
+  await waitFor(() => !!destination())
+  expect(document.querySelector('[data-browse-destination-row="completed"]')).not.toBeNull()
+  expect(document.querySelector('[data-browse-destination-row="views"]')).not.toBeNull()
+  await click(document.querySelector('[data-browse-more]')!)
+  expect(document.querySelector('[data-browse-destination-row="trash"]')).not.toBeNull()
+  await click(destination()!)
+  const toggle = () => document.querySelector('[data-labels-section] [data-group-toggle]')
+  await waitFor(() => !!toggle() && !!document.querySelector('[data-filters-section]'))
+  await click(toggle()!)
+  expect(toggle()?.getAttribute('aria-expanded')).toBe('false')
+  await click(document.querySelector('[data-labels-section] [aria-label="Add new label"]')!)
+  await waitFor(() => !!document.querySelector('[data-labels-section] input[aria-label="New label name"]'))
+  expect(toggle()?.getAttribute('aria-expanded')).toBe('true')
+  await r.unmount()
+})
+
+it('lists phone settings by permission and searches beyond the shortcuts', async () => {
+  navigate({ view: 'settings' })
+  const r = await render(<Shell user={{ ...user, role: 'member' }} onLogout={() => {}} />)
+  const all = () => document.querySelector('[data-all-settings]')
+  await waitFor(() => !!all(), 'the lazy-loaded phone settings menu', 30_000)
+  await click(all()!)
+  expect(all()?.getAttribute('aria-pressed')).toBe('true')
+  expect(document.querySelector('[data-mobile-settings-items] a[href="/settings/server"]')).toBeNull()
+  expect(document.querySelector('[data-mobile-settings-items] a[href="/settings/appearance"]')).not.toBeNull()
+  await type(document.querySelector<HTMLInputElement>('[data-settings-search] input')!, 'theme')
+  await waitFor(() => !!document.querySelector('[data-settings-result^="appearance:"]'), 'the matching appearance settings')
+  expect(document.querySelector('[data-mobile-settings-items]')).toBeNull()
+  await r.unmount()
 })

@@ -1,0 +1,1 @@
+- **Back from a daily note on a phone.** Tapping Back while the note is still loading now returns to Notes, just as it does once the note opens.

@@ -36,6 +36,6 @@ describe('BoardView', () => {
     const html = render(false)
     expect(html).not.toContain('Section menu')
     expect(html).not.toContain('Add a task to')
-    expect(html).not.toContain('+ Add section')
+    expect(html).not.toContain('data-add-section')
   })
 })

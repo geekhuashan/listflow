@@ -51710,6 +51710,85 @@
         "x-opentodo-policy": "signed-in"
       }
     },
+    "/api/v1/updates/check": {
+      "post": {
+        "description": "`{\"channel\":\"stable\"}` → `{version, android, server}`. On explicit request, check Listflow’s public GitHub release. The response names the stable version, whether that release includes the Android APK, and the running server version. The server reuses successful results for one minute. No account data is sent. Disabled in demo mode.\n\nNeeds a session; tokens are refused.",
+        "externalDocs": {
+          "url": "https://open-todo.app/docs/api/#health-and-authentication"
+        },
+        "operationId": "postUpdatesCheck",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "channel": "example"
+              },
+              "schema": {
+                "properties": {
+                  "channel": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "channel"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "android": false,
+                  "server": "example",
+                  "version": "example"
+                },
+                "schema": {
+                  "properties": {
+                    "android": {
+                      "type": "boolean"
+                    },
+                    "server": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "android",
+                    "server",
+                    "version"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Updates check",
+        "tags": [
+          "Health and authentication"
+        ],
+        "x-opentodo-policy": "signed-in.session-only"
+      }
+    },
     "/api/v1/users": {
       "get": {
         "description": "`{users:[…]}`, see [User administration](https://open-todo.app/docs/api/#user-administration)\n\nThe owner and admins.",
@@ -53093,7 +53172,7 @@
     },
     "/api/v1/voice/ramble": {
       "post": {
-        "description": "a recording or a text of several tasks, read by Google Gemini: `{audio_base64, mime_type}` or `{text}`, with `{today, weekday?, timezone?, language?, default_project_id?, projects?, labels?}`; at most 10 MB → `{transcript, tasks: [{title, description?, due_date?, due_time?, priority?, project_id?, section_id?, labels?, subtasks?}], model?}`. It writes nothing: the app adds the tasks the person keeps. `409 gemini_not_configured` without a key, `400 invalid_input` for a body that is not such JSON or is too large, `502 ramble_failed` when nothing was sent, Gemini does not answer or its answer is unreadable, `429 rate_limited`\n\nRefuses read and agent tokens.",
+        "description": "Send `text` or `audio_base64` and `mime_type` with `today` and optional timezone, project and label context to Gemini. Returns `{transcript, tasks, model?}` for review. It does not save tasks. The JSON body is limited to 10 MiB.\n\nRefuses read and agent tokens.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#speech-to-text"
         },
@@ -53202,7 +53281,7 @@
     },
     "/api/v1/voice/ramble/status": {
       "get": {
-        "description": "whether a spoken or written list can be turned into tasks → `{ready, host, model}`: `ready` when a Gemini key is set in Settings → AI, as a member's own key or in the server's environment",
+        "description": "`{ready, host, model}` for online voice capture. No key is returned.",
         "externalDocs": {
           "url": "https://open-todo.app/docs/api/#speech-to-text"
         },

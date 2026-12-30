@@ -13,7 +13,7 @@
 //   LIST=1               print the screen and overlay names and exit
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { loadPlaywright } from './lib/harness.mjs'
+import { launch, loadPlaywright } from './lib/harness.mjs'
 import { OVERLAYS, chooseLayout, openScreen, screens } from './ux-audit/layout-screens.mjs'
 
 let state
@@ -59,7 +59,7 @@ const targets = wanted.map((w) => {
 })
 
 const pw = await loadPlaywright()
-const browser = await pw.chromium.launch()
+const browser = await launch(pw)
 const failed = []
 for (const width of widths) for (const theme of themes) {
   const phone = width < 768

@@ -8,14 +8,14 @@
 /* eslint-disable test-hygiene/no-fixed-wait -- measurement windows of the render budget */
 import 'fake-indexeddb/auto'
 import { act } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDatabase } from '../lib/db'
 import { applyOps, createProject, resetDeviceId } from '../lib/ops'
 import { setCurrentUserId } from '../lib/sharing'
 import type { Op } from '../lib/types'
 import { setTaskOpen } from '../lib/userPrefs'
 import { flush, key, minWidthPx, mockFetch, noPublicLinks, render, waitFor } from '../ui/test-utils'
-import { PanelHost } from './PanelHost'
+import { PanelHost, preloadTaskDetail } from './PanelHost'
 import { resetPanel } from './panel'
 import { TaskListView } from './TaskListView'
 
@@ -34,6 +34,9 @@ vi.mock('./task-list/ListGroups', async (orig) => {
 })
 
 const ROWS = 2000
+// Shell preloads task detail at idle. This fixture mounts PanelHost directly,
+// so load the same chunk before measuring how many rows a selection redraws.
+beforeAll(() => preloadTaskDetail())
 beforeEach(() => {
   useDatabase(`side-panel-follow-${Date.now()}`)
   resetDeviceId()

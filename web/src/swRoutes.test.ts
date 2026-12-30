@@ -89,6 +89,36 @@ const navigate = (path: string) => answer(path, 'navigate', 'document')
 const post = (path: string) => answer(path, 'navigate', 'document', 'POST')
 const fromServer = () => network.mock.calls.some(([req]) => typeof req === 'object' && req !== null && 'mode' in req)
 
+describe('offline Android widget completion', () => {
+  it('lets the shell see a dropped connection, then uses the verified document on its local retry', async () => {
+    stored = record(true)
+    await start()
+    const nav = self.navigator as { userAgent?: string }
+    nav.userAgent = 'Mozilla/5.0 (Linux; Android 15; test; wv) AppleWebKit/537.36'
+    try {
+      network.mockClear()
+      expect(await navigate('/?complete=one')!.then((r) => r.text())).toBe(cached['index.html'])
+      expect(fromServer()).toBe(false)
+      served = () => new Response('maintenance', { status: 503 })
+      await expect(navigate('/?complete=one')).rejects.toThrow('unavailable')
+      expect(await navigate('/')!.then((r) => r.text())).toBe(cached['index.html'])
+      served = () => { throw new TypeError('offline') }
+      await expect(navigate('/?complete=one&complete=two')).rejects.toThrow('offline')
+      expect(await navigate('/today')!.then((r) => r.text())).toBe(cached['index.html'])
+      network.mockImplementation(async (req) => {
+        if (typeof req === 'object' && req && 'url' in req) return new Response('native copy')
+        throw new TypeError('offline')
+      })
+      expect(await navigate('/?complete=one&complete=two')!.then((r) => r.text())).toBe(cached['index.html'])
+      delete nav.userAgent
+      expect(await navigate('/?complete=one')!.then((r) => r.text())).toBe(cached['index.html'])
+    } finally {
+      delete nav.userAgent
+      network.mockImplementation(async () => served())
+    }
+  })
+})
+
 describe('while reporting (refusal off)', () => {
   beforeEach(async () => { stored = record(false); await start() })
 

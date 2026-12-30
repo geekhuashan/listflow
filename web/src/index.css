@@ -147,6 +147,7 @@
   /* Headings and the display step (tokens-v2 D7): weight 600, tighter tracking as the size grows. */
   --text-h3: var(--ot-text-h3); --text-h3--line-height: 1.25rem; --text-h3--font-weight: 600;
   /* The title step (sidebar-brand-and-row-grid D5): the docked task panel's title, between the section heading and the page's. */
+  --color-tab-active: var(--ot-tab-active);
   --text-title: 1rem; --text-title--line-height: 1.5rem; --text-title--font-weight: 600; --text-title--letter-spacing: -0.005em;
   --text-h2: 1.25rem; --text-h2--line-height: 1.75rem; --text-h2--font-weight: 600; --text-h2--letter-spacing: -0.01em;
   --text-h1: 1.375rem; --text-h1--line-height: 1.75rem; --text-h1--font-weight: 600; --text-h1--letter-spacing: -0.015em;
@@ -1970,9 +1971,6 @@ li[data-task-id][data-touch-hold] { background-color: color-mix(in oklab, var(--
 :root[data-selection-docked] #content { padding-bottom: 5rem; }
 /* The phone's add button steps aside while the bar stands in its place: out of sight, out of the tab order and the accessibility tree. */
 :root[data-selection-docked] [data-add-button]:not([aria-expanded="true"]) { visibility: hidden; translate: 0 calc(100% + 6rem); }
-/* While the undo toast occupies the slot above the tab bar, the centered + button steps aside smoothly without overlapping it. */
-[data-add-button] { transition: opacity 150ms var(--ease-calm), scale 180ms var(--ease-spring), visibility 150ms; }
-:root[data-toast-docked] [data-add-button]:not([aria-expanded="true"]) { opacity: 0; scale: 0.82; pointer-events: none; visibility: hidden; }
 /* Completion feedback (task-list-presentation; motion-v2 D3). The op is written at
    once; the list keeps the row as a departing row (`data-departing`) for the moment:
    0-250 ms the check mark pops, 60-260 ms the strike draws and the text fades to half,
@@ -2124,6 +2122,68 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
    own colour and weight, underlined on hover and keyboard focus. Inline, so it wraps with
    the sentence. */
 .briefing-link { @apply inline cursor-pointer rounded-chip text-inherit underline-offset-2 outline-none hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-focus; font: inherit; text-align: inherit; }
+}
+
+/* A tick draws from heel to tip. Only local departures and their live toast
+   get the ripple. A tick restored from history or received by sync stays still. */
+:is([data-completing], [data-departing]) [data-check-mark] {
+  transition: none;
+  position: relative;
+  background-color: var(--ot-accent);
+  border-color: var(--ot-accent);
+  color: var(--ot-on-accent);
+}
+@keyframes check-draw { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
+@keyframes check-ring {
+  from { transform: scale(.84); opacity: .85; }
+  to { transform: scale(1.85); opacity: 0; }
+}
+@keyframes five-flight {
+  0% { transform: translate(0, 0) scale(.3); opacity: 0; }
+  9% { opacity: 1; }
+  50% { transform: translate(var(--x), var(--y)) rotate(calc(var(--i) * 78deg)); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translate(calc(var(--x) * 1.36), calc(var(--y) + 36px)) rotate(calc(var(--i) * 78deg + 165deg)) scale(.55); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="none"]) [data-completion] {
+    animation: row-check-pop var(--duration-emphasis) var(--ease-spring) backwards;
+  }
+  :root:not([data-motion="none"]) :is([data-departing] [data-check-mark], [data-rolled] [data-check-mark], [data-completion])::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ot-accent);
+    pointer-events: none;
+    animation: check-ring var(--duration-moment) ease-out both;
+  }
+  :root:not([data-motion="none"]) :is([data-departing] [data-check-mark], [data-rolled] [data-check-mark], [data-completion]) svg path {
+    stroke-dasharray: 28;
+    stroke-width: 2.6;
+    animation: check-draw var(--duration-emphasis) ease-out both;
+  }
+  :where(:root:not([data-motion="none"])) [data-spray] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 9%;
+    pointer-events: none;
+  }
+  [data-spray="end"] { inset-inline: auto 9%; transform: scale(-1, .86); }
+  :dir(rtl) [data-spray="start"] { transform: scaleX(-1); }
+  :dir(rtl) [data-spray="end"] { transform: scaleY(.86); }
+  :where(:root:not([data-motion="none"])) [data-spray] i {
+    position: absolute;
+    pointer-events: none;
+    width: 4px;
+    height: 8px;
+    border-radius: 1.5px;
+    background: var(--ot-accent);
+    animation: five-flight calc(var(--duration-moment) * 2.5) ease-out calc(65ms + var(--i) * 12ms) both;
+  }
+  [data-spray="end"] i { animation-delay: calc(130ms + var(--i) * 11ms); }
+  [data-spray] i:nth-of-type(3n) { background: var(--ot-warning); }
+  [data-spray] i:nth-of-type(3n + 2) { background: var(--ot-success); }
+  [data-spray] i:nth-of-type(2n) { border-radius: 50%; height: 5px; width: 5px; }
 }
 
 /* A link inside a page header's lead line (statistics-time-entries D7): the line's own
@@ -2515,7 +2575,7 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
     /* Pressed (shell-touch D7): with the browser's flash gone, a control that has no
        pressed state of its own dims while a finger is on it, so every tap answers at
        once. It is the fallback: `.ui-btn` has its own pressed colour and keeps it, and
-       tabs, the add button, menu items, drawer rows and a task row's controls name
+       tabs tint their icon, and the add button, menu items, drawer rows and row controls name
        theirs with `press-*` (touch-pressed-states). Zero specificity: a component's own
        `active:` still wins. It waits 60 ms, so a touch that becomes a scroll never
        shows it, and shows on the innermost control only: a row whose button is pressed
@@ -3138,29 +3198,10 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     white-space: nowrap;
   }
 
-  /* Todoist's mobile project header and task column share the same 278 px inset
-     at 390 px. The section column already uses this inset, so bring the title
-     area and the native phone-row controls onto that same grid. */
-  [data-phone-list="project"] [data-phone-head] {
-    margin-inline: 2.5rem;
-  }
-
-  [data-phone-list="project"] [data-phone-row] [data-phone-check] {
-    width: 1.75rem !important;
-    min-width: 1.75rem !important;
-    padding-inline: 0;
-  }
-
   [data-phone-list="project"] [data-phone-head] [data-hue] {
     width: 1.5rem;
     height: 1.5rem;
     font-size: 1rem;
-  }
-
-  [data-phone-list="project"] [data-phone-row] [data-check-mark] {
-    width: 1rem;
-    height: 1rem;
-    border-width: 1.5px;
   }
 
   /* The reference project page reserves a 56 px phone bar and an 84 px project
@@ -3228,10 +3269,9 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     line-height: 1.3125rem;
   }
 
-  /* Todoist gives each project section its own inset column. The right gutter
-     remains clear for the floating Add task button. */
+  /* The list body already sets both gutters. Keep the heading, cards and
+     in-section capture aligned even on the narrowest phones. */
   [data-phone-list="project"] [data-phone-section] {
-    margin-inline: 2.5rem;
     margin-bottom: 1rem;
   }
 
@@ -3492,11 +3532,24 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   color: var(--ot-muted);
 }
 
-/* Todoist marks the current mobile destination through its icon and label. A quiet
-   active state leaves more room for the four destinations than a filled pill. */
-[data-tab][aria-current="page"] {
-  background-color: transparent !important;
-  font-weight: 600;
+/* A press tints the phone icon. Only the selected destination has a pill, so
+   the old pill disappears immediately even when switching tabs quickly. */
+[data-tab-bar] [data-tab][aria-current="page"] { font-weight: 600; }
+[data-tab-bar] {
+  --ot-tab-active: #dc4c3e;
+  @variant dark { --ot-tab-active: #e55b55; }
+}
+[data-tab-bar] [aria-current="page"] > [data-tab-indicator] {
+  background-color: #fcebe6;
+  @variant dark { background-color: #472525; }
+  transition: background-color var(--duration-ui);
+}
+@media (pointer: coarse) {
+  [data-tab-bar] [data-tab]:active { animation: none; }
+  [data-tab-bar] [data-tab]:active > [data-tab-indicator] {
+    color: var(--ot-tab-active);
+    transition: color 0s 60ms;
+  }
 }
 
 /* Todoist parity pass 3. The reference workspace uses a warm navigation column beside
@@ -3938,6 +3991,27 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
   }
 }
 
+/* About keeps the settings card and row order. Use the same quiet background
+   as the phone header and keep version numbers aligned, including in RTL. */
+[data-mobile-settings-page="about"] { background: var(--ot-canvas); }
+[data-listflow-about] [data-settings-card] > .bg-surface { border-radius: 1rem; }
+[data-listflow-about] [data-setting-control] { line-height: 1.5rem; }
+[data-listflow-about] [data-setting-control] [data-setting-status] { max-width: 15ch; overflow-wrap: anywhere; text-align: end; }
+[data-listflow-about] [data-about-links] .ui-btn {
+  justify-content: flex-start;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.75rem 0.125rem;
+  overflow-wrap: anywhere;
+}
+[data-listflow-about] [data-about-links] svg {
+  order: -1;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--ot-muted);
+}
+
 /* Todoist parity pass 4. Tool pages, Projects and Settings use the same readable
    heading scale as the task lists. Their existing routes and controls stay in place. */
 @media screen and (min-width: 48rem) {
@@ -4059,19 +4133,24 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
 
   [data-week-strip-mode="phone"] [data-week-strip] {
     width: 100%;
-    height: 1.75rem;
-    margin: 0.75rem 0 0;
+    margin: 0.25rem 0;
+    padding-inline: 0.5rem;
   }
 
   [data-week-strip-mode="phone"] [data-week-day] {
-    width: 1.75rem;
-    min-width: 1.75rem !important;
-    height: 1.75rem;
-    min-height: 1.75rem !important;
+    width: 100%;
+    min-width: 0 !important;
+    min-height: 2.75rem;
+    justify-content: center;
     padding: 0;
   }
 
-  [data-week-strip-mode="phone"] [data-week-day] > span {
+  [data-week-strip-mode="phone"] [data-week-strip] > li {
+    flex: 1;
+  }
+
+  [data-week-strip-mode="phone"] [data-week-day] > span:first-child {
+    white-space: nowrap;
     width: 1.75rem;
     height: 1.75rem;
   }
@@ -4127,10 +4206,6 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     display: none;
   }
 
-  [data-desktop-group-heading] { display: none; }
-  [data-phone-group-heading] { display: none; }
-  [data-phone-list="upcoming"] [data-phone-group-heading] { display: inline; }
-
   [data-phone-today-add] {
     margin-inline-start: 0;
   }
@@ -4159,8 +4234,6 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
 }
 
 @media screen and (min-width: 48rem) {
-  [data-desktop-group-heading] { display: inline; }
-  [data-phone-group-heading],
   [data-phone-today-add] {
     display: none;
   }

@@ -169,3 +169,10 @@ Where the assistant is available to the user and voice capture is switched on fo
 #### Scenario: Keyboard
 - **WHEN** focus is on the composer's microphone button and the user presses Enter, speaks, then presses Escape
 - **THEN** listening starts and is announced as "Listening", then stops and is announced as "Stopped", and focus returns to the field with the caret at the end
+
+### Requirement: Cloud task extraction confirmation
+The cloud task dialog SHALL describe the recipient and wait for explicit submission before sending audio. Creating tasks SHALL require review.
+
+#### Scenario: Recording reaches the duration limit
+- **WHEN** the recording reaches the limit
+- **THEN** the microphone stops and the recording awaits submission or dismissal

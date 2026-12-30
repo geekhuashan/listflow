@@ -30,6 +30,7 @@ import { uuid } from './ids'
 import { onTestTeardown } from './testTeardown'
 import { resettable } from './moduleState'
 import { platform, type Channel } from './platform'
+import { has, shell } from './shell'
 import { messageOf } from './errorText'
 import { createStore } from './store'
 import { holdLiveSnapshots } from './liveSnapshot'
@@ -51,6 +52,8 @@ export const FIRST_COPY_META = 'firstCopy'
 
 interface Snapshot {
   state: SyncState
+  /** The sync endpoint answered with a temporary service or gateway failure. */
+  serviceUnavailable?: boolean
   pending: number
   lastSyncedAt: number | null
   error: string | null
@@ -116,7 +119,11 @@ let openTimer: ReturnType<typeof setTimeout> | null = null
 let attempts = 0
 
 function publish(patch: Partial<Snapshot>) {
-  status.update((cur) => ({ ...cur, ...patch }))
+  status.update((cur) => ({
+    ...cur,
+    ...patch,
+    serviceUnavailable: patch.state ? patch.serviceUnavailable : cur.serviceUnavailable,
+  }))
   // The tabs that do not sync show the leader's status (one tab syncs).
   if (leader && channel) post({ type: 'status', snapshot: status.get() })
 }
@@ -587,7 +594,8 @@ function reportFailure(err: unknown): void {
     scheduleRetry()
     return
   }
-  publish({ state: 'error', error: messageOf(err) })
+  const serviceUnavailable = err instanceof ApiError && [502, 503, 504].includes(err.status)
+  publish({ state: 'error', error: messageOf(err), serviceUnavailable })
 }
 
 // ---- log generation (server restored from a backup) ----
@@ -1057,7 +1065,12 @@ function requestLock(steal: boolean): void {
   lockAbort = abort
   missedPongs = 0
   if (probeTimer) clearInterval(probeTimer)
-  probeTimer = setInterval(() => void checkLeader(), LEADER_PROBE.everyMs)
+  // Android may freeze the app's WebView while it holds the lock. Its
+  // background page has only 10 s before giving up on sync. Allow both
+  // unanswered probes in that window, still deferring to a responsive app.
+  const probe = shell()?.platform === 'android' && has('widgets') && has('background')
+    ? { everyMs: 2_500, waitMs: 2_000 } : LEADER_PROBE
+  probeTimer = setInterval(() => void checkLeader(abort, probe.waitMs), probe.everyMs)
   locks.request(LOCK_NAME, () => new Promise<void>((resolve) => {
     if (abort.signal.aborted || !started) return resolve()
     releaseLock = resolve
@@ -1079,15 +1092,15 @@ let missedPongs = 0
  * two checks (a frozen or closed-but-not-released tab) loses the lock to this tab
  * (sync-leader-takeover D1, D2): one silent holder never stops a browser's sync again.
  */
-async function checkLeader(): Promise<void> {
+async function checkLeader(abort: AbortController, waitMs: number): Promise<void> {
   if (leader || !started || !channel) return
   const id = uuid()
   const answered = await new Promise<boolean>((resolve) => {
-    const timeout = setTimeout(() => { pongs.delete(id); resolve(false) }, LEADER_PROBE.waitMs)
+    const timeout = setTimeout(() => { pongs.delete(id); resolve(false) }, waitMs)
     pongs.set(id, () => { clearTimeout(timeout); pongs.delete(id); resolve(true) })
     post({ type: 'ping', id })
   })
-  if (leader || !started) return
+  if (leader || !started || lockAbort !== abort) return
   missedPongs = answered ? 0 : missedPongs + 1
   if (missedPongs < LEADER_PROBE.misses) return
   lockAbort?.abort()

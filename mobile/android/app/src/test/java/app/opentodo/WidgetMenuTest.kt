@@ -15,6 +15,15 @@ class WidgetMenuTest {
         )
     }
 
+    @Test fun pickerSeparatesCollectionsAndHidesLockedNames() {
+        val json = """{"updatedAt":1,"count":0,"overdue":0,"tasks":[],"locked":false,"labelLists":[{"id":"same","name":"Home","tasks":[]}],"filterLists":[{"id":"same","name":"Next","tasks":[]}]}"""
+        val model = WidgetModel.parse(json)
+        assertEquals("Home", widgetSources(model, CollectionKind.LABEL).single().name)
+        assertEquals("Next", widgetSources(model, CollectionKind.FILTER).single().name)
+        assertEquals(emptyList<WidgetModel.Project>(), widgetSources(model?.copy(locked = true), CollectionKind.FILTER))
+        assertEquals(WidgetAction.Open("/view/a%2Fb"), WidgetAction.route("view", "a/b"))
+    }
+
     @Test fun safePathRejectsProtocolRelativeAndForeignUrls() {
         assertEquals("/today", WidgetMenu.safePath("/today"))
         assertEquals("/projects/p1", WidgetMenu.safePath("/projects/p1"))

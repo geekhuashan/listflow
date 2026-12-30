@@ -165,7 +165,7 @@
              and the row-tap activity only through the widget's own pending intent. The activity
              draws nothing (Theme.NoDisplay) and leaves no trace in Recents or the back stack. -->
         <service
-            android:name=".TodayListService"
+            android:name=".WidgetListService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
         <activity
@@ -191,10 +191,6 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_upcoming" />
         </receiver>
-        <service
-            android:name=".UpcomingListService"
-            android:exported="false"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
         <!-- inbox-widget D1: the Inbox, a list like Today's through the same row-tap activity. -->
         <receiver android:name=".InboxWidget" android:exported="false" android:label="@string/widget_inbox">
             <intent-filter>
@@ -202,10 +198,6 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_inbox" />
         </receiver>
-        <service
-            android:name=".InboxListService"
-            android:exported="false"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
         <!-- android-project-widget: one project's tasks, the project chosen per widget. The picker is the
              widget's configuration activity, so the launcher must reach it (exported); it acts only for
              a widget id of this app's ProjectWidget and leaves no trace in Recents. -->
@@ -215,10 +207,6 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_project" />
         </receiver>
-        <service
-            android:name=".ProjectListService"
-            android:exported="false"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
         <activity
             android:name=".ProjectPickActivity"
             android:excludeFromRecents="true"

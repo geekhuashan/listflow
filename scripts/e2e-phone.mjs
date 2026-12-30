@@ -124,7 +124,7 @@ try {
   await page.goto(`${base}/labels`)
   await page.locator('[data-phone-header]').waitFor({ timeout: 10000 })
   assert(await page.locator('[data-phone-bar]').count() === 0, 'Labels has no shell bar')
-  assert((await page.locator('[data-phone-head] [data-page-title]').textContent()) === 'Labels', 'the title is large under the bar')
+  assert((await page.locator('[data-phone-head] [data-page-title]').textContent()) === 'Filters & Labels', 'the title is large under the bar')
   await page.goto(`${base}/next`)
   const next = page.locator('[data-phone-row]').first()
   await next.waitFor({ timeout: 10000 })

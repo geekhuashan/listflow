@@ -1,5 +1,6 @@
 package app.opentodo
 
+import android.webkit.ServiceWorkerClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import java.io.ByteArrayInputStream
@@ -23,5 +24,26 @@ object ShellCopy {
         headers["Cache-Control"] = "no-store"
         if (document) store.csp()?.replace("\n", " ")?.let { headers["Content-Security-Policy"] = it }
         return WebResourceResponse(ShellCache.mime(path), ShellCache.charset(path), 200, "OK", headers, ByteArrayInputStream(bytes))
+    }
+}
+
+/**
+ * A controlling service worker's fetch bypasses WebViewClient. While the widget is opening its
+ * local copy, answer that fetch too. This hook is process-wide, so only the exact completion
+ * URL and the server's precached assets qualify. No other pages, data or worker updates.
+ */
+internal class WidgetShellCopy(
+    private val origin: String,
+    private val url: String,
+    private val store: ShellStore,
+) : ServiceWorkerClient() {
+    override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
+        val target = request.url.toString()
+        if (request.method != "GET" || SignInFlow.originOf(target) != origin) return null
+        if (target != url) {
+            val path = request.url.path ?: return null
+            if (!path.startsWith("/assets/") || ShellCache.serve("GET", path, store.paths()) != ShellCache.Serve.FILE) return null
+        }
+        return ShellCopy.answer(store, request)
     }
 }

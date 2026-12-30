@@ -12,7 +12,7 @@ card: board
 
 <picture><source srcset="images/board-dark.webp" media="(prefers-color-scheme: dark)"><img src="images/board-light.webp" alt="The Q4 launch project as a board with the columns No section, Backlog, This week and Review."></picture>
 
-Sections divide a project into parts. A project can be a list with headings, a board with a column per section, or a timeline of its dates.
+Sections become headings in lists and columns on boards.
 
 ## Add a section
 
@@ -24,7 +24,7 @@ Each heading counts its open tasks. Tasks without a section are listed first und
 
 ## Add tasks to a section
 
-Select the **+** on a section heading and type, or choose a **Section** in a task's panel.
+Tap **Add task** in a board column, **+** on a list heading or choose **Section** in a task's panel.
 
 ## Rename, reorder or delete a section
 
@@ -39,14 +39,13 @@ Use the **⋯** menu on a section heading (or press <kbd>.</kbd> with the headin
 - **Archive section** moves it to **Archived sections** at the end of the list; **Unarchive** brings it back. Its tasks still show in Today.
 - **Delete section…** asks first; its open tasks move to **No section**, and **Undo** restores it.
 
-Fold a section with the arrow by its name; folding is kept per device.
+Use the arrow or **⋯** to fold a section on this device.
 
 ## Switch to a board
 
-In the project's display options, choose **Board** (or press <kbd>v</kbd>). Each section becomes a column, with **No section** first. <kbd>v</kbd> cycles through **List**, **Board**, **Timeline** and [**Calendar**](calendar-filter.md#a-project-as-a-calendar).
+Choose **Board** in the project's display options. <kbd>v</kbd> cycles through **List**, **Board**, **Timeline** and [**Calendar**](calendar-filter.md#a-project-as-a-calendar). Your device remembers each project's layout.
 
-
-Each device remembers it per project. On a phone the board shows one column at a time: swipe sideways or tap a dot above the columns; "No section" is a column only while it has open tasks.
+On phones, swipe or tap a dot above the navigation bar to switch columns. Tap **+** beside the dots to create and open a section. Even an empty board offers **Add task**. Once sections exist, **No section** appears only for unassigned open tasks.
 
 ## Move cards between columns
 
@@ -59,7 +58,7 @@ Cards show up to three [custom field](custom-fields.md) values as badges, such a
 
 ## See a project on a timeline
 
-Choose **Timeline** in the project's display options (or press <kbd>v</kbd> until it shows): tasks become bars from start to deadline that you drag to reschedule. See [A project on a timeline](project-timeline.md).
+In [**Timeline**](project-timeline.md), drag task bars to reschedule them.
 
 ## Get around the board with the keyboard
 
@@ -81,4 +80,4 @@ Choose **Timeline** in the project's display options (or press <kbd>v</kbd> unti
 
 - A simple flow: **To do**, **Doing**, **Done**.
 - By week: **This week**, **Next week**, **Later**.
-- In the Inbox (**+ Add section** under its list): **Work** and **Home**, to process one part at a time. They are yours alone.
+- Private Inbox sections like **Work** and **Home**.

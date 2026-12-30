@@ -34,6 +34,7 @@ export type ShellIntentStatus = "applied" | "queued"
 /** The data of an intent's answer when it did not fail. `undo` is the token of the Undo intent, `message` the text of the toast. */
 export interface ShellIntentResult {
   status: ShellIntentStatus
+  openTask?: string
   undo?: string
   message?: string
 }
@@ -451,6 +452,7 @@ export interface ShellQuickAddPreview {
   chips: ShellQuickAddChip[]
   unmatched: ShellQuickAddMiss[]
   dates: ShellQuickAddOption[]
+  suggestions?: ShellQuickAddTool
   tools: ShellQuickAddTool[]
   words: ShellQuickAddWords
   /** Dashed chips for what the line does not name yet, Project and Label (native-lists-polish D7): each opens its tool. */
@@ -787,6 +789,8 @@ export interface ShellWidgetData {
   calendar?: ShellWidgetCalendar
   inbox?: ShellWidgetInbox
   projects?: ShellWidgetProject[]
+  labelLists?: ShellWidgetProject[]
+  filterLists?: ShellWidgetProject[]
   /** The account shows deadlines as dates (deadline-dates D1); absent when off. */
   deadlineDates?: true
   badge?: ShellWidgetBadge

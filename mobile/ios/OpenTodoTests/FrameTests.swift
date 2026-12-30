@@ -372,14 +372,17 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertEqual((lastIntent?["args"] as? [String: Any])?["hold"] as? Bool, true)
     }
 
-    /// D4: the edge at a tab's root opens the page's menu; on a pushed screen it goes back.
-    func testTheEdgeOpensTheMenuAtARootAndGoesBackAbove() {
+    /// The phone has a Browse tab. Only a pushed screen consumes an edge swipe.
+    func testTheEdgeStaysAtTheTabRootAndGoesBackFromATask() {
         settings.nativeScreens = true
         page("ready")
         page("navigated", #"{"route":"/today","canGoBack":false,"depth":0,"step":"replace"}"#)
+        let sentBeforeSwipe = sent.count
         frame.edgeStarted()
-        XCTAssertEqual(lastIntent?["name"] as? String, "open-drawer")
+        XCTAssertEqual(sent.count, sentBeforeSwipe)
+        XCTAssertFalse(frame.canGoBack)
         page("navigated", #"{"route":"/task/a","canGoBack":true,"depth":2,"step":"push"}"#)
+        XCTAssertTrue(frame.canGoBack)
         frame.edgeStarted()
         XCTAssertEqual(lastIntent?["name"] as? String, "back")
     }

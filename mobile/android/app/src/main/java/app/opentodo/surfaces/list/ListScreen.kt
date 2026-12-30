@@ -145,7 +145,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
         if (at >= 0) scope.launch { list.animateScrollToItem(at + 1, scrollOffset = -stripRoom) }
     }
     val rootTab = surface.route == null || surface.route == "/" || surface.route == "/today" || surface.route == "/upcoming"
-    val canvasBg = if (kit.dark) androidx.compose.ui.graphics.Color(0xFF202020) else androidx.compose.ui.graphics.Color(0xFFF9F7F4)
+    val canvasBg = if (kit.dark) androidx.compose.ui.graphics.Color(0xFF202020) else androidx.compose.ui.graphics.Color(0xFFF5F2EF)
     Box(modifier.fillMaxSize().background(canvasBg)) {
         PullToSync(surface.syncing, surface::sync, view?.words?.syncing ?: "") {
             LazyColumn(
@@ -166,7 +166,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                             BasicText(
                                 view?.title ?: "",
                                 Modifier.semantics { heading() },
-                                style = kit.text(Tokens.Type.H1, "textStrong").copy(fontSize = 23.sp, fontWeight = FontWeight.Bold),
+                                style = kit.text(Tokens.Type.H1, "textStrong").copy(fontSize = 19.sp, fontWeight = FontWeight.SemiBold),
                             )
                             view?.subtitle?.takeIf { it.isNotEmpty() }?.let { sub ->
                                 BasicText(
@@ -200,9 +200,7 @@ fun ListScreen(surface: ListSurface, bottom: Dp, modifier: Modifier = Modifier) 
                         is ListItem.Hint -> BasicText(item.text, m.padding(vertical = 4.dp), style = kit.text(Tokens.Type.META, "muted"))
                         is ListItem.Row -> SwipeRow(
                             item.row,
-                            m.padding(bottom = if (item.last) 10.dp else 2.dp),
-                            rowShape(item.first, item.last),
-                            divider = false,
+                            m.padding(horizontal = 3.dp).padding(bottom = if (item.last) 12.dp else 8.dp),
                             onCheck = { ask ->
                                 haptic(if (ask == Check.Ask.COMPLETE) "success" else "tick")
                                 item.row.actions.firstOrNull { it.id == "complete" }?.let { surface.act(it, item.section) }
@@ -324,8 +322,6 @@ internal fun rowModel(row: ShellRowView): RowModel = RowModel(
 private fun SwipeRow(
     row: ShellRowView,
     modifier: Modifier,
-    shape: androidx.compose.ui.graphics.Shape,
-    divider: Boolean,
     onCheck: (Check.Ask) -> Unit,
     onOpen: () -> Unit,
     onHold: () -> Unit,
@@ -342,6 +338,7 @@ private fun SwipeRow(
     val reduced = rememberReducedMotion()
     val density = LocalDensity.current
     val reveal = with(density) { Gestures.Pull.THRESHOLD.dp.toPx() }
+    val shape = TASK_CARD_SHAPE
     val offset = remember(row.id) { Animatable(0f) }
     val travel = remember(row.id) { floatArrayOf(0f) }
     val scope = rememberCoroutineScope()
@@ -395,6 +392,8 @@ private fun SwipeRow(
                 }
                 true
             }
+            // Keep the swipe reveal and the held row inside the same rounded outline.
+            .border(0.65.dp, kit.color("borderSoft"), shape)
             .clip(shape)
             .draggable(
                 rememberDraggableState { d ->
@@ -430,11 +429,8 @@ private fun SwipeRow(
             }
         }
         val card = cardColor()
-        val hairline = kit.color("borderSoft")
         Box(Modifier.graphicsLayer { translationX = offset.value }.background(if (held || selected) kit.color("selected") else card)
-            // The line between rows of a card starts after the circle (FactRow's `inset-s-12`).
-            // A subtask is indented inside the card, which stays whole (3.2: a padded card looked notched).
-            .drawBehind { if (divider) drawLine(hairline, Offset((48.dp + indent).toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            // Indent the contents of subtasks without moving the edges of their cards.
             .padding(start = indent)) {
             TaskRow(
                 remember(row) { rowModel(row) }, onCheck = onCheck, onOpen = onOpen, onAction = onAction, onHold = { held = true; onLift() },
@@ -526,7 +522,7 @@ private fun CloseDay(card: ShellListCard, modifier: Modifier, onTap: () -> Unit)
 private fun DisplayOptionsButton(label: String, onClick: () -> Unit) {
     val kit = Kit.current
     val strokeColor = if (kit.dark) androidx.compose.ui.graphics.Color(0xFFB8B8B8) else androidx.compose.ui.graphics.Color(0xFF666666)
-    val bgColor = if (kit.dark) androidx.compose.ui.graphics.Color(0xFF202020) else androidx.compose.ui.graphics.Color(0xFFF9F7F4)
+    val bgColor = if (kit.dark) androidx.compose.ui.graphics.Color(0xFF202020) else androidx.compose.ui.graphics.Color(0xFFF5F2EF)
     Box(
         Modifier.size(Tokens.Size.HIT_TARGET.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
             .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)

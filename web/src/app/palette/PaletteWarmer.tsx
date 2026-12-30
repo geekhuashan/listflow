@@ -44,6 +44,9 @@ function warmUp(r: Reading, done: () => void): () => void {
       const index = sharedNoteIndex(mod)
       const list = paletteNoteEntries(mod, r.tasks, r.projects, r.notes)
       stop = inIdleSlices(() => index.warm(list, 5), done)
+    }, () => {
+      // An interrupted first install may not have this optional chunk yet.
+      if (live) done()
     })
     return false
   }

@@ -46,6 +46,8 @@ export interface OpenTodoShell {
   /** ios-withdraw-reminders D1: a JSON `ShellReminderWithdrawals`; the shell removes those reminders' notifications shown before `before`. */
   withdrawReminders?(json: string): void
   publishWidget?(json: string): void
+  /** Optional Android feedback for a recent tap. No task title, count or persistent payload. */
+  celebrateWidget?(id: string): void
   biometricStore?(keyB64: string): Promise<boolean> | boolean
   biometricRead?(): Promise<string | null> | string | null
   biometricForget?(): void
@@ -323,13 +325,15 @@ export interface ShellRunResult {
   added: string[]
   /** The run's notification action was not stored (it failed or did not finish): the shell runs it again (#2183). */
   failed?: true
+  /** A widget edit is durable. Send the outbox on a connection, without replaying the edit. */
+  pendingSync?: true
 }
 
 /** Tells a background run's shell the web app is done, with what it saved when anything; false outside such a run. */
 export function backgroundDone(result?: ShellRunResult): boolean {
   const s = shell()
   if (!s || !has('background') || !s.backgroundDone) return false
-  if (result?.added.length || result?.failed) s.backgroundDone(JSON.stringify(result))
+  if (result?.added.length || result?.failed || result?.pendingSync) s.backgroundDone(JSON.stringify(result))
   else s.backgroundDone()
   return true
 }

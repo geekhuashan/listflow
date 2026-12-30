@@ -179,6 +179,7 @@ func TestSecurityRoutePolicies(t *testing.T) {
 		"POST /api/v1/app/token":      "public demo",
 		"GET /app/sign-in":            "auth session-only demo sign-in-first",
 		"POST /api/v1/me/app-sign-in": "auth session-only demo",
+		"POST /api/v1/updates/check":  "auth session-only demo",
 		"GET /api/v1/me/apps":         "auth",
 		"DELETE /api/v1/me/apps/{id}": "auth demo",
 		"POST /api/v1/app/sign-out":   "auth demo",

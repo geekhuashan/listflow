@@ -3,7 +3,7 @@ title: Feedback and support
 summary: Where to report a problem or suggest an idea, where to talk to other people who use Listflow, how to star it on GitHub, and how to buy the maintainer a coffee.
 audience: user
 section: Reference
-specs: [feedback, first-run, settings-navigation, whats-new]
+specs: [feedback, first-run, settings-navigation, whats-new, listflow-updates]
 screens: [settings/about]
 order: 80
 ---
@@ -27,7 +27,9 @@ If something stops you because of how you use a computer or phone (a screen read
 
 ## Follow the news
 
-The [release notes](https://github.com/geekhuashan/listflow/blob/main/CHANGELOG.md) list what each version changed. A dot appears next to About when your server runs a version you have not seen on this device; opening **Settings → About** clears it.
+Opening **Settings → About** clears the new-version dot on this device. Select **Check for updates** to check for a new release. Listflow checks the latest stable [GitHub release](https://github.com/geekhuashan/listflow/releases/latest) when you ask. Select **Release notes on GitHub** to see the changes. A failed check offers **Try again** and a link to GitHub.
+
+The server requests public release information without sending your sign-in details or tasks. It may use a successful result for one minute. The Android app and the server can have different versions. Listflow checks them separately. A direct Android install offers **Download APK** when the release has a newer package. A Google Play install links to the store. Installing an update always takes another action.
 
 [Listflow on X](https://x.com/opentodoapp) posts each release and the work in progress in a few lines. Follow it if you want to know what changed without reading the changelog; the longer version is always on the [blog](https://github.com/geekhuashan/listflow/blog/). As with Discord, nothing in the app talks to X: the link opens it in a new tab only when you choose to.
 
@@ -41,8 +43,4 @@ If Listflow saves you a subscription, [a coffee](https://buymeacoffee.com/pixari
 
 ## Settings → About
 
-**Settings → About** shows the version your server runs, with buttons for Help, feedback and the source code on GitHub.
-
-## The welcome note
-
-The first time the owner opens a new server, a short note thanks them and shows these links. It appears once per account; closing it on one device closes it on all of them. People invited to the server do not see it, and neither does the public demo. The owner can open it again from **Settings → About → Welcome note**.
+To report a problem, include the server version and, if shown, the app version. You can find both on the About page. **Open Help** opens the guides saved with your version. **Feedback** opens the feedback form. **GitHub** opens the Listflow repository.

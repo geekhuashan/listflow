@@ -71,6 +71,7 @@ describe('opening (1.1)', () => {
     expect(palette()).toBeNull()
     expect(inEditor.defaultPrevented).toBe(false)
 
+    await waitFor(() => !!document.querySelector('[data-palette-button]'), 'the lazy sidebar search button')
     await act(async () => { (document.querySelector('[data-palette-button]') as HTMLButtonElement).click() })
     await waitFor(() => !!palette())
     await r.unmount()
