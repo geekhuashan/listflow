@@ -36,14 +36,14 @@ export const CHIP_HUE: Record<Chip['kind'], HueName> = {
   assignee: 'blue',
 }
 
-function dueInWords(due: Due): string {
+export function dueInWords(due: Due): string {
   const words = describeDue(due)?.label ?? due.date
   const full = formatDate(due.date, 'long')
   return words.startsWith(t('Today')) || words.startsWith(t('Tomorrow')) ? `${words} · ${full}` : words
 }
 
 /** Project name with its parent path for nested projects: "Work › Docs". */
-function projectPath(id: string, projects: readonly ProjectRef[]): string {
+export function projectPath(id: string, projects: readonly ProjectRef[]): string {
   const byId = new Map(projects.map((p) => [p.id, p]))
   const names: string[] = []
   const seen = new Set<string>()

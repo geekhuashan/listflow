@@ -3,7 +3,7 @@
 // Estimate are always listed; the other attributes only when the line sets them. A
 // row edits through the line: its words are selected, or its token is started.
 import type { Chip, ProjectRef } from '../../lib/nlp'
-import type { Project } from '../../lib/types'
+import type { Project, Task } from '../../lib/types'
 import type { IconName } from '../../ui'
 
 /** The parser can take plain references, and the UI can draw any available appearance. */
@@ -11,6 +11,9 @@ export type QuickAddProject = ProjectRef & Partial<Pick<Project, 'color' | 'icon
 
 /** The field a row stands for. */
 export type FieldKind = 'when' | 'project' | 'label' | 'priority' | 'estimate' | 'start' | 'deadline' | 'recurrence' | 'reminder' | 'spent' | 'energy' | 'link' | 'assignee'
+
+/** The date and project the screen gives a line that does not set its own. */
+export type FieldDefaults = Pick<Task, 'due' | 'project_id'>
 
 export interface FieldRow {
   kind: FieldKind

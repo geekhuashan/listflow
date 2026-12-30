@@ -32,12 +32,13 @@ export function focusTitle(id: string, tries = 20): void {
   } else if (tries > 0) setTimeout(() => focusTitle(id, tries - 1), 25)
 }
 
-export default function VimLayer({ userId, onHelp, onHelpTopic, onHelpSection }: {
+export default function VimLayer({ userId, onHelp, onHelpTopic, onHelpSection, onAddTask }: {
   userId?: string
   onHelp: () => void
   /** `:help <topic>`: open the Help view on that topic (user-documentation). */
   onHelpTopic?: (topic: string) => void
   onHelpSection: (section: HelpSection | null) => void
+  onAddTask?: () => void
 }) {
   const route = useRoute()
   const all = useProjects()
@@ -72,6 +73,7 @@ export default function VimLayer({ userId, onHelp, onHelpTopic, onHelpSection }:
     clearG: () => setGPending(false),
     commandOpen: () => cmdRef.current,
     openCommand: () => openCommand(true),
+    addTask: onAddTask,
     focusTitle,
     onPending: setPending,
   }))

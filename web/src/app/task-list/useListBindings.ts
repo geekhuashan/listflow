@@ -84,7 +84,6 @@ export interface BindingContext {
   listRoot: RefObject<HTMLDivElement | null>
   /** Whether a drag just selected this row (useDropSelect): it is in sight already. */
   wasDropped: (id: string) => boolean
-  projectReadOnly: boolean
   /** Starts inline editing on a selected title. */
   startInline?: (id: string, e: React.MouseEvent) => void
   editTitle: (id: string) => void
@@ -166,9 +165,23 @@ export function useListBindings(c: BindingContext): RowActions {
     moveBy: (id, step) => live.current.moveInView?.(id, step) ?? Promise.resolve(false),
     focusQuickAdd: (after) => {
       const input = quickAddRef.current
-      if (!input) return false
+      // Upcoming and a project keep this line hidden (their groups have Add task rows): adding opens the
+      // command bar instead, and only an `o` insertion, which needs the line's place in the list, shows it.
+      const hidden = input?.closest<HTMLElement>('[data-capture-hidden]')
+      if (!input || (hidden && !after)) return false
+      if (hidden) hidden.dataset.inserting = ''
       insertAfter.current = after
       input.focus()
+      // Leaving the line ends the insertion; `q` and clicks add at the end as before. Moving
+      // between the line and its notes field stays inside it (quick-add-notes D2).
+      const form = input.form
+      const leave = (e: FocusEvent) => {
+        if (form?.contains(e.relatedTarget as Node | null)) return
+        form?.removeEventListener('focusout', leave)
+        insertAfter.current = null
+        if (hidden) delete hidden.dataset.inserting
+      }
+      if (after) form?.addEventListener('focusout', leave)
       return true
     },
     toggleComplete: (id, completed) => live.current.toggleComplete(id, completed),
@@ -178,17 +191,7 @@ export function useListBindings(c: BindingContext): RowActions {
     tick: (ids) => live.current.selection.set(ids),
     openActions: (picker) => live.current.ui.openActions(picker ?? null),
   }), [setSelectedId, quickAddRef, insertAfter])
-  useEffect(() => {
-    // Leaving the quick add ends an `o` insertion; `q` and clicks add at the end as before.
-    // Moving between the line and its notes field stays inside it (quick-add-notes D2).
-    const form = quickAddRef.current?.form
-    insertAfter.current = null
-    if (!form) return
-    const reset = (e: FocusEvent) => { if (!form.contains(e.relatedTarget as Node | null)) insertAfter.current = null }
-    form.addEventListener('focusout', reset)
-    return () => form.removeEventListener('focusout', reset)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the quick add is re-mounted on a route change or when it becomes read-only
-  }, [route, c.projectReadOnly])
+  useEffect(() => { insertAfter.current = null }, [route, insertAfter])
 
   // The cursor is real focus (assistive-tech-semantics): a new cursor row takes focus
   // on its open button, so a screen reader reads the task, unless focus is elsewhere

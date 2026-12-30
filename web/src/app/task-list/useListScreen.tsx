@@ -374,7 +374,7 @@ export function useListScreen(route: ListRoute, userId?: string, userRole?: Acco
     editInline: startInline, expandedId, setExpandedId,
   })
   // Vim's `o` inserts by project position: only where positions are the order (manual: projectManual).
-  const rowActions = useListBindings({ ...shared, manual: projectManual, setSelectMode, startDrag: drag.startDrag, insertAfter, listRoot, wasDropped, projectReadOnly: m.projectReadOnly, startInline, editTitle, holdDock, releaseDock, setExpandedId, openRowMenu: rowMenu.open, draggingId: drag.draggingId })
+  const rowActions = useListBindings({ ...shared, manual: projectManual, setSelectMode, startDrag: drag.startDrag, insertAfter, listRoot, wasDropped, startInline, editTitle, holdDock, releaseDock, setExpandedId, openRowMenu: rowMenu.open, draggingId: drag.draggingId })
 
   const { edgeOf, boardGroups, cardNotes } = useListExtras(board, projectId, { choices: m.columnChoices, by: m.columnsBy }) // Colour by on boards (calendar-clarity)
   const queryFilter = m.queryFilter // the Filter menu's Custom… (quick-filters D4)

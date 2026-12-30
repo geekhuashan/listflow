@@ -3669,16 +3669,11 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     border-top: 1px solid var(--ot-border-soft);
   }
 
-  /* Upcoming has visible per-day Add task rows. Keep one desktop editor mounted
-     so the global Add task command can still focus the list's default tomorrow
-     capture without adding a second visible row above the calendar. */
-  [data-app-shell][data-todoist-route="upcoming"] [data-quick-add-row] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    opacity: 0;
-    pointer-events: none;
+  /* Upcoming's days and a project's sections have their own Add task rows, so the
+     list's line stays out of sight: `q` and Add task open the command bar there, and
+     only an `o` insertion shows the line (useListBindings focusQuickAdd). */
+  [data-app-shell] [data-quick-add-row][data-capture-hidden]:not([data-inserting]) {
+    display: none;
   }
 }
 
@@ -4301,14 +4296,7 @@ html[data-bg-picture="header"] [data-phone-header]:not([data-titled]):has(+ [dat
     margin-inline: 0;
   }
 
-  /* Todoist keeps a quiet project-level Add task row immediately below the
-     project description. The existing QuickAdd remains the editor behind it. */
-  /* Todoist's project-level capture is the No section's Add task row. Keep the
-     existing editor mounted for keyboard and automation paths, while the
-     visible row comes from the section itself so tasks and the action stay in
-     the same section column. */
   [data-app-shell] [data-list-page][data-page-project] [data-quick-add-row] {
-    display: none;
     min-height: 2.15625rem;
     margin-bottom: 0.25rem;
     padding-bottom: 0;
