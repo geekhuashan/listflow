@@ -1,6 +1,6 @@
-Potwierdź nowy adres e-mail w OpenTodo
+Potwierdź nowy adres e-mail w Listflow
 
-To wiadomość z potwierdzeniem adresu e-mail od OpenTodo.
+To wiadomość z potwierdzeniem adresu e-mail od Listflow.
 
 Ktoś poprosił o użycie {{.Email}} jako adresu logowania konta na {{.Origin}}. Aby to potwierdzić, otwórz ten link po zalogowaniu na to konto:
 

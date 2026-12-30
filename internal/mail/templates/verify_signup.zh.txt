@@ -1,6 +1,6 @@
-确认你的 OpenTodo 账户
+确认你的 Listflow 账户
 
-这是来自 OpenTodo 的注册确认。
+这是来自 Listflow 的注册确认。
 
 有人用 {{.Email}} 在 {{.Origin}} 注册。要创建账户，请打开此链接并按下页面上的按钮：
 

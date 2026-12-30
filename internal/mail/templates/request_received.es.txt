@@ -1,6 +1,6 @@
 Solicitud recibida
 
-Esta es una confirmación de OpenTodo.
+Esta es una confirmación de Listflow.
 
 El equipo de {{.Origin}} recibió tu solicitud «{{.Title}}». Síguela y responde al equipo en su página:
 

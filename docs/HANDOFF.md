@@ -16,9 +16,9 @@ order: 99
 
 ## 文档改名（2026-12-30）
 
-说明文档改用 Listflow 名称，README、ROADMAP 和 CHANGELOG 注明来源是 OpenTodo。新增 [产品需求](PRD.md)，`.agents/skills/ui` 链接到 `.claude/skills/ui`，`govulncheck.sarif` 不再入库。基线 `b5837d55`，文档检查和仓库检查通过，没有改动程序。
+说明文档改用 Listflow 名称，README、ROADMAP 和 CHANGELOG 注明来源是 OpenTodo。新增 [产品需求](PRD.md)，`.agents/skills/ui` 链接到 `.claude/skills/ui`，`govulncheck.sarif` 不再入库。基线 `b5837d55`，文档检查和仓库检查通过。邮件模板的十种语言都改称 Listflow，其他程序没有改动。
 
-没改，等本人定：安全报告和行为准则的联系方式仍是原作者的；邮件模板等程序文字里的 OpenTodo；`OPENTODO_*`、程序名、包名等兼容标识建议保留。
+没改，等本人定：安全报告和行为准则的联系方式仍是原作者的；邮件以外的程序文字里的 OpenTodo（如 API 错误提示）；`OPENTODO_*`、程序名、包名等兼容标识建议保留。
 
 ## 当前进度（2026-12-29）
 

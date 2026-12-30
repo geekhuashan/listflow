@@ -1,8 +1,8 @@
 {{.Inviter}} sizi paylaşılan bir projeye davet etti
 
-Bu, OpenTodo’da paylaşılan bir projeye davetiyedir.
+Bu, Listflow’da paylaşılan bir projeye davetiyedir.
 
-{{.Inviter}}, {{.Email}} adresini {{.Origin}} adresindeki OpenTodo sunucusunda bir projeye {{.Role}} olarak katılmaya davet etti. Katılmak için bu bağlantıyı açın:
+{{.Inviter}}, {{.Email}} adresini {{.Origin}} adresindeki Listflow sunucusunda bir projeye {{.Role}} olarak katılmaya davet etti. Katılmak için bu bağlantıyı açın:
 
 {{.Link}}
 

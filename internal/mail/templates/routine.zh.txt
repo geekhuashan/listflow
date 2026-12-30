@@ -3,7 +3,7 @@
 {{.Text}}
 
 --
-这封邮件由你在 {{.Origin}} 上 OpenTodo 中的例程“{{.Routine}}”发送。
+这封邮件由你在 {{.Origin}} 上 Listflow 中的例程“{{.Routine}}”发送。
 
 查看这次运行：
 

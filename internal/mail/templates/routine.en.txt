@@ -3,7 +3,7 @@
 {{.Text}}
 
 --
-This message was sent by your routine "{{.Routine}}" on OpenTodo at {{.Origin}}.
+This message was sent by your routine "{{.Routine}}" on Listflow at {{.Origin}}.
 
 See this run:
 

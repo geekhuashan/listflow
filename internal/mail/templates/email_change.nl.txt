@@ -1,6 +1,6 @@
-Bevestig je nieuwe OpenTodo-e-mailadres
+Bevestig je nieuwe Listflow-e-mailadres
 
-Dit is een e-mailbevestiging van OpenTodo.
+Dit is een e-mailbevestiging van Listflow.
 
 Iemand wil {{.Email}} als aanmeldadres van een account op {{.Origin}} gebruiken. Om dat te bevestigen, open je deze link terwijl je in dat account bent aangemeld:
 

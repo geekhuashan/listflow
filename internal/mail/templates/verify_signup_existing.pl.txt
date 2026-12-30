@@ -1,6 +1,6 @@
-Twoja rejestracja w OpenTodo
+Twoja rejestracja w Listflow
 
-To wiadomość o rejestracji od OpenTodo.
+To wiadomość o rejestracji od Listflow.
 
 Ktoś próbował zarejestrować się na {{.Origin}} adresem {{.Email}}, ale ten adres ma już konto. Aby się zalogować, przejdź pod adres serwera podany powyżej. Jeśli nie pamiętasz hasła, użyj opcji „Nie pamiętasz hasła?” na ekranie logowania.
 

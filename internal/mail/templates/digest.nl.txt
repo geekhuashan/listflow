@@ -1,6 +1,6 @@
-Jouw week in OpenTodo: {{.Completed}} voltooid
+Jouw week in Listflow: {{.Completed}} voltooid
 
-Dit is je wekelijkse overzicht van OpenTodo op {{.Origin}}.
+Dit is je wekelijkse overzicht van Listflow op {{.Origin}}.
 
 Afgelopen week ({{.Week}})
   Voltooid: {{.Completed}}

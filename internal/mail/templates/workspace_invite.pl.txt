@@ -1,8 +1,8 @@
 {{.Inviter}} zaprasza cię do obszaru roboczego
 
-To zaproszenie do udostępnionego obszaru roboczego w OpenTodo.
+To zaproszenie do udostępnionego obszaru roboczego w Listflow.
 
-{{.Inviter}} zaprasza {{.Email}} do obszaru roboczego jako {{.Role}} na serwerze OpenTodo pod adresem {{.Origin}}. Członkowie obszaru roboczego mogą udostępniać sobie nawzajem projekty. Aby dołączyć, otwórz ten link:
+{{.Inviter}} zaprasza {{.Email}} do obszaru roboczego jako {{.Role}} na serwerze Listflow pod adresem {{.Origin}}. Członkowie obszaru roboczego mogą udostępniać sobie nawzajem projekty. Aby dołączyć, otwórz ten link:
 
 {{.Link}}
 

@@ -1,6 +1,6 @@
 Bestätige deine Anfrage
 
-Dies ist eine Bestätigung einer Anfrage von OpenTodo.
+Dies ist eine Bestätigung einer Anfrage von Listflow.
 
 Jemand hat mit dieser Adresse über ein Formular auf {{.Origin}} eine Anfrage gesendet. Um sie an das Team zu senden, öffne diesen Link:
 

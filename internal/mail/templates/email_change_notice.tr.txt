@@ -1,6 +1,6 @@
-OpenTodo e-posta adresiniz değiştiriliyor
+Listflow e-posta adresiniz değiştiriliyor
 
-Bu, OpenTodo’dan bir güvenlik bildirimidir.
+Bu, Listflow’dan bir güvenlik bildirimidir.
 
 {{.Origin}} adresinde {{.Email}} hesabında oturum açmış birisi, oturum açma e-posta adresini değiştirmek istedi. Değişiklik yalnızca yeni adrese gönderilen bağlantı açıldığında gerçekleşir.
 

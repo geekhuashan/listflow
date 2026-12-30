@@ -1,8 +1,8 @@
-{{.Inviter}} 邀请你使用 OpenTodo
+{{.Inviter}} 邀请你使用 Listflow
 
-这是一封 OpenTodo 邀请。
+这是一封 Listflow 邀请。
 
-{{.Inviter}} 邀请 {{.Email}} 加入位于 {{.Origin}} 的 OpenTodo 服务器。要创建账户，请打开此链接：
+{{.Inviter}} 邀请 {{.Email}} 加入位于 {{.Origin}} 的 Listflow 服务器。要创建账户，请打开此链接：
 
 {{.Link}}
 

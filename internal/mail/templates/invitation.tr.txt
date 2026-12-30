@@ -1,8 +1,8 @@
-{{.Inviter}} sizi OpenTodo’ya davet etti
+{{.Inviter}} sizi Listflow’ya davet etti
 
-Bu bir OpenTodo davetiyesidir.
+Bu bir Listflow davetiyesidir.
 
-{{.Inviter}}, {{.Email}} adresini {{.Origin}} adresindeki OpenTodo sunucusuna davet etti. Hesabınızı oluşturmak için bu bağlantıyı açın:
+{{.Inviter}}, {{.Email}} adresini {{.Origin}} adresindeki Listflow sunucusuna davet etti. Hesabınızı oluşturmak için bu bağlantıyı açın:
 
 {{.Link}}
 

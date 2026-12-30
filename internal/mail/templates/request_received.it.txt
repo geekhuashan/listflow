@@ -1,6 +1,6 @@
 Richiesta ricevuta
 
-Questa è una conferma da OpenTodo.
+Questa è una conferma da Listflow.
 
 Il team di {{.Origin}} ha ricevuto la tua richiesta «{{.Title}}». Seguila e rispondi al team nella sua pagina:
 

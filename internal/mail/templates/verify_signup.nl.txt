@@ -1,6 +1,6 @@
-Bevestig je OpenTodo-account
+Bevestig je Listflow-account
 
-Dit is een aanmeldbevestiging van OpenTodo.
+Dit is een aanmeldbevestiging van Listflow.
 
 Iemand heeft zich op {{.Origin}} aangemeld met {{.Email}}. Om het account aan te maken, open je deze link en klik je op de knop op de pagina:
 

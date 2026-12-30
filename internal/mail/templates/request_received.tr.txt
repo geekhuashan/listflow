@@ -1,6 +1,6 @@
 Talep alındı
 
-Bu, OpenTodo'dan bir onaydır.
+Bu, Listflow'dan bir onaydır.
 
 {{.Origin}} adresindeki ekip "{{.Title}}" talebini aldı. Talebini sayfasından takip et ve ekibe yanıt ver:
 

@@ -1,6 +1,6 @@
-你在 OpenTodo 的一周：完成了 {{.Completed}} 项
+你在 Listflow 的一周：完成了 {{.Completed}} 项
 
-这是来自 {{.Origin}} 上 OpenTodo 的每周摘要。
+这是来自 {{.Origin}} 上 Listflow 的每周摘要。
 
 上周（{{.Week}}）
   已完成：{{.Completed}}

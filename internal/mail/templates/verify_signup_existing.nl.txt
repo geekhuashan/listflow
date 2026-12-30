@@ -1,6 +1,6 @@
-Je aanmelding bij OpenTodo
+Je aanmelding bij Listflow
 
-Dit is een aanmeldbericht van OpenTodo.
+Dit is een aanmeldbericht van Listflow.
 
 Iemand probeerde zich op {{.Origin}} aan te melden met {{.Email}}, maar dit adres heeft al een account. Om je aan te melden, ga je naar het adres van de server hierboven. Als je je wachtwoord bent vergeten, gebruik je „Wachtwoord vergeten?“ op het aanmeldscherm.
 

@@ -1,6 +1,6 @@
 Confirm your request
 
-This is a request confirmation from OpenTodo.
+This is a request confirmation from Listflow.
 
 Someone sent a request with this address through a form on {{.Origin}}. To send it to the team, open this link:
 

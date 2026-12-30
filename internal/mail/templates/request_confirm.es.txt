@@ -1,6 +1,6 @@
 Confirma tu solicitud
 
-Esta es una confirmación de solicitud de OpenTodo.
+Esta es una confirmación de solicitud de Listflow.
 
 Alguien envió una solicitud con esta dirección mediante un formulario en {{.Origin}}. Para enviarla al equipo, abre este enlace:
 

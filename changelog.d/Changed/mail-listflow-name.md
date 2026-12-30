@@ -1,0 +1,1 @@
+- **Emails say Listflow.** Invitations, password resets, sign-up and address confirmations, security notices, test messages, routine messages and the weekly digest name Listflow instead of OpenTodo, in every language.
