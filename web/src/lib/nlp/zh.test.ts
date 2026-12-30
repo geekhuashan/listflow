@@ -17,6 +17,11 @@ const read = (line: string, over: Partial<ParseContext> = {}) => {
 beforeEach(() => loadChinese())
 
 describe('Chinese quick add', () => {
+  it('names a phrase that gives both the day and the time once in its chip', () => {
+    const due = parse('今晚8点看电影', ctx()).chips.find((c) => c.kind === 'due')
+    expect(due?.spans.map((s) => s.text)).toEqual(['今晚8点'])
+  })
+
   it('is a quick-add language without a vocabulary of its own, and its segmenter loads on demand', () => {
     expect(BUNDLED_LANGUAGES).toContain('zh')
     expect(activeLanguages(['zh-CN', 'en-US'])).toEqual(['zh', 'en'])
