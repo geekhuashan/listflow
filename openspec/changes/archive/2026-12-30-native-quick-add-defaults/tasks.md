@@ -10,4 +10,4 @@
 
 ## 3. Check
 
-- [ ] 3.1 Seen in the iPhone app in the simulator
+- [x] 3.1 Seen in the iPhone app in the simulator

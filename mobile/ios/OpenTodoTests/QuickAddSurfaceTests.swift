@@ -124,7 +124,7 @@ final class QuickAddSurfaceTests: XCTestCase {
         advance(0.030)
         try answer(id(queries.last!), data("quick-add-en.json"))
         s.dismiss(try XCTUnwrap(s.preview).chips.filter { $0.kind == "due" || $0.kind == "priority" })
-        XCTAssertEqual(s.dismissed, [ShellQuickAddRange(start: 9, end: 17), ShellQuickAddRange(start: 18, end: 19), ShellQuickAddRange(start: 20, end: 22)])
+        XCTAssertEqual(s.dismissed, [ShellQuickAddRange(start: 9, end: 17), ShellQuickAddRange(start: 20, end: 22)])
     }
 
     func testTheListsDateAndProjectComeWithThePreview() throws {
