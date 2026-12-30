@@ -30,7 +30,7 @@ func fieldsOf(t *testing.T, body string) map[string][]string {
 
 // TestSecurityTxt (external-security-review, "Instances serve security.txt"):
 // anyone can read /.well-known/security.txt; it names the project's reporting
-// channels, the policy and an Expires date less than a year ahead (RFC 9116), and
+// channel, the policy and an Expires date less than a year ahead (RFC 9116), and
 // says that problems with the server itself belong to its operator.
 func TestSecurityTxt(t *testing.T) {
 	e := newEnv(t, false)
@@ -44,11 +44,11 @@ func TestSecurityTxt(t *testing.T) {
 		t.Fatalf("status %d, type %q", resp.StatusCode, resp.Header.Get("Content-Type"))
 	}
 	body := string(b)
-	if !strings.Contains(body, "# This server runs OpenTodo") || !strings.Contains(body, "contact its operator") {
+	if !strings.Contains(body, "# This server runs Listflow") || !strings.Contains(body, "contact its operator") {
 		t.Fatalf("missing the operator note:\n%s", body)
 	}
 	f := fieldsOf(t, body)
-	if got := f["Contact"]; len(got) != 2 || got[0] != securityAdvisoryURL || got[1] != securityEmail {
+	if got := f["Contact"]; len(got) != 1 || got[0] != securityAdvisoryURL {
 		t.Fatalf("Contact = %v", got)
 	}
 	if got := f["Policy"]; len(got) != 1 || got[0] != securityPolicyURL {
@@ -78,14 +78,14 @@ func TestSecurityTxtCanonical(t *testing.T) {
 }
 
 // TestSecurityTxtMatchesSecurityPolicy: the file and SECURITY.md name the same
-// channels, so the two cannot drift apart.
+// channel, so the two cannot drift apart.
 func TestSecurityTxtMatchesSecurityPolicy(t *testing.T) {
 	b, err := os.ReadFile(filepath.Join("..", "..", "SECURITY.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	policy := string(b)
-	for _, want := range []string{securityAdvisoryURL, strings.TrimPrefix(securityEmail, "mailto:"), "/.well-known/security.txt"} {
+	for _, want := range []string{securityAdvisoryURL, "/.well-known/security.txt"} {
 		if !strings.Contains(policy, want) {
 			t.Errorf("SECURITY.md does not name %s", want)
 		}

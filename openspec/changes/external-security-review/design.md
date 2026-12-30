@@ -61,7 +61,7 @@ Alternative: a CI check on every PR. Rejected: during the fix window main would 
 
 A repo check asserts these headings exist and the response-time numbers are present, so they can't silently disappear.
 
-**D8. security.txt.** `GET /.well-known/security.txt` is a `public("…")` route (`internal/httpapi/securitytxt.go`) generated per request: two `Contact` fields (the private advisory link and the email of `SECURITY.md`), `Expires` 180 days ahead (RFC 9116 wants less than a year, and a generated file never goes stale), `Policy`, `Preferred-Languages` and, with a base URL, `Canonical`. It is not demo-denied: it reveals nothing about the instance. A test ties its channels to `SECURITY.md`.
+**D8. security.txt.** `GET /.well-known/security.txt` is a `public("…")` route (`internal/httpapi/securitytxt.go`) generated per request: one `Contact` field (the private advisory link of `SECURITY.md`; the email was dropped on 2026-12-30), `Expires` 180 days ahead (RFC 9116 wants less than a year, and a generated file never goes stale), `Policy`, `Preferred-Languages` and, with a base URL, `Canonical`. It is not demo-denied: it reveals nothing about the instance. A test ties its channels to `SECURITY.md`.
 
 **D7. Cadence.** A new review happens before every new major version and at least every 24 months. The D4 gate enforces this, because a release after 24 months without a new review fails.
 

@@ -2,9 +2,9 @@
 
 ## Reporting a vulnerability
 
-Please do not open public issues for security problems. Report them privately through GitHub: **[Report a vulnerability](https://github.com/OpenTodoApp/OpenTodo/security/advisories/new)** (the repository's Security tab, private vulnerability reporting), with a description, reproduction steps and the version or commit you tested. If you cannot use GitHub, email **raffaele.pizzari@gmail.com** instead.
+Please do not open public issues for security problems. Report them privately through GitHub: **[Report a vulnerability](https://github.com/geekhuashan/listflow/security/advisories/new)** (the repository's Security tab, private vulnerability reporting), with a description, reproduction steps and the version or commit you tested.
 
-Every Listflow server also answers `GET /.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) with these two channels and a link to this policy. They reach the maintainer of [OpenTodo](https://github.com/OpenTodoApp/OpenTodo), the project Listflow is based on. A problem with how a particular server is run (its domain, its proxy, its accounts) belongs to that server's operator.
+Every Listflow server also answers `GET /.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) with this channel and a link to this policy. Reports reach the maintainer of Listflow. A problem with how a particular server is run (its domain, its proxy, its accounts) belongs to that server's operator.
 
 ## What to expect
 

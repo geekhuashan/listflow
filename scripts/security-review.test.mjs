@@ -144,7 +144,7 @@ test('SECURITY.md keeps its disclosure policy: channels, response times, fix tar
     ['GitHub security advisories with CVE ids', /security advisory[\s\S]*CVE id/],
     ['credit to reporters', /Credit/],
   ]) assert.match(expect, re, `SECURITY.md "What to expect" lost ${what}`)
-  assert.match(s, /github\.com\/OpenTodoApp\/OpenTodo\/security\/advisories\/new/, 'SECURITY.md lost the private reporting link')
+  assert.match(s, /github\.com\/geekhuashan\/listflow\/security\/advisories\/new/, 'SECURITY.md lost the private reporting link')
   assert.match(section('safe-harbour'), /instances you do not own/, 'the safe harbour must exclude instances the researcher does not own')
   const versions = section('supported-versions')
   assert.match(versions, /latest 1\.x minor[^|]*\| All fixes/)
