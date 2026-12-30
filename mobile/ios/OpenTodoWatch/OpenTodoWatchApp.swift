@@ -25,7 +25,7 @@ struct OpenTodoWatchApp: App {
 final class WatchStore: NSObject, ObservableObject, WCSessionDelegate {
     static let shared = WatchStore()
     /// Shared with the complication (D4).
-    static let group = "group.app.open-todo"
+    static let group = "group.app.huashan.listflow"
 
     @Published private(set) var today = WatchToday()
 

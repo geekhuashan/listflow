@@ -40,15 +40,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { releaseNotes } from './play-upload.mjs'
 
 export const API = 'https://api.appstoreconnect.apple.com'
-export const APP_GROUP = 'group.app.open-todo'
+export const APP_GROUP = 'group.app.huashan.listflow'
 /** The app first: its record is the one App Store Connect knows the app by. */
 export const BUNDLE_IDS = [
-  { identifier: 'app.open-todo.ios', name: 'OpenTodo' },
-  { identifier: 'app.open-todo.ios.widget', name: 'OpenTodo Widget' },
-  { identifier: 'app.open-todo.ios.share', name: 'OpenTodo Share' },
+  { identifier: 'app.huashan.listflow', name: 'Listflow' },
+  { identifier: 'app.huashan.listflow.widget', name: 'Listflow Widget' },
+  { identifier: 'app.huashan.listflow.share', name: 'Listflow Share' },
   // The Apple Watch app and its complication (watch-companion-ios), inside the iPhone app.
-  { identifier: 'app.open-todo.ios.watchkitapp', name: 'OpenTodo Watch' },
-  { identifier: 'app.open-todo.ios.watchkitapp.widget', name: 'OpenTodo Watch Widget' },
+  { identifier: 'app.huashan.listflow.watchkitapp', name: 'Listflow Watch' },
+  { identifier: 'app.huashan.listflow.watchkitapp.widget', name: 'Listflow Watch Widget' },
 ]
 /** What the entitlements of every target need (the .entitlements files in mobile/ios). */
 export const CAPABILITIES = ['APP_GROUPS']

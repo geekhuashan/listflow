@@ -34,6 +34,6 @@
 	<key>WKApplication</key>
 	<true/>
 	<key>WKCompanionAppBundleIdentifier</key>
-	<string>app.open-todo.ios</string>
+	<string>app.huashan.listflow</string>
 </dict>
 </plist>
