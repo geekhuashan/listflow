@@ -226,4 +226,4 @@ None known. A failure found later is listed here with the criterion, the screen,
 
 ## Report a barrier
 
-If something in Listflow stops you or slows you down, please [open an issue](https://github.com/geekhuashan/listflow/issues/new?labels=accessibility) with the label `accessibility`, or use any of the ways in [Feedback and support](feedback-and-support.md). Say what you tried, with which browser, assistive technology and device. Every accessibility report gets an answer within 10 business days, and a barrier on a screen used every day is fixed before anything else.
+If something in Listflow stops you or slows you down, please [open an issue](https://github.com/geekhuashan/listflow/issues/new?labels=accessibility) with the label `accessibility`, or use any of the ways in [Feedback and support](feedback-and-support.md). Say what you tried, with which browser, assistive technology and device. Every accessibility report is answered as soon as possible, and a barrier on a screen used every day is fixed before anything else.

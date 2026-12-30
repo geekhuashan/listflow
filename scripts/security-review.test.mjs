@@ -145,7 +145,6 @@ test('SECURITY.md keeps its disclosure policy: channels, what to expect, disclos
   assert.match(section('safe-harbour'), /instances you do not own/, 'the safe harbour must exclude instances the researcher does not own')
   const versions = section('supported-versions')
   assert.match(versions, /latest 1\.x minor[^|]*\| All fixes/)
-  assert.match(versions, /previous 1\.x minor[^|]*\| Critical and High fixes for 3 months after the next minor ships/)
-  assert.match(versions, /last 0\.x release[^|]*\| Critical fixes for 3 months after 1\.0\.0/)
+  assert.match(versions, /previous 1\.x minor[^|]*\| Critical and High fixes when practical/)
   assert.match(section('security-reviews'), /docs\/security\//)
 })

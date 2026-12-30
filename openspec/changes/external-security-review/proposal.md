@@ -43,7 +43,7 @@ OpenTodo asks people to put their whole working life on a server they run themse
   - a reply and a fix as soon as possible, the most serious first, without fixed deadlines;
   - coordinated disclosure on a date agreed with the reporter, with GitHub security advisories and CVE ids;
   - credit and a good-faith safe-harbour statement;
-  - supported versions after 1.0: the latest 1.x minor gets all fixes, the previous minor gets Critical and High fixes for 3 months, and the last 0.x gets Critical fixes for 3 months after 1.0.
+  - supported versions after 1.0: the latest 1.x minor gets all fixes, and the previous minor gets Critical and High fixes when practical, for no fixed period.
 - **Recurring reviews.** After a first review, a new one happens before every new major version and at least every 24 months.
 
 No new environment variable, no new dependency, no op schema change. Not **BREAKING**.

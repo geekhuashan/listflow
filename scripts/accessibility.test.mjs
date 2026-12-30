@@ -12,7 +12,7 @@ const { statement, entries, audit } = load()
 test('the statement names the standard, a version and date, and how to report a barrier', () => {
   assert.match(statement, /WCAG 2\.2 Level AA/)
   assert.match(statement, /<!-- accessibility:claim -->\*\*(Fully|Partially) conforms\*\*<!-- \/accessibility:claim -->/)
-  assert.match(statement, /10 business days/)
+  assert.match(statement, /report is answered as soon as possible/)
   assert.match(statement, /^## Known exceptions$/m)
 })
 

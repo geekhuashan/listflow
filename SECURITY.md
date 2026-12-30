@@ -138,8 +138,7 @@ Before 1.0, only the latest release receives security fixes. From 1.0.0 on:
 | Version | Security fixes |
 |---|---|
 | The latest 1.x minor (for example 1.3) | All fixes |
-| The previous 1.x minor (for example 1.2) | Critical and High fixes for 3 months after the next minor ships |
-| The last 0.x release | Critical fixes for 3 months after 1.0.0 |
+| The previous 1.x minor (for example 1.2) | Critical and High fixes when practical, for no fixed period |
 | Anything older | None: update to a supported version |
 
 A fix for a supported older minor ships as a patch release of that minor (for example 1.2.4 next to 1.3.1).
