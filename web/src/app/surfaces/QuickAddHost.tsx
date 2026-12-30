@@ -13,9 +13,10 @@ import { useCurrentUserId } from '../../lib/sharing'
 import { setQuickAddPrefill } from '../../lib/shellActions'
 import { useDateTimeFormat } from '../DateTimePrefsProvider'
 import { createLabelByName, pastedInputs, useAssignable, useParseContext } from '../QuickAdd'
-import { addLine, addLines, requestQuickAddSheet } from '../QuickAddSheet'
+import { addLine, addLines, requestQuickAddSheet, withListDefaults } from '../QuickAddSheet'
 import { parseRoute, routePath } from '../router'
 import { channelState } from '../../lib/shellChannelState'
+import type { ParseResult } from '../../lib/nlp/parse'
 import { dismissedSpans, parseLine, quickAddPreview, REMINDER_TOOL_SINCE } from './quickAddView'
 
 export interface QuickAddEngine {
@@ -50,17 +51,28 @@ export default function QuickAddHost({ feed }: { feed: QuickAddFeed }): null {
       const r = parseRoute(line.route)
       return { ...c, projectId: r.view === 'project' ? r.id : null }
     }
+    // The list the line is added to; a section's "+" (`section:<id>`, "No section" without one)
+    // opens as a section's add does on the web.
+    const placeOf = (line: ShellQuickAddLine) => {
+      const route = parseRoute(line.route)
+      const section = line.section !== undefined && route.view === 'project'
+        ? { projectId: route.id, sectionId: line.section.replace(/^section:/, '') || null, sectionName: '' }
+        : undefined
+      return { route, section }
+    }
+    // What the add below gives this line, so the chips and the saved task cannot differ.
+    const saved = (line: ShellQuickAddLine, r: ParseResult | null) => {
+      const { route, section } = placeOf(line)
+      const start = r?.startDate ?? r?.start
+      return withListDefaults({ title: '', ...(r?.due ? { due: r.due } : {}), ...(start ? { start } : {}), ...(r?.projectId ? { project_id: r.projectId } : {}) }, route, userId, section)
+    }
     // The words of the date choices, worked out once while these settings hold.
     const phrases = new Map<string, string>()
     feed.engine = {
-      preview: (line) => quickAddPreview({ line, context: contextOf(line), projects, labels, today: logicalToday(), dateTime: resolved, locked, phrases, reminder: (channelState().schema ?? 0) >= REMINDER_TOOL_SINCE }),
+      preview: (line) => quickAddPreview({ line, context: contextOf(line), projects, labels, today: logicalToday(), dateTime: resolved, locked, phrases, saved: (r) => saved(line, r), reminder: (channelState().schema ?? 0) >= REMINDER_TOOL_SINCE }),
       add: async ({ line, lines, open }) => {
         if (locked) return { error: 'locked' }
-        const route = parseRoute(line.route)
-        // A section's "+" (`section:<id>`, "No section" without one) opens as a section's add does on the web.
-        const section = line.section !== undefined && route.view === 'project'
-          ? { projectId: route.id, sectionId: line.section.replace(/^section:/, '') || null, sectionName: '' }
-          : undefined
+        const { route, section } = placeOf(line)
         // More options: the web sheet with the line as typed (D3).
         if (open) {
           setQuickAddPrefill(line.text, dismissedSpans(line))

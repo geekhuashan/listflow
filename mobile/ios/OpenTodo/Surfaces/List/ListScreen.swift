@@ -199,6 +199,7 @@ struct ListScreen: View {
             let schedule = r.actions.first { $0.id == "schedule" }
             TaskRow(
                 row: ListLook.rowModel(r),
+                settled: surface.settled,
                 onCheck: { ask in
                     let id = ask == .complete ? "complete" : "reopen"
                     if let a = r.actions.first(where: { $0.id == id }) ?? complete { surface.act(a, section: section) }

@@ -360,9 +360,11 @@ private fun TodoistQuickAddActionRow(s: QuickAddSurface) {
     val projTool = tools.firstOrNull { it.id == ShellQuickAddToolId.PROJECT }
     val labelTool = tools.firstOrNull { it.id == ShellQuickAddToolId.LABEL }
 
-    val onTodayRoute = s.route == "/today"
-    val dateLabel = dueChip?.text ?: if (onTodayRoute) (dateTool?.options?.firstOrNull()?.label ?: "Today") else (dateTool?.label ?: "Date")
-    val isTodayActive = dueChip != null || onTodayRoute
+    // The list's own date and project, where the line names none (native-quick-add-defaults).
+    val dateGiven = p?.defaults?.firstOrNull { it.tool == ShellQuickAddToolId.DATE }
+    val projGiven = p?.defaults?.firstOrNull { it.tool == ShellQuickAddToolId.PROJECT }
+    val dateLabel = dueChip?.text ?: dateGiven?.label ?: dateTool?.label ?: "Date"
+    val isTodayActive = dueChip != null || dateGiven != null
     val dateFg = if (isTodayActive) todayGreen else neutralFg
 
     Row(
@@ -434,14 +436,14 @@ private fun TodoistQuickAddActionRow(s: QuickAddSurface) {
 
             // [Project] chip
             if (projTool != null || projChip != null) {
-                val projColor = projChip?.color?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: neutralFg
+                val projColor = (if (projChip != null) projChip.color else projGiven?.color)?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: neutralFg
                 ActionChip(
-                    label = projChip?.text ?: projTool?.label ?: "Project",
+                    label = projChip?.text ?: projGiven?.label ?: projTool?.label ?: "Project",
                     glyph = Glyph.FOLDER,
                     fg = projColor,
                     bg = chipBg,
                     border = chipBorder,
-                    bold = projChip != null,
+                    bold = projChip != null || projGiven != null,
                     dismiss = projChip?.let { c -> c.dismiss to { s.dismiss(c) } },
                     onClick = { if (projTool != null) s.openTool(projTool) else projChip?.let { s.dismiss(it) } },
                 )

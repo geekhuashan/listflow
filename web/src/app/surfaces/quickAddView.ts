@@ -3,9 +3,10 @@
 // dashed date chips and the same tokens a tool starts, worded in the person's language; the
 // native sheet only puts an option's text where it says. Pure: the host gives it the parse
 // context and the person's projects and labels.
-import type { ShellQuickAddChip, ShellQuickAddLine, ShellQuickAddOption, ShellQuickAddPreview, ShellQuickAddRange, ShellQuickAddTool } from '../../generated/bridge'
-import { distinctChoices, quickChoices, type ResolvedDateTime } from '../../lib/dates'
+import type { ShellQuickAddChip, ShellQuickAddDefault, ShellQuickAddLine, ShellQuickAddOption, ShellQuickAddPreview, ShellQuickAddRange, ShellQuickAddTool } from '../../generated/bridge'
+import { describeDue, distinctChoices, quickChoices, type ResolvedDateTime } from '../../lib/dates'
 import { t } from '../../lib/i18n'
+import type { Task } from '../../lib/types'
 import { tokenAtCaret, labelToken, projectToken, PRIORITY_SUGGESTIONS } from '../../lib/nlp/suggest'
 import { parse, type Chip, type LabelRef, type ParseContext, type Span } from '../../lib/nlp'
 import type { ParseResult } from '../../lib/nlp/parse'
@@ -38,6 +39,8 @@ export interface QuickAddInput {
   phrases?: Map<string, string>
   /** The shell draws the `reminder` tool (contract version REMINDER_TOOL_SINCE or later). */
   reminder?: boolean
+  /** The date and project the task is saved with (`withListDefaults`): the line's own, else the list's. */
+  saved?: (parsed: ParseResult | null) => Pick<Task, 'due' | 'project_id'>
 }
 
 export const quickAddWords = () => ({
@@ -65,7 +68,8 @@ export function quickAddPreview(input: QuickAddInput): ShellQuickAddPreview {
   const none = { spans: [], chips: [], unmatched: [], dates: [], tools: [], words }
   if (input.locked) return { ...none, parsing: false, locked: true }
   const r = parseLine(input.line, input.context)
-  if (!r || !input.context) return { ...none, parsing: false, locked: false }
+  const defaults = listDefaults(input, r)
+  if (!r || !input.context) return { ...none, ...defaults, parsing: false, locked: false }
   const text = input.line.text
   const line = { due: r.due, datedByPhrase: r.chips.some((c) => c.kind === 'due') }
   const chips: ShellQuickAddChip[] = r.chips.map((c) => {
@@ -148,6 +152,7 @@ export function quickAddPreview(input: QuickAddInput): ShellQuickAddPreview {
     if (options.length) suggestions = { ...source, range: range(token), options }
   }
   return {
+    ...defaults,
     ...(suggestions && { suggestions }),
     parsing: true, locked: false,
     // Each in its chip's hue, as the web field tints it (QuickAddTint; native-lists-polish D7).
@@ -158,6 +163,17 @@ export function quickAddPreview(input: QuickAddInput): ShellQuickAddPreview {
     // SheetBar's dashed chips while the line names no project or no label: each opens its tool (D7).
     placeholders: (['project', 'label'] as const).filter((k) => !r.chips.some((c) => fieldOf(c.kind) === k)).map((k) => ({ tool: k, label: FIELD_NAME[k] })),
   }
+}
+
+/** What the list gives where the line says nothing (native-quick-add-defaults), from the function that fills the saved task. */
+function listDefaults(input: QuickAddInput, r: ParseResult | null): Pick<ShellQuickAddPreview, 'defaults'> {
+  const saved = input.saved?.(r)
+  if (!saved) return {}
+  const defaults: ShellQuickAddDefault[] = []
+  if (saved.due && !r?.chips.some((c) => fieldOf(c.kind) === 'when')) defaults.push({ tool: 'date', label: describeDue(saved.due)?.label ?? saved.due.date })
+  const project = r?.projectId ? undefined : input.projects.find((p) => p.id === saved.project_id)
+  if (project) defaults.push({ tool: 'project', label: project.name, ...(project.color && HEX.test(project.color) ? { color: project.color } : {}) })
+  return defaults.length > 0 ? { defaults } : {}
 }
 
 /**

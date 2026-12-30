@@ -71,6 +71,8 @@ import SwiftUI
 struct TaskRow: View {
     let row: RowModel
     var pending = false
+    /// Passed to the check (`PriorityCircle.settled`).
+    var settled = 0
     let onCheck: (Check.Ask) -> Void
     let onOpen: () -> Void
     var onAction: (String) -> Void = { _ in }
@@ -83,7 +85,7 @@ struct TaskRow: View {
         let leftFacts = facts.filter { $0.id != "project" && $0.id != "inbox" }
         let rightFact = facts.first { $0.id == "project" || $0.id == "inbox" }
         HStack(alignment: facts.isEmpty ? .center : .top, spacing: 0) {
-            PriorityCircle(priority: row.priority, state: RowLook.check(row, pending: pending), label: row.checkLabel, enabled: !row.readOnly, onAsk: onCheck)
+            PriorityCircle(priority: row.priority, state: RowLook.check(row, pending: pending), label: row.checkLabel, enabled: !row.readOnly, settled: settled, onAsk: onCheck)
                 .padding(.top, facts.isEmpty ? 0 : 2)
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 4) {

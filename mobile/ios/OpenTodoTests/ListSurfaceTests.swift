@@ -175,6 +175,7 @@ final class ListSurfaceTests: XCTestCase {
         let id = try XCTUnwrap(m["id"] as? String)
         ch.receive(#"{"v":2,"id":"\#(id)","kind":"answer","error":{"code":"invalid","message":"no"}}"#)
         XCTAssertTrue(s.items.contains { $0.id == "row:call" })
+        XCTAssertEqual(s.settled, 1, "its check forgets the tap")
     }
 
     func testTheAnswersWordsAreTheToastAndUndoSendsItsToken() throws {
@@ -191,6 +192,7 @@ final class ListSurfaceTests: XCTestCase {
         XCTAssertEqual(t.message, "Completed")
         s.undo(t)
         XCTAssertNil(s.toast)
+        XCTAssertEqual(s.settled, 1, "the row's check forgets the tap")
         XCTAssertEqual(sent().last?["name"] as? String, "undo")
         XCTAssertEqual((sent().last?["args"] as? [String: Any])?["token"] as? String, "u1")
     }

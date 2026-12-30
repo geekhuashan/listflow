@@ -118,6 +118,22 @@ final class QuickAddSurfaceTests: XCTestCase {
         XCTAssertTrue(s.dismissed.isEmpty)
     }
 
+    func testOneCrossKeepsAllTheWordsOfItsChips() throws {
+        s.open(route: "/")
+        type("Call Sam tomorrow 9 p1 #Home")
+        advance(0.030)
+        try answer(id(queries.last!), data("quick-add-en.json"))
+        s.dismiss(try XCTUnwrap(s.preview).chips.filter { $0.kind == "due" || $0.kind == "priority" })
+        XCTAssertEqual(s.dismissed, [ShellQuickAddRange(start: 9, end: 17), ShellQuickAddRange(start: 20, end: 22)])
+    }
+
+    func testTheListsDateAndProjectComeWithThePreview() throws {
+        s.open(route: "/today")
+        try answer(id(queries.last!), data("quick-add-defaults.json"))
+        XCTAssertEqual(s.preview?.defaults?.map(\.tool), [.date, .project])
+        XCTAssertEqual(s.preview?.defaults?.last?.label, "Home")
+    }
+
     func testSendEmptiesTheFieldAndGivesTheLineBackIfTheAddFails() throws {
         s.open(route: "/project/home")
         XCTAssertFalse(s.canSend)

@@ -157,8 +157,11 @@ final class QuickAddSurface: ObservableObject {
     }
 
     /// The chip's parts stay words: the next preview leaves them in the title.
-    func dismiss(_ chip: ShellQuickAddChip) {
-        let kept = Self.remap(chip.spans, from: previewText, to: text)
+    func dismiss(_ chip: ShellQuickAddChip) { dismiss([chip]) }
+
+    /// Several chips one × stands for (a date's day and its part of the day).
+    func dismiss(_ chips: [ShellQuickAddChip]) {
+        let kept = Self.remap(chips.flatMap(\.spans), from: previewText, to: text)
         guard !kept.isEmpty else { return }
         for k in kept where !dismissed.contains(k) { dismissed.append(k) }
         spans = spans.filter { s in !kept.contains { $0.start == s.start && $0.end == s.end } }

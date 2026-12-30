@@ -10,6 +10,8 @@ struct PriorityCircle: View {
     let state: CheckState
     let label: String
     var enabled = true
+    /// Bumped when what the last tap drew no longer holds although `state` never changed.
+    var settled = 0
     let onAsk: (Check.Ask) -> Void
 
     @Environment(\.kit) private var kit
@@ -39,6 +41,8 @@ struct PriorityCircle: View {
         .disabled(!enabled || Check.tap(current) == nil)
         .accessibilityLabel(label)
         .onChange(of: state) { _ in shown = nil }
+        // The list drew the row again (an Undo, a refused intent): the view's state, not the last tap.
+        .onChange(of: settled) { _ in shown = nil }
     }
 
     private func tap() {

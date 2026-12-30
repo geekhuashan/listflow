@@ -1430,6 +1430,28 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 1
   },
+  "ShellQuickAddDefault": {
+    "type": "object",
+    "properties": {
+      "tool": {
+        "$ref": "#/$defs/ShellQuickAddToolId"
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "color": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    },
+    "required": [
+      "tool",
+      "label"
+    ],
+    "additionalProperties": false,
+    "x-since": 1
+  },
   "ShellQuickAddPreview": {
     "type": "object",
     "properties": {
@@ -1484,6 +1506,13 @@ export const DEFS: Record<string, Node> = {
         "type": "array",
         "items": {
           "$ref": "#/$defs/ShellQuickAddPlaceholder"
+        },
+        "maxItems": 4
+      },
+      "defaults": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellQuickAddDefault"
         },
         "maxItems": 4
       }
