@@ -130,6 +130,7 @@ archive)
   # mobile/ios/<target>/<target>.entitlements.
   while IFS= read -r b; do
     name=$(basename "$b"); name=${name%.*}
+    [ "$name" = ListflowWidget ] && name=OpenTodoWidget # the widget's product name differs from its folder
     sign "$b" "$ios/$name/$name.entitlements"
   done < <(bundles "$app")
   codesign --verify --deep --strict "$app"
