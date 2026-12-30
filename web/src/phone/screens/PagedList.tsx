@@ -28,7 +28,7 @@ export function PagedList({ groupBy, requestQuickAddSheet, ...p }: GroupedListPr
         const next = nearestColumn(e.currentTarget)
         if (next !== current) {
           setIndex(next)
-          dots.current?.children[next]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+          dots.current?.children[next]?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
         }
       }}>
       {pages.map(g => {

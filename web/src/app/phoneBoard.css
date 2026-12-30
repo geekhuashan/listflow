@@ -176,17 +176,19 @@
   min-height: 3.125rem;
   justify-content: center;
   align-items: center;
-  padding-inline: 2rem;
+  padding-inline: 0.5rem;
 }
 [data-board-dots] { display: flex; overflow-x: auto; scrollbar-width: none; }
+/* Every target is a full 44 px square; a row that no longer fits scrolls. */
 [data-board-pager] button {
   display: grid;
+  flex: none;
   place-items: center;
+  width: 44px;
   height: 44px;
   color: var(--ot-muted);
   border-radius: 0.5rem;
 }
-[data-board-pager] [data-board-dot] { min-width: 0.9375rem; flex: none; }
 [data-board-dot] > span {
   width: 0.46875rem;
   height: 0.46875rem;
@@ -197,13 +199,6 @@
 [data-board-dot][aria-current] > span {
   opacity: 1;
   background: var(--ot-text-strong);
-}
-/* Give the plus the same visual pitch as the dots with room to tap on its trailing side. */
-[data-board-pager] [data-add-section] {
-  flex: none;
-  width: 44px;
-  margin-inline-end: calc(0.9375rem - 44px);
-  padding-inline-end: calc(44px - 0.9375rem);
 }
 [data-board-pager] :focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 
