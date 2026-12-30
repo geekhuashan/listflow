@@ -1,9 +1,7 @@
 // @vitest-environment happy-dom
 // The phone tab bar (Todoist-style mobile parity):
 // Inbox, Today, Upcoming and Browse below 768 px. Search lives inside Browse.
-// The drawer opens
-// from the top bar's menu button), two taps to any primary view, hidden while a sheet
-// or the task page is open, 44 px tabs above the bottom safe area.
+// Settings, sheets and task pages have their own navigation.
 import 'fake-indexeddb/auto'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -11,7 +9,9 @@ import { db } from '../lib/db'
 import { applyOps, createProject, createTask, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
 import { click, key, render, minWidthPx, type, waitFor } from '../ui/test-utils'
+import { saveViewMode } from '../lib/sections'
 import { createNote } from '../lib/noteOps'
+import { storeWorkspaces } from '../lib/workspaces'
 import { applyCatalog } from '../lib/i18n/catalog'
 import { t } from '../lib/i18n'
 import fr from '../locales/fr.json'
@@ -21,6 +21,12 @@ import { frameActions, setFrameOut, setFrameState } from './nativeFrame'
 import { navigate, NOTES_VIEW_KEY } from './router'
 import { Shell } from './Shell'
 
+// Keep the real daily-note page pending until the first Back tap.
+const dailyNoteChunk = vi.hoisted(() => Promise.withResolvers<void>())
+vi.mock(import('./notes/DailyNote'), async (load) => {
+  await dailyNoteChunk.promise
+  return load()
+})
 
 const user = { id: 'u1', email: 'a@example.com', name: 'Ada', role: 'owner', created_at: 0 } as unknown as User
 let width = 390
@@ -51,16 +57,19 @@ describe('the tab bar', () => {
     expect([...document.querySelectorAll('[data-tab-label]')].map((t) => t.textContent)).toEqual(['Inbox', 'Today', 'Upcoming', 'Browse'])
     for (const l of document.querySelectorAll('[data-tab-label]')) expect(l.className).toContain('text-')
     expect(tab('today').getAttribute('aria-current')).toBe('page')
-    expect(tab('today').className).toContain('text-accent')
-    // The pill sits behind the icon, not the whole tab (4c10a3796, the Todoist tab bar).
-    expect(tab('today').querySelector('.rounded-full')!.className).toContain('bg-accent-soft')
-    expect(tab('upcoming').className).not.toContain('text-accent')
-    expect(tab('upcoming').querySelector('.rounded-full')!.className).not.toContain('bg-accent-soft')
+    expect(tab('today').className).toContain('text-tab-active')
+    expect(tab('today').firstElementChild?.hasAttribute('data-tab-indicator')).toBe(true)
+    expect(tab('today').querySelector('svg text')?.textContent).toBe(String(new Date().getDate()))
+    expect(tab('upcoming').className).toContain('text-muted')
     expect(tab('upcoming').getAttribute('aria-current')).toBeNull()
     // 56 px, important: the touch rule that makes a button at least 44 px would replace it.
     for (const t of document.querySelectorAll('[data-tab]')) expect(t.className).toContain('min-h-14!')
-    // On touch a tab and the add button show their own pressed colour (touch-pressed-states).
-    for (const t of document.querySelectorAll('[data-tab]')) expect(t.className).toContain('press-selected')
+    // Keep the red press inside the icon indicator, including when tapping the label.
+    for (const t of document.querySelectorAll('[data-tab]')) {
+      expect(t.className).not.toContain('press-selected')
+      expect(t.querySelector(':scope > [data-tab-indicator] svg')).not.toBeNull()
+      expect(t.querySelector('[data-tab-indicator] [data-tab-label]')).toBeNull()
+    }
     expect(document.querySelector('[data-add-button]')!.className).toContain('press-accent-hover')
     expect(bar()!.className).toContain('bottom-0')
     expect(bar()!.className).toContain('md:hidden')
@@ -90,14 +99,16 @@ describe('the tab bar', () => {
     }
   })
 
-  it('Today opens Today, whose bar has no menu button (4084fd4ca); Search in Browse opens the palette', async () => {
+  it('Today opens without the drawer and Search in Browse opens the palette', async () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!bar(), 'the tab bar')
     await click(tab('today'))
     await waitFor(() => location.pathname === '/today' && tab('today').getAttribute('aria-current') === 'page', 'Today open')
     expect(location.pathname).toBe('/today')
     expect(tab('today').getAttribute('aria-current')).toBe('page')
-    expect(tab('more' as string)).toBeNull()
+    const aside = document.querySelector('aside[data-sidebar]')!
+    expect(aside.className).toContain('max-md:hidden')
+    expect(tab('more')).toBeNull()
     expect(document.querySelector('[data-phone-header] button[aria-label="Open menu"]')).toBeNull()
     await click(tab('projects'))
     await waitFor(() => location.pathname === '/projects' && tab('projects').getAttribute('aria-current') === 'page', 'Projects open')
@@ -125,12 +136,13 @@ describe('the tab bar', () => {
     await r.unmount()
   })
 
-  it('leaves the tab bar and the add button off Settings, a full page of its own (f43f1bb98), and brings them back after it', async () => {
+  it('Settings has its own Close action and leaves no room for the tabs or add button', async () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!document.querySelector('[data-add-button]'), 'the add button')
     await act(async () => { navigate({ view: 'settings' }) })
     await waitFor(() => !document.querySelector('[data-add-button]'), 'the add button gone')
     expect(bar()).toBeNull()
+    await waitFor(() => !!document.querySelector('[data-mobile-settings-close]'), 'Close settings')
     // No button, no room kept for it at the end of the page (phone-fab-scroll-room).
     const content = document.querySelector('#content')!
     expect(content.hasAttribute('data-add-room')).toBe(false)
@@ -343,14 +355,40 @@ describe('the tab bar while the list scrolls', () => {
     await r.unmount()
   })
 
-  it('hides the New note plus for a daily note and keeps Back', async () => {
+  it('hides the New note plus and goes back to Notes during and after daily note loading', async () => {
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await act(async () => { navigate({ view: 'notes', day: '2026-11-27' }) })
-    await waitFor(() => !!document.querySelector('[data-page-back]'))
-    expect(document.querySelector('[data-add-button]')).toBeNull()
-    expect(bar()).toBeTruthy()
-    await click(document.querySelector('[data-page-back]')!)
-    await waitFor(() => document.querySelector('[data-add-button]')?.getAttribute('aria-label') === 'New note')
+    try {
+      for (const loaded of [false, true]) {
+        if (loaded) dailyNoteChunk.resolve()
+        await act(async () => { navigate({ view: 'notes', day: '2026-11-27' }) })
+        await waitFor(() => !!document.querySelector('[data-page-back]'))
+        if (loaded) await waitFor(() => !!document.querySelector('[data-daily-note]'))
+        else expect(document.querySelector('[data-daily-note]')).toBeNull()
+        const back = document.querySelector('[data-page-back]')!
+        expect(back.getAttribute('aria-label')).toBe('Notes')
+        expect(document.querySelector('[data-add-button]')).toBeNull()
+        expect(bar()).toBeTruthy()
+        await click(back)
+        await waitFor(() => location.pathname === '/notes' && document.querySelector('[data-add-button]')?.getAttribute('aria-label') === 'New note')
+      }
+    } finally {
+      dailyNoteChunk.resolve()
+      await r.unmount()
+    }
+  })
+
+  it('goes back to Browse from a daily note link when Notes is off', async () => {
+    await storeWorkspaces([{
+      id: 'w-p', default: true, name: 'Personal', color: '', icon: '', role: 'owner',
+      ownerId: user.id, members: [], groups: [], features: { notes: false },
+    }])
+    navigate({ view: 'notes', day: '2026-11-27' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!r.container.textContent?.includes('Notes is off in this workspace.'))
+    const back = r.container.querySelector('[data-page-back]')!
+    expect(back.getAttribute('aria-label')).toBe('Browse')
+    await click(back)
+    await waitFor(() => location.pathname === '/projects')
     await r.unmount()
   })
 })
@@ -365,6 +403,24 @@ describe('hosted in the native frame', () => {
     })) as typeof window.matchMedia
   })
   afterEach(() => { setFrameState({ available: false, setting: false, hosted: false, insetBottom: 0 }); vi.useRealTimers() })
+
+  it('keeps native tabs on a project board, leaves creation to the columns and restores the floating action on List', async () => {
+    const id = await createProject({ name: 'Garden' })
+    await saveViewMode(id, 'board')
+    navigate({ view: 'project', id })
+    const chrome: { shown: boolean; add: boolean; addTask?: boolean }[] = []
+    const off = setFrameOut({ chrome: (c) => void chrome.push(c), setting: () => {} })
+    setFrameState({ available: true, setting: true, hosted: true, insetBottom: 64 })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => !!document.querySelector('[data-phone-board] [data-column-add]'), 'a column on the phone board')
+    expect(chrome.at(-1)).toMatchObject({ shown: true, add: false, addTask: false })
+    expect(document.querySelector('[data-tab-bar], [data-add-button], [data-add-room], [data-todoist-inline-add]')).toBeNull()
+    expect(document.documentElement.style.getPropertyValue('--tab-bar-h')).toBe('64px')
+    await act(async () => { await saveViewMode(id, 'list') })
+    await waitFor(() => chrome.at(-1)?.add === true && !!document.querySelector('[data-phone-list]'), 'the list and add button')
+    off()
+    await r.unmount()
+  })
 
   it('hides the native add action on open notes and restores it on Notes', async () => {
     const id = await createNote({ title: 'Kept' })

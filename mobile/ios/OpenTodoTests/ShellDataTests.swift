@@ -826,11 +826,13 @@ final class WidgetPublicationTests: XCTestCase {
     func testAnInboxTickHidesTheRowAndQueuesTheTask() throws {
         try publishFixture()
         let publication = try XCTUnwrap(WidgetPublication.load())
-        XCTAssertEqual(publication.visibleInbox(hidden: []).map(\.id), ["ask", "idea", "step"])
+        // Inbox also includes scheduled tasks. Hiding its undated idea must leave Today alone.
+        XCTAssertEqual(publication.visibleInbox(hidden: []).map(\.id), ["ask", "call", "later", "plain", "idea", "step"])
+        XCTAssertEqual(publication.visibleInboxCount(hidden: []), 6)
         XCTAssertTrue(WidgetPublication.complete(taskID: "idea"))
         let hidden = WidgetPublication.hidden()
-        XCTAssertEqual(publication.visibleInbox(hidden: hidden).map(\.id), ["ask", "step"])
-        XCTAssertEqual(publication.visibleInboxCount(hidden: hidden), 2)
+        XCTAssertEqual(publication.visibleInbox(hidden: hidden).map(\.id), ["ask", "call", "later", "plain", "step"])
+        XCTAssertEqual(publication.visibleInboxCount(hidden: hidden), 5)
         XCTAssertEqual(publication.visibleCount(hidden: hidden), publication.count)
         XCTAssertEqual(WidgetPublication.loadQueue(), ["idea"])
         XCTAssertEqual(WidgetPublication.takeCompletePath(), "/?complete=idea")
@@ -845,7 +847,7 @@ final class WidgetPublicationTests: XCTestCase {
     func testALockedInboxShowsTheCountOnly() throws {
         try publishFixture("widget-locked")
         let publication = try XCTUnwrap(WidgetPublication.load())
-        XCTAssertEqual(publication.inbox?.count, 3)
+        XCTAssertEqual(publication.inbox?.count, 6)
         XCTAssertTrue(publication.visibleInbox(hidden: []).isEmpty)
         XCTAssertFalse(WidgetPublication.complete(taskID: "idea"))
     }

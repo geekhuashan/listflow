@@ -33,7 +33,7 @@ import org.junit.runner.RunWith
  * The native lists on a device (native-lists-android 2.2, 2.3), over the fixtures the web app
  * writes (mobile/contract/fixtures/list-*.json): Upcoming's week and a day's events, a project's
  * folded section opened through the `fold` intent, and Move to project in the hold menu; the
- * Inbox's Process, a parent's chevron and a section's "+" (native-lists-polish 2.1).
+ * Inbox's Process, a parent's chevron and a section's overflow menu (native-lists-polish 2.1).
  */
 @RunWith(AndroidJUnit4::class)
 class ListsUiTest {
@@ -81,7 +81,8 @@ class ListsUiTest {
     @Test
     fun aFoldedSectionOpensAtOnceAndTheFoldGoesToTheWebApp() {
         show("/project/home", "list-project.json")
-        compose.onNodeWithText("Moving checklist").assertIsDisplayed()
+        compose.onAllNodesWithText("Zuhause").onFirst().assertIsDisplayed()
+        compose.onNodeWithText("50% done").assertIsDisplayed()
         assertTrue(compose.onAllNodesWithTextCount("Water the plants") == 0)
         // The heading reads as the web heading does, and offers to unfold (3.2's TalkBack check).
         val heading = compose.onNodeWithContentDescription("Later, 1 open task").fetchSemanticsNode()
@@ -142,7 +143,7 @@ class ListsUiTest {
     }
 
     @Test
-    fun aParentsChevronFoldsItsSubtasksAndASectionsPlusAddsToIt() {
+    fun aParentsChevronFoldsItsSubtasksAndASectionsMenuAddsToIt() {
         val surface = show("/project/home", "list-project.json")
         var added: String? = null
         surface.addWanted = { added = it }
@@ -155,8 +156,17 @@ class ListsUiTest {
         val fold = intents().last()
         assertEquals("fold-row", fold.getString("action"))
         assertEquals(false, fold.getBoolean("open"))
+        // The dots open a menu. Merely opening it must not create a task.
         compose.onNodeWithContentDescription("Add a task to Later").performClick()
-        assertEquals("section:s-later", added)
+        compose.runOnIdle {
+            assertTrue(surface.menu is ListMenu.Section)
+            assertEquals(null, added)
+        }
+        compose.onNodeWithText("Add a task to Later").assertIsDisplayed().performClick()
+        compose.runOnIdle {
+            assertEquals("section:s-later", added)
+            assertEquals(null, surface.menu)
+        }
     }
 
     private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTextCount(text: String): Int =

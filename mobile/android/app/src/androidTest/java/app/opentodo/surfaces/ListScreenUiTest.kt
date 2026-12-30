@@ -145,11 +145,19 @@ class ListScreenUiTest {
         assertTrue(sent.none { it.optString("kind") == "unsubscribe" })
     }
 
-    /** 2.5: the screen reader reads each row by its name and offers the view's actions; tiles and cards are buttons with their summaries. */
+    /** 2.5: the screen reader reads each row by its name and offers the view's actions; the section header and menu button are accessible at 200%. */
     @Test
     fun theSemanticsTreeCarriesTheViewsWordsAndActions() {
         show(scale = 2f)
-        // At 200% the tiles stack and the rows start below the fold: the list scrolls to the row, as a screen reader does.
+        // Today shows tasks directly even when an older fixture supplies summary tiles.
+        assertTrue(surface.view!!.tiles.isNotEmpty())
+        for (name in listOf("Up next, 09:30, Call the plumber ☎", "Done today, 1/3")) {
+            compose.onNodeWithContentDescription(name, substring = true).assertDoesNotExist()
+        }
+        val menu = compose.onNodeWithContentDescription("More actions").fetchSemanticsNode()
+        assertEquals(Role.Button, menu.config.getOrNull(SemanticsProperties.Role))
+        assertTrue(menu.config.contains(SemanticsActions.OnClick))
+        // A screen reader can scroll to each row even at twice the normal text size.
         compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Call the plumber ☎, Today", substring = true))
         val row = compose.onNodeWithContentDescription("Call the plumber ☎, Today", substring = true).fetchSemanticsNode()
         val labels = row.config[SemanticsActions.CustomActions].map { it.label }
@@ -159,15 +167,12 @@ class ListScreenUiTest {
         compose.waitForIdle()
         assertEquals("date", intents("task").last().getJSONObject("args").getString("sheet"))
 
-        for (name in listOf("Up next, 09:30, Call the plumber ☎", "Done today, 1/3")) {
-            // At 200% a tile can be below the fold: the list scrolls to it as a screen reader does.
-            compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription(name, substring = true))
-            val n = compose.onNodeWithContentDescription(name, substring = true).fetchSemanticsNode()
-            assertEquals(name, Role.Button, n.config.getOrNull(SemanticsProperties.Role))
-        }
-        compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Überweisung «Miete»", substring = true))
+        compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Earlier, ", substring = true))
         // The headings come before their rows in the order of focus.
         val earlier = compose.onNodeWithContentDescription("Earlier, ", substring = true).fetchSemanticsNode()
+        assertEquals(Role.Button, earlier.config.getOrNull(SemanticsProperties.Role))
+        assertTrue(earlier.config.contains(SemanticsActions.Collapse))
+        assertTrue(earlier.config.contains(SemanticsProperties.Heading))
         val rent = compose.onNodeWithContentDescription("Überweisung «Miete»", substring = true).fetchSemanticsNode()
         assertTrue(earlier.boundsInRoot.top < rent.boundsInRoot.top)
     }

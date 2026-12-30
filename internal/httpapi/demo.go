@@ -246,6 +246,7 @@ var demoRules = []demoRule{
 	{"The OpenTodo app", false, exact("/app/sign-in")},
 	{"The OpenTodo app", false, prefix("/api/v1/app")},
 	{"The OpenTodo app", false, exact("/api/v1/me/app-sign-in")},
+	{"Check for updates", false, exact("/api/v1/updates/check")},
 	{"The OpenTodo app", true, prefix("/api/v1/me/apps")},
 	// OAuth clients and grants for the MCP endpoint (mcp-oauth): every method,
 	// because a sandbox must not hand out credentials. Discovery stays readable.

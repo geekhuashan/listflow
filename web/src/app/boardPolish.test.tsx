@@ -180,10 +180,13 @@ describe('moving into a folded column', () => {
 })
 
 describe('notes preview on cards', () => {
-  // Cards show the description until the project turns it off (e2e097cfe).
-  it('is on by default, as plain text after the title; Show notes on cards writes project_prefs.card_notes', async () => {
+  it('is off by default; Show notes on cards writes project_prefs.card_notes and cards show the plain text after the title', async () => {
     const { p, a, b } = await board({ notes: '# Plan\n\n- [ ] call **Marco** about the [quote](https://example.com)' })
     const r = await open(p, `[data-task-id="${a}"]`)
+    expect(r.container.querySelector('[data-card-notes]')).toBeNull()
+    await click(r.container.querySelector('button[aria-label="Project menu"]')!)
+    await waitFor(() => !!document.querySelector('[data-menu-label="Show notes on cards"]'), 'the menu item')
+    await click(document.querySelector('[data-menu-label="Show notes on cards"]')!)
     await waitFor(() => r.container.querySelector(`[data-task-id="${a}"] [data-card-notes]`) !== null, 'the preview')
     const notes = r.container.querySelector(`[data-task-id="${a}"] [data-card-notes]`)!
     expect(notes.textContent).toBe('Notes: Plan · call Marco about the quote')
@@ -192,11 +195,7 @@ describe('notes preview on cards', () => {
     const spoken = spokenText(r.container.querySelector(`[data-task-id="${a}"] [data-row-open]`)!)
     expect(spoken.indexOf('Plant tomatoes')).toBeLessThan(spoken.indexOf('Notes: Plan'))
     expect(r.container.querySelector(`[data-task-id="${b}"] [data-card-notes]`)).toBeNull()
-    await click(r.container.querySelector('button[aria-label="Project menu"]')!)
-    await waitFor(() => !!document.querySelector('[data-menu-label="Show notes on cards"]'), 'the menu item')
-    await click(document.querySelector('[data-menu-label="Show notes on cards"]')!)
-    await waitFor(() => r.container.querySelector('[data-card-notes]') === null, 'the previews gone')
-    expect((await db.prefs.get(p))?.card_notes).toBe(false)
+    expect((await db.prefs.get(p))?.card_notes).toBe(true)
     const op = await db.outbox.filter((o) => o.entity === 'project_prefs' && o.entityId === p).last()
     expect(op?.field).toBe('card_notes')
     await r.unmount()

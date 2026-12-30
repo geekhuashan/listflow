@@ -8,7 +8,7 @@ order: 98
 ---
 # Listflow 产品需求
 
-这一页只写产品方向和边界。具体功能的要求在 `openspec/specs/`，计划在 [ROADMAP.md](../ROADMAP.md)，进度在 [交接](HANDOFF.md)。
+这一页只写产品方向和边界。具体功能的要求在 `openspec/specs/`，计划在 [ROADMAP.md](../ROADMAP.md)，进度在 `docs/HANDOFF.md`。
 
 ## 要解决的问题
 

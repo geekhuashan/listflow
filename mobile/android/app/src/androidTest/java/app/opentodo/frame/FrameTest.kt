@@ -126,18 +126,21 @@ class FrameTest {
         }
     }
 
-    /** 2.4: the left-edge swipe goes back on a pushed screen and opens the menu at a root. */
+    /** Browse owns the menu on a phone. A left-edge swipe only goes back above a tab root. */
     @Test fun theEdgeSwipe() {
         val (scenario, web) = open()
         val f = frame(scenario)
         web.navigated("/", 0, "replace")
+        assertFalse(f.canGoBack())
+        val atRoot = intents(web)
         swipeFromLeftEdge(scenario)
-        web.waitForJs("window.__got.indexOf('intent:open-drawer') >= 0", "true")
+        assertEquals(atRoot, intents(web))
+        assertFalse(f.canGoBack())
         web.navigated("/task/1", 1, "push")
         waitUntil("a screen below") { f.canGoBack() }
         swipeFromLeftEdge(scenario)
         web.waitForJs("window.__got.indexOf('intent:back') >= 0", "true")
-        assertEquals("\"intent:open-drawer,intent:back\"", intents(web))
+        assertEquals("\"intent:back\"", intents(web))
     }
 
     /** 2.5: the list on screen is kept when the app stops and drawn at the next launch until the page paints. */

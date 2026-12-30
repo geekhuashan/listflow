@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { createProject, resetDeviceId } from '../lib/ops'
 import type { User } from '../lib/types'
-import { minWidthPx, render, waitFor } from '../ui/test-utils'
+import { click, minWidthPx, render, waitFor } from '../ui/test-utils'
 import { resetPanel } from '../app/panel'
 import { navigate } from '../app/router'
 import { Shell } from '../app/Shell'
@@ -40,13 +40,14 @@ async function open() {
 }
 
 describe('Projects on a phone', () => {
-  // Browse's cards (4c10a3796, 4084fd4ca) took the place of the Projects page on a phone.
-  it('matches Todoist mobile Browse: the person, notifications and settings, then the destinations and the projects', async () => {
+  it('leads Browse with the account, search, labels and reporting', async () => {
     const r = await open()
-    const page = document.querySelector('[data-phone-projects]')!
-    expect(page.querySelector('[data-page-title]')!.textContent).toBeTruthy()
-    for (const name of ['Notifications', 'Settings', 'Add project']) expect(page.querySelector(`button[aria-label="${name}"]`)).not.toBeNull()
-    expect([...page.querySelectorAll('[data-browse-destination-row]')].map((el) => el.getAttribute('data-browse-destination-row'))).toEqual(['search', 'views', 'notes', 'stats'])
+    const browse = document.querySelector('[data-phone-projects]')!
+    expect(browse.querySelector('[data-page-title]')?.textContent).toBe('Ada')
+    const rows = [...browse.querySelectorAll<HTMLElement>('[data-browse-destination-row]')]
+    expect(rows.slice(0, 3).map(row => row.dataset.browseDestinationRow)).toEqual(['search', 'labels', 'stats'])
+    expect(browse.querySelector('[aria-label="Settings"]')).not.toBeNull()
+    expect(browse.querySelector('[aria-label="Add project"]')).not.toBeNull()
     await r.unmount()
   })
 
@@ -67,7 +68,7 @@ describe('Projects on a phone', () => {
     await waitFor(() => !!row(home) && !!row(garden), 'the project tree')
     expect(row(home)!.getAttribute('aria-level')).toBe('1')
     expect(row(garden)!.getAttribute('aria-level')).toBe('2')
-    expect(document.querySelector('[data-browse-projects]')).toBeNull()
+    expect(document.querySelector('[data-browse-projects] [role=tree]')?.contains(row(garden))).toBe(true)
     await r.unmount()
   })
 
@@ -76,9 +77,12 @@ describe('Projects on a phone', () => {
     await createProject({ name: 'Work' })
     const r = await open()
     await waitFor(() => !!row(home), 'the projects')
-    expect(document.querySelector('[data-browse-destination-row="search"]')).not.toBeNull()
+    const search = document.querySelector<HTMLElement>('[data-browse-destination-row="search"]')!
+    expect(search.textContent).toContain('Search')
     expect(document.body.textContent).toContain('Home')
     expect(document.body.textContent).toContain('Work')
+    await click(search)
+    await waitFor(() => !!document.querySelector('[role="dialog"] input, [role="combobox"]'), 'search input')
     await r.unmount()
   })
 

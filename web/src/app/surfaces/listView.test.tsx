@@ -4,6 +4,8 @@
 // order, with the same rows as the list on screen; a project's section fold reads as the list
 // folds it and the fold intent writes it; a board is not native.
 import 'fake-indexeddb/auto'
+import { act } from 'react'
+import { frameState, setFrameState } from '../nativeFrame'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDatabase } from '../../lib/db'
 import { setDateTime } from '../../lib/dates'
@@ -77,6 +79,26 @@ async function same(route: ListRoute, expected: string) {
   expect(titlesSent(view)).toEqual(groupsOnScreen())
   return view
 }
+
+it('keeps Android phone list actions on the page and lets the tablet use its native pane', async () => {
+  const original = frameState()
+  const frame = { available: true, setting: true, hosted: true, insetBottom: 56 }
+  window.opentodoShell = { platform: 'android', bridge: 1, app: '1.26.16', capabilities: ['frame'] }
+  try {
+    setFrameState(frame)
+    await seed()
+    mounted.push(await render(<Probe path="/inbox" />))
+    await waitFor(() => live?.view?.native === false, 'the page shows its full menu on a phone')
+    expect(frameState().hosted).toBe(true)
+    await act(async () => setFrameState({ ...frame, sidebar: true }))
+    await waitFor(() => !!live?.view?.sections.length && live?.view?.native !== false, 'the native tablet pane')
+    await act(async () => setFrameState(frame))
+    await waitFor(() => live?.view?.native === false, 'the phone page again')
+  } finally {
+    delete window.opentodoShell
+    await act(async () => setFrameState(original))
+  }
+})
 
 describe('the list view', () => {
   it('holds the rows the web Inbox draws, in its order', async () => {

@@ -243,6 +243,8 @@ private fun DisplayOptionsSheet(
         if (!encoded.isNullOrBlank()) state = parseDisplayState(encoded, defaultGroup)
     }
 
+    var pendingLayout by remember(effectiveRoute, open) { mutableStateOf<String?>(null) }
+    val layout = pendingLayout ?: state.layout
     var picker by remember { mutableStateOf(DisplaySubPicker.NONE) }
     LaunchedEffect(open) {
         if (open) picker = DisplaySubPicker.NONE
@@ -507,56 +509,35 @@ private fun DisplayOptionsSheet(
                                     LayoutWireframeOption(
                                         kind = "list",
                                         label = "List",
-                                        active = state.layout == "list",
+                                        active = layout == "list",
                                         coral = coral,
                                         muted = textMuted,
                                         reduced = reduced,
                                         Modifier.weight(1f),
                                     ) {
-                                        state = state.copy(layout = "list")
-                                        if (isProject) {
-                                            surface.send(ShellTaskIntent(action = "layout", ids = emptyList(), layout = "list", route = effectiveRoute))
-                                        }
+                                        pendingLayout = "list"
                                     }
                                     LayoutWireframeOption(
                                         kind = "board",
                                         label = "Board",
-                                        active = state.layout == "board",
+                                        active = layout == "board",
                                         coral = coral,
                                         muted = textMuted,
                                         reduced = reduced,
                                         Modifier.weight(1f),
                                     ) {
-                                        if (isProject) {
-                                            onDismiss()
-                                            surface.send(ShellTaskIntent(action = "layout", ids = emptyList(), layout = "board", route = effectiveRoute))
-                                        } else {
-                                            val grp = if (kind == "today") "project" else "section"
-                                            state = state.copy(group = grp)
-                                            sendPatch("group=$grp")
-                                            onDismiss()
-                                        }
+                                        if (isProject || kind == "inbox" || kind == "today") pendingLayout = "board"
                                     }
                                     LayoutWireframeOption(
                                         kind = "calendar",
                                         label = "Calendar",
-                                        active = state.layout == "calendar",
+                                        active = layout == "calendar",
                                         coral = coral,
                                         muted = textMuted,
                                         reduced = reduced,
                                         Modifier.weight(1f),
                                     ) {
-                                        onDismiss()
-                                        if (isProject) {
-                                            surface.send(ShellTaskIntent(action = "layout", ids = emptyList(), layout = "calendar", route = effectiveRoute))
-                                        } else {
-                                            val target = when (kind) {
-                                                "today" -> "/day"
-                                                "upcoming" -> "/week"
-                                                else -> "/month"
-                                            }
-                                            surface.open(target)
-                                        }
+                                        pendingLayout = "calendar"
                                     }
                                 }
                             }
@@ -686,6 +667,7 @@ private fun DisplayOptionsSheet(
                             enabled = open,
                             role = Role.Button,
                         ) {
+                            pendingLayout = null
                             state = ParsedDisplayState(group = defaultGroup)
                             sendPatch("reset=1")
                             picker = DisplaySubPicker.NONE
@@ -707,13 +689,26 @@ private fun DisplayOptionsSheet(
                             indication = kit.ripple,
                             enabled = open,
                             role = Role.Button,
-                            onClick = onDismiss,
+                            onClick = {
+                                if (layout != state.layout) {
+                                    when {
+                                        isProject -> surface.send(ShellTaskIntent(action = "layout", ids = emptyList(), layout = layout, route = effectiveRoute))
+                                        layout == "calendar" -> surface.open(when (kind) {
+                                            "today" -> "/day"
+                                            "upcoming" -> "/week"
+                                            else -> "/month"
+                                        })
+                                        kind == "inbox" || kind == "today" -> sendPatch("layout=$layout")
+                                    }
+                                }
+                                onDismiss()
+                            },
                         )
                         .padding(horizontal = 20.dp, vertical = 9.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     BasicText(
-                        "Done",
+                        if (layout == state.layout) "Done" else "Save",
                         style = TextStyle(color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold),
                     )
                 }

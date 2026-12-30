@@ -85,7 +85,7 @@ class UpcomingCalendarWidgetTest {
 
     /** The Upcoming list's drawn lines: headings as they read, tasks as their titles. */
     private fun lines(): List<String> {
-        val factory = UpcomingListFactory(context)
+        val factory = WidgetListFactory(context, upcomingId)
         factory.onDataSetChanged()
         val out = ArrayList<String>()
         InstrumentationRegistry.getInstrumentation().runOnMainSync {

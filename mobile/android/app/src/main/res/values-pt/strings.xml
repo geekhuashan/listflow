@@ -43,6 +43,7 @@
     <string name="widget_today">Hoje</string>
     <string name="widget_today_description">As suas tarefas de hoje</string>
     <string name="widget_quick_add">Adição rápida</string>
+    <string name="widget_voice_ramble_label">Entrada por voz</string>
     <string name="widget_quick_add_label">Adicionar tarefa</string>
     <string name="shortcut_voice_note">Nota de voz</string>
     <string name="shortcut_voice_note_long">Nova nota de voz</string>
@@ -56,6 +57,7 @@
     <string name="widget_more">+ mais %1$d</string>
     <string name="widget_earlier">De antes</string>
     <string name="widget_complete">Concluir: %1$s</string>
+    <string name="widget_five">5 tarefas concluídas hoje</string>
     <string name="widget_completed">Concluídas</string>
     <string name="widget_completed_description">Quantas tarefas concluíste esta semana</string>
     <string name="widget_completed_locked">Bloqueado: só o número de hoje</string>
@@ -65,7 +67,7 @@
     <string name="widget_upcoming_empty">Nada em breve.</string>
     <string name="widget_upcoming_locked">Bloqueado. Próximas tarefas: %1$d</string>
     <string name="widget_inbox">Entrada</string>
-    <string name="widget_inbox_description">As suas tarefas sem projeto nem data</string>
+    <string name="widget_inbox_description">Tarefas sem projeto, incluindo as agendadas</string>
     <string name="widget_inbox_empty">Nada na Entrada.</string>
     <string name="widget_inbox_locked">Bloqueado. Tarefas na Entrada: %1$d</string>
     <string name="widget_project">Projeto</string>
@@ -118,7 +120,6 @@
     <string name="frame_browse">Explorar</string>
     <string name="frame_open_menu">Abrir menu</string>
     <string name="frame_add_task">Adicionar tarefa</string>
-    <string name="widget_voice_ramble_label">Voz para lista de tarefas</string>
     <string name="frame_tabs">Destinos principais</string>
     <plurals name="frame_tasks">
         <item quantity="one">%d tarefa</item>
@@ -134,4 +135,9 @@
     <string name="widget_menu_refreshing">Atualizando widget…</string>
     <string name="widget_menu_configure">Configurações do widget</string>
     <string name="widget_menu_open">Abrir no Listflow</string>
+    <string name="widget_list_pick">Escolher lista</string>
+    <string name="widget_list_projects">Projetos</string>
+    <string name="widget_list_labels">Etiquetas</string>
+    <string name="widget_list_filters">Filtros</string>
+    <string name="quick_added_open">Mostrar</string>
 </resources>

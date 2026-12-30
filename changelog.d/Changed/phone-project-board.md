@@ -1,0 +1,1 @@
+On a phone, swipe between centred project columns or tap the dots above the tabs. Add a task in its column and use the plus beside the dots to create a section. Card notes follow your project setting. Browse also offers templates and archived projects under My Projects.

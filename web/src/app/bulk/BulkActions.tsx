@@ -23,6 +23,7 @@ import { toggleTracking, useRunningEntry } from '../../lib/timeEntries'
 import { useLoaded } from '../../lib/useLoaded'
 import { act } from '../actionError'
 import { prepareCompletionSound } from '../completionSound'
+import { completionGesture } from '../../lib/completionFeedback'
 import type { Label, Membership, Priority, Project, Section, Task } from '../../lib/types'
 import { Button, DESKTOP_HEADER_QUERY, useFinePointer, useMediaQuery, ActionMenu, type ActionGroup, type ActionItem, type ConfirmSpec, Kbd } from '../../ui'
 import { Tooltip } from '../../ui'
@@ -78,8 +79,15 @@ export async function runBulk(ids: readonly string[], action: BulkAction): Promi
   if (ids.length === 0) return
   const cue = prepareCompletionSound(action.kind === 'complete')
   // The rows that stay slide into place; more than the cap update at once (motion-v2 D4).
-  const r = await withListTransition(ids.length, () => applyBulk(ids, action))
-  if (r.completed) cue?.()
+  const gesture = completionGesture(ids)
+  const r = await withListTransition(ids.length, () => applyBulk(ids, action, gesture))
+  if (!gesture.current()) return
+  if (r.completed) {
+    cue?.()
+    const five = await gesture.claim()
+    if (gesture.current()) showBulkToast(r.label, r.undoId, { completion: five ? 'five' : 'done' })
+    return
+  }
   // Trash keeps its offer longer and offers the way back: a new offer replaces the
   // previous one, so the shorter window must be enough to undo a big delete.
   if (action.kind === 'trash') showBulkToast(r.label, r.undoId, { ttl: TRASH_TOAST_MS, action: { label: t('Show Trash'), run: () => navigate({ view: 'trash' }) } })

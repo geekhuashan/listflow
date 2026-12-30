@@ -50,14 +50,15 @@ describe('Today and Upcoming (D1 to D3)', () => {
     await two.unmount()
   })
 
-  // The briefing left Today (f43f1bb98; the owner kept it out on 2026-12-29): the empty state speaks for a done day.
-  it('a done Today shows its empty state, and no briefing', async () => {
+  it('a done Today has a single empty state and a zero count', async () => {
     const id = await createTask({ title: 'Renew passport', due: { date: today } })
     await setTaskCompleted(id, true)
     navigate({ view: 'today' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => !!document.querySelector('[data-phone-list="today"] [data-phone-empty]'), 'the empty state')
-    expect(document.querySelector('[data-briefing]')).toBeNull()
+    await waitFor(() => !!document.querySelector('[data-phone-list="today"] [data-phone-empty]'), 'the empty Today')
+    expect(document.querySelectorAll('[data-phone-empty]')).toHaveLength(1)
+    expect(document.querySelector('[data-phone-summary]')?.textContent).toContain('0 tasks')
+    expect(document.querySelector('[data-briefing="done"]')).toBeNull()
     await r.unmount()
   })
 

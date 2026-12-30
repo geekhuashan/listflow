@@ -30,7 +30,8 @@ beforeEach(async () => {
   resetPanel()
   localStorage.clear()
   window.matchMedia = ((q: string) => ({
-    matches: /pointer:\s*fine/.test(q) ? false : /pointer:\s*coarse/.test(q) ? true : q.includes('min-width') ? minWidthPx(q) <= width : q.includes('min-height'),
+    matches: /pointer:\s*fine/.test(q) ? false : /pointer:\s*coarse/.test(q) ? true
+      : q.includes('min-height') ? minWidthPx(q.replace('height', 'width')) <= 820 : minWidthPx(q) <= width,
     media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
   })) as typeof window.matchMedia
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })))
@@ -73,7 +74,10 @@ describe('the tablet drawer at 820 px', () => {
     expect(footer.className).toContain('shrink-0')
     await r.unmount()
   })
+})
 
+describe('the touch tablet drawer', () => {
+  beforeEach(() => { width = 1024 })
   it('rows are 48 px in the drawer, at most 20 rem and 85 vw wide; Settings from the footer closes it', async () => {
     navigate({ view: 'inbox' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
@@ -118,6 +122,7 @@ describe('the tablet drawer at 820 px', () => {
     await waitFor(() => aside.contains(document.activeElement), 'focus in the drawer')
     expect(aside.hasAttribute('inert')).toBe(false)
     expect(frame.hasAttribute('inert')).toBe(true)
+    expect(document.querySelector('[data-overlay-root]')).not.toBeNull()
     // Tab does not leave the drawer.
     const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
     await act(async () => { (document.activeElement ?? document.body).dispatchEvent(tab) })
@@ -165,6 +170,26 @@ describe('Back on the first screen of the Android app', () => {
   const rootBack = () => !window.dispatchEvent(new CustomEvent('opentodo:root-back', { cancelable: true }))
   const androidShell = (capabilities: string[]) => { window.opentodoShell = { bridge: 1, platform: 'android', app: '1.9.0', capabilities } as never }
   afterEach(() => { delete window.opentodoShell })
+  beforeEach(() => { width = 1024 })
+
+  it('declines Back at 390 px and keeps Today and Browse responsive', async () => {
+    width = 390
+    androidShell(['root-back'])
+    navigate({ view: 'today' })
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    const tab = (name: string) => document.querySelector<HTMLButtonElement>(`[data-tab="${name}"]`)
+    await waitFor(() => !!tab('projects') && !!tab('today'), 'the phone tabs')
+    expect(menuButton()).toBeNull()
+    await act(async () => { expect(rootBack()).toBe(false) })
+    expect(document.querySelector('aside[data-sidebar]')!.hasAttribute('inert')).toBe(true)
+    expect(document.querySelector('aside[data-sidebar] [data-sidebar-item]')).toBeNull()
+    expect(document.querySelector('[data-app-frame]')!.hasAttribute('inert')).toBe(false)
+    await click(tab('projects')!)
+    await waitFor(() => location.pathname === '/projects')
+    await click(tab('today')!)
+    await waitFor(() => location.pathname === '/today')
+    await r.unmount()
+  })
 
   it('the first Back opens the drawer without a history entry; Back with that drawer open closes it and lets the app leave', async () => {
     androidShell(['root-back'])

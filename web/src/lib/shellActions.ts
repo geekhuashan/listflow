@@ -15,14 +15,15 @@
 // visible app only ever prefills. A task's address with `complete`, `/task/<id>?complete`
 // (complete-link: an NFC tag, a shortcut), asks in the visible app whether to complete it.
 import { localDueOf } from './dates'
-import { db } from './db'
+import { db, localEpoch } from './db'
 import { completeTask } from './ops'
 import { lineageRows } from './lineageRows'
 import { pauseSession, resumeSession } from './focus/session'
 import { dismissReminder, snoozeReminder } from './reminders'
 import { resettable } from './moduleState'
 import type { Span } from './nlp'
-import { has } from './shell'
+import { has, shell } from './shell'
+import { completionGesture } from './completionFeedback'
 import { seriesRule } from './recurring'
 import { deadlineFireAt, relativeFireAt } from './reminderTime'
 import type { Reminder, Task } from './types'
@@ -182,7 +183,13 @@ export async function applyWidgetComplete(id: string, now = Date.now(), on?: str
   const task = await db.tasks.get(id)
   if (!task || task.deleted_at || task.completed_at) return
   if (on !== undefined && (task.due ? localDueOf(task.due).date : null) !== on) return
+  const gesture = completionGesture([id], now)
   await completeTask(task.id, { now })
+  const host = has('background') && has('widgets') ? shell() : null
+  if (host?.celebrateWidget && await gesture.claim() && gesture.current()) {
+    // An obsolete or unavailable launcher must never turn a written tick into a retry.
+    try { host.celebrateWidget(on ? `${id}@${on}` : id) } catch { /* feedback only */ }
+  }
 }
 
 /**
@@ -198,8 +205,14 @@ let pendingAdd: { text: string; dismissed: readonly Span[] } | null = null
 let applied = 0
 let failed = 0
 let stopped = false
+let widgetEpoch: number | undefined
 let added: string[] = []
-resettable('shellActions', () => { added = []; stopped = false })
+resettable('shellActions', () => { added = []; stopped = false; widgetEpoch = undefined })
+
+/** The session that applied the Android widget batch, after account initialization. */
+export function savedWidgetEpoch(): number | undefined {
+  return widgetEpoch
+}
 
 /** How many notification and widget actions this page has written; a background run waits for its own (shell-reminders-on D4). */
 export function reminderActionsApplied(): number {
@@ -265,8 +278,13 @@ export async function handleShellUrl(openQuickAdd: () => boolean, loc: Location 
     // Only in a background run: any app can open the visible app at an address (D2).
     if (has('background')) {
       await counted(async () => {
+        const epoch = localEpoch()
         let ok = true
-        for (const id of action.ids) await applyWidgetComplete(id, Date.now(), action.on?.[id]).catch(() => { ok = false })
+        for (const id of action.ids) {
+          if (localEpoch() !== epoch) return false
+          await applyWidgetComplete(id, Date.now(), action.on?.[id]).catch(() => { ok = false })
+        }
+        if (ok) widgetEpoch = epoch
         return ok
       })
     }

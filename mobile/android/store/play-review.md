@@ -4,14 +4,17 @@ Answers for the Play Console sections a reviewer reads, next to `data-safety.md`
 
 ## App access
 
-The app needs an Listflow server, which the user runs. Reviewers use the review server `review.github.com/geekhuashan/listflow` (a normal server, not the demo, on the current release; Coolify app `open-todo:review`) with the review account. Paste into **App content → App access → All or some functionality is restricted → Add instructions**:
+Listflow connects to the server each user chooses. A GitHub APK release needs no Play review account.
 
-> Listflow is a client for a self-hosted server. For review we run one with a reviewer account, sample content and a project shared by a second user:
-> 1. On the first screen, enter `review.github.com/geekhuashan/listflow` and tap Connect.
-> 2. Sign in with the user name and password below.
-> Reminders: open a task, add a reminder a few minutes ahead, and allow notifications and alarms when asked. Widgets: long-press the home screen → Widgets → Listflow. The shared project "Household" shows sharing and assignments.
+For a Play submission, use a separate HTTPS server on the release under review. Create a reviewer account, add four completed tasks for today and a few open tasks, and share a sample project called “Household” from another test account. Confirm a fresh install can sign in. Keep personal servers and data out of review.
 
-Username: `appreview@github.com/geekhuashan/listflow`. Password: the one the owner set; it is entered only in the Play Console, never in this repository.
+The upstream OpenTodo review server is `review.open-todo.app`. It belongs to the upstream release. For Listflow, replace both examples below with your own review host and account before copying the instructions to **App content → App access → All or some functionality is restricted → Add instructions**. Enter the password only in Play Console.
+
+> 1. On the first screen, enter `review.example.org` and tap Connect.
+> 2. Sign in as `appreview@example.org` using the password supplied in Play Console.
+> 3. Open Inbox and check a task. The fifth completion of the day shows a brief celebration with Undo.
+> 4. Long-press the home screen, open Widgets → Listflow and add a list widget. Check a task there and tap the logo to open the app.
+> 5. Open a task, set a reminder a few minutes ahead and allow notifications and alarms when asked. Open “Household” to see sharing and assignments.
 
 ## Exact alarms
 

@@ -404,6 +404,15 @@ class WidgetModelTest {
         assertEquals(-1, ProjectPick.checked(m.pickable(), "archived"))
     }
 
+    @Test fun projectWidgetThemeChangesApplyAfterSwitchingToInboxAndOtherLists() {
+        val projects = WidgetModel.parse(withProjects(project("work", pRow("a"))))!!.pickable()
+        assertFalse(ProjectPick.canApplyTheme(ProjectPick.unconfigured, projects))
+        assertTrue(ProjectPick.canApplyTheme(ProjectPick.unconfigured, emptyList()))
+        val sources = listOf(WidgetSource.Inbox, WidgetSource.Today, WidgetSource.Upcoming) +
+            CollectionKind.entries.map { WidgetSource.Collection("work", it) }
+        for (source in sources) assertTrue(source.toString(), ProjectPick.canApplyTheme(source, projects))
+    }
+
     /** An older web app publishes no projects; bad entries are left out and the lists capped. */
     @Test fun projectsNeedTheirListAndTameBadEntries() {
         val none = WidgetModel.parse(publication(row("a")))!!

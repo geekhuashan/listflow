@@ -37,6 +37,22 @@ export function noMotion(): boolean {
   return typeof document !== 'undefined' && document.documentElement.dataset.motion === 'none'
 }
 
+/** How long the new screen may take to appear before the transition goes on with what is there. */
+const SCREEN_WAIT_MS = 250
+const STEP_MS = 16
+
+/**
+ * Wait until `shown` holds, in timer steps. Not animation frames: the browser draws no
+ * frame while a view transition's update runs, so a frame callback would never come.
+ */
+export function waitForScreen(shown: () => boolean, limit = SCREEN_WAIT_MS): Promise<void> {
+  return new Promise((resolve) => {
+    const started = Date.now()
+    const step = () => (shown() || Date.now() - started >= limit ? resolve() : void setTimeout(step, STEP_MS))
+    setTimeout(step, 0)
+  })
+}
+
 // ---- departing rows (motion-v2 D2, D3) ----
 
 /** `leave`: completed, playing its sequence; `restored`: brought back by Undo, fading in. */
@@ -292,4 +308,21 @@ export function success(): void {
 /** A light tap when the person adds a task (#1445): the same tick as a lifted row, a deliberate moment, not every tap. */
 export function created(): void {
   playHaptic('tick')
+}
+
+/** Measure the centres so margins, folded strips, zoom and RTL all use the browser's geometry. */
+export function nearestColumn(el: HTMLElement): number {
+  const row = el.getBoundingClientRect()
+  const centre = row.left + row.width / 2
+  let best = 0, distance = Infinity
+  el.querySelectorAll<HTMLElement>('[data-column]:not([data-folded])').forEach((col, i) => {
+    const rect = col.getBoundingClientRect()
+    const d = Math.abs(rect.left + rect.width / 2 - centre)
+    if (d < distance) { best = i; distance = d }
+  })
+  return best
+}
+
+export function revealColumn(el: HTMLElement | undefined, wide = false) {
+  el?.scrollIntoView?.({ inline: wide ? 'nearest' : 'center', block: 'nearest', behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
 }

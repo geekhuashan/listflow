@@ -64,6 +64,7 @@ export function useRamble({ projects, sections, labels, defaultProjectId, autoRe
   autoRecord: boolean
 }) {
   const [phase, setPhase] = useState<'record' | 'parsing' | 'review'>('record')
+  const [paused, setPaused] = useState(false)
   const [recording, setRecording] = useState(false)
   const [seconds, setSeconds] = useState(0)
   const [error, setError] = useState<string | null>(null)
@@ -72,9 +73,12 @@ export function useRamble({ projects, sections, labels, defaultProjectId, autoRe
 
   const mediaRef = useRef<{ recorder: MediaRecorder; stream: MediaStream; chunks: Blob[]; mime: string } | null>(null)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const submitOnStopRef = useRef(true)
+  const submitOnStopRef = useRef(false)
+  const pendingRequest = useRef(0)
+  const [clip, setClip] = useState<Blob | null>(null)
 
   const stopStream = useCallback(() => {
+    pendingRequest.current++
     if (timerRef.current) {
       clearInterval(timerRef.current)
       timerRef.current = null
@@ -84,6 +88,7 @@ export function useRamble({ projects, sections, labels, defaultProjectId, autoRe
       for (const track of cur.stream.getTracks()) track.stop()
       mediaRef.current = null
     }
+    setPaused(false)
     setRecording(false)
   }, [])
 
@@ -147,6 +152,7 @@ export function useRamble({ projects, sections, labels, defaultProjectId, autoRe
         setError(res.transcript ? t('Heard “{text}”, but found no clear task in it. Try again or add detail.', { text: res.transcript }) : t('No clear speech was heard. Speak closer to the microphone, or type below.'))
         return
       }
+      setClip(null)
       setTasks(mapped)
       setPhase('review')
     } catch (err) {
@@ -155,7 +161,25 @@ export function useRamble({ projects, sections, labels, defaultProjectId, autoRe
     }
   }, [defaultProjectId, labels, projects, sections])
 
+  const sendClip = useCallback(async (blob: Blob) => {
+    // Keep the clip for an explicit retry if encoding or the request fails.
+    const request = pendingRequest.current
+    setClip(blob)
+    setPhase('parsing')
+    try {
+      const audio = await blobToBase64(blob)
+      if (request !== pendingRequest.current) return
+      await parseWithGemini({ audio_base64: audio, mime_type: blob.type })
+    } catch {
+      setError(t('The recorded audio could not be read.'))
+      setPhase('record')
+    }
+  }, [parseWithGemini])
+
   const startRecording = useCallback(async () => {
+    if (mediaRef.current) return
+    const request = ++pendingRequest.current
+    setClip(null)
     setError(null)
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       setError(t('This browser cannot record from the microphone. Type or paste your text below instead.'))
@@ -163,53 +187,78 @@ export function useRamble({ projects, sections, labels, defaultProjectId, autoRe
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      if (pendingRequest.current !== request) {
+        for (const track of stream.getTracks()) track.stop()
+        return
+      }
       const mime = pickRecorderMime()
-      const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream)
+      let recorder: MediaRecorder
+      try {
+        recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream)
+      } catch (err) {
+        for (const track of stream.getTracks()) track.stop()
+        throw err
+      }
       const chunks: Blob[] = []
-      submitOnStopRef.current = true
+      submitOnStopRef.current = false
       recorder.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) chunks.push(ev.data)
       }
       recorder.onstop = () => {
+        if (pendingRequest.current !== request) return
         const shouldSubmit = submitOnStopRef.current
         const finalMime = recorder.mimeType || mime || 'audio/webm'
         stopStream()
-        if (!shouldSubmit) return
         const blob = new Blob(chunks, { type: finalMime })
         if (blob.size < 256) {
           setError(t('The recording was too short. Try again, or type below.'))
           return
         }
-        void blobToBase64(blob).then((b64) => parseWithGemini({ audio_base64: b64, mime_type: finalMime }))
+        if (shouldSubmit) void sendClip(blob)
+        else setClip(blob)
       }
       mediaRef.current = { recorder, stream, chunks, mime: recorder.mimeType || mime }
       setSeconds(0)
       recorder.start(250)
       setRecording(true)
+      let elapsed = 0
       timerRef.current = setInterval(() => {
-        setSeconds((s) => {
-          if (s + 1 >= 85) {
-            recorder.stop()
-          }
-          return s + 1
-        })
+        if (recorder.state === 'paused') return
+        setSeconds(++elapsed)
+        if (elapsed >= 85 && recorder.state !== 'inactive') recorder.stop()
       }, 1000)
     } catch {
+      if (pendingRequest.current !== request) return
+      stopStream()
       setError(t('The microphone is not available. Check the browser’s microphone permission, or type below.'))
     }
-  }, [parseWithGemini, stopStream])
+  }, [sendClip, stopStream])
+
+  const discardRecording = useCallback(() => {
+    const recorder = mediaRef.current?.recorder
+    // Invalidate pending permission and stop callbacks before stopping the recorder.
+    stopStream()
+    if (recorder && recorder.state !== 'inactive') recorder.stop()
+    setClip(null)
+  }, [stopStream])
 
   useEffect(() => {
     if (autoRecord) void startRecording()
-    return () => {
-      submitOnStopRef.current = false
-      if (mediaRef.current && mediaRef.current.recorder.state !== 'inactive') {
-        mediaRef.current.recorder.stop()
-      }
-      stopStream()
-    }
+    return discardRecording
+    // Only start on mount. Refreshes of project data must not restart the microphone.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const togglePause = () => {
+    const recorder = mediaRef.current?.recorder
+    if (recorder?.state === 'recording') {
+      recorder.pause()
+      setPaused(true)
+    } else if (recorder?.state === 'paused') {
+      recorder.resume()
+      setPaused(false)
+    }
+  }
 
   const finishRecording = () => {
     submitOnStopRef.current = true
@@ -218,21 +267,13 @@ export function useRamble({ projects, sections, labels, defaultProjectId, autoRe
     }
   }
 
-  const discardRecording = () => {
-    submitOnStopRef.current = false
-    if (mediaRef.current && mediaRef.current.recorder.state !== 'inactive') {
-      mediaRef.current.recorder.stop()
-    }
-    stopStream()
-  }
-
   /** Reads typed text instead of a recording; one still running is dropped. */
   const submitText = (text: string) => {
-    if (recording) discardRecording()
+    discardRecording()
     void parseWithGemini({ text })
   }
 
   const restart = () => { setPhase('record'); setTasks([]) }
 
-  return { phase, recording, seconds, error, setError, transcript, tasks, setTasks, startRecording, finishRecording, discardRecording, submitText, restart }
+  return { phase, recording, paused, togglePause, clip, sendClip, seconds, error, setError, transcript, tasks, setTasks, startRecording, finishRecording, discardRecording, submitText, restart }
 }

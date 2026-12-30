@@ -7,7 +7,8 @@
 // first paint, so a navigation before it arrives swaps at once, as before.
 import { flushSync } from 'react-dom'
 import { resettable } from '../lib/moduleState'
-import { noMotion, prefersReducedMotion } from './motion'
+import { noMotion, prefersReducedMotion, waitForScreen } from './motion'
+import { boardReturn } from './taskTrail'
 import { isFramed } from './nativeFrame'
 import { SETTINGS_TWO_COLUMN_QUERY, parseRoute, setRouteShow, type Route } from './router'
 import { lastKeyAt } from './shortcuts/dispatch'
@@ -37,7 +38,7 @@ export function navDirection(from: Route, to: Route, popped: boolean): NavDirect
 }
 
 interface ViewTransition { finished: Promise<void>; ready?: Promise<void>; updateCallbackDone?: Promise<void>; skipTransition(): void }
-type StartViewTransition = (update: () => void) => ViewTransition
+type StartViewTransition = (update: () => void | Promise<void>) => ViewTransition
 
 function textFieldFocused(): boolean {
   const el = document.activeElement as HTMLElement | null
@@ -81,10 +82,15 @@ export function showRouteChange(apply: () => void, from: string, to: string, pop
   const toRoute = parseRoute(to)
   const dir = withinSettingsPane(fromRoute, toRoute) ? 'none' : navDirection(fromRoute, toRoute, popped)
   // In the native frame the app animates the change itself (native-chrome-android D1).
-  if (dir === 'none' || isFramed() || !canTransitionPage()) { apply(); root.style.removeProperty(NAV_FROM); return }
+  // Likewise a phone screen's own push or pop must not be cancelled by a nested transition.
+  if (dir === 'none' || isFramed() || root.dataset.phoneNav || !canTransitionPage()) { apply(); root.style.removeProperty(NAV_FROM); return }
   root.dataset.nav = dir
   const start = (document as unknown as { startViewTransition: StartViewTransition }).startViewTransition.bind(document)
-  const vt = start(() => flushSync(apply))
+  const board = fromRoute.view === 'task' ? boardReturn(fromRoute.id, to) : undefined
+  const vt = start(() => {
+    flushSync(apply)
+    if (board) return waitForScreen(board)
+  })
   running = vt
   // A skipped transition rejects `ready` (AbortError); the page has already changed, so that is not an error.
   void vt.ready?.catch(() => {})

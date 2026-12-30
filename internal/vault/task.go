@@ -529,6 +529,9 @@ func (e *engine) recurring(m *mergeRun, id string, b map[string]any) bool {
 	if s := str("section_id"); s != "" {
 		rec["section_id"] = s
 	}
+	if ws := str("workspace_id"); ws != "" && str("project_id") == "" {
+		rec["workspace_id"] = ws
+	}
 	deadline, start := str("deadline"), str("start")
 	if deadline != "" {
 		rec["deadline"] = deadline

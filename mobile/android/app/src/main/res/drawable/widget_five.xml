@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="100dp" android:height="46dp"
+            android:viewportWidth="100" android:viewportHeight="46">
+            <group android:name="burst" android:pivotX="50" android:pivotY="23">
+                <path android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeColor="@color/widget_spark_gold"
+                    android:pathData="M8,18l4,2M22,6l3,4M76,11l3,-5M89,23l6,-2M65,39l2,3M19,35l4,-2" />
+                <path android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeColor="@color/widget_spark_mint"
+                    android:pathData="M8,32l2,-1M18,25l2,1M32,39l-1,2M86,13l3,-1M78,30l4,2M39,3l0.1,1" />
+                <path android:strokeWidth="3" android:strokeLineCap="round" android:strokeColor="@color/widget_check_fill"
+                    android:pathData="M17,13l3,2M70,5l1,-2M25,28l2,-1M84,37l3,3M75,21l3,-1M56,43l0.1,1" />
+            </group>
+            <group android:name="medal" android:pivotX="50" android:pivotY="23">
+                <path android:fillColor="@color/widget_check_fill"
+                    android:pathData="M50,6a17,17 0,1 0,0 34a17,17 0,1 0,0 -34" />
+                <path android:name="five" android:strokeWidth="3.1" android:strokeLineCap="round"
+                    android:strokeLineJoin="round" android:strokeColor="@android:color/white"
+                    android:pathData="M55,15h-9l-0.8,7.5C49,20.2 55.5,20.4 55.5,26.3C55.5,32.4 47.4,33.6 44.8,29" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="medal">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="0.36" android:valueTo="1"
+                    android:duration="300" android:startOffset="0" android:interpolator="@android:interpolator/linear_out_slow_in" />
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="0.36" android:valueTo="1"
+                    android:duration="300" android:startOffset="0" android:interpolator="@android:interpolator/linear_out_slow_in" />
+                <objectAnimator android:propertyName="rotation" android:valueFrom="-27" android:valueTo="0"
+                    android:duration="340" android:startOffset="0" android:interpolator="@android:interpolator/linear_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="five">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                    android:duration="320" android:startOffset="85" android:interpolator="@android:interpolator/linear_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="burst">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="0.1" android:valueTo="1"
+                    android:duration="630" android:startOffset="120" android:interpolator="@android:interpolator/linear_out_slow_in" />
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="0.1" android:valueTo="1"
+                    android:duration="630" android:startOffset="120" android:interpolator="@android:interpolator/linear_out_slow_in" />
+                <objectAnimator android:propertyName="rotation" android:valueFrom="-18" android:valueTo="4"
+                    android:duration="760" android:startOffset="120" android:interpolator="@android:interpolator/linear_out_slow_in" />
+                <objectAnimator android:propertyName="translateY" android:valueFrom="-1" android:valueTo="3"
+                    android:duration="500" android:startOffset="680" android:interpolator="@android:interpolator/fast_out_linear_in" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

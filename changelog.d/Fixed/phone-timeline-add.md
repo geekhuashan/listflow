@@ -1,0 +1,1 @@
+- **Adding tasks on a phone timeline.** Tap the floating plus to add a task to the current project. The extra field underneath it is gone, and each section keeps its own plus.

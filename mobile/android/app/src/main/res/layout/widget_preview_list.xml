@@ -7,63 +7,7 @@
     android:orientation="vertical"
     tools:ignore="HardcodedText,UseAppTint">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="46dp"
-        android:background="@drawable/widget_header_background"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="12dp">
-
-        <ImageView
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_marginEnd="8dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_launcher_monochrome"
-            android:tint="@color/widget_accent" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-medium"
-            android:text="@string/widget_today"
-            android:textColor="@color/widget_accent"
-            android:textSize="15sp" />
-
-        <ImageView
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:layout_marginStart="2dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_expand_more"
-            android:tint="@color/widget_accent" />
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginEnd="6dp"
-            android:importantForAccessibility="no"
-            android:padding="2dp"
-            android:src="@drawable/widget_ramble"
-            android:tint="@color/widget_accent" />
-
-        <ImageView
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:background="@drawable/widget_add_circle"
-            android:backgroundTint="@color/widget_accent"
-            android:importantForAccessibility="no"
-            android:padding="4dp"
-            android:src="@drawable/ic_add"
-            android:tint="@color/widget_add_fg" />
-    </LinearLayout>
+    <include layout="@layout/widget_list_header" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -92,7 +36,8 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <View
+        <ImageView
+            android:importantForAccessibility="no"
             android:layout_width="match_parent"
             android:layout_height="0.75dp"
             android:background="@color/widget_divider" />
@@ -116,7 +61,8 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <View
+        <ImageView
+            android:importantForAccessibility="no"
             android:layout_width="match_parent"
             android:layout_height="0.75dp"
             android:background="@color/widget_divider" />

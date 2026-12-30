@@ -6,7 +6,10 @@
     android:background="@drawable/widget_background"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="12dp">
+    android:paddingStart="2dp"
+    android:paddingEnd="6dp">
+
+    <include layout="@layout/widget_logo" />
 
     <ImageView
         android:id="@+id/quick_add_icon"
@@ -19,7 +22,9 @@
         android:id="@+id/quick_add_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="3dp"
+        android:maxLines="1"
+        android:ellipsize="end"
         android:text="@string/widget_quick_add_label"
         android:textColor="@color/widget_text"
         android:textSize="16sp" />

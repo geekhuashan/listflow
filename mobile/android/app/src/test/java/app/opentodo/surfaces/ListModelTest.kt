@@ -1,6 +1,7 @@
 package app.opentodo.surfaces
 
 import app.opentodo.contract.ShellListView
+import app.opentodo.contract.ShellListCard
 import app.opentodo.SurfaceChannel
 import app.opentodo.surfaces.list.ListSurface
 import app.opentodo.surfaces.list.Overlay
@@ -61,6 +62,18 @@ class ListModelTest {
         val today = items.filterIsInstance<ListItem.Row>().filter { it.section != "earlier" }
         assertEquals(listOf(true to false, false to true), today.map { it.first to it.last })
         assertTrue(late.first && late.last)
+    }
+
+    @Test
+    fun legacyViewsStillShowOptionalCardsAndUnsectionedHeadings() {
+        val cards = listOf(ShellListCard("briefing", "Plan"), ShellListCard("close-day", "Review", end = true))
+        val today = view("today-seeded.json").copy(cards = cards)
+        assertEquals(listOf("card:briefing:Plan", "tiles", "head:earlier", "row:late", "row:call", "row:plain", "card:close-day:Review"), keys(ListModel.items(today)))
+        val empty = view("today-empty.json").copy(cards = cards.takeLast(1))
+        assertEquals(listOf("empty", "card:close-day:Review"), keys(ListModel.items(empty)))
+        val project = view("list-project.json")
+        val sections = project.sections.map { if (it.id == "section:") it.copy(title = "No section", add = "Add a task to No section") else it }
+        assertEquals(listOf("card:note:Moving checklist", "head:section:", "row:call", "row:late", "head:section:s-later", "head:completed"), keys(ListModel.items(project.copy(sections = sections))))
     }
 
     @Test

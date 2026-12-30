@@ -124,6 +124,35 @@ describe('one tab syncs', () => {
     expect(a.isSyncLeader()).toBe(false)
   })
 
+  it('the Android widget takes over from a sleeping app before the short background deadline', async () => {
+    void navigator.locks.request('opentodo-sync', () => new Promise(() => {})).catch(() => undefined)
+    window.opentodoShell = { platform: 'android', app: '1.26.17', bridge: 1, capabilities: ['widgets', 'background'] }
+    const b = await tab()
+    tabs.push(b)
+    const { BACKGROUND_NO_SYNC_MS } = await import('./shellBackground')
+    const watch = new BroadcastChannel('opentodo-sync')
+    let probes = 0
+    watch.onmessage = (e: MessageEvent<{ type?: string }>) => { if (e.data?.type === 'ping') probes++ }
+    // Drive the actual deadline independently of how busy the CI machine is.
+    // Keep the lock, channel and database real, as in the other tab tests.
+    try {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+      try {
+        b.startSync()
+        await vi.advanceTimersByTimeAsync(BACKGROUND_NO_SYNC_MS / 2)
+        expect(b.isSyncLeader()).toBe(false)
+        await vi.advanceTimersByTimeAsync(BACKGROUND_NO_SYNC_MS / 2 - 1)
+        expect(b.isSyncLeader()).toBe(true)
+      } finally {
+        vi.useRealTimers()
+      }
+      await until(() => probes >= 2 && syncRequests.count >= 1, 'widget to sync after two unanswered probes')
+      expect(probes).toBe(2)
+    } finally {
+      watch.close()
+    }
+  })
+
   // sync-leader-takeover D1, D2: a holder that never answers (a frozen tab) does not stop the browser's sync.
   it('a follower takes the lock from a silent holder and syncs, and a stolen leader steps down', async () => {
     // A client that took the lock and went quiet: no channel, never releases it.

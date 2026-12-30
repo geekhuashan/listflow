@@ -480,6 +480,19 @@ func TestProjectFiles(t *testing.T) {
 
 // Dates are years ahead: an overdue series catches up to today, so a date
 // that has passed would change the next occurrence.
+func TestRecurringInboxWorkspaceFromFile(t *testing.T) {
+	s := newServer(t)
+	ws := s.create("workspaces", map[string]any{"name": "Studio"})
+	id := s.create("tasks", map[string]any{"title": "Walk", "workspace_id": ws, "due": map[string]any{"date": "2036-10-13"}, "recurrence": "every day"})
+	v := s.vault(t)
+	v.edit(t, "Inbox.md", "- [ ] Walk", "- [x] Walk")
+	v.sync(t)
+	rec := s.get("tasks", occurrenceID(id, "2036-10-13"))
+	if rec["completed_at"] == nil || rec["workspace_id"] != ws {
+		t.Errorf("expected a completed record in the source Inbox, got %v", rec)
+	}
+}
+
 func TestRecurringCompletionFromTheFile(t *testing.T) {
 	s := newServer(t)
 	id := s.create("tasks", map[string]any{"title": "Bins", "due": map[string]any{"date": "2036-10-13"}, "recurrence": "every week"})

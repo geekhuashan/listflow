@@ -1,0 +1,2 @@
+- **Upcoming respects Start with Today and adds tasks on the selected day.** The phone list menus include calendar visibility and help again. Browse opens Filters & Labels, and adding a label expands a folded list.
+- **Phone navigation and capture.** Browse includes Completed, Views and enabled destinations. Search settings or open the full index. Reminders leave Add reachable. Voice capture waits for confirmation at the recording limit and releases the microphone if permission arrives after cancellation.

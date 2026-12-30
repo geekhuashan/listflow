@@ -1,0 +1,1 @@
+- **Change servers on Android without reopening Listflow.** Connecting now opens the selected server without replaying a link from the previous server.
