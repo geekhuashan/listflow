@@ -4,7 +4,7 @@
 
 Please do not open public issues for security problems. Report them privately through GitHub: **[Report a vulnerability](https://github.com/OpenTodoApp/OpenTodo/security/advisories/new)** (the repository's Security tab, private vulnerability reporting), with a description, reproduction steps and the version or commit you tested. If you cannot use GitHub, email **raffaele.pizzari@gmail.com** instead.
 
-Every OpenTodo server also answers `GET /.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) with these two channels and a link to this policy. They reach the OpenTodo project, which maintains the software. A problem with how a particular server is run (its domain, its proxy, its accounts) belongs to that server's operator.
+Every Listflow server also answers `GET /.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) with these two channels and a link to this policy. They reach the maintainer of [OpenTodo](https://github.com/OpenTodoApp/OpenTodo), the project Listflow is based on. A problem with how a particular server is run (its domain, its proxy, its accounts) belongs to that server's operator.
 
 ## What to expect
 
@@ -16,7 +16,7 @@ Every OpenTodo server also answers `GET /.well-known/security.txt` ([RFC 9116](h
 
 ## Safe harbour
 
-We welcome good-faith security research on OpenTodo. If you test an instance you run yourself, stay within this policy and report what you find to us privately, we will not pursue or support legal action against you, and we will treat your research as authorised. Do not test instances you do not own or run, including the public demo, beyond normal use: no load testing, no automated scanning, no access to other people's data. If you are unsure whether something is in scope, ask first through the channels above.
+We welcome good-faith security research on Listflow. If you test an instance you run yourself, stay within this policy and report what you find to us privately, we will not pursue or support legal action against you, and we will treat your research as authorised. Do not test instances you do not own or run, including the public demo, beyond normal use: no load testing, no automated scanning, no access to other people's data. If you are unsure whether something is in scope, ask first through the channels above.
 
 ## Scope
 
@@ -112,7 +112,7 @@ No telemetry and no third-party requests. The server makes outbound requests onl
 - **Email to task**: one IMAP connection to the mailbox the operator configures, over implicit TLS or STARTTLS; credentials are never sent in plaintext.
 - **In-app assistant** (off by default): HTTPS to the one provider the owner enabled (`api.anthropic.com`, `api.openai.com`, `generativelanguage.googleapis.com`, or the owner's compatible base URL) and, when the owner lets members bring their own key, to whichever of the three built-in hosts a member chose (never a member-entered URL), only while a consented person waits for an answer, plus **Test connection** (the owner's, and a member's for their own provider, 5 per 10 minutes). A compatible base URL goes through the same resolve-then-pin checks as webhooks at save time and on every connection (private addresses only when the owner allows private endpoints), redirects are not followed and no environment proxy is used for it. See [In-app assistant](#in-app-assistant).
 
-The CalDAV and MCP endpoints only answer requests. Voice capture (off by default, per device) uses the browser's own speech recognition: OpenTodo's code never records, stores or transmits audio and the server never receives audio or transcripts, only the task saved with Enter. Some browsers send the audio to their vendor's speech service; Settings states this before the feature can be switched on, and on-device recognition is requested when the browser offers it. See [docs/quick-add.md](docs/quick-add.md#privacy).
+The CalDAV and MCP endpoints only answer requests. Voice capture (off by default, per device) uses the browser's own speech recognition: Listflow's code never records, stores or transmits audio and the server never receives audio or transcripts, only the task saved with Enter. Some browsers send the audio to their vendor's speech service; Settings states this before the feature can be switched on, and on-device recognition is requested when the browser offers it. See [docs/quick-add.md](docs/quick-add.md#privacy).
 
 ## What is logged
 

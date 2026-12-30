@@ -1,4 +1,4 @@
-# Releasing OpenTodo
+# Releasing Listflow
 
 A release is one pull request, one tag and one follow-up pull request. The release workflow builds, checks and publishes everything else. Versions follow [Semantic Versioning](https://semver.org): a patch for fixes only, a minor for anything new. `CHANGELOG.md` decides what the latest release is; every check that compares versions reads it.
 
@@ -59,7 +59,7 @@ Tag the merge commit on `main` with an annotated tag:
 
 ```bash
 git checkout main && git pull
-git tag -a v0.15.0 -m "OpenTodo 0.15.0"
+git tag -a v0.15.0 -m "Listflow 0.15.0"
 git push origin v0.15.0
 ```
 

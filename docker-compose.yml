@@ -1,4 +1,4 @@
-# OpenTodo — one container, one volume.
+# Listflow — one container, one volume.
 #
 # Plain Docker:   cp .env.example .env && docker compose up -d   → http://localhost:8080
 #                 Behind a reverse proxy on the same machine, OPENTODO_BIND=127.0.0.1

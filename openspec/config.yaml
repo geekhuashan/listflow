@@ -3,7 +3,7 @@ schema: spec-driven
 # Project context: constraints that must guide every OpenSpec artifact.
 # Keep discoverable codebase facts out of here; they belong in AGENTS.md and docs/.
 context: |
-  OpenTodo is an open-source, self-hosted, local-first task manager positioned as a
+  Listflow is an open-source, self-hosted, local-first task manager positioned as a
   replacement for commercial, subscription-based task apps. Product principles that every change must respect:
   - Local-first: the client is the source of truth and works fully offline;
     the server exists to sync, back up, and share.

@@ -1,4 +1,4 @@
-# Working on OpenTodo
+# Working on Listflow
 
 Self-hosted, local-first task manager: Go server + SQLite, React PWA embedded in the binary, field-level op-log sync. AGPL-3.0. Each rule in full, every package and the conventions: `docs/contributing/packages.md`. The human guide: `CONTRIBUTING.md` and `docs/contributing/`.
 
