@@ -28,7 +28,7 @@ import type { User } from '../../lib/types'
 import { ComboboxField, ComboboxList, ComboboxPanel, Dialog, Confirmation } from '../../ui'
 import { useCombobox } from '../../ui'
 import { CatalogueIcon, Icon } from '../../ui'
-import { currentFilter, listState } from '../listActions'
+import { currentFilter, listState, taskDefaults } from '../listActions'
 import { NamePrompt } from '../NamePrompt'
 import { moveTargets } from '../ProjectHeader'
 import { useRoute } from '../router'
@@ -42,7 +42,7 @@ import { commandEntries, contextEntries, trailingEntries, type PaletteContext } 
 import { useUndoHistory } from '../../lib/undoHistory'
 import { t } from '../../lib/i18n'
 import { useAssistantStatus } from '../../lib/assistantStatus'
-import { addFromBar, addManyFromBar, lineToInput, logWinFromBar } from './addFromBar'
+import { defaultsRoute, addFromBar, addManyFromBar, lineToInput, logWinFromBar } from './addFromBar'
 import { slotStateOf } from '../task-list/slotActions'
 import { useMissedBlocks } from '../calendar/useMissedBlocks'
 import { AddPanel, AskPanel, BarFooter, ModeSwitch, ShortcutKeys } from './BarParts'
@@ -252,7 +252,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
       onEscape={escape}>
       <div data-combobox data-palette data-bar-mode-current={bar} onKeyDownCapture={onKeyDownCapture} className="max-sm:flex max-sm:min-h-0 max-sm:flex-1 max-sm:flex-col">
         <ModeSwitch modes={modes} mode={bar} onMode={toMode} />
-        {bar === 'add' && <AddPanel initial={initialText} projectId={route.view === 'project' ? route.id : null} onAdd={(input) => addFromBar(input, route, user?.id)} onAddMany={(inputs) => addManyFromBar(inputs, route, user?.id)}
+        {bar === 'add' && <AddPanel initial={initialText} defaults={taskDefaults(defaultsRoute(route), today, user?.id)} onAdd={(input) => addFromBar(input, route, user?.id)} onAddMany={(inputs) => addManyFromBar(inputs, route, user?.id)}
           onAddAndOpen={async (input) => { await addFromBar(input, route, user?.id, true); onClose() }}
           win={logWin ? { onLog: (input, open) => logWinFromBar(input, route, open).then(() => { if (open) onClose() }) } : undefined}
           escape={{ label: closesFromAdd ? t('Close') : t('Back'), run: escape }} />}

@@ -60,6 +60,22 @@ describe('field rows follow the line', () => {
   })
 })
 
+describe('what the screen gives (visible-add-task)', () => {
+  it('unset When and Project rows read it; a typed date, start or project replaces it', async () => {
+    const r = await render(<QuickAdd layout="palette" placeholder="Add a task…" projects={projects} labels={labels} defaults={{ due: { date: '2026-10-23' }, project_id: 'p-work' }} onAdd={() => {}} />)
+    expect(row('when').querySelector('[data-default]')!.textContent).toContain('Tomorrow')
+    expect(row('project').querySelector('[data-default]')!.textContent).toBe('Work')
+    await type(input(), 'Paint monday #HomeRenovation')
+    expect(row('when').querySelector('[data-default]')).toBeNull()
+    expect(row('project').querySelector('[data-default]')).toBeNull()
+    await type(input(), 'Paint starting monday')
+    expect(row('when').querySelector('[data-default]')).toBeNull()
+    await type(input(), 'Paint every monday')
+    expect(row('when').querySelector('[data-default]')).toBeNull()
+    await r.unmount()
+  })
+})
+
 describe('keys', () => {
   it('↓ highlights the rows in turn, ↑ from the first removes the highlight', async () => {
     const r = await palette()

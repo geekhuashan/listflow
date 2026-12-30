@@ -544,7 +544,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
         {vim && (
           <PanelBoundary>
             <Suspense fallback={null}>
-              <VimLayer userId={user.id} onHelp={() => setShowHelp(true)} onHelpTopic={(q) => navigate({ view: 'help', q })} onHelpSection={setVimHelp} />
+              <VimLayer userId={user.id} onHelp={() => setShowHelp(true)} onHelpTopic={(q) => navigate({ view: 'help', q })} onHelpSection={setVimHelp} onAddTask={palette.quickAdd} />
             </Suspense>
           </PanelBoundary>
         )}

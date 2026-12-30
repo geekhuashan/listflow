@@ -141,11 +141,18 @@ describe('entry points follow the preference (2.2)', () => {
     const r = await render(<TaskListView route={{ view: 'project', id: p }} />)
     await waitFor(() => rowTitles(r.container).length === 3)
     const a = (await db.tasks.toArray()).find((t) => t.title === 'A')!
+    // The project's line is hidden until an `o` insertion needs it (visible-add-task).
+    const line = () => r.container.querySelector<HTMLElement>('[data-capture-hidden]')!
+    expect(listState()!.focusQuickAdd(null)).toBe(false)
+    expect(line().dataset.inserting).toBeUndefined()
     await act(async () => { listState()!.focusQuickAdd(a.id) })
+    expect(line().dataset.inserting).toBe('')
     await submitQuickAdd(r.container, 'After A')
     await waitFor(() => rowTitles(r.container).length === 4)
     await waitFor(() => rowTitles(r.container)[1] === 'After A')
     expect(rowTitles(r.container)).toEqual(['A', 'After A', 'B', 'C'])
+    await act(async () => { (document.activeElement as HTMLElement).blur() })
+    expect(line().dataset.inserting).toBeUndefined()
     await r.unmount()
   })
 })

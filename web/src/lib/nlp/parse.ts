@@ -425,7 +425,8 @@ export function parse(line: string, ctx: ParseContext): ParseResult {
   const assignee = resolveAssignee(people, project?.id ?? ctx.projectId, ctx.members, unmatched)
   const chips: Chip[] = []
   const chip = (kind: AttributeKind, spans: Span[], value: Chip['value']) =>
-    chips.push({ kind, key: `${kind}:${spans[0].start}`, spans, value })
+    // A day and a time read from one phrase (今晚8点) name it once.
+    chips.push({ kind, key: `${kind}:${spans[0].start}`, spans: spans.filter((s, i) => !spans.slice(0, i).some((o) => o.start === s.start && o.end === s.end)), value })
   const dueSpans = [...new Set([date?.span, time?.span].filter((s): s is Span => !!s))].sort((a, b) => a.start - b.start)
   if (due && dueSpans.length) chip('due', dueSpans, due)
   if (recurrence) chip('recurrence', [recurrence.span], recurrence.value)

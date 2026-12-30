@@ -29,6 +29,8 @@ export interface DispatchDeps {
   otherSequence?(): boolean
   commandOpen(): boolean
   openCommand(): void
+  /** `o` where the list has no line to show: Add task, as `q` does. */
+  addTask?(): void
   /** `i`: focus the title field of the panel just opened for this task. */
   focusTitle(id: string): void
   /** Pending keys / count for the indicator ('' when none). */
@@ -195,7 +197,7 @@ export function createDispatcher(deps: DispatchDeps, timeout = PENDING_TIMEOUT):
         return consume(e)
       case 'o':
         clear()
-        actions.openQuickAdd()
+        if (!actions.openQuickAdd()) deps.addTask?.()
         return consume(e)
       case 'i': {
         clear()

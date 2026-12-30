@@ -1,0 +1,2 @@
+- **Add task works in Upcoming and in projects on a computer.** <kbd>q</kbd> and the sidebar's **Add task** open the command bar there and show the day or the project the task goes to. Before, Upcoming took what you typed without showing it, and a project did nothing.
+- **Chinese quick add reads everyday dates right.** `今晚8点` is 20:00 and `下个月5号` is the 5th of next month; `月底`, `周末`, `每隔一天` and `下午3点到5点` are read too, and words that could mean two days stay in the title. Picking another date in quick add, or No date, no longer deletes the title of a line such as `今晚8点看电影`.

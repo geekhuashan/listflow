@@ -172,10 +172,10 @@ Vocabulary is bundled for **English, German, French, Italian, Spanish, Portugues
 | Dutch | `vandaag`, `morgen om 15 uur`, `overmorgen`, `op vrijdag`, `volgende woensdag`, `komende vrijdag`, `over 3 dagen`, `volgende week`, `3 maart`, `ma 1 mrt`, `om 15:30`, `om half 4`, `om 8 uur 's avonds` |
 | Polish | `dziś`, `jutro o 9:30`, `pojutrze`, `w piątek`, `w środę o 15:00`, `w przyszły poniedziałek`, `za 3 dni`, `za 2 tygodnie`, `12 listopada`, `pon. 2 lis`, `o 17:00` |
 | Russian | `сегодня`, `завтра в 15:00`, `послезавтра`, `в пятницу`, `в следующую среду`, `через 3 дня`, `на следующей неделе`, `12 ноября`, `ср. 14 окт`, `в 3 часа дня` |
-| Simplified Chinese | `明天下午3点开会`, `后天`, `周五上午9点半`, `下周五`, `这周六`, `3月5日`, `3天后`, `每天`, `每周一三五`, `每个工作日`, `每两周`, `每月15号`, `周五前`, `截止下周五`, `今晚`, `有空的时候` |
+| Simplified Chinese | `明天下午3点开会`, `后天`, `周五上午9点半`, `下周五`, `这周六`, `3月5日`, `3天后`, `每天`, `每周一三五`, `每个工作日`, `每两周`, `每月15号`, `周五前`, `截止下周五`, `今晚8点`, `下个月5号`, `月底`, `周末`, `每隔一天`, `每月最后一天`, `下午3点到5点`, `有空的时候` |
 | Latvian | `šodien`, `rīt plkst. 15:30`, `parīt`, `pirmdien`, `nākamajā pirmdienā`, `pēc 3 dienām`, `12. novembrī`, `katru pirmdienu`, `katru 2. nedēļu pirmdienā`, `ik pēc 3 dienām`, `līdz pirmdienai`, `atgādini man 30 minūtes pirms` |
 
-In Chinese, `下周五` is Friday of next week and `这周一` stays text once it has passed; an hour from 1 to 6 without `上午` or `下午` is the afternoon (`三点开会` is 15:00); `周五前` makes Friday the deadline.
+In Chinese, `下周五` is Friday of next week and `这周一` stays text once it has passed; an hour from 1 to 6 without `上午` or `下午` is the afternoon (`三点开会` is 15:00); `周五前` makes Friday the deadline. `周末` is Saturday, or today on a Sunday. Words that could mean two days stay text: `今晚12点`, `每隔两天`, `每周末`, `5号` without a month.
 
 Ordinal weekdays work in every language, with the ordinal words or a number with its suffix (`2nd`, `2.`, `2º`, `2e`): `am zweiten Montag`, `dritten Freitag im November`, `le 2e lundi de novembre`, `secondo lunedì`, `tercer viernes de noviembre`, `segunda segunda-feira`, `última sexta`. In Portuguese, `segunda` and `quarta` count as *second* and *fourth* only right before a weekday; alone they are Monday and Wednesday.
 

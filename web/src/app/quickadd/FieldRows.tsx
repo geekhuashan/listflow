@@ -9,9 +9,9 @@ import type { Due } from '../../lib/types'
 import { msg, t, translatedMap } from '../../lib/i18n'
 import { Icon, Kbd } from '../../ui'
 import { priorityName } from '../../lib/priority'
-import { chipText } from '../ParseChips'
+import { chipText, dueInWords, projectPath } from '../ParseChips'
 import { ProjectMark } from '../ProjectMark'
-import { FIELD_ICON, FIELD_TOKEN, type FieldKind, type FieldRow, type QuickAddProject } from './fields'
+import { FIELD_ICON, FIELD_TOKEN, type FieldDefaults, type FieldKind, type FieldRow, type QuickAddProject } from './fields'
 
 export const FIELD_NAME = translatedMap<FieldKind>({
   when: msg('When'), project: msg('Project'), label: msg('Label'), priority: msg('Priority'), estimate: msg('Estimate'),
@@ -45,7 +45,15 @@ function FieldValue({ row, projects, labels, line }: { row: FieldRow; projects: 
   return <>{chipText(chip, projects, labels, line)}</>
 }
 
-export function FieldRows({ rows, highlight, chipHighlight, projects, labels, line, onEdit, onDismiss }: {
+/** An unset row: what the screen gives the task, else how to set it. A start or a repeat in the line brings its own date. */
+function UnsetValue({ kind, rows, projects, line, defaults }: { kind: FieldKind; rows: readonly FieldRow[]; projects: readonly QuickAddProject[]; line?: Line; defaults?: FieldDefaults }) {
+  if (kind === 'when' && defaults?.due && !line?.due && !rows.some((r) => r.kind === 'start')) return <span className="text-default" data-default>{dueInWords(defaults.due)}</span>
+  const project = kind === 'project' ? projects.find((p) => p.id === defaults?.project_id) : undefined
+  if (project) return <span className="flex min-w-0 items-center gap-1.5 text-default" data-default>{project.color && <ProjectMark project={{ color: project.color, icon: project.icon }} size="xs" />}<span className="truncate">{projectPath(project.id, projects)}</span></span>
+  return <>{fieldHint(kind)}</>
+}
+
+export function FieldRows({ rows, highlight, chipHighlight, projects, labels, line, defaults, onEdit, onDismiss }: {
   rows: readonly FieldRow[]
   /** The row ↑/↓ highlighted, or null. */
   highlight: number | null
@@ -54,6 +62,7 @@ export function FieldRows({ rows, highlight, chipHighlight, projects, labels, li
   projects: readonly QuickAddProject[]
   labels: readonly LabelRef[]
   line?: Line
+  defaults?: FieldDefaults
   onEdit: (row: FieldRow) => void
   onDismiss: (row: FieldRow) => void
 }) {
@@ -69,7 +78,7 @@ export function FieldRows({ rows, highlight, chipHighlight, projects, labels, li
             <Icon name={FIELD_ICON[row.kind]} size={14} className="text-faint" />
             <span className="text-muted">{FIELD_NAME[row.kind]}</span>
             <span className={`flex min-w-0 items-center gap-1.5 truncate ${row.chip ? 'text-default' : 'text-faint'}`}>
-              {row.chip ? <FieldValue row={row} projects={projects} labels={labels} line={line} /> : fieldHint(row.kind)}
+              {row.chip ? <FieldValue row={row} projects={projects} labels={labels} line={line} /> : <UnsetValue kind={row.kind} rows={rows} projects={projects} line={line} defaults={defaults} />}
             </span>
             <span className="flex items-center gap-1.5">
               {row.chip && (

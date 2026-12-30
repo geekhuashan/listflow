@@ -55,21 +55,46 @@ async function addFrom(route: Route, title: string) {
   return task
 }
 
+/** The same where the list keeps its line hidden: the bar opens with the screen's defaults in its rows. */
+async function addFromBarIn(route: Route, title: string) {
+  navigate(route)
+  const r = await render(<Shell user={user} onLogout={() => {}} />)
+  await waitFor(() => !!button() && !!listField(), 'the button and the hidden line')
+  expect(listField()!.closest('[data-capture-hidden]')).not.toBeNull()
+  await click(button()!)
+  await waitFor(() => !!barField() && document.activeElement === barField(), 'the bar in Add mode, focused')
+  const text = (kind: string) => document.querySelector(`[data-field-row="${kind}"]`)!.textContent!
+  await waitFor(() => !!document.querySelector('[data-field-row] [data-default]'), 'the screen defaults in the rows')
+  const rows = { when: text('when'), project: text('project') }
+  await type(barField()!, title)
+  await act(async () => { barField()!.form!.requestSubmit() })
+  const find = async () => (await db.tasks.toArray()).find((t) => t.title === title)
+  await waitFor(async () => !!(await find()), 'the task')
+  const task = (await find())!
+  await r.unmount()
+  return { task, rows }
+}
+
 describe('Add task in the sidebar', () => {
   it('Today: the list quick add, and the task is due today', async () => {
     const task = await addFrom({ view: 'today' }, 'Water the plants')
     expect(task.due?.date).toBe(todayISO())
   })
 
-  it('Upcoming: the task is due tomorrow', async () => {
-    const task = await addFrom({ view: 'upcoming' }, 'Book the car')
+  // Their lists show Add task in each day or section instead of a line on top, so the line has
+  // nothing to focus (visible-add-task): the command bar opens and says where the task goes.
+  it('Upcoming: the command bar, When reads tomorrow, and the task is due then', async () => {
+    const { task, rows } = await addFromBarIn({ view: 'upcoming' }, 'Book the car')
+    expect(rows.when).toMatch(/^WhenTomorrow/)
     expect(task.due?.date).toBe(addDaysISO(todayISO(), 1))
   })
 
-  it('a project: the task lands in it', async () => {
+  it('a project: the command bar, Project reads its name, and the task lands in it', async () => {
     const pid = await createProject({ name: 'Work' })
-    const task = await addFrom({ view: 'project', id: pid }, 'Draft agenda')
-    expect(task.project_id).toBe(pid)
+    const { task, rows } = await addFromBarIn({ view: 'project', id: pid }, 'Draft agenda')
+    expect(rows.project).toMatch(/^ProjectWork/)
+    expect(rows.when).toContain('none')
+    expect([task.project_id, task.due ?? null]).toEqual([pid, null])
   })
 
   it('a label: the task carries it', async () => {

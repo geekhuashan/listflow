@@ -48,9 +48,14 @@ export function duePhrase(due: Due, ctx: Omit<ParseContext, 'dismissed'>): strin
  * are cut, and the new words go at the end, after one space.
  */
 export function withDue(line: string, spans: readonly Span[], due: Due | null, ctx: Omit<ParseContext, 'dismissed'>): string {
-  let rest = line
-  for (const s of [...spans].sort((a, b) => b.start - a.start)) rest = rest.slice(0, s.start) + rest.slice(s.end)
-  rest = rest.replace(/\s{2,}/g, ' ').trim()
+  // One phrase can give several spans over the same letters (今晚8点: day, part of day, time): each letter is cut once.
+  let kept = ''
+  let at = 0
+  for (const s of [...spans].sort((a, b) => a.start - b.start)) {
+    kept += line.slice(at, Math.max(at, s.start))
+    at = Math.max(at, s.end)
+  }
+  const rest = (kept + line.slice(at)).replace(/\s{2,}/g, ' ').trim()
   if (!due) return rest
   return `${rest}${rest ? ' ' : ''}${duePhrase(due, ctx)}`
 }
