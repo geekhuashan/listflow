@@ -29,6 +29,8 @@ final class ListSurface: ObservableObject {
     @Published private(set) var view: ShellListView?
     /// Bumped when the overlay changes what is drawn.
     @Published private(set) var revision = 0
+    /// Bumped when a completed row may be open again though its view never said done: its check forgets the tap.
+    @Published private(set) var settled = 0
     @Published private(set) var toast: ListToast?
     /// Called when `toast` appears or leaves so the frame's floating add button can step aside.
     var toastChanged: () -> Void = {}
@@ -172,6 +174,7 @@ final class ListSurface: ObservableObject {
         switch a {
         case .failed:
             overlay.failed(token)
+            settled += 1
             revision += 1
         case .data(let d):
             guard let r = try? d?.decode(ShellIntentResult.self), let message = r.message, !message.isEmpty else { return }
@@ -206,7 +209,10 @@ final class ListSurface: ObservableObject {
 
     /// The toast's Undo: the answer's token back to the web app.
     func undo(_ t: ListToast) {
-        if let ch = channel, let token = t.undo { Undo.send(ch, token: token) }
+        if let ch = channel, let token = t.undo {
+            Undo.send(ch, token: token)
+            settled += 1
+        }
         if toast?.serial == t.serial {
             toast = nil
             toastChanged()
@@ -285,6 +291,9 @@ final class ListSurface: ObservableObject {
 
     /// Drops overlay entries that timed out; called on a timer while shown.
     func tick() {
-        if overlay.expire() { revision += 1 }
+        if overlay.expire() {
+            settled += 1
+            revision += 1
+        }
     }
 }

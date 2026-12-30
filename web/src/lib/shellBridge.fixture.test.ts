@@ -824,8 +824,8 @@ function quickAddFixtures(): Record<string, unknown> {
   const labels = [{ id: 'l1', name: 'errand', color: '#16a34a' }]
   const dateTime = resolveDateTime({ date_format: 'iso', time_format: '24h', week_start: 'mon' })
   const context = (languages: string[]) => ({ today: TODAY, now: '08:00', languages, projects, weekStart: 1 })
-  const preview = (description: string, line: ShellQuickAddLine, languages: string[] | null) => {
-    const v: ShellQuickAddPreview = quickAddPreview({ line, context: languages ? context(languages) : null, projects, labels, today: TODAY, dateTime, locked: false, reminder: true })
+  const preview = (description: string, line: ShellQuickAddLine, languages: string[] | null, saved?: Pick<Task, 'due' | 'project_id'>) => {
+    const v: ShellQuickAddPreview = quickAddPreview({ line, context: languages ? context(languages) : null, projects, labels, today: TODAY, dateTime, locked: false, reminder: true, saved: saved && (() => saved) })
     return {
       description: `The quick-add view (native-quick-add D1): ${description}`,
       view: 'quick-add',
@@ -840,6 +840,7 @@ function quickAddFixtures(): Record<string, unknown> {
     'quick-add-de.json': preview('a German line with a date and a label.', line('Zahnarzt anrufen morgen @errand'), ['de']),
     'quick-add-plain.json': preview('a line with a title alone: the dashed dates offered.', line('Water the plants'), ['en']),
     'quick-add-dismissed.json': preview('the date chip of a line dismissed: its words stay in the title.', line('Read Friday notes', { dismissed: [{ start: 5, end: 11 }] }), ['en']),
+    'quick-add-defaults.json': preview('a title alone over a list that gives a date and a project: their words (native-quick-add-defaults).', line('Water the plants'), ['en'], { due: { date: TODAY }, project_id: 'home' }),
     'quick-add-off.json': preview('parsing off on this device: no tint, no chips.', line('Call Sam tomorrow'), null),
   }
 }

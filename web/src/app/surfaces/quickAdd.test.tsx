@@ -162,6 +162,30 @@ describe('the quick-add view and intent', () => {
     expect(refused.error?.code).toBe('invalid')
   })
 
+  it('names the date and project the list gives, and the task is saved with them (native-quick-add-defaults)', async () => {
+    const home = await createProject({ name: 'Home', color: '#ef4444' })
+    const work = await createProject({ name: 'Work' })
+    asShell()
+    await open()
+    const project = `/project/${home}`
+    expect((await ask('Buy stamps', { route: '/upcoming' })).defaults).toEqual([{ tool: 'date', label: 'Tomorrow' }])
+    expect((await ask('', { route: '/today' })).defaults).toEqual([{ tool: 'date', label: 'Today' }])
+    expect((await ask('Buy stamps', { route: project })).defaults).toEqual([{ tool: 'project', label: 'Home', color: '#ef4444' }])
+    expect((await ask('Buy stamps')).defaults).toBeUndefined()
+    // What the line says itself takes the default's place; a start without a date is saved without one.
+    expect((await ask('Buy stamps friday', { route: '/upcoming' })).defaults).toBeUndefined()
+    expect((await ask('Buy stamps start friday', { route: '/upcoming' })).defaults).toBeUndefined()
+    expect((await ask('Buy stamps #Work', { route: project })).defaults).toBeUndefined()
+
+    await add({ line: { text: 'Buy stamps', caret: 10, route: '/upcoming' } })
+    await add({ line: { text: 'Fix the tap', caret: 11, route: project } })
+    await add({ line: { text: 'Send the form #Work', caret: 19, route: project } })
+    const byTitle = async (title: string) => (await db.tasks.toArray()).find((t) => t.title === title)!
+    expect((await byTitle('Buy stamps')).due?.date).toBe('2026-12-05')
+    expect((await byTitle('Fix the tap')).project_id).toBe(home)
+    expect((await byTitle('Send the form')).project_id).toBe(work)
+  })
+
   it('adds pasted lines as one batch with one Undo', async () => {
     asShell()
     await open()

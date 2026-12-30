@@ -1,0 +1,2 @@
+- **The iPhone app's quick add says what it understood and where the task goes.** Tap the × on a date, repeat or label to keep its words as text. On iPhone and Android the date and project chips show what the list gives, such as Tomorrow in Upcoming. Update your server and the app.
+- **Undo after completing a task empties its circle again in the iPhone app.** It stayed ticked until the app restarted.

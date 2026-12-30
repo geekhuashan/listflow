@@ -444,6 +444,13 @@ export interface ShellQuickAddPlaceholder {
   label: string
 }
 
+/** What the list gives a line that does not say: the tool whose chip shows it, its words and a project's colour. */
+export interface ShellQuickAddDefault {
+  tool: ShellQuickAddToolId
+  label: string
+  color?: string
+}
+
 /** The `quick-add` view's answer for a line (native-quick-add D1): what the web sheet would show for it. `parsing` false: the person turned parsing off on this device, so nothing is tinted and there are no chips. `locked`: the account is locked, and the web sheet opens instead. */
 export interface ShellQuickAddPreview {
   parsing: boolean
@@ -457,6 +464,8 @@ export interface ShellQuickAddPreview {
   words: ShellQuickAddWords
   /** Dashed chips for what the line does not name yet, Project and Label (native-lists-polish D7): each opens its tool. */
   placeholders?: ShellQuickAddPlaceholder[]
+  /** The date and project the list gives the task while the line sets none (native-quick-add-defaults): each is the words of its tool's chip. */
+  defaults?: ShellQuickAddDefault[]
 }
 
 /** The `quick-add` intent (native-quick-add D2): adds the line, or each of `lines` (pasted), as the web sheet adds it. With `open`, adds nothing and opens the web sheet with the line instead (More options). */
@@ -905,6 +914,7 @@ export const SINCE = {
   ShellQuickAddTool: 1,
   ShellQuickAddWords: 1,
   ShellQuickAddPlaceholder: 1,
+  ShellQuickAddDefault: 1,
   ShellQuickAddPreview: 1,
   ShellQuickAdd: 1,
   ShellShortcut: 1,

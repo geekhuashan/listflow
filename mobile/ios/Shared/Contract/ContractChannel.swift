@@ -1496,6 +1496,27 @@ public struct ShellQuickAddPlaceholder: Codable, Equatable, Sendable, ContractVa
     }
 }
 
+/// What the list gives a line that does not say: the tool whose chip shows it, its words and a project's colour.
+public struct ShellQuickAddDefault: Codable, Equatable, Sendable, ContractValidating {
+    public var tool: ShellQuickAddToolId
+    public var label: String
+    public var color: String?
+
+    public init(tool: ShellQuickAddToolId, label: String, color: String? = nil) {
+        self.tool = tool
+        self.label = label
+        self.color = color
+    }
+
+    /// The limits Codable does not check: lengths, patterns, item counts and constants.
+    public func validate() throws {
+        guard label.utf16.count <= 500 else { throw ContractError.invalid("ShellQuickAddDefault.label") }
+        if let v = color {
+            guard v.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil else { throw ContractError.invalid("ShellQuickAddDefault.color") }
+        }
+    }
+}
+
 /// The `quick-add` view's answer for a line (native-quick-add D1): what the web sheet would show for it. `parsing` false: the person turned parsing off on this device, so nothing is tinted and there are no chips. `locked`: the account is locked, and the web sheet opens instead.
 public struct ShellQuickAddPreview: Codable, Equatable, Sendable, ContractValidating {
     public var parsing: Bool
@@ -1509,8 +1530,10 @@ public struct ShellQuickAddPreview: Codable, Equatable, Sendable, ContractValida
     public var words: ShellQuickAddWords
     /// Dashed chips for what the line does not name yet, Project and Label (native-lists-polish D7): each opens its tool.
     public var placeholders: [ShellQuickAddPlaceholder]?
+    /// The date and project the list gives the task while the line sets none (native-quick-add-defaults): each is the words of its tool's chip.
+    public var defaults: [ShellQuickAddDefault]?
 
-    public init(parsing: Bool, locked: Bool, spans: [ShellQuickAddSpan], chips: [ShellQuickAddChip], unmatched: [ShellQuickAddMiss], dates: [ShellQuickAddOption], suggestions: ShellQuickAddTool? = nil, tools: [ShellQuickAddTool], words: ShellQuickAddWords, placeholders: [ShellQuickAddPlaceholder]? = nil) {
+    public init(parsing: Bool, locked: Bool, spans: [ShellQuickAddSpan], chips: [ShellQuickAddChip], unmatched: [ShellQuickAddMiss], dates: [ShellQuickAddOption], suggestions: ShellQuickAddTool? = nil, tools: [ShellQuickAddTool], words: ShellQuickAddWords, placeholders: [ShellQuickAddPlaceholder]? = nil, defaults: [ShellQuickAddDefault]? = nil) {
         self.parsing = parsing
         self.locked = locked
         self.spans = spans
@@ -1521,6 +1544,7 @@ public struct ShellQuickAddPreview: Codable, Equatable, Sendable, ContractValida
         self.tools = tools
         self.words = words
         self.placeholders = placeholders
+        self.defaults = defaults
     }
 
     /// The limits Codable does not check: lengths, patterns, item counts and constants.
@@ -1551,6 +1575,12 @@ public struct ShellQuickAddPreview: Codable, Equatable, Sendable, ContractValida
         try words.validate()
         if let v = placeholders {
             guard v.count <= 4 else { throw ContractError.invalid("ShellQuickAddPreview.placeholders") }
+            for item in v {
+                try item.validate()
+            }
+        }
+        if let v = defaults {
+            guard v.count <= 4 else { throw ContractError.invalid("ShellQuickAddPreview.defaults") }
             for item in v {
                 try item.validate()
             }

@@ -1414,6 +1414,30 @@ data class ShellQuickAddPlaceholder(
     }
 }
 
+/** What the list gives a line that does not say: the tool whose chip shows it, its words and a project's colour. */
+data class ShellQuickAddDefault(
+    val tool: ShellQuickAddToolId,
+    val label: String,
+    val color: String? = null,
+) {
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("tool", tool.wire)
+        put("label", label)
+        color?.let { put("color", it) }
+    }
+
+    companion object {
+        /** Reads [o], ignoring fields this build does not know; throws [ContractException] on a wrong one. */
+        fun fromJson(o: JSONObject): ShellQuickAddDefault = ShellQuickAddDefault(
+            tool = ShellQuickAddToolId.parse(ContractJson.need(o, "tool", "ShellQuickAddDefault.tool"), "ShellQuickAddDefault.tool"),
+            label = ContractJson.str(ContractJson.need(o, "label", "ShellQuickAddDefault.label"), "ShellQuickAddDefault.label", 0, 500),
+            color = o.opt("color")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.str(it, "ShellQuickAddDefault.color", 0, Int.MAX_VALUE, Regex("^#[0-9a-fA-F]{6}\$")) },
+        )
+
+        fun parse(json: String): ShellQuickAddDefault = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddDefault"))
+    }
+}
+
 /** The `quick-add` view's answer for a line (native-quick-add D1): what the web sheet would show for it. `parsing` false: the person turned parsing off on this device, so nothing is tinted and there are no chips. `locked`: the account is locked, and the web sheet opens instead. */
 data class ShellQuickAddPreview(
     val parsing: Boolean,
@@ -1426,6 +1450,7 @@ data class ShellQuickAddPreview(
     val tools: List<ShellQuickAddTool>,
     val words: ShellQuickAddWords,
     val placeholders: List<ShellQuickAddPlaceholder>? = null,
+    val defaults: List<ShellQuickAddDefault>? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("parsing", parsing)
@@ -1438,6 +1463,7 @@ data class ShellQuickAddPreview(
         put("tools", org.json.JSONArray().also { a -> tools.forEach { a.put(it.toJson()) } })
         put("words", words.toJson())
         placeholders?.let { put("placeholders", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
+        defaults?.let { put("defaults", org.json.JSONArray().also { a -> it.forEach { a.put(it.toJson()) } }) }
     }
 
     companion object {
@@ -1453,6 +1479,7 @@ data class ShellQuickAddPreview(
             tools = ContractJson.list(ContractJson.need(o, "tools", "ShellQuickAddPreview.tools"), "ShellQuickAddPreview.tools", 8) { v, a -> ShellQuickAddTool.fromJson(ContractJson.obj(v, a)) },
             words = ShellQuickAddWords.fromJson(ContractJson.obj(ContractJson.need(o, "words", "ShellQuickAddPreview.words"), "ShellQuickAddPreview.words")),
             placeholders = o.opt("placeholders")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellQuickAddPreview.placeholders", 4) { v, a -> ShellQuickAddPlaceholder.fromJson(ContractJson.obj(v, a)) } },
+            defaults = o.opt("defaults")?.takeIf { it != JSONObject.NULL }?.let { ContractJson.list(it, "ShellQuickAddPreview.defaults", 4) { v, a -> ShellQuickAddDefault.fromJson(ContractJson.obj(v, a)) } },
         )
 
         fun parse(json: String): ShellQuickAddPreview = fromJson(ContractJson.obj(ContractJson.parse(json), "ShellQuickAddPreview"))

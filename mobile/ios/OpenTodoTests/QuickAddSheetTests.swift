@@ -18,7 +18,7 @@ final class QuickAddSheetTests: XCTestCase {
         .appendingPathComponent("contract/fixtures")
 
     /// A sheet over the Inbox with "Call Sam tomorrow 9 p1 #Home" and the web app's preview of it.
-    private func surface(tool: ShellQuickAddToolId? = nil) throws -> QuickAddSurface {
+    private func surface(tool: ShellQuickAddToolId? = nil, defaults: Bool = false) throws -> QuickAddSurface {
         var sent: [[String: Any]] = []
         var n = 0
         let ch = SurfaceChannel { n += 1; return "m\(n)" }
@@ -26,9 +26,9 @@ final class QuickAddSheetTests: XCTestCase {
         let s = QuickAddSurface(later: { _, f in f() })
         s.attach(ch)
         s.open(route: "/")
-        let text = "Call Sam tomorrow 9 p1 #Home"
+        let text = defaults ? "Water the plants" : "Call Sam tomorrow 9 p1 #Home"
         s.edit(text: text, caret: text.utf16.count)
-        let f = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: fixtures.appendingPathComponent("quick-add-en.json"))) as? [String: Any])
+        let f = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: fixtures.appendingPathComponent(defaults ? "quick-add-defaults.json" : "quick-add-en.json"))) as? [String: Any])
         let data = try XCTUnwrap(f["data"] as? String)
         let id = try XCTUnwrap(sent.last { $0["kind"] as? String == "query" }?["id"] as? String)
         ch.receive(#"{"v":2,"id":"\#(id)","kind":"answer","data":\#(data)}"#)
@@ -70,12 +70,12 @@ final class QuickAddSheetTests: XCTestCase {
         let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("build/kit-gallery")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let states: [(String, ShellQuickAddToolId?)] = [("quick-add", nil), ("quick-add-project", .project)]
+        let states: [(String, ShellQuickAddToolId?)] = [("quick-add", nil), ("quick-add-project", .project), ("quick-add-defaults", nil)]
         var written = 0
         for (name, tool) in states {
             for dark in [false, true] {
                 for (sizeName, size) in [("large", DynamicTypeSize.large), ("accessibility3", .accessibility3)] {
-                    let (window, view) = host(try surface(tool: tool), dark: dark, size: size)
+                    let (window, view) = host(try surface(tool: tool, defaults: name == "quick-add-defaults"), dark: dark, size: size)
                     let format = UIGraphicsImageRendererFormat()
                     format.scale = 2
                     let image = UIGraphicsImageRenderer(bounds: view.bounds, format: format).image { _ in

@@ -3,8 +3,8 @@ import SwiftUI
 import UIKit
 
 /// The native quick-add sheet (native-quick-add-ios D2, D3; the Android `QuickAddSheet`): the line
-/// with its recognised words tinted, the chips with their ×, the misses, the dashed dates and
-/// placeholders, the tool row and send. Every word, chip and option comes from the web app's preview.
+/// with its recognised words tinted, and one row of chips and tools with send: what the line set,
+/// each with its ×, and the date and project the list gives. Every word, chip and option comes from the web app's preview.
 struct QuickAddSheet: View {
     @ObservedObject var surface: QuickAddSurface
     @Environment(\.kit) private var kit
@@ -171,120 +171,19 @@ struct TintField: UIViewRepresentable {
     }
 }
 
-/// The chips, the misses, the dashed dates and the placeholders; one row that scrolls sideways.
-struct QuickAddChips: View {
-    @ObservedObject var surface: QuickAddSurface
-    @Environment(\.kit) private var kit
-
-    var body: some View {
-        if let p = surface.preview, p.parsing, !(p.chips.isEmpty && p.unmatched.isEmpty && p.dates.isEmpty && (p.placeholders ?? []).isEmpty) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(p.chips, id: \.key) { c in QuickAddChip(chip: c) { surface.dismiss(c) } }
-                    // A miss as the web sheet shows it: a neutral dashed chip with its words, read out.
-                    ForEach(Array(p.unmatched.enumerated()), id: \.offset) { _, m in
-                        Dashed { Text(m.text).kitFont(Tokens.TypeScale.body).foregroundColor(kit.color("muted")).lineLimit(1) }
-                    }
-                    // The Date tool offers the same days: the dashed chips are a shortcut, not read out.
-                    ForEach(p.dates, id: \.id) { d in
-                        Button { surface.date(d) } label: {
-                            Dashed {
-                                Image(systemName: "calendar").font(.system(size: 13)).foregroundColor(kit.color("faint"))
-                                Text(d.label).kitFont(Tokens.TypeScale.body).foregroundColor(kit.color("faint")).lineLimit(1)
-                            }
-                        }
-                        .buttonStyle(.plain).accessibilityHidden(true)
-                    }
-                    // What the line does not name yet: each opens its tool; the tool row says the same.
-                    ForEach(p.placeholders ?? [], id: \.tool) { ph in
-                        if let tool = p.tools.first(where: { $0.id == ph.tool }) {
-                            Button { surface.openTool(tool) } label: {
-                                Dashed {
-                                    Image(systemName: QuickAddTools.symbol(ph.tool)).font(.system(size: 13)).foregroundColor(kit.color("faint"))
-                                    Text(ph.label).kitFont(Tokens.TypeScale.body).foregroundColor(kit.color("faint")).lineLimit(1)
-                                }
-                            }
-                            .buttonStyle(.plain).accessibilityHidden(true)
-                        }
-                    }
-                }
-                .padding(.horizontal, 12)
-            }
-            .padding(.bottom, 10)
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(p.words.understood)
-        }
-    }
-}
-
-/// A chip: its field's icon or colour, its words, and its ×; read as "field: words", the × an action.
-struct QuickAddChip: View {
-    let chip: ShellQuickAddChip
-    let onDismiss: () -> Void
-    @Environment(\.kit) private var kit
-
-    /// The web sheet's icon for a chip's field (FIELD_ICON), by the chip's kind.
-    static let symbols: [String: String] = [
-        "due": "calendar", "someday": "calendar", "evening": "calendar", "daypart": "calendar", "sector": "calendar",
-        "priority": "flag", "project": "folder", "label": "tag", "recurrence": "repeat", "reminder": "bell",
-    ]
-
-    var body: some View {
-        HStack(spacing: 6) {
-            HStack(spacing: 6) {
-                if let hue = ListLook.hue(chip.color) {
-                    Circle().fill(hue).frame(width: 8, height: 8)
-                } else if let symbol = Self.symbols[chip.kind] {
-                    Image(systemName: symbol).font(.system(size: 13)).foregroundColor(kit.color("muted"))
-                }
-                Text(chip.text).kitFont(Tokens.TypeScale.body).foregroundColor(kit.color("textStrong")).lineLimit(1)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(chip.field): \(chip.text)")
-            .accessibilityAction(named: chip.dismiss, onDismiss)
-            Button(action: onDismiss) {
-                Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).foregroundColor(kit.color("faint"))
-                    .frame(width: 28, height: 28).contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(chip.dismiss)
-        }
-        .padding(.leading, 10).padding(.trailing, 2).padding(.vertical, 1)
-        .frame(minHeight: 30)
-        .background(Capsule().fill(kit.color("raised")))
-        .overlay(Capsule().stroke(kit.color("border"), lineWidth: 1))
-    }
-}
-
-/// A pill with a dashed edge: a date to tap, or words the sheet did not understand.
-struct Dashed<Content: View>: View {
-    @ViewBuilder var content: () -> Content
-    @Environment(\.kit) private var kit
-
-    var body: some View {
-        HStack(spacing: 6) { content() }
-            .padding(.horizontal, 10).padding(.vertical, 4)
-            .frame(minHeight: 30)
-            .overlay(Capsule().strokeBorder(kit.color("borderInput"), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-            .contentShape(Capsule())
-    }
-}
-
 /// Todoist single-row quick-add action bar: scrollable filled 8 pt chips ([+], [Today], [Priority], [Reminders], ...)
 /// on the left + pinned 42x42 pt coral-red squircle Voice/Send button on the right.
 struct QuickAddTools: View {
     @ObservedObject var surface: QuickAddSurface
     @Environment(\.kit) private var kit
 
-    static func symbol(_ id: ShellQuickAddToolId) -> String {
-        switch id {
-        case .date: return "calendar"
-        case .reminder: return "alarm"
-        case .priority: return "flag"
-        case .project: return "folder"
-        case .label: return "tag"
-        }
-    }
+    /// The kinds that say when (the web app's `fieldOf`): one chip, and one × for all of them.
+    static let when: Set<String> = ["due", "someday", "evening", "daypart", "sector"]
+    /// The other kinds' icons; a label's for the rest.
+    static let symbols: [String: String] = [
+        "recurrence": "repeat", "deadline": "flag.checkered", "start": "play", "estimate": "hourglass", "spent": "clock",
+        "energy": "bolt", "link": "link", "assignee": "person",
+    ]
 
     var body: some View {
         let p = surface.preview
@@ -295,18 +194,24 @@ struct QuickAddTools: View {
         let todayGreen = kit.dark ? Color(red: 0.20, green: 0.83, blue: 0.60) : Color(red: 0.02, green: 0.52, blue: 0.15)
         let coralRed = kit.color("accent")
 
-        let dueChip = chips.first { ["due", "someday", "evening", "daypart"].contains($0.kind) }
+        let whenChips = chips.filter { Self.when.contains($0.kind) }
+        let dueChip = whenChips.first
         let prioChip = chips.first { $0.kind == "priority" }
-        let remChip = chips.first { $0.kind == "reminder" }
+        let remChips = chips.filter { $0.kind == "reminder" }
         let projChip = chips.first { $0.kind == "project" }
+        // What has no chip of its own: labels, a repeat, a deadline…
+        let others = chips.filter { !Self.when.contains($0.kind) && !["priority", "reminder", "project"].contains($0.kind) }
         let dateTool = tools.first { $0.id == .date }
         let prioTool = tools.first { $0.id == .priority }
         let remTool = tools.first { $0.id == .reminder }
         let projTool = tools.first { $0.id == .project }
         let labelTool = tools.first { $0.id == .label }
-        let onToday = surface.route == "/today"
-        let isTodayActive = dueChip != nil || onToday
-        let dateLabel = dueChip?.text ?? (onToday ? (dateTool?.options.first?.label ?? "Today") : (dateTool?.label ?? "Date"))
+        // The list's own date and project, where the line names none (native-quick-add-defaults).
+        let given = p?.defaults ?? []
+        let dateGiven = given.first { $0.tool == .date }
+        let projGiven = given.first { $0.tool == .project }
+        let dateSet = dueChip != nil || dateGiven != nil
+        let dateLabel = dueChip?.text ?? dateGiven?.label ?? dateTool?.label ?? ""
 
         HStack(spacing: 10) {
             ScrollView(.horizontal, showsIndicators: false) {
@@ -319,27 +224,38 @@ struct QuickAddTools: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(p?.words.more ?? "More options")
 
-                    if dateTool != nil || dueChip != nil {
-                        chipButton(symbol: "calendar", label: dateLabel, fg: isTodayActive ? todayGreen : neutralFg, bg: chipBg, bold: isTodayActive) {
-                            if let t = dateTool { surface.openTool(t) } else if let c = dueChip { surface.dismiss(c) }
+                    if dateTool != nil || dateSet {
+                        chipButton(symbol: "calendar", label: dateLabel, fg: dateSet ? todayGreen : neutralFg, bg: chipBg, bold: dateSet,
+                                   dismiss: dueChip?.dismiss, onDismiss: { surface.dismiss(whenChips) }) {
+                            if let t = dateTool { surface.openTool(t) }
                         }
                     }
                     if prioTool != nil || prioChip != nil {
                         let fg = prioChip.flatMap { ListLook.hue($0.color) } ?? neutralFg
-                        chipButton(symbol: "flag", label: prioChip?.text ?? prioTool?.label ?? "Priority", fg: fg, bg: chipBg, bold: prioChip != nil) {
-                            if let t = prioTool { surface.openTool(t) } else if let c = prioChip { surface.dismiss(c) }
+                        chipButton(symbol: "flag", label: prioChip?.text ?? prioTool?.label ?? "", fg: fg, bg: chipBg, bold: prioChip != nil,
+                                   dismiss: prioChip?.dismiss, onDismiss: { if let c = prioChip { surface.dismiss(c) } }) {
+                            if let t = prioTool { surface.openTool(t) }
                         }
                     }
-                    if remTool != nil || remChip != nil {
-                        chipButton(symbol: "alarm", label: remChip?.text ?? "Reminders", fg: remChip != nil ? coralRed : neutralFg, bg: chipBg, bold: remChip != nil) {
-                            if let t = remTool { surface.openTool(t) } else if let c = remChip { surface.dismiss(c) }
+                    ForEach(remChips, id: \.key) { c in
+                        chipButton(symbol: "alarm", label: c.text, fg: coralRed, bg: chipBg, bold: true, dismiss: c.dismiss, onDismiss: { surface.dismiss(c) }) {
+                            if let t = remTool { surface.openTool(t) }
                         }
                     }
-                    if projTool != nil || projChip != nil {
-                        let fg = projChip.flatMap { ListLook.hue($0.color) } ?? neutralFg
-                        chipButton(symbol: "folder", label: projChip?.text ?? projTool?.label ?? "Project", fg: fg, bg: chipBg, bold: projChip != nil) {
-                            if let t = projTool { surface.openTool(t) } else if let c = projChip { surface.dismiss(c) }
+                    if remChips.isEmpty, let t = remTool {
+                        chipButton(symbol: "alarm", label: t.label, fg: neutralFg, bg: chipBg, bold: false) { surface.openTool(t) }
+                    }
+                    if projTool != nil || projChip != nil || projGiven != nil {
+                        let fg = ListLook.hue(projChip == nil ? projGiven?.color : projChip?.color) ?? neutralFg
+                        chipButton(symbol: "folder", label: projChip?.text ?? projGiven?.label ?? projTool?.label ?? "", fg: fg, bg: chipBg,
+                                   bold: projChip != nil || projGiven != nil,
+                                   dismiss: projChip?.dismiss, onDismiss: { if let c = projChip { surface.dismiss(c) } }) {
+                            if let t = projTool { surface.openTool(t) }
                         }
+                    }
+                    ForEach(others, id: \.key) { c in
+                        chipButton(symbol: Self.symbols[c.kind] ?? "tag", label: c.text, fg: ListLook.hue(c.color) ?? neutralFg, bg: chipBg, bold: true,
+                                   dismiss: c.dismiss, onDismiss: { surface.dismiss(c) })
                     }
                     if let t = labelTool {
                         chipButton(symbol: "tag", label: t.label, fg: neutralFg, bg: chipBg, bold: false) { surface.openTool(t) }
@@ -366,17 +282,28 @@ struct QuickAddTools: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    private func chipButton(symbol: String, label: String, fg: Color, bg: Color, bold: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                Image(systemName: symbol).font(.system(size: 13.5, weight: .medium)).foregroundColor(fg)
-                Text(label).font(.system(size: 13.5, weight: bold ? .semibold : .medium)).foregroundColor(fg).lineLimit(1)
-            }
-            .padding(.horizontal, 11)
-            .frame(height: 34)
-            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(bg))
+    /// A chip; `dismiss` names the × of one the line set, which keeps its words as text. Without
+    /// `action` the chip has no tool to open, and only its × answers.
+    private func chipButton(symbol: String, label: String, fg: Color, bg: Color, bold: Bool, dismiss: String? = nil, onDismiss: @escaping () -> Void = {}, action: (() -> Void)? = nil) -> some View {
+        let words = HStack(spacing: 6) {
+            Image(systemName: symbol).font(.system(size: 13.5, weight: .medium)).foregroundColor(fg)
+            Text(label).font(.system(size: 13.5, weight: bold ? .semibold : .medium)).foregroundColor(fg).lineLimit(1).frame(maxWidth: 220).fixedSize()
         }
-        .buttonStyle(.plain)
+        .padding(.leading, 11).padding(.trailing, dismiss == nil ? 11 : 2)
+        .frame(height: 34)
+        .contentShape(Rectangle())
+        return HStack(spacing: 0) {
+            if let action { Button(action: action) { words }.buttonStyle(.plain) } else { words.accessibilityElement(children: .combine) }
+            if let dismiss {
+                Button(action: onDismiss) {
+                    Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundColor(fg.opacity(0.75))
+                        .frame(width: 32, height: 34).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(dismiss)
+            }
+        }
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(bg))
     }
 }
 
