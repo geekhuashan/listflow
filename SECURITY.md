@@ -2,21 +2,22 @@
 
 ## Reporting a vulnerability
 
-Please do not open public issues for security problems. Report them privately through GitHub: **[Report a vulnerability](https://github.com/OpenTodoApp/OpenTodo/security/advisories/new)** (the repository's Security tab, private vulnerability reporting), with a description, reproduction steps and the version or commit you tested. If you cannot use GitHub, email **raffaele.pizzari@gmail.com** instead.
+Please do not open public issues for security problems. Report them privately through GitHub: **[Report a vulnerability](https://github.com/geekhuashan/listflow/security/advisories/new)** (the repository's Security tab, private vulnerability reporting), with a description, reproduction steps and the version or commit you tested.
 
-Every OpenTodo server also answers `GET /.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) with these two channels and a link to this policy. They reach the OpenTodo project, which maintains the software. A problem with how a particular server is run (its domain, its proxy, its accounts) belongs to that server's operator.
+Every Listflow server also answers `GET /.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) with this channel and a link to this policy. Reports reach the maintainer of Listflow. A problem with how a particular server is run (its domain, its proxy, its accounts) belongs to that server's operator.
 
 ## What to expect
 
-- **Acknowledgement within 3 business days** of your report.
-- **An assessment within 10 business days**: whether we can reproduce it, the affected versions and a severity (Critical, High, Medium, Low), shared with you in the private advisory.
-- **Fix targets** from the assessment: **7 days** for Critical, **30 days** for High, **90 days** for Medium, and **the next minor release** for Low. When a fix needs longer we tell you why and agree a new date with you.
-- **Coordinated disclosure within 90 days** of your report, or later only when you agree. We publish a GitHub security advisory with the fix and request a **CVE id** through GitHub for every vulnerability that affected a released version.
+Listflow is maintained by one person, so there are no fixed deadlines.
+
+- **A reply and a fix as soon as possible**, the most serious problems first.
+- **An assessment** of whether we can reproduce it, the affected versions and a severity (Critical, High, Medium, Low), shared with you in the private advisory.
+- **Coordinated disclosure**: we agree the date with you, publish a GitHub security advisory with the fix and request a **CVE id** through GitHub when the vulnerability affected a released version.
 - **Credit** in the advisory and the CHANGELOG, under the name you choose, unless you prefer to stay anonymous. There is no paid bounty.
 
 ## Safe harbour
 
-We welcome good-faith security research on OpenTodo. If you test an instance you run yourself, stay within this policy and report what you find to us privately, we will not pursue or support legal action against you, and we will treat your research as authorised. Do not test instances you do not own or run, including the public demo, beyond normal use: no load testing, no automated scanning, no access to other people's data. If you are unsure whether something is in scope, ask first through the channels above.
+We welcome good-faith security research on Listflow. If you test an instance you run yourself, stay within this policy and report what you find to us privately, we will not pursue or support legal action against you, and we will treat your research as authorised. Do not test instances you do not own or run, including the public demo, beyond normal use: no load testing, no automated scanning, no access to other people's data. If you are unsure whether something is in scope, ask first through the channels above.
 
 ## Scope
 
@@ -112,7 +113,7 @@ No telemetry and no third-party requests. The server makes outbound requests onl
 - **Email to task**: one IMAP connection to the mailbox the operator configures, over implicit TLS or STARTTLS; credentials are never sent in plaintext.
 - **In-app assistant** (off by default): HTTPS to the one provider the owner enabled (`api.anthropic.com`, `api.openai.com`, `generativelanguage.googleapis.com`, or the owner's compatible base URL) and, when the owner lets members bring their own key, to whichever of the three built-in hosts a member chose (never a member-entered URL), only while a consented person waits for an answer, plus **Test connection** (the owner's, and a member's for their own provider, 5 per 10 minutes). A compatible base URL goes through the same resolve-then-pin checks as webhooks at save time and on every connection (private addresses only when the owner allows private endpoints), redirects are not followed and no environment proxy is used for it. See [In-app assistant](#in-app-assistant).
 
-The CalDAV and MCP endpoints only answer requests. Voice capture (off by default, per device) uses the browser's own speech recognition: OpenTodo's code never records, stores or transmits audio and the server never receives audio or transcripts, only the task saved with Enter. Some browsers send the audio to their vendor's speech service; Settings states this before the feature can be switched on, and on-device recognition is requested when the browser offers it. See [docs/quick-add.md](docs/quick-add.md#privacy).
+The CalDAV and MCP endpoints only answer requests. Voice capture (off by default, per device) uses the browser's own speech recognition: Listflow's code never records, stores or transmits audio and the server never receives audio or transcripts, only the task saved with Enter. Some browsers send the audio to their vendor's speech service; Settings states this before the feature can be switched on, and on-device recognition is requested when the browser offers it. See [docs/quick-add.md](docs/quick-add.md#privacy).
 
 ## What is logged
 
@@ -137,8 +138,7 @@ Before 1.0, only the latest release receives security fixes. From 1.0.0 on:
 | Version | Security fixes |
 |---|---|
 | The latest 1.x minor (for example 1.3) | All fixes |
-| The previous 1.x minor (for example 1.2) | Critical and High fixes for 3 months after the next minor ships |
-| The last 0.x release | Critical fixes for 3 months after 1.0.0 |
+| The previous 1.x minor (for example 1.2) | Critical and High fixes when practical, for no fixed period |
 | Anything older | None: update to a supported version |
 
 A fix for a supported older minor ships as a patch release of that minor (for example 1.2.4 next to 1.3.1).

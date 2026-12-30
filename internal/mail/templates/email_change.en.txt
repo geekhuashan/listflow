@@ -1,6 +1,6 @@
-Confirm your new OpenTodo email
+Confirm your new Listflow email
 
-This is an email confirmation message from OpenTodo.
+This is an email confirmation message from Listflow.
 
 Someone asked to use {{.Email}} as the sign-in email of an account at {{.Origin}}. To confirm it, open this link while signed in to that account:
 

@@ -178,6 +178,10 @@ The self-hosted application stores task data on your server. You choose the serv
 
 Issues and pull requests are welcome in the [Listflow repository](https://github.com/geekhuashan/listflow). When changing server behavior, update the relevant documentation and compatibility notes. Do not commit API keys, OAuth secrets, signing keys, personal databases or private deployment files.
 
+## Credits
+
+Listflow is a modified version of [OpenTodo](https://github.com/OpenTodoApp/OpenTodo), developed separately since December 2026. Copyright in the original code stays with its authors.
+
 ## License
 
 [AGPL-3.0-only](LICENSE). You can run, study, modify and share Listflow. If you offer a modified version as a network service, you must offer its source under the same license.

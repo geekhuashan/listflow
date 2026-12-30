@@ -14,6 +14,12 @@ order: 99
 
 交付时更新原任务卡，记录基线提交、输入版本、测试结果、未验项和下一步。私人附件链接与原件 ID 仅写入已授权的私有交接。
 
+## 文档改名（2026-12-30）
+
+说明文档改用 Listflow 名称，README、ROADMAP 和 CHANGELOG 注明来源是 OpenTodo。新增 [产品需求](PRD.md)，`.agents/skills/ui` 链接到 `.claude/skills/ui`，`govulncheck.sarif` 不再入库。基线 `b5837d55`，文档检查和仓库检查通过。邮件模板的十种语言都改称 Listflow，漏洞报告和行为投诉改为 Listflow 仓库的 GitHub 私密报告，`security.txt` 同步。其他程序没有改动。
+
+没改，等本人定：邮件以外的程序文字里的 OpenTodo（如 API 错误提示）；`OPENTODO_*`、程序名、包名等兼容标识建议保留。
+
 ## 当前进度（2026-12-29）
 
 本人同意的四条都已做完，本人已同意推送。重新打包 App 另问。

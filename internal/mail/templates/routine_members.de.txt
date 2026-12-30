@@ -3,7 +3,7 @@
 {{.Text}}
 
 --
-Diese Nachricht hat die Routine „{{.Routine}}“ eines Projekts gesendet, dessen Mitglied du in OpenTodo unter {{.Origin}} bist.
+Diese Nachricht hat die Routine „{{.Routine}}“ eines Projekts gesendet, dessen Mitglied du in Listflow unter {{.Origin}} bist.
 
 Diesen Lauf ansehen:
 

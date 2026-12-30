@@ -8,13 +8,12 @@ import (
 
 // security.txt (RFC 9116; OpenSpec change external-security-review, "Instances
 // serve security.txt"): where to report a vulnerability in the software this
-// server runs. The contacts are the OpenTodo project's, the same as SECURITY.md;
+// server runs. The contact is the Listflow project's, the same as SECURITY.md;
 // a comment says that problems with how this particular server is run belong to
 // its operator.
 const (
-	securityAdvisoryURL = "https://github.com/OpenTodoApp/OpenTodo/security/advisories/new"
-	securityEmail       = "mailto:raffaele.pizzari@gmail.com"
-	securityPolicyURL   = "https://github.com/OpenTodoApp/OpenTodo/blob/main/SECURITY.md"
+	securityAdvisoryURL = "https://github.com/geekhuashan/listflow/security/advisories/new"
+	securityPolicyURL   = "https://github.com/geekhuashan/listflow/blob/main/SECURITY.md"
 	// securityTxtLifetime is how far ahead Expires lies. The file is written
 	// for every request, so it never goes stale; RFC 9116 asks for less than a
 	// year.
@@ -25,11 +24,10 @@ const (
 // own address of the file, or "" without a base URL.
 func securityTxt(now time.Time, canonical string) string {
 	var b strings.Builder
-	b.WriteString("# This server runs OpenTodo, open-source software. The contacts below reach the\n")
-	b.WriteString("# OpenTodo project, for vulnerabilities in the software. For a problem with how\n")
+	b.WriteString("# This server runs Listflow, open-source software. The contact below reaches the\n")
+	b.WriteString("# Listflow project, for vulnerabilities in the software. For a problem with how\n")
 	b.WriteString("# this particular server is run (its domain, accounts or hosting), contact its operator.\n")
 	b.WriteString("Contact: " + securityAdvisoryURL + "\n")
-	b.WriteString("Contact: " + securityEmail + "\n")
 	// Whole seconds in UTC: RFC 9116 takes an RFC 3339 date-time.
 	b.WriteString("Expires: " + now.UTC().Add(securityTxtLifetime).Truncate(time.Second).Format(time.RFC3339) + "\n")
 	b.WriteString("Policy: " + securityPolicyURL + "\n")

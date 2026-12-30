@@ -3,7 +3,7 @@
 {{.Text}}
 
 --
-Dit bericht is door je routine „{{.Routine}}“ in OpenTodo op {{.Origin}} verstuurd.
+Dit bericht is door je routine „{{.Routine}}“ in Listflow op {{.Origin}} verstuurd.
 
 Bekijk deze uitvoering:
 

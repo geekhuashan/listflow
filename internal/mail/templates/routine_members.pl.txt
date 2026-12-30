@@ -3,7 +3,7 @@
 {{.Text}}
 
 --
-Tę wiadomość wysłała rutyna „{{.Routine}}” projektu, którego jesteś członkiem, w OpenTodo pod adresem {{.Origin}}.
+Tę wiadomość wysłała rutyna „{{.Routine}}” projektu, którego jesteś członkiem, w Listflow pod adresem {{.Origin}}.
 
 Zobacz to uruchomienie:
 

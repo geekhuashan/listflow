@@ -1,6 +1,6 @@
-Potwierdź konto OpenTodo
+Potwierdź konto Listflow
 
-To potwierdzenie rejestracji od OpenTodo.
+To potwierdzenie rejestracji od Listflow.
 
 Ktoś zarejestrował się na {{.Origin}} adresem {{.Email}}. Aby utworzyć konto, otwórz ten link i naciśnij przycisk na stronie:
 

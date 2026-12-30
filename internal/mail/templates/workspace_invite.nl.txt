@@ -1,8 +1,8 @@
 {{.Inviter}} heeft je uitgenodigd voor een werkruimte
 
-Dit is een uitnodiging voor een gedeelde werkruimte in OpenTodo.
+Dit is een uitnodiging voor een gedeelde werkruimte in Listflow.
 
-{{.Inviter}} heeft {{.Email}} uitgenodigd om als {{.Role}} deel te nemen aan een werkruimte op de OpenTodo-server op {{.Origin}}. Leden van een werkruimte kunnen projecten met elkaar delen. Om deel te nemen, open je deze link:
+{{.Inviter}} heeft {{.Email}} uitgenodigd om als {{.Role}} deel te nemen aan een werkruimte op de Listflow-server op {{.Origin}}. Leden van een werkruimte kunnen projecten met elkaar delen. Om deel te nemen, open je deze link:
 
 {{.Link}}
 

@@ -1,10 +1,10 @@
 # Roadmap
 
-OpenTodo set out to replace commercial task managers for people who want to own their data. That roadmap is complete, 1.0 is out, and 1.x only grows ([stability](docs/stability.md)). This file says what is being built now, what comes next, and which milestones the work so far belonged to.
+Listflow is a task manager for people who want to own their data. It is based on [OpenTodo](https://github.com/OpenTodoApp/OpenTodo), whose roadmap to 1.0 is complete; the milestones below and the issue links in them come from there. 1.x only grows ([stability](docs/stability.md)). This file says what is being built now, what comes next, and which milestones the work so far belonged to.
 
 Every item is an [OpenSpec](https://github.com/Fission-AI/OpenSpec) change: a proposal, a design, spec deltas and tasks under `openspec/changes/<name>/`, moved to `openspec/changes/archive/` when it ships. This file carries no status. The [roadmap page](docs/roadmap.md) works each one out from the repository at every docs build (shipped in which release, in progress with how many tasks done, or planned), and the [changelog](CHANGELOG.md) says what each release brought.
 
-To pick something up, read the change, comment on its issue and open a pull request. A new idea starts as an [issue](https://github.com/OpenTodoApp/OpenTodo/issues), then `/opsx:propose "<idea>"` ([the workflow](docs/contributing/openspec.md)). After editing this file, run `make docs`.
+To pick something up, read the change and open a pull request. A new idea starts with `/opsx:propose "<idea>"` ([the workflow](docs/contributing/openspec.md)). After editing this file, run `make docs`.
 
 ## Principles that do not change
 

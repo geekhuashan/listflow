@@ -1,6 +1,6 @@
 {{.Inviter}} chce udostępnić ci projekt albo obszar roboczy
 
-{{.Inviter}} prosi o dodanie twojego konta {{.Email}} jako {{.Role}} na serwerze OpenTodo pod adresem {{.Origin}}. Nic nie zostanie ci udostępnione, dopóki nie odpowiesz.
+{{.Inviter}} prosi o dodanie twojego konta {{.Email}} jako {{.Role}} na serwerze Listflow pod adresem {{.Origin}}. Nic nie zostanie ci udostępnione, dopóki nie odpowiesz.
 
 Aby przyjąć albo odrzucić, zaloguj się i otwórz:
 

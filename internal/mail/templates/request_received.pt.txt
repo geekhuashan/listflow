@@ -1,6 +1,6 @@
 Pedido recebido
 
-Esta é uma confirmação do OpenTodo.
+Esta é uma confirmação do Listflow.
 
 A equipa de {{.Origin}} recebeu o seu pedido "{{.Title}}". Acompanhe-o e responda à equipa na página dele:
 

@@ -1,6 +1,6 @@
 Zgłoszenie otrzymane
 
-To potwierdzenie od OpenTodo.
+To potwierdzenie od Listflow.
 
 Zespół na {{.Origin}} otrzymał twoje zgłoszenie „{{.Title}}”. Śledź je i odpowiadaj zespołowi na jego stronie:
 

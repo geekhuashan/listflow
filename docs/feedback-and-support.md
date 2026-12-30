@@ -19,7 +19,7 @@ Listflow is free and open source, made by one person in the open. These are the 
 
 If you found a security problem, do not open a public issue: follow `SECURITY.md` in the repository instead.
 
-If something stops you because of how you use a computer or phone (a screen reader, the keyboard only, voice control, zoom), add the label `accessibility`: such a report is answered within 10 business days. The [accessibility statement](accessibility.md) says what is tested and what is known.
+If something stops you because of how you use a computer or phone (a screen reader, the keyboard only, voice control, zoom), add the label `accessibility`: such a report is answered as soon as possible. The [accessibility statement](accessibility.md) says what is tested and what is known.
 
 ## Talk to other people
 

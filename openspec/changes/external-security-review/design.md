@@ -54,14 +54,14 @@ Alternative: a CI check on every PR. Rejected: during the fix window main would 
 **D6. Disclosure policy content.** `SECURITY.md` gains or extends these sections:
 
 - "Reporting a vulnerability": unchanged channels.
-- "What to expect": acknowledgement within 3 business days, an assessment with a severity within 10 business days, fix targets (Critical 7 days, High 30, Medium 90, Low next minor), coordinated disclosure with the reporter within 90 days unless a fix needs longer and the reporter agrees, a GHSA and CVE through GitHub, and credit.
+- "What to expect": a reply and a fix as soon as possible, the most serious first, without fixed deadlines (the owner dropped the original day counts on 2026-12-30: Listflow has one maintainer), an assessment with a severity, coordinated disclosure on a date agreed with the reporter, a GHSA and CVE through GitHub, and credit.
 - "Safe harbour": good-faith research on your own instance is welcome; no testing against instances you don't own, including the public demo, beyond normal use.
 - "Supported versions": the window from the proposal, as a table.
 - "Security reviews": a link to `docs/security/`.
 
 A repo check asserts these headings exist and the response-time numbers are present, so they can't silently disappear.
 
-**D8. security.txt.** `GET /.well-known/security.txt` is a `public("…")` route (`internal/httpapi/securitytxt.go`) generated per request: two `Contact` fields (the private advisory link and the email of `SECURITY.md`), `Expires` 180 days ahead (RFC 9116 wants less than a year, and a generated file never goes stale), `Policy`, `Preferred-Languages` and, with a base URL, `Canonical`. It is not demo-denied: it reveals nothing about the instance. A test ties its channels to `SECURITY.md`.
+**D8. security.txt.** `GET /.well-known/security.txt` is a `public("…")` route (`internal/httpapi/securitytxt.go`) generated per request: one `Contact` field (the private advisory link of `SECURITY.md`; the email was dropped on 2026-12-30), `Expires` 180 days ahead (RFC 9116 wants less than a year, and a generated file never goes stale), `Policy`, `Preferred-Languages` and, with a base URL, `Canonical`. It is not demo-denied: it reveals nothing about the instance. A test ties its channels to `SECURITY.md`.
 
 **D7. Cadence.** A new review happens before every new major version and at least every 24 months. The D4 gate enforces this, because a release after 24 months without a new review fails.
 

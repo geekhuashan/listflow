@@ -1,6 +1,6 @@
-OpenTodo hesabınızı onaylayın
+Listflow hesabınızı onaylayın
 
-Bu, OpenTodo’dan bir kayıt onayıdır.
+Bu, Listflow’dan bir kayıt onayıdır.
 
 Birisi {{.Origin}} adresinde {{.Email}} ile kaydoldu. Hesabı oluşturmak için bu bağlantıyı açın ve sayfadaki düğmeye basın:
 

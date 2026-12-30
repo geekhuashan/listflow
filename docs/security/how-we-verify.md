@@ -280,17 +280,16 @@ The last five rows were added with this retrospective.
 
 [SECURITY.md](../../SECURITY.md) is the policy. In short:
 
-- Reports go through GitHub's private vulnerability reporting, or by email.
-- Acknowledgement within 3 business days, and an assessment within 10.
-- Fix targets: 7 days for Critical, 30 for High, 90 for Medium, the next minor release for Low.
-- Coordinated disclosure within 90 days, with a GitHub security advisory and a CVE id.
+- Reports go through GitHub's private vulnerability reporting.
+- A reply and a fix as soon as possible, the most serious problems first; no fixed deadlines.
+- Coordinated disclosure on a date agreed with the reporter, with a GitHub security advisory and a CVE id.
 - Credit for reporters.
 - A safe harbour for good-faith research on your own instance.
 - Supported versions after 1.0, as a table.
 
-`scripts/security-review.test.mjs` fails if any of these numbers or sections disappears.
+`scripts/security-review.test.mjs` fails if any of these points or sections disappears.
 
-Every server also answers `/.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) with the same channels and a link to the policy. A comment in the file says that a problem with how a particular server is run belongs to its operator. `TestSecurityTxt` checks the file, and `TestSecurityTxtMatchesSecurityPolicy` fails when it and SECURITY.md name different channels.
+Every server also answers `/.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) with the same channel and a link to the policy. A comment in the file says that a problem with how a particular server is run belongs to its operator. `TestSecurityTxt` checks the file, and `TestSecurityTxtMatchesSecurityPolicy` fails when it and SECURITY.md name different channels.
 
 ## Known gaps and past issues
 

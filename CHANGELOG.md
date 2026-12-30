@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to OpenTodo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+All notable changes to Listflow are documented here. Listflow is based on [OpenTodo](https://github.com/OpenTodoApp/OpenTodo); the releases up to 1.25.1 are OpenTodo's and keep its name. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 

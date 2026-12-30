@@ -1,0 +1,1 @@
+- **Security reports go to Listflow.** `SECURITY.md`, the code of conduct and every server's `/.well-known/security.txt` point to private reporting on the Listflow repository, and no longer to OpenTodo's maintainer. Reports are handled as soon as possible, the most serious first, without fixed deadlines.

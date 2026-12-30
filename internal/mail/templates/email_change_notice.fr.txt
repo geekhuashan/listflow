@@ -1,6 +1,6 @@
-Votre adresse e-mail OpenTodo va changer
+Votre adresse e-mail Listflow va changer
 
-Ceci est un avis de sécurité d’OpenTodo.
+Ceci est un avis de sécurité de Listflow.
 
 Une personne connectée au compte {{.Email}} sur {{.Origin}} a demandé à changer son adresse de connexion. Le changement n’a lieu que lorsque le lien envoyé à la nouvelle adresse est ouvert.
 

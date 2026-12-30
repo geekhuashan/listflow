@@ -1,6 +1,6 @@
 Potwierdź swoje zgłoszenie
 
-To potwierdzenie zgłoszenia od OpenTodo.
+To potwierdzenie zgłoszenia od Listflow.
 
 Ktoś wysłał zgłoszenie z tego adresu przez formularz na {{.Origin}}. Aby wysłać je do zespołu, otwórz ten link:
 

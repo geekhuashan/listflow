@@ -1,6 +1,6 @@
-Deine Woche in OpenTodo: {{.Completed}} erledigt
+Deine Woche in Listflow: {{.Completed}} erledigt
 
-Dies ist deine Wochenübersicht von OpenTodo unter {{.Origin}}.
+Dies ist deine Wochenübersicht von Listflow unter {{.Origin}}.
 
 Letzte Woche ({{.Week}})
   Erledigt: {{.Completed}}

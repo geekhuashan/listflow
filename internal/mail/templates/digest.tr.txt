@@ -1,6 +1,6 @@
-OpenTodo haftanız: {{.Completed}} tamamlandı
+Listflow haftanız: {{.Completed}} tamamlandı
 
-Bu, {{.Origin}} adresindeki OpenTodo’dan haftalık özetinizdir.
+Bu, {{.Origin}} adresindeki Listflow’dan haftalık özetinizdir.
 
 Geçen hafta ({{.Week}})
   Tamamlanan: {{.Completed}}

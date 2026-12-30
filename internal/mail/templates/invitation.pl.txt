@@ -1,8 +1,8 @@
-{{.Inviter}} zaprasza cię do OpenTodo
+{{.Inviter}} zaprasza cię do Listflow
 
-To zaproszenie do OpenTodo.
+To zaproszenie do Listflow.
 
-{{.Inviter}} zaprasza {{.Email}} na serwer OpenTodo pod adresem {{.Origin}}. Aby założyć konto, otwórz ten link:
+{{.Inviter}} zaprasza {{.Email}} na serwer Listflow pod adresem {{.Origin}}. Aby założyć konto, otwórz ten link:
 
 {{.Link}}
 

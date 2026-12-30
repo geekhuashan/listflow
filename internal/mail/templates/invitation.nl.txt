@@ -1,8 +1,8 @@
-{{.Inviter}} heeft je uitgenodigd voor OpenTodo
+{{.Inviter}} heeft je uitgenodigd voor Listflow
 
-Dit is een uitnodiging voor OpenTodo.
+Dit is een uitnodiging voor Listflow.
 
-{{.Inviter}} heeft {{.Email}} uitgenodigd voor de OpenTodo-server op {{.Origin}}. Om je account aan te maken, open je deze link:
+{{.Inviter}} heeft {{.Email}} uitgenodigd voor de Listflow-server op {{.Origin}}. Om je account aan te maken, open je deze link:
 
 {{.Link}}
 

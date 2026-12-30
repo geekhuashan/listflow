@@ -3,7 +3,7 @@
 {{.Text}}
 
 --
-Bu mesaj {{.Origin}} adresindeki OpenTodo’da üyesi olduğunuz bir projenin "{{.Routine}}" rutini tarafından gönderildi.
+Bu mesaj {{.Origin}} adresindeki Listflow’da üyesi olduğunuz bir projenin "{{.Routine}}" rutini tarafından gönderildi.
 
 Bu çalıştırmayı görün:
 

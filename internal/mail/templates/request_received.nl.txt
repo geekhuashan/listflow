@@ -1,6 +1,6 @@
 Verzoek ontvangen
 
-Dit is een bevestiging van OpenTodo.
+Dit is een bevestiging van Listflow.
 
 Het team op {{.Origin}} heeft je verzoek "{{.Title}}" ontvangen. Volg het en antwoord het team op de pagina ervan:
 

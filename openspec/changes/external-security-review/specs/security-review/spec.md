@@ -55,27 +55,27 @@ The full report and a plain-language summary SHALL be published in `docs/securit
 - **WHEN** 1.0.0 is released after the review
 - **THEN** its notes link the summary and the full report in `docs/security/`
 
-### Requirement: Disclosure policy with response times and supported versions
-`SECURITY.md` SHALL state the reporting channels; acknowledgement within 3 business days; an assessment with a severity within 10 business days; fix targets of 7 days for Critical, 30 for High, 90 for Medium and the next minor release for Low; coordinated disclosure within 90 days unless the reporter agrees to longer; GitHub security advisories with CVE ids; credit to reporters; a good-faith safe-harbour statement that excludes testing instances the researcher does not own; and the supported versions: the latest 1.x minor receives all security fixes, the previous minor receives Critical and High fixes for 3 months after the next minor ships, and the last 0.x release receives Critical fixes for 3 months after 1.0.0. A repo check SHALL fail when any of these sections or numbers is missing.
+### Requirement: Disclosure policy and supported versions
+`SECURITY.md` SHALL state the reporting channels; that reports are answered and fixed as soon as possible, the most serious first, without fixed deadlines; an assessment with a severity; coordinated disclosure on a date agreed with the reporter; GitHub security advisories with CVE ids; credit to reporters; a good-faith safe-harbour statement that excludes testing instances the researcher does not own; and the supported versions: the latest 1.x minor receives all security fixes, and the previous minor receives Critical and High fixes when practical, for no fixed period. A repo check SHALL fail when any of these sections or points is missing.
 
 #### Scenario: Reporter reads the policy
 - **WHEN** a researcher opens `SECURITY.md`
-- **THEN** it shows where to report, the response times, the fix targets per severity, the disclosure window, the supported versions table and the safe-harbour statement
+- **THEN** it shows where to report, what to expect, how disclosure is agreed, the supported versions table and the safe-harbour statement
 
-#### Scenario: Response time removed
-- **WHEN** a change deletes the acknowledgement time from `SECURITY.md`
+#### Scenario: Section removed
+- **WHEN** a change deletes what to expect after a report from `SECURITY.md`
 - **THEN** the repo check fails naming the missing section
 
 #### Scenario: Fix for the previous minor
 - **WHEN** a High vulnerability is fixed one month after 1.3.0 shipped
-- **THEN** the policy promises a patch release for 1.3 and for 1.2
+- **THEN** the policy promises a patch release for 1.3, and one for 1.2 when practical
 
 ### Requirement: Instances serve security.txt
-Every server SHALL answer `GET /.well-known/security.txt` without authentication, as a route declared `public` with its reason, with an RFC 9116 document in `text/plain; charset=utf-8`. It SHALL name the OpenTodo project's reporting channels of `SECURITY.md` as `Contact` fields, an `Expires` date in the future and less than a year ahead, `Policy` linking `SECURITY.md`, `Preferred-Languages: en`, and `Canonical` with the server's own address when `OPENTODO_BASE_URL` is set. A comment SHALL say that the contacts reach the project, for vulnerabilities in the software, and that problems with how the particular server is run belong to its operator. A test SHALL fail when the file and `SECURITY.md` name different channels. It is served in demo mode and on every tenant of a host; it is not served for host names that name no tenant.
+Every server SHALL answer `GET /.well-known/security.txt` without authentication, as a route declared `public` with its reason, with an RFC 9116 document in `text/plain; charset=utf-8`. It SHALL name the Listflow project's reporting channel of `SECURITY.md` as its `Contact` field, an `Expires` date in the future and less than a year ahead, `Policy` linking `SECURITY.md`, `Preferred-Languages: en`, and `Canonical` with the server's own address when `OPENTODO_BASE_URL` is set. A comment SHALL say that the contact reaches the project, for vulnerabilities in the software, and that problems with how the particular server is run belong to its operator. A test SHALL fail when the file and `SECURITY.md` name different channels. It is served in demo mode and on every tenant of a host; it is not served for host names that name no tenant.
 
 #### Scenario: A researcher finds the reporting channel
-- **WHEN** someone requests `/.well-known/security.txt` from any OpenTodo server
-- **THEN** the answer is 200 with the project's private advisory link and email as `Contact`, `Expires` about 180 days ahead and `Policy` linking `SECURITY.md`
+- **WHEN** someone requests `/.well-known/security.txt` from any Listflow server
+- **THEN** the answer is 200 with the project's private advisory link as `Contact`, `Expires` about 180 days ahead and `Policy` linking `SECURITY.md`
 
 #### Scenario: A self-hosted server with a base URL
 - **WHEN** `OPENTODO_BASE_URL` is `https://todo.example.org`

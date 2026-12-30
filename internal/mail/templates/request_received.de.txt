@@ -1,6 +1,6 @@
 Anfrage erhalten
 
-Dies ist eine Bestätigung von OpenTodo.
+Dies ist eine Bestätigung von Listflow.
 
 Das Team auf {{.Origin}} hat deine Anfrage „{{.Title}}“ erhalten. Verfolge sie und antworte dem Team auf ihrer Seite:
 

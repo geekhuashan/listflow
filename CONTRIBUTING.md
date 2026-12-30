@@ -1,4 +1,4 @@
-# Contributing to OpenTodo
+# Contributing to Listflow
 
 Thanks for helping build a task manager people can own. This page is the rules; the [contributor guide](docs/contributing/first-contribution.md) is the how-to.
 
@@ -53,7 +53,7 @@ Project templates live in `templates/`; [`templates/README.md`](templates/README
 
 ## How AI agents are used
 
-Most of OpenTodo's code, specs and docs are written by AI coding agents (mostly Claude, through Claude Code) working for the maintainer, who sets the direction, decides what ships and owns the result. You can see it in the history: those commits carry a `Co-Authored-By: Claude …` trailer and a link to the session.
+Most of Listflow's code, specs and docs are written by AI coding agents (mostly Claude, through Claude Code) working for the maintainer, who sets the direction, decides what ships and owns the result. You can see it in the history: those commits carry a `Co-Authored-By: Claude …` trailer and a link to the session.
 
 What keeps that trustworthy is the same for every contributor, human or not:
 

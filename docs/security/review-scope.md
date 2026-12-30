@@ -113,4 +113,4 @@ The same gate refuses a release when the newest review is more than 24 months ol
 
 ## Contact
 
-Use GitHub's private vulnerability reporting on [geekhuashan/listflow](https://github.com/geekhuashan/listflow/security/advisories/new), or the email address in [SECURITY.md](../../SECURITY.md).
+Use GitHub's private vulnerability reporting on [geekhuashan/listflow](https://github.com/geekhuashan/listflow/security/advisories/new).

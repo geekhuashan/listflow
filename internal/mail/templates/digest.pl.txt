@@ -1,6 +1,6 @@
-Twój tydzień w OpenTodo: ukończono {{.Completed}}
+Twój tydzień w Listflow: ukończono {{.Completed}}
 
-To twoje cotygodniowe podsumowanie z OpenTodo pod adresem {{.Origin}}.
+To twoje cotygodniowe podsumowanie z Listflow pod adresem {{.Origin}}.
 
 Ostatni tydzień ({{.Week}})
   Ukończone: {{.Completed}}

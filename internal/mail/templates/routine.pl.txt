@@ -3,7 +3,7 @@
 {{.Text}}
 
 --
-Tę wiadomość wysłała twoja rutyna „{{.Routine}}” w OpenTodo pod adresem {{.Origin}}.
+Tę wiadomość wysłała twoja rutyna „{{.Routine}}” w Listflow pod adresem {{.Origin}}.
 
 Zobacz to uruchomienie:
 

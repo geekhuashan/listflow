@@ -1,6 +1,6 @@
-Bestätige deine neue OpenTodo-E-Mail-Adresse
+Bestätige deine neue Listflow-E-Mail-Adresse
 
-Dies ist eine Bestätigung der E-Mail-Adresse von OpenTodo.
+Dies ist eine Bestätigung der E-Mail-Adresse von Listflow.
 
 Jemand möchte {{.Email}} als Anmeldeadresse eines Kontos auf {{.Origin}} verwenden. Um das zu bestätigen, öffne diesen Link, während du in diesem Konto angemeldet bist:
 

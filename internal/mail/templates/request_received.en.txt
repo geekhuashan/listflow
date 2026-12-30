@@ -1,6 +1,6 @@
 Request received
 
-This is a confirmation from OpenTodo.
+This is a confirmation from Listflow.
 
 The team at {{.Origin}} received your request "{{.Title}}". Follow it and answer the team on its page:
 
