@@ -95,7 +95,7 @@ function fakeAsc(handlers) {
 const bundle = (id, identifier, seedId = 'TEAM123456') => ({ type: 'bundleIds', id, attributes: { identifier, seedId } })
 
 test('register adds what is missing, keeps what exists, and says what to do by hand', async () => {
-  const registered = { 'app.open-todo.ios': bundle('B1', 'app.open-todo.ios') }
+  const registered = { 'app.huashan.listflow': bundle('B1', 'app.huashan.listflow') }
   const caps = { B1: ['APP_GROUPS'] }
   let n = 1
   const { calls, call } = fakeAsc({
@@ -121,11 +121,11 @@ test('register adds what is missing, keeps what exists, and says what to do by h
   assert.deepEqual(
     first.rows.map((r) => [r.identifier, r.state]),
     [
-      ['app.open-todo.ios', 'already registered'],
-      ['app.open-todo.ios.widget', 'registered, APP_GROUPS turned on'],
-      ['app.open-todo.ios.share', 'registered, APP_GROUPS turned on'],
-      ['app.open-todo.ios.watchkitapp', 'registered, APP_GROUPS turned on'],
-      ['app.open-todo.ios.watchkitapp.widget', 'registered, APP_GROUPS turned on'],
+      ['app.huashan.listflow', 'already registered'],
+      ['app.huashan.listflow.widget', 'registered, APP_GROUPS turned on'],
+      ['app.huashan.listflow.share', 'registered, APP_GROUPS turned on'],
+      ['app.huashan.listflow.watchkitapp', 'registered, APP_GROUPS turned on'],
+      ['app.huashan.listflow.watchkitapp.widget', 'registered, APP_GROUPS turned on'],
     ],
   )
   assert.equal(first.app, null)
@@ -143,9 +143,9 @@ test('register adds what is missing, keeps what exists, and says what to do by h
 test('an identifier held by another team names the fix', async () => {
   const { call } = fakeAsc({
     'GET /v1/bundleIds': () => [200, { data: [] }],
-    'POST /v1/bundleIds': () => [409, { errors: [{ status: '409', code: 'ENTITY_ERROR.ATTRIBUTE.INVALID', detail: "An App ID with Identifier 'app.open-todo.ios' is not available. Please enter a different string." }] }],
+    'POST /v1/bundleIds': () => [409, { errors: [{ status: '409', code: 'ENTITY_ERROR.ATTRIBUTE.INVALID', detail: "An App ID with Identifier 'app.huashan.listflow' is not available. Please enter a different string." }] }],
   })
-  await assert.rejects(register(call), /app\.open-todo\.ios belongs to another Apple developer team .*is not available.*Pick a new prefix: change app\.open-todo\.ios in mobile\/ios\/project\.yml/)
+  await assert.rejects(register(call), /app\.huashan\.listflow belongs to another Apple developer team .*is not available.*Pick a new prefix: change app\.huashan\.listflow in mobile\/ios\/project\.yml/)
 })
 
 test('a key of another team is reported', async () => {
@@ -153,11 +153,11 @@ test('a key of another team is reported', async () => {
   const { call } = fakeAsc({
     'GET /v1/bundleIds': (u) => [200, { data: [bundle('B1', u.searchParams.get('filter[identifier]'), 'OTHERTEAM1')] }],
     'GET /v1/bundleIds/B1/bundleIdCapabilities': () => [200, { data: [{ attributes: { capabilityType: 'APP_GROUPS' } }] }],
-    'GET /v1/apps': () => [200, { data: [{ id: 'A1', attributes: { bundleId: 'app.open-todo.ios', name: 'OpenTodo' } }] }],
+    'GET /v1/apps': () => [200, { data: [{ id: 'A1', attributes: { bundleId: 'app.huashan.listflow', name: 'OpenTodo' } }] }],
   })
   const res = await register(call, { team: 'TEAM123456', log: (level, m) => warnings.push(`${level} ${m}`) })
   assert.equal(res.app.id, 'A1')
-  assert.match(warnings[0], /^warning app\.open-todo\.ios has team prefix OTHERTEAM1, but APPLE_TEAM_ID is TEAM123456/)
+  assert.match(warnings[0], /^warning app\.huashan\.listflow has team prefix OTHERTEAM1, but APPLE_TEAM_ID is TEAM123456/)
 })
 
 function signingAsc({ withGroup = true } = {}) {
@@ -199,14 +199,14 @@ test('sign makes a certificate and a profile per bundle ID, and cleanup removes 
   const dir = signingDir()
   const { call, deleted } = signingAsc()
   const res = await prepareSigning(call, { dir, team: 'TEAM123456', stamp: '42.1', log: () => {} })
-  assert.deepEqual(res.profiles, { 'app.open-todo.ios': 'uuid-app.open-todo.ios', 'app.open-todo.ios.widget': 'uuid-app.open-todo.ios.widget', 'app.open-todo.ios.share': 'uuid-app.open-todo.ios.share', 'app.open-todo.ios.watchkitapp': 'uuid-app.open-todo.ios.watchkitapp', 'app.open-todo.ios.watchkitapp.widget': 'uuid-app.open-todo.ios.watchkitapp.widget' })
+  assert.deepEqual(res.profiles, { 'app.huashan.listflow': 'uuid-app.huashan.listflow', 'app.huashan.listflow.widget': 'uuid-app.huashan.listflow.widget', 'app.huashan.listflow.share': 'uuid-app.huashan.listflow.share', 'app.huashan.listflow.watchkitapp': 'uuid-app.huashan.listflow.watchkitapp', 'app.huashan.listflow.watchkitapp.widget': 'uuid-app.huashan.listflow.watchkitapp.widget' })
   assert.equal(readFileSync(join(dir, 'distribution.cer'), 'utf8'), 'DER')
-  assert.ok(existsSync(join(dir, 'profiles', 'uuid-app.open-todo.ios.share.mobileprovision')))
+  assert.ok(existsSync(join(dir, 'profiles', 'uuid-app.huashan.listflow.share.mobileprovision')))
   const options = readFileSync(join(dir, 'ExportOptions.plist'), 'utf8')
   assert.match(options, /<key>method<\/key>\n\t<string>app-store-connect<\/string>/)
   assert.match(options, /<key>signingStyle<\/key>\n\t<string>manual<\/string>/)
   assert.match(options, /<key>teamID<\/key>\n\t<string>TEAM123456<\/string>/)
-  assert.match(options, /<key>app\.open-todo\.ios\.widget<\/key>\n\t\t<string>uuid-app\.open-todo\.ios\.widget<\/string>/)
+  assert.match(options, /<key>app\.huashan\.listflow\.widget<\/key>\n\t\t<string>uuid-app\.huashan\.listflow\.widget<\/string>/)
   assert.match(options, /<key>manageAppVersionAndBuildNumber<\/key>\n\t<false\/>/, 'the build number is ours, not Xcode\'s')
   assert.deepEqual(JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')), { certificateId: 'C1', profileIds: ['P1', 'P2', 'P3', 'P4', 'P5'] })
 
@@ -219,7 +219,7 @@ test('sign makes a certificate and a profile per bundle ID, and cleanup removes 
 test('a profile without the App Group stops the run with the steps, and cleanup still finds everything', async () => {
   const dir = signingDir()
   const { call, deleted } = signingAsc({ withGroup: false })
-  await assert.rejects(prepareSigning(call, { dir, team: 'TEAM123456', log: () => {} }), /do not carry the App Group group\.app\.open-todo\. The API cannot assign one: at developer\.apple\.com → Identifiers → App Groups/)
+  await assert.rejects(prepareSigning(call, { dir, team: 'TEAM123456', log: () => {} }), /do not carry the App Group group\.app\.huashan\.listflow\. The API cannot assign one: at developer\.apple\.com → Identifiers → App Groups/)
   await cleanup(call, { dir, log: () => {} })
   assert.deepEqual(deleted, ['P1', 'P2', 'P4', 'P5', 'C1'])
 })
@@ -257,7 +257,7 @@ test('What to test waits for the build, then sets the English notes', async () =
   let looks = 0
   let patched = null
   const { call } = fakeAsc({
-    'GET /v1/apps': () => [200, { data: [{ id: 'A1', attributes: { bundleId: 'app.open-todo.ios' } }] }],
+    'GET /v1/apps': () => [200, { data: [{ id: 'A1', attributes: { bundleId: 'app.huashan.listflow' } }] }],
     'GET /v1/builds': (u) => {
       assert.equal(u.searchParams.get('filter[version]'), '10200.1')
       assert.equal(u.searchParams.get('filter[preReleaseVersion.version]'), '1.2.0')
@@ -275,7 +275,7 @@ test('What to test waits for the build, then sets the English notes', async () =
 test('a build that never shows up only warns', async () => {
   const logs = []
   const { call } = fakeAsc({
-    'GET /v1/apps': () => [200, { data: [{ id: 'A1', attributes: { bundleId: 'app.open-todo.ios' } }] }],
+    'GET /v1/apps': () => [200, { data: [{ id: 'A1', attributes: { bundleId: 'app.huashan.listflow' } }] }],
     'GET /v1/builds': () => [200, { data: [] }],
   })
   const ok = await setWhatToTest(call, { version: '1.2.0', build: '10200', text: 'Notes', attempts: 2, pause: async () => {}, log: (l, m) => logs.push(`${l} ${m}`) })
@@ -287,7 +287,7 @@ test('the certificate outlives Apple\'s processing: wait for VALID, fail on INVA
   const states = ['PROCESSING', 'PROCESSING', 'VALID']
   let looks = 0
   const { call } = fakeAsc({
-    'GET /v1/apps': () => [200, { data: [{ id: 'A1', attributes: { bundleId: 'app.open-todo.ios' } }] }],
+    'GET /v1/apps': () => [200, { data: [{ id: 'A1', attributes: { bundleId: 'app.huashan.listflow' } }] }],
     'GET /v1/builds': () => [200, { data: looks === 0 ? (looks++, []) : [{ id: 'B1', attributes: { processingState: states[looks++ - 1] } }] }],
   })
   const logs = []
@@ -296,13 +296,13 @@ test('the certificate outlives Apple\'s processing: wait for VALID, fail on INVA
   assert.match(logs[0], /^notice Apple processed build 10200 of 1\.2\.0: valid/)
 
   const refused = fakeAsc({
-    'GET /v1/apps': () => [200, { data: [{ id: 'A1', attributes: { bundleId: 'app.open-todo.ios' } }] }],
+    'GET /v1/apps': () => [200, { data: [{ id: 'A1', attributes: { bundleId: 'app.huashan.listflow' } }] }],
     'GET /v1/builds': () => [200, { data: [{ id: 'B1', attributes: { processingState: 'INVALID' } }] }],
   })
   await assert.rejects(waitForProcessing(refused.call, { version: '1.2.0', build: '10200', pause: async () => {}, log: () => {} }), /Apple refused build 10200 of 1\.2\.0 \(INVALID\)/)
 
   const slow = fakeAsc({
-    'GET /v1/apps': () => [200, { data: [{ id: 'A1', attributes: { bundleId: 'app.open-todo.ios' } }] }],
+    'GET /v1/apps': () => [200, { data: [{ id: 'A1', attributes: { bundleId: 'app.huashan.listflow' } }] }],
     'GET /v1/builds': () => [200, { data: [{ id: 'B1', attributes: { processingState: 'PROCESSING' } }] }],
   })
   const warned = []
@@ -322,9 +322,9 @@ test('at the certificate limit, sign retires the oldest certificate of an earlie
       ? [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'You already have a current Distribution certificate or a pending certificate request.' }] }]
       : [201, { data: { id: 'C9', attributes: { certificateContent: Buffer.from('DER').toString('base64') } } }]),
     'GET /v1/profiles': () => [200, { data: [
-      profile('Pnew', 'OpenTodo CI app.open-todo.ios 7.1', 'Cnew', '2026-11-08T10:00:00Z'),
-      profile('Pold1', 'OpenTodo CI app.open-todo.ios 3.1', 'Cold', '2026-11-01T10:00:00Z'),
-      profile('Pold2', 'OpenTodo CI app.open-todo.ios.share 3.1', 'Cold', '2026-11-01T10:00:01Z'),
+      profile('Pnew', 'OpenTodo CI app.huashan.listflow 7.1', 'Cnew', '2026-11-08T10:00:00Z'),
+      profile('Pold1', 'OpenTodo CI app.huashan.listflow 3.1', 'Cold', '2026-11-01T10:00:00Z'),
+      profile('Pold2', 'OpenTodo CI app.huashan.listflow.share 3.1', 'Cold', '2026-11-01T10:00:01Z'),
       profile('Phand', 'My own profile', 'Chand', '2025-01-01T00:00:00Z'),
     ] }],
     'DELETE /v1/certificates/Cold': () => (revoked.push('Cold'), [204, null]),
@@ -354,7 +354,7 @@ test('after retiring a certificate, sign asks again while Apple still counts it 
     'POST /v1/certificates': () => (++tries <= 3
       ? [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'You already have a current Distribution certificate or a pending certificate request.' }] }]
       : [201, { data: { id: 'C9', attributes: { certificateContent: Buffer.from('DER').toString('base64') } } }]),
-    'GET /v1/profiles': () => [200, { data: [profile('Pold', 'OpenTodo CI app.open-todo.ios 3.1', 'Cold', '2026-11-01T10:00:00Z')] }],
+    'GET /v1/profiles': () => [200, { data: [profile('Pold', 'OpenTodo CI app.huashan.listflow 3.1', 'Cold', '2026-11-01T10:00:00Z')] }],
     'DELETE /v1/certificates/Cold': () => [204, null],
     'DELETE /v1/profiles/Pold': () => [204, null],
     'POST /v1/profiles': (_, body) => {
@@ -372,7 +372,7 @@ test('after retiring a certificate, sign asks again while Apple still counts it 
 test('when Apple still counts the retired certificate after every retry, sign says to run again later', async () => {
   const dir = signingDir()
   const waits = []
-  const profile = { type: 'profiles', id: 'Pold', attributes: { name: 'OpenTodo CI app.open-todo.ios 3.1', createdDate: '2026-11-01T10:00:00Z' }, relationships: { certificates: { data: [{ type: 'certificates', id: 'Cold' }] } } }
+  const profile = { type: 'profiles', id: 'Pold', attributes: { name: 'OpenTodo CI app.huashan.listflow 3.1', createdDate: '2026-11-01T10:00:00Z' }, relationships: { certificates: { data: [{ type: 'certificates', id: 'Cold' }] } } }
   const { call } = fakeAsc({
     'POST /v1/certificates': () => [409, { errors: [{ code: 'ENTITY_ERROR', detail: 'You already have a current Distribution certificate or a pending certificate request.' }] }],
     'GET /v1/profiles': () => [200, { data: [profile] }],
@@ -401,7 +401,7 @@ function store({ versions = [], build = { processingState: 'VALID', usesNonExemp
   const calls = []
   const call = async (what, method, path, body) => {
     calls.push({ method, path, body })
-    if (method === 'GET' && path.startsWith('/v1/apps?')) return { data: [{ id: 'app1', attributes: { bundleId: 'app.open-todo.ios', name: 'OpenTodo' } }] }
+    if (method === 'GET' && path.startsWith('/v1/apps?')) return { data: [{ id: 'app1', attributes: { bundleId: 'app.huashan.listflow', name: 'OpenTodo' } }] }
     if (method === 'GET' && path.startsWith('/v1/builds?')) return { data: [{ id: 'b1', attributes: build }] }
     if (method === 'GET' && path.startsWith('/v1/apps/app1/appStoreVersions')) return { data: versions }
     if (method === 'GET' && path.endsWith('/relationships/build')) return { data: attachedBuild }

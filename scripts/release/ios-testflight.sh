@@ -77,7 +77,7 @@ verify_ipa() { # <ipa> <team>
     grep -qx "TeamIdentifier=$team" <<<"$info" || problems+=("TeamIdentifier is not the team")
     [ -f "$b/embedded.mobileprovision" ] || problems+=("no embedded.mobileprovision")
     ents=$(codesign -d --entitlements - --xml "$b" 2>/dev/null || true)
-    grep -q '<string>group.app.open-todo</string>' <<<"$ents" || problems+=("no App Group group.app.open-todo in the entitlements")
+    grep -q '<string>group.app.huashan.listflow</string>' <<<"$ents" || problems+=("no App Group group.app.huashan.listflow in the entitlements")
     if grep -q '<key>get-task-allow</key><true/>' <<<"$ents"; then problems+=("get-task-allow is true (a development signature)"); fi
     echo "$name:"
     grep -E '^(Identifier|Authority|TeamIdentifier|Signature)=' <<<"$info" | sed 's/^/  /'
@@ -135,7 +135,7 @@ archive)
   codesign --verify --deep --strict "$app"
   [ -d "$app/Watch/OpenTodoWatch.app" ] || die "the app holds no Watch/OpenTodoWatch.app"
   while IFS= read -r b; do
-    codesign -d --entitlements - --xml "$b" 2>/dev/null | grep -q 'group.app.open-todo' || die "$(basename "$b") lost the App Group entitlement"
+    codesign -d --entitlements - --xml "$b" 2>/dev/null | grep -q 'group.app.huashan.listflow' || die "$(basename "$b") lost the App Group entitlement"
   done < <(bundles "$app")
   short=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")
   bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")
@@ -209,7 +209,7 @@ upload)
   log=$(mktemp)
   # altool's exit code is not reliable across Xcode versions; its own success line is.
   API_PRIVATE_KEYS_DIR="$keys" xcrun altool --upload-package "$ipa" -t ios --apple-id "$app_id" \
-    --bundle-id app.open-todo.ios --bundle-short-version-string "$version" --bundle-version "$build" \
+    --bundle-id app.huashan.listflow --bundle-short-version-string "$version" --bundle-version "$build" \
     --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee "$log" || true
   grep -qE 'UPLOAD SUCCEEDED|No errors uploading' "$log" || die "the upload of $version ($build) failed; altool's answer is above"
   ;;

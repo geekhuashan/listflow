@@ -1,0 +1,1 @@
+- **The iPhone app has its own identity.** It is now `app.huashan.listflow`, so an iPhone app built under the old id stays installed beside the new one: open the new app, enter your server once, then delete the old one.
