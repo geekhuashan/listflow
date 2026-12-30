@@ -69,11 +69,11 @@ export function BoardView({ project, columns: source, editable, addingTo, setAdd
   const onScroll = () => {
     if (scroller.current) setIndex(nearestColumn(scroller.current))
   }
-  // A long board keeps its active dot visible without moving the page or the add button.
+  // A long board centres its active dot, so the dots beside it stay in reach, without moving the page or the add button.
   useLayoutEffect(() => {
     const row = dots.current
     if (row && row.scrollWidth > row.clientWidth) {
-      row.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+      row.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
     }
   }, [current, open.length, wide])
   // A column that arrives in front of the others (the tasks without a section load after

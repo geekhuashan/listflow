@@ -1,0 +1,1 @@
+- **The dots under a phone board are easy to tap.** Each dot, and the plus beside them, now has a full 44 px target. On a board with many columns the dots beside the current one stay in reach.
