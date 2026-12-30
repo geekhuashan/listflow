@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { duePhrase, withDue } from './lineDue'
 import { parse, type ParseContext } from './parse'
+import { loadChinese } from './segment'
 
 // Saturday 21 November 2026.
 const ctx = (languages: string[]): ParseContext => ({ today: '2026-11-21', languages, projects: [] })
@@ -53,5 +54,17 @@ describe('withDue', () => {
 
   it('removes the date for null', () => {
     expect(line('Call the plumber tomorrow at 5pm', null)).toBe('Call the plumber')
+  })
+
+  it('cuts words that several spans share only once', async () => {
+    await loadChinese()
+    for (const [text, title] of [['今晚8点看电影', '看电影'], ['明晚7点吃饭', '吃饭'], ['今天晚上8点看电影', '看电影'], ['看电影今晚8点', '看电影']]) {
+      const c = ctx(['zh'])
+      const spans = parse(text, c).chips.flatMap((x) => x.spans)
+      expect(withDue(text, spans, null, c)).toBe(title)
+      expect(parse(withDue(text, spans, { date: '2026-11-27' }, c), c)).toMatchObject({ title, due: { date: '2026-11-27' } })
+    }
+    const span = (start: number, end: number) => ({ start, end, text: 'abcdef'.slice(start, end) })
+    expect(withDue('abcdef', [span(1, 5), span(2, 3)], null, ctx(['en']))).toBe('af')
   })
 })
