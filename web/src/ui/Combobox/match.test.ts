@@ -39,6 +39,22 @@ describe('match', () => {
   })
 })
 
+describe('text without spaces (search-content-first)', () => {
+  it('finds Chinese and Japanese words anywhere, from one character', () => {
+    expect(match('客户', '和客户开会')).toMatchObject({ tier: 2, label: [[1, 3]] })
+    expect(match('会', '和客户开会').tier).toBe(2)
+    expect(match('会議', '来週の会議').tier).toBe(2)
+    expect(match('客户 会', '和客户开会').tier).toBe(2)
+    expect(match('反馈', '季度复盘', '大客户的反馈').secondary).toEqual([[4, 6]])
+    expect(match('客会', '和客户开会').tier).toBe(1)
+    expect(match('价', '和客户开会').tier).toBe(0)
+  })
+  it('finds a Latin word right after Chinese, not the middle of one', () => {
+    expect(match('sam', '和Sam开会')).toMatchObject({ tier: 2, label: [[1, 4]] })
+    expect(match('am', '和Sam开会').tier).toBe(1)
+  })
+})
+
 describe('folding by char code (list-rendering-at-scale)', () => {
   // The per-character forms the char-code paths replace.
   const foldRef = (s: string) => { let out = ''; for (const ch of s) out += ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().charAt(0) || ch; return out }

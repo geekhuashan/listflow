@@ -1,0 +1,1 @@
+- **Search lists your tasks, projects and notes before settings.** Settings used to come first for many words, so Enter could open a settings page. Chinese and Japanese words are now found anywhere in a title, even a single character.

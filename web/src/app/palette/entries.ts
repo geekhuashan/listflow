@@ -49,6 +49,9 @@ export function secondaryOf(e: Entry, withShortcut = true): string | undefined {
  */
 export function labelOf(e: Entry): string { return stripIsolates(e.label) }
 
+/** Keys of the commands that open one Settings section: listed with the settings, after what the person wrote. */
+export const OPEN_SETTINGS = 'cmd:go:settings:'
+
 /** Section headings of the palette (keyboard-shortcuts / search-and-command-palette: Recent, Tasks, Projects, Labels, Views, Commands, Settings). */
 export const KIND_GROUP = translatedMap<EntryKind>({
   command: msg('Commands'), task: msg('Tasks'), project: msg('Projects'), label: msg('Labels'), view: msg('Views'), settings: msg('Settings'), filter: msg('Views'), note: msg('Notes'),
