@@ -48,6 +48,11 @@ export interface ComboboxConfig<T> {
   getPath?: (item: T) => string[]
   /** Ranked after every match that is not (a completed task, an archived project), whatever the text matched. */
   getDemoted?: (item: T) => boolean
+  /**
+   * Listed after every other match and `related`, however well its text matched (the
+   * command palette's settings), unless the others only match by letters in order.
+   */
+  getLast?: (item: T) => boolean
   /** Keys listed first in this order, before ranking (e.g. "Unassigned", "You"). */
   pinned?: readonly string[]
   /** Keys currently selected (marked). */
@@ -67,6 +72,8 @@ export interface ComboboxConfig<T> {
    * filter-query results). An entry whose key is also a text match is dropped.
    */
   prefix?: readonly T[]
+  /** Listed after the matches while a query is typed, without text matching (command palette: notes). */
+  related?: readonly T[]
   /** Listed last while a query is typed, without text matching ("Search Help for …"). */
   suffix?: readonly T[]
   /** At most this many options; `more` counts the rest. */
@@ -178,6 +185,7 @@ export function useCombobox<T>(cfg: ComboboxConfig<T>) {
     const pinned = cfg.pinned ?? []
     const pinIndex = (k: string) => pinned.indexOf(k)
     let out: ComboOption<T>[]
+    let last: ComboOption<T>[] = []
     if (!q) {
       const empty = { tier: 3, gaps: 0, label: [], secondary: [] } as Match
       const pins = pinned.map((k) => items.find((i) => cfg.getKey(i) === k)).filter((i): i is T => i !== undefined).map((i) => toOption(i, empty, 0))
@@ -207,8 +215,8 @@ export function useCombobox<T>(cfg: ComboboxConfig<T>) {
       // Typing on narrows: from two letters on, an option that missed the shorter text
       // misses the longer one too (every word a word prefix, or the letters in order),
       // so only the last matches are compared again (list-rendering-at-scale D6).
-      const last = narrowed.current
-      const from = last && last.items === items && last.compact >= 2 && pq.q.startsWith(last.q) ? last.hits : null
+      const before = narrowed.current
+      const from = before && before.items === items && before.compact >= 2 && pq.q.startsWith(before.q) ? before.hits : null
       const matches: { item: T; i: number; m: Match }[] = []
       const consider = (i: number) => {
         const m = matchPrepared(pq, prepared[i], cfg.getLabel(items[i]).length)
@@ -221,16 +229,23 @@ export function useCombobox<T>(cfg: ComboboxConfig<T>) {
       const demoted = (h: Hit) => (cfg.getDemoted?.(h.item) ? 1 : 0)
       const order = (a: Hit, b: Hit) => demoted(a) - demoted(b) || b.m.tier - a.m.tier || a.m.gaps - b.m.gaps
         || (scores.get(cfg.getKey(b.item)) ?? 0) - (scores.get(cfg.getKey(a.item)) ?? 0) || a.i - b.i
-      out = sortedHead(matches, cfg.limit, order).map((x) => toOption(x.item, x.m))
+      const ranked = (hits: Hit[]) => sortedHead(hits, cfg.limit, order).map((x) => toOption(x.item, x.m))
+      const isLast = (h: Hit) => !!cfg.getLast?.(h.item)
+      const others = matches.filter((h) => !isLast(h))
+      out = ranked(others)
+      last = ranked(matches.filter(isLast))
+      // Letters in order alone say little: a setting whose words match goes before them.
+      if (!cfg.prefix?.length && !cfg.related?.length && !others.some((h) => h.m.tier > 1)) { out = [...last, ...out]; last = [] }
     }
     if (q && cfg.prefix?.length) {
       const keys = new Set(out.map((o) => o.key))
       const full = { tier: 3, gaps: 0, label: [], secondary: [] } as Match
       out = [...cfg.prefix.filter((i) => !keys.has(cfg.getKey(i))).map((i) => toOption(i, full, 0)), ...out]
     }
-    if (q && cfg.suffix?.length) {
+    if (q) {
       const full = { tier: 3, gaps: 0, label: [], secondary: [] } as Match
-      out = [...out, ...cfg.suffix.map((i) => toOption(i, full, 0))]
+      const asGiven = (xs: readonly T[] = []) => xs.map((i) => toOption(i, full, 0))
+      out = [...out, ...asGiven(cfg.related), ...last, ...asGiven(cfg.suffix)]
     }
     out = byGroup(out)
     if (q && cfg.onCreate && !out.some((o) => o.kind === 'item' && o.m.tier === 3)) {
@@ -238,9 +253,15 @@ export function useCombobox<T>(cfg: ComboboxConfig<T>) {
     }
     return out
     // eslint-disable-next-line react-hooks/exhaustive-deps -- cfg is a fresh object every render; the fields the options depend on are listed one by one
-  }, [items, prepared, query, scores, cfg.pinned, cfg.prefix, cfg.suffix])
+  }, [items, prepared, query, scores, cfg.pinned, cfg.prefix, cfg.related, cfg.suffix])
   const more = cfg.limit !== undefined ? Math.max(0, allOptions.length - cfg.limit) : 0
-  const options = more ? allOptions.slice(0, cfg.limit) : allOptions
+  // The limit cuts matches, never the entries listed last: the palette always ends with its own.
+  let options = allOptions
+  if (more) {
+    const always = new Set(query.trim() ? cfg.suffix?.map(cfg.getKey) : [])
+    let room = cfg.limit! - always.size
+    options = allOptions.filter((o) => always.has(o.key) || room-- > 0)
+  }
 
   useResetOnChange([query], () => setActive(0))
   const activeIndex = Math.min(active, Math.max(0, options.length - 1))

@@ -28,7 +28,7 @@ With nothing typed, the box lists what you can do right now (for the selected ta
 - **Tasks**, by title and by the text of their notes. Open tasks come first; completed ones are marked. Deleted tasks never show up. Picking a task opens its project with the task's panel open.
 - **Projects** (archived ones come last, marked), **labels**, **saved views and dashboards**, and the **Settings** sections you can see.
 
-Matching ignores case and accents and finds words by their start or by letters in order: `cafe` finds *Café*, `rp` finds *Renew passport*. Exact matches come first; among equal matches, what you picked often on this device comes first. At most 50 results are listed; keep typing to narrow them down.
+Matching ignores case and accents and finds words by their start or by letters in order: `cafe` finds *Café*, `rp` finds *Renew passport*. Chinese and Japanese words are found anywhere in the text. Exact matches come first, and settings come after your tasks, projects and notes; among equal matches, what you picked often on this device comes first. At most 50 results are listed; keep typing to narrow them down.
 
 ## Filter queries inline
 

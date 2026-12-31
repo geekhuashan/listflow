@@ -29,6 +29,9 @@ export function fold(s: string): string {
 
 const NONE: Match = { tier: 0, gaps: 0, label: [], secondary: [] }
 const WORD = /[\p{L}\p{N}]/u
+/** Chinese and Japanese characters: written without spaces, so a word can start at any of them. */
+const UNSPACED = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u
+const isUnspaced = (s: string) => s.charCodeAt(0) >= 0x80 && UNSPACED.test(s)
 
 /** a-z and 0-9 by char code: a word character of folded (lower-case) ASCII text. */
 const asciiWord = (code: number) => (code >= 97 && code <= 122) || (code >= 48 && code <= 57)
@@ -48,7 +51,12 @@ function wordStarts(text: string): number[] {
     return starts
   }
   const isWord = (i: number) => { const code = text.charCodeAt(i); return code < 0x80 ? asciiWord(code) : WORD.test(text[i]) }
-  for (let i = 0; i < text.length; i++) if (isWord(i) && (i === 0 || !isWord(i - 1))) starts.push(i)
+  // A word in another script starts right after them too ("和Sam开会"); their own words
+  // are found anywhere (prefixRanges), not listed here: one start per character of a long
+  // note is memory for nothing.
+  for (let i = 0; i < text.length; i++) {
+    if (isWord(i) && (i === 0 || !isWord(i - 1) || (isUnspaced(text[i - 1]) && !isUnspaced(text[i])))) starts.push(i)
+  }
   return starts
 }
 
@@ -87,8 +95,8 @@ export function prepareCached(label: string, secondary = ''): Prepared {
 function prefixRanges(text: string, starts: number[], words: string[]): Range[] | null {
   const ranges: Range[] = []
   for (const w of words) {
-    const at = starts.find((st) => text.startsWith(w, st))
-    if (at === undefined) return null
+    const at = isUnspaced(w) ? text.indexOf(w) : starts.find((st) => text.startsWith(w, st)) ?? -1
+    if (at < 0) return null
     ranges.push([at, at + w.length])
   }
   return ranges

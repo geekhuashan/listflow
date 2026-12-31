@@ -34,7 +34,7 @@ import { moveTargets } from '../ProjectHeader'
 import { useRoute } from '../router'
 import { useStartView, useToday, useViews } from '../useViews'
 import { useVimEnabled } from '../vim/prefs'
-import { groupOf, isStep, KIND_ICON, labelOf, secondaryOf, type Entry, type Step } from './entries'
+import { groupOf, isStep, KIND_ICON, labelOf, OPEN_SETTINGS, secondaryOf, type Entry, type Step } from './entries'
 import { filterEntries } from './filterEntries'
 import { makeTaskEntry } from './index'
 import { usePaletteEntities } from './usePaletteEntities'
@@ -165,7 +165,7 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
   const prefix = useMemo(() => filterEntries(query, tasks, { today, labels, projects, sections, fields: fieldDefs, ...wsFilter }, taskEntry), [query, tasks, today, labels, projects, sections, fieldDefs, wsFilter, taskEntry])
 
   const trailing = useMemo(() => trailingEntries(ctx), [ctx])
-  // Notes (notes-overview D5): after the text matches, before the trailing commands.
+  // Notes (notes-overview D5): after the text matches, before the settings and the trailing commands.
   const notes = usePaletteNotes(query, tasks, projects)
   // Search's last entry: the text as a new task, never first, so Enter never adds by surprise.
   const addLine = async (line: string) => { await addFromBar(await lineToInput(line, projects, labels), route, user?.id) }
@@ -186,10 +186,13 @@ export default function CommandPalette({ user, onClose, showShortcuts, initialMo
   const keepOpen = useRef(false)
   const state = useCombobox<Entry>({
     source: commandsMode ? commandsOnly : source, emptySource: commandsMode ? commandsOnly : emptySource, prefix: commandsMode ? [] : prefix,
-    suffix: commandsMode ? [] : [...notes.entries, ...trailing, ...(addEntry ? [addEntry] : [])], limit: PALETTE_LIMIT, rankContext: 'palette',
+    related: commandsMode ? [] : notes.entries,
+    suffix: commandsMode ? [] : [...trailing, ...(addEntry ? [addEntry] : [])], limit: PALETTE_LIMIT, rankContext: 'palette',
     getKey: (e) => e.key, getLabel: labelOf, getSecondary: (e) => secondaryOf(e, false), getKeywords: (e) => e.keywords, getGroup: groupOf,
     // Completed tasks and archived projects come after the rest of their kind (GitHub issue #2426).
     getDemoted: (e) => !!e.marker?.split(' · ').some((m) => m === 'completed' || m === 'archived'),
+    // Settings, and the commands that only open one of their sections, never push down what the person wrote.
+    getLast: (e) => !commandsMode && (e.kind === 'settings' || e.key.startsWith(OPEN_SETTINGS)),
     onPick: (e) => runEntry(e),
     onClose: () => { if (keepOpen.current) keepOpen.current = false; else onClose() },
   })

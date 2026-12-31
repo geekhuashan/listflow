@@ -249,6 +249,60 @@ describe('the box (2.2, 2.3, 5.2)', () => {
     await all.unmount()
   })
 
+  // search-content-first: settings never push down what the person wrote.
+  describe('settings come last', () => {
+    const headings = () => [...document.querySelectorAll('[data-palette] [role="presentation"]')].map((h) => h.textContent ?? '')
+    const search = async (q: string, ready: () => boolean) => {
+      const r = await render(<CommandPalette user={user} onClose={() => {}} showShortcuts={() => {}} />)
+      await waitFor(() => !!field(), 'the search field')
+      await type(field(), q)
+      await waitFor(ready, `results for "${q}"`)
+      return r
+    }
+
+    it('after tasks and notes, also when a setting was picked before or is called exactly that', async () => {
+      await createTask({ title: 'Read about passkeys' })
+      await db.notes.put({ id: 'n1', title: 'Logins', description: 'Move to passkeys', position: 0, created_at: 1, updated_at: 1, deleted_at: null, _clock: {} } as never)
+      const setting = buildEntries({ tasks: [], projects: [], labels: [], views: [], user }).find((e) => e.kind === 'settings' && e.label.includes('Passkeys'))!
+      await recordPick('palette', setting.key)
+      const r = await search('passkeys', () => headings().includes('Notes') && headings().includes('Settings'))
+      expect(options()[0]).toContain('Read about passkeys')
+      const h = headings()
+      expect(h.indexOf('Tasks')).toBeLessThan(h.indexOf('Notes'))
+      expect(h.indexOf('Notes')).toBeLessThan(h.indexOf('Settings'))
+      expect(options().at(-1)).toContain('Add “passkeys” as a task')
+      await r.unmount()
+    })
+
+    it('the command that opens a Settings section comes after a task too', async () => {
+      await createTask({ title: 'Mute notifications at night' })
+      const r = await search('notifications', () => options().some((o) => o.includes('Open Settings: Notifications')))
+      expect(options()[0]).toContain('Mute notifications at night')
+      await r.unmount()
+    })
+
+    it('before tasks that only have the letters in order', async () => {
+      await createTask({ title: 'Pass the sick keeper' })
+      const r = await search('passke', () => options().some((o) => o.includes('Pass the sick keeper')))
+      expect(options()[0]).toContain('Passkeys')
+      await r.unmount()
+    })
+
+    it('the text as a new task stays the last entry when the list is cut', async () => {
+      const r = await search('no', () => !!document.querySelector('[data-palette] [data-more]') && options().some((o) => o.includes('Add “no” as a task')))
+      expect(options()).toHaveLength(50)
+      expect(options().at(-1)).toContain('Add “no” as a task')
+      await r.unmount()
+    })
+
+    it('a Chinese word inside a title is found and comes before settings', async () => {
+      await createTask({ title: '和客户开会 passkeys' })
+      const r = await search('会', () => options().some((o) => o.includes('和客户开会')))
+      expect(options()[0]).toContain('和客户开会')
+      await r.unmount()
+    })
+  })
+
   it('a completed task comes after open ones even when it matches better (#2426)', async () => {
     const done = await createTask({ title: 'Passport' })
     await db.tasks.update(done, { completed_at: 1 })
